@@ -1,0 +1,25 @@
+name: Lead capture function check
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/lead-capture/**"
+      - ".github/workflows/lead-capture-check.yml"
+  push:
+    branches:
+      - main
+      - feature/lead-capture-telegram-v2
+    paths:
+      - "supabase/functions/lead-capture/**"
+      - ".github/workflows/lead-capture-check.yml"
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase Edge Function
+        run: deno check supabase/functions/lead-capture/index.ts
