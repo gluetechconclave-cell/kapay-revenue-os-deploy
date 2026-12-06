@@ -6,77 +6,54 @@
 
 ## Итог
 
-Проведён первичный read-only аудит production и Supabase, затем применены безопасные оптимизации к схеме и метаданным приложения. Изменения сделаны только в feature-ветке и не опубликованы в production.
+Проведён read-only аудит production/Supabase и выполнены ограниченные защитные исправления. Последняя версия остаётся в feature-ветке; production не переключался. Технические smoke tests добавлены в GitHub Actions, но результат их первого запуска ещё не подтверждён.
 
 ## Проверенные факты
 
-- Production отдаёт HTTP 200; SEO crawler обнаружил одну доступную страницу приложения.
-- Crawl: 1/1 URL, 1 445 слов, время ответа 21 ms, HTTP 200.
-- SEO crawler выявил: пустое meta description, два H1, отсутствие исходящих ссылок, пропуск уровней заголовков.
-- Приложение является закрытой CRM с авторизацией. Индексация интерфейса и внутренних сущностей поисковиками не является целью.
+- Production: https://kapay-revenue-os.pages.dev (предыдущая версия; последняя ветка не опубликована).
+- Приложение — закрытая CRM с авторизацией; robots noindex,nofollow соответствует назначению.
 - В Supabase: 13 affiliate-таблиц; RLS включён на всех 13.
-- Данные DIR-06: 30 программ-кандидатов, 30 офферов-кандидатов, 3 регистрационные записи; клики, конверсии и комиссии пока отсутствуют.
-- Edge Functions affiliate-click и affiliate-postback имеют статус ACTIVE; внешняя цепочка click→network→postback→commission ещё не прошла end-to-end проверку.
-- Ветка feature/dir06-tracking-engine опережала main на 48 коммитов и не отставала на момент сравнения. Изменения не объединялись.
+- В DIR-06: 30 программ-кандидатов, 30 офферов-кандидатов, 3 регистрационные записи; фактических подтверждённых партнёрских кликов, конверсий и комиссий пока нет.
+- Edge Functions affiliate-click и affiliate-postback имеют статус ACTIVE; полная цепочка click→network→postback→commission не прошла end-to-end тест.
+- PR #3 остаётся Draft; PR #2 (lead capture / Telegram) также открыт как Draft и имеет mergeable=false. Telegram-адаптер не объединён с основной веткой и не подключён к DIR-06.
 
-## Исправления, выполненные в feature-ветке
+## Исправления и проверки
 
-1. Добавлены description и referrer meta.
-2. Для закрытой CRM добавлен robots noindex,nofollow — это предотвращает намеренную индексацию приватного рабочего интерфейса.
-3. Заголовки двух условных экранов входа/панели переведены с H1 на H2; SEO crawler не должен трактовать оба состояния SPA как два главных заголовка.
-4. Для 28 внешних ключей affiliate-таблиц добавлены индексы. Дополнительно добавлен индекс public.tasks(opportunity_id). Повторная проверка подтвердила 0 неиндексированных FK в affiliate-схеме и 0 оставшихся неиндексированных FK в публичной схеме.
+1. В index.html добавлены description/referrer meta, robots noindex,nofollow; H1 переведены на H2.
+2. Для 28 внешних ключей affiliate-таблиц добавлены индексы; отдельно добавлен индекс public.tasks(opportunity_id). Advisor ранее подтвердил 0 неиндексированных FK в public.
+3. Применена миграция Supabase `20261206163622_revoke_anon_access_affiliate_tables`. Для всех 13 таблиц `affiliate_*` отозваны все прямые привилегии роли `anon`; RLS оставлен включённым, доступ `authenticated` сохранён и продолжает ограничиваться существующими direction-scoped policies. Повторный SQL-аудит подтвердил: 13/13 RLS=true, anon SELECT=false, anon INSERT=false, authenticated SELECT=true.
+4. Соответствующий SQL-файл добавлен в feature-ветку: `supabase/migrations/20261206163622_revoke_anon_access_affiliate_tables.sql`.
+5. Добавлены Playwright smoke tests для desktop/mobile login shell, отсутствия горизонтального overflow, legal disclosure, защиты affiliate-click от некорректного ID и проверки unauthenticated postback. Тесты не создают клики или конверсии.
+6. Добавлен GitHub Actions workflow `.github/workflows/release-smoke.yml`, который использует Pages preview branch и read-only endpoint checks. Он должен быть запущен после обновления ветки; до получения результата проверки считаются добавленными, но не пройденными.
+7. PR #2 проверен: его Telegram-интеграция требует owner secrets и остаётся отдельным Draft с конфликтами; не копировали и не создавали второй bot/notification pipeline.
 
-## Результаты Supabase advisors
+## Supabase advisors и безопасность
 
-- Первичная проверка: 29 unindexed foreign keys, включая 28 в affiliate-таблицах и один в tasks.
-- После миграции: 0 неиндексированных внешних ключей в affiliate-схеме; после дополнительной миграции tasks_opportunity_id_fk_idx повторная проверка подтвердила отсутствие неиндексированных внешних ключей в public-схеме.
-- 68 индексов отмечены как неиспользуемые. Это не основание для удаления: база новая, статистика использования пока мала.
-- Security advisor: выключена защита паролей, скомпрометированных в утечках. Рекомендуется включить через Supabase Auth settings после согласования политики входа.
-- Две закрытые таблицы private.direction_memberships и private.user_roles имеют RLS без policies. Не создавать политики вслепую: проверка ACL подтвердила отсутствие SELECT у ролей anon и authenticated; RLS без policies в данном случае не открывает таблицы клиенту. Сохранить закрытый доступ и не добавлять policies без отдельного требования.
+- Security advisor: leaked-password protection выключена. Это остаётся owner action в Supabase Auth settings; доступная интеграция не предоставляет поддерживаемую операцию изменения этой настройки.
+- Две таблицы private.direction_memberships и private.user_roles имеют RLS без policies. ACL-проверка подтвердила отсутствие SELECT у anon и authenticated; политики не добавлялись вслепую.
+- Performance advisor: 69 индексов помечены unused. Не удалять без профиля нагрузки и достаточной статистики.
+- Публичные affiliate-таблицы до исправления имели прямые table grants роли anon при включённом RLS. Привилегии отозваны. Это defense-in-depth; Edge Functions используют серверный secret key.
+- Rate limiting для affiliate-click не подтверждён. Supabase hosted function endpoint находится на домене supabase.co, поэтому правило Cloudflare Pages на kapay-revenue-os.pages.dev не защищает этот endpoint. Не добавляли фиктивное/неработающее правило. Нужна отдельная проверенная реализация распределённого лимитера либо gateway/proxy перед endpoint.
+- В affiliate-postback поддержан токен в query string для совместимости с сетями, но такой токен потенциально попадает в URL access logs. Предпочтителен Authorization header, если партнёрская сеть поддерживает передачу заголовков; query token нужно ротировать и ограничить доступ к логам.
+- Секрет `AFFILIATE_POSTBACK_TOKEN` не установлен инструментом и не помещался в GitHub/чат. Его должен сгенерировать владелец и добавить только в Supabase Function Secrets.
 
-## Дополнительные проверки и исправления
+## Оставшиеся release gates
 
-- В Supabase `private.direction_memberships` и `private.user_roles`: RLS включён, policies отсутствуют, `anon` и `authenticated` не имеют SELECT. Это закрытые внутренние таблицы; предупреждение advisor носит информационный характер, policies не добавлялись.
-- Добавлен индекс `public.tasks(opportunity_id)` отдельной аддитивной миграцией; destructive changes не выполнялись.
-- Защиту скомпрометированных паролей Supabase Auth нельзя изменить через доступные в текущей интеграции операции. Оставлено как действие владельца в панели Auth.
+1. Выполнить первый запуск Playwright workflow; проверить branch preview и результаты desktop/mobile/API smoke tests.
+2. Проверить UI после реальной авторизации: CRUD, роли, direction-level RLS и операции DIR-06. Это требует owner login/session; учётные данные не запрашиваются в чате.
+3. Установить `AFFILIATE_POSTBACK_TOKEN` через Supabase Dashboard, затем выполнить synthetic postback test с тестовым кликом и проверить idempotency, повторные события, refunds/reversals и commission reconciliation.
+4. Настроить реальные макросы только после одобрения партнёрской сети; generic endpoint не доказывает совместимость с каждым provider.
+5. Установить Auth leaked-password protection через Dashboard.
+6. Определить рабочую политику rate limiting для публичного click endpoint и проверить abuse/traffic limits.
+7. Опубликовать privacy policy и корректные consent/affiliate/cookie/analytics disclosures. Нельзя завершить юридический текст без подтверждённых данных оператора, целей, сроков хранения, каналов обработки и контактных реквизитов.
+8. Подключить GA4/Search Console только после owner OAuth и определения географии аудитории. Нельзя выводить целевой рынок из налогового резидентства.
+9. Проверить payout eligibility/KYC отдельно по каждой сети. Налоговое резидентство пользователя подтверждено как Россия; страна банковского счёта, операционная локация и география аудитории не подтверждены. Не заявлять доступность выплат по предположению.
+10. После всех ворот — полный diff review, non-draft review, merge и проверка Cloudflare Pages deployment. До этого production не переключать.
 
-## UX-аудит — дальнейшие улучшения
+## Текущие границы
 
-- Добавить единый стартовый экран DIR-06 с блоками: «Требует моего действия», «Автоматически выполняется», «Ошибки интеграций», «Партнёрские доходы».
-- Ввести глобальный статус готовности к запуску: payout gate, application gate, offer gate, tracking gate, disclosure gate.
-- Разделить статусы данных: подтверждено источником / введено владельцем / оценка / отсутствует.
-- Добавить пустые состояния с точным следующим действием, фильтры и поиск по всем сущностям.
-- Добавить системный журнал задач автоматизации с последним запуском, результатом, числом обработанных записей и ошибкой.
-- Обеспечить доступность с клавиатуры, видимый фокус, семантические подписи, контраст и проверку мобильных таблиц.
-
-## Целевая бесплатная интеграционная схема
-
-- Supabase: единая база, RLS, Edge Functions, события, учёт комиссий и расходов.
-- GitHub: код, PR, автоматические проверки и выпуск.
-- Cloudflare Pages: production UI; публикация только после CI и приёмки.
-- OpenSEO: исследование SEO, аудит, контентные возможности. Проект создан; GA4 и Search Console пока не подключены.
-- GA4 + Search Console: только после OAuth-подключения владельцем; использовать фактические показатели для профилей заявок.
-- Telegram Bot: уведомления о задачах, сбоях, подтверждённых конверсиях и выплатах; подключение требует токена, который нельзя передавать в чат или Git.
-- GitHub Actions: бесплатные проверки кода, схемы, Edge Functions и безопасных smoke tests.
-- Партнёрские сети: postback-макросы настраивать индивидуально после одобрения конкретной сети; универсальный endpoint сам по себе не означает совместимость с каждым провайдером.
-
-## Release gates
-
-Не публиковать и не включать коммерческий трафик, пока не пройдены:
-1. UI smoke test: вход, CRUD, роли, RLS, мобильная навигация, формы заявок.
-2. Redirect test: активный оффер → tracking endpoint → сохранение клика → корректный redirect.
-3. Postback test: подпись/токен, idempotency, currency, refunds/reversals, повторная доставка.
-4. Проверка лимитов, rate limiting, bot abuse и утечки токена через query string.
-5. Политика конфиденциальности, cookie/analytics disclosure и affiliate disclosure.
-6. Проверка страны выплат, KYC и условий сети для подтверждённого налогового резидентства RU.
-7. Проверка CI и review полного diff; merge и production deploy — только после прохождения ворот.
-
-## Обновление проверки 2026-12-07
-
-- GitHub PR #3: 48 коммитов ahead, 0 behind на момент последнего сравнения; остаётся Draft.
-- Добавлен SQL migration file `20261206162400_index_tasks_opportunity_fk.sql` в feature-ветку, соответствующий применённой миграции Supabase.
-- Две GitHub Actions проверки типов Edge Functions ранее прошли успешно. Полный UI browser/E2E тест не выполнялся.
-
-## Ограничения проверки
-
-Crawler проверил только корневой URL, потому что остальные экраны приложения находятся за авторизацией. Lighthouse не запускался. Браузерное тестирование, реальные партнёрские клики, постбеки, GA4/GSC OAuth и Telegram Bot не выполнены. Нельзя трактовать этот аудит как полное подтверждение production readiness.
+- PR #3 остаётся Draft; последний проверенный head до новых smoke-test коммитов: `bb7afa91e477e576a044d2a6b447a87b46708263`. Новые изменения добавлены в ту же feature-ветку и должны пройти CI.
+- PR #2 остаётся отдельным Draft и не был объединён.
+- Browser/Playwright tests созданы, но ещё не подтверждены успешным запуском.
+- Реальные партнёрские заявки, KYC, договоры, tax/payout details, бюджеты, токены и другие owner-only действия не выполнялись.
+- Этот документ — технический статус, а не юридическое заключение и не подтверждение production readiness.
