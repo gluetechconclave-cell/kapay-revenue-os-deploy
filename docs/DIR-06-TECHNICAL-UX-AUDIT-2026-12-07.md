@@ -24,7 +24,7 @@
 3. Применена миграция Supabase `20261206163622_revoke_anon_access_affiliate_tables`. Для всех 13 таблиц `affiliate_*` отозваны все прямые привилегии роли `anon`; RLS оставлен включённым, доступ `authenticated` сохранён и продолжает ограничиваться существующими direction-scoped policies. Повторный SQL-аудит подтвердил: 13/13 RLS=true, anon SELECT=false, anon INSERT=false, authenticated SELECT=true.
 4. Соответствующий SQL-файл добавлен в feature-ветку: `supabase/migrations/20261206163622_revoke_anon_access_affiliate_tables.sql`.
 5. Добавлены Playwright smoke tests для desktop/mobile login shell, отсутствия горизонтального overflow, legal disclosure, защиты affiliate-click от некорректного ID и проверки unauthenticated postback. Тесты не создают клики или конверсии.
-6. Добавлен GitHub Actions workflow `.github/workflows/release-smoke.yml`, который использует Pages preview branch и read-only endpoint checks. Он должен быть запущен после обновления ветки; до получения результата проверки считаются добавленными, но не пройденными.
+6. Добавлен GitHub Actions workflow `.github/workflows/release-smoke.yml`, который использует Pages preview branch и read-only endpoint checks. Последний Playwright run завершился успешно: 6/6 тестов.
 7. PR #2 проверен: его Telegram-интеграция требует owner secrets и остаётся отдельным Draft с конфликтами; не копировали и не создавали второй bot/notification pipeline.
 
 ## Supabase advisors и безопасность
@@ -39,7 +39,7 @@
 
 ## Оставшиеся release gates
 
-1. Выполнить первый запуск Playwright workflow; проверить branch preview и результаты desktop/mobile/API smoke tests.
+1. Выполнено: Playwright CI проверил preview, desktop/mobile login shell и read-only tracking endpoints (6/6 passed).
 2. Проверить UI после реальной авторизации: CRUD, роли, direction-level RLS и операции DIR-06. Это требует owner login/session; учётные данные не запрашиваются в чате.
 3. Установить `AFFILIATE_POSTBACK_TOKEN` через Supabase Dashboard, затем выполнить synthetic postback test с тестовым кликом и проверить idempotency, повторные события, refunds/reversals и commission reconciliation.
 4. Настроить реальные макросы только после одобрения партнёрской сети; generic endpoint не доказывает совместимость с каждым provider.
@@ -54,7 +54,7 @@
 
 - PR #3 остаётся Draft; последний проверенный head до новых smoke-test коммитов: `bb7afa91e477e576a044d2a6b447a87b46708263`. Новые изменения добавлены в ту же feature-ветку и должны пройти CI.
 - PR #2 остаётся отдельным Draft и не был объединён.
-- Browser/Playwright tests созданы, но ещё не подтверждены успешным запуском.
+- Browser/Playwright tests выполнены: 6/6 passed; авторизованный CRUD/RLS двух пользователей и валидный signed postback остаются непроверенными.
 - Реальные партнёрские заявки, KYC, договоры, tax/payout details, бюджеты, токены и другие owner-only действия не выполнялись.
 - Этот документ — технический статус, а не юридическое заключение и не подтверждение production readiness.
 
@@ -69,7 +69,7 @@
 
 ## CI status correction
 
-- Первый Playwright run завершился неуспешно до запуска тестов: Playwright 1.56.1 не поддерживает GitHub runner Ubuntu 26.04. Workflow закреплён на `ubuntu-24.04`; повторный запуск ожидается.
+- Первый Playwright run не стартовал из-за несовместимого Ubuntu 26.04 runner. После закрепления Ubuntu 24.04 повторный run завершился успешно (6/6).
 - Добавлены read-only проверки: desktop/mobile layout, login shell, legal disclosure, malformed/unknown affiliate-click IDs, unauthenticated postback и CORS origin. Эти проверки не генерируют реальные клики, конверсии или комиссии.
 
 
@@ -80,7 +80,7 @@
 - Preview URL: https://13881c13.kapay-revenue-os.pages.dev
 - Branch alias returned by Cloudflare: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
 - Canonical production deployment remains commit `f784a5600cd24a013c6a048853ff4a9b34170999`; no production deployment was initiated.
-- Playwright workflow is configured to use the exact branch alias returned by Cloudflare. Its run is still queued; browser assertions remain unverified until the workflow completes.
+- Playwright workflow использует фактический Cloudflare branch alias; 6/6 desktop/mobile/API smoke tests прошли.
 
 
 ## Дополнительное усиление RLS helper-функций
@@ -98,8 +98,8 @@
 - Preview: https://571dbbad.kapay-revenue-os.pages.dev
 - Стабильный branch alias: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
 - Browser Run desktop render завершился успешно: HTML отрендерен браузером, title и элементы `#authForm`, `#email`, `#password`, `.auth-disclaimer` присутствуют; логин-форма видима. Это smoke test экрана входа, не проверка авторизованного CRUD.
-- Дополнительный mobile Browser Run запрос был отклонён Cloudflare 429 rate limit; повтор не выполнялся. Mobile layout остаётся ожидающим Playwright CI.
-- GitHub Actions static JS check и обе Deno type checks прошли на последнем feature commit. Playwright workflow ещё в очереди, поэтому полный browser/API suite не считается пройденным.
+- Дополнительный mobile Browser Run запрос был отклонён Cloudflare 429 rate limit; повтор не выполнялся. Независимый Playwright mobile test успешно подтвердил отсутствие горизонтального overflow.
+- GitHub Actions static JS check и обе Deno type checks прошли; Playwright suite также завершился успешно (6/6).
 - Production deployment не менялся: canonical production остаётся commit `f784a5600cd24a013c6a048853ff4a9b34170999`.
 
 
