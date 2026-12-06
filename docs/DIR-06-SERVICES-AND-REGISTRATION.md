@@ -165,5 +165,5 @@ A campaign is not ready to launch until all are true:
 - Do not paste the secret in GitHub, the browser, public documents, or ChatGPT. Configure `AFFILIATE_POSTBACK_TOKEN` in Supabase Edge Function Secrets: https://supabase.com/dashboard/project/oliyosohbvroweyywzhf/functions/secrets
 - Generate a long random value (at least 32 bytes), store it once, then copy the exact value into the partner network's postback template. Never use the literal placeholder above.
 - This is a generic adapter, not a verified native integration for every network. Before activation, map the network's documented macros to the parameters above and run a controlled test conversion.
-- Duplicate protection is enforced by unique (source, external_conversion_id) conversion identity and one commission record per conversion.
+- Duplicate protection is enforced by unique (source, external_conversion_id) conversion identity and one commission record per conversion. Repeat postbacks update the existing conversion and commission status (for example pending → approved/rejected/refunded) instead of creating duplicates.
 - Until the secret is configured, requests return 401/503 and no real conversion can be accepted.
