@@ -81,3 +81,12 @@
 - Branch alias returned by Cloudflare: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
 - Canonical production deployment remains commit `f784a5600cd24a013c6a048853ff4a9b34170999`; no production deployment was initiated.
 - Playwright workflow is configured to use the exact branch alias returned by Cloudflare. Its run is still queued; browser assertions remain unverified until the workflow completes.
+
+
+## Дополнительное усиление RLS helper-функций
+
+- Проверены все 4 функции схемы private: `can_edit_any_direction()`, `can_edit_direction(uuid)`, `has_direction_access(uuid)`, `is_admin()`. Все SECURITY DEFINER, с пустым search_path, читают внутренние role/membership записи и возвращают boolean.
+- Применена миграция `20261206164200_restrict_private_helper_function_execute`: EXECUTE отозван у PUBLIC и anon; EXECUTE оставлен authenticated для работы direction-scoped RLS policies.
+- Повторная проверка `has_function_privilege`: anon_execute=false и auth_execute=true для всех 4 функций.
+- Дополнительный аудит SECURITY DEFINER функций в public/private не обнаружил ни одной функции, доступной роли anon.
+- Миграция сохранена в feature-ветке: `supabase/migrations/20261206164200_restrict_private_helper_function_execute.sql`.
