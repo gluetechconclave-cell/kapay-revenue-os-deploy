@@ -138,6 +138,7 @@ Deno.serve(async (req: Request) => {
     phone ? "Телефон: " + phone : "",
     company ? "Компания: " + company : "",
     "Сообщение: " + message,
+    productCode ? "Интерес к продукту: " + productCode : "",
     "Атрибуция: " + JSON.stringify(attribution),
     "Согласие на обработку данных: получено.",
   ].filter(Boolean).join("\n");
@@ -175,6 +176,7 @@ Deno.serve(async (req: Request) => {
       phone ? "Телефон: " + phone : "",
       company ? "Компания: " + company : "",
       "Запрос: " + message.slice(0, 700),
+      productCode ? "Продукт: " + productCode : "",
       "Источник: " + source,
       campaign ? "Кампания: " + campaign : "",
     ].filter(Boolean).join("\n");
