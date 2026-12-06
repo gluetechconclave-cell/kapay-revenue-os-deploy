@@ -6,11 +6,11 @@
 
 - PR #3: https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/pull/3
 - Ветка: `feature/dir06-tracking-engine`
-- Проверенный HEAD на момент аудита: `4b8979ddfb58c633738c82949c97594d79fcc170`
+- Проверенный HEAD на момент аудита: `af824a7bc552bdf62244b0e24c6152981fcfbc90`
 - PR открыт, Draft, mergeable=true; merge не выполнялся.
-- Последний Cloudflare Pages preview: https://251780e6.kapay-revenue-os.pages.dev
+- Последний Cloudflare Pages preview: https://cb14b133.kapay-revenue-os.pages.dev
 - Стабильный preview alias: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
-- Preview commit: `4b8979ddfb58c633738c82949c97594d79fcc170`, deployment stage success.
+- Preview commit: `af824a7bc552bdf62244b0e24c6152981fcfbc90`, deployment stage active (published preview).
 - Production остаётся на commit `f784a5600cd24a013c6a048853ff4a9b34170999`; URL https://kapay-revenue-os.pages.dev. Production не переключался.
 
 ## Что выполнено
