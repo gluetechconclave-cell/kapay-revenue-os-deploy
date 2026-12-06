@@ -22,6 +22,8 @@ button:hover{filter:brightness(.985)}
 .nav-items{justify-content:flex-start;flex-wrap:nowrap;gap:5px}
 .nav button{white-space:nowrap;padding:9px 11px;border-radius:9px;font-size:12px}
 .nav button.active{background:#18263e;box-shadow:0 3px 8px #17223522}
+.nav-dropdown-menu{position:fixed;top:124px;right:18px;left:auto;z-index:60}
+@media(max-width:760px){.nav-dropdown-menu{top:112px;right:10px;left:auto;max-height:calc(100dvh - 130px)}}
 .workspace-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px;background:#fff;border:1px solid var(--ux-line);border-radius:14px}
 .workspace-actions .global-search{flex:1 1 260px;min-width:180px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid #dce4ef;border-radius:10px;background:#f9fbfe}
 .workspace-actions .global-search input{width:100%;border:0;outline:0;background:transparent;padding:10px 0;font:inherit;min-width:0}
