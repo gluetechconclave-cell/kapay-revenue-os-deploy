@@ -191,3 +191,24 @@ RLS is enabled. Authenticated users need direction access to read and direction 
 Initial owner-action queue seeded with status `not_started`: PartnerStack (priority 1), Awin (priority 2 backup), impact.com (priority 3/defer). This records planned registrations only; no applications have been submitted and no accounts have been created by this process.
 
 Supabase table is the canonical registry. XLSX/CSV exports are snapshots only. Google Drive connector is still blocked by admin, so no Google Sheet is claimed to exist. If an approved spreadsheet connector becomes available later, expose a read-only operational view from Supabase rather than maintaining duplicate records.
+
+
+## 13. First-pass official program verification — 2026-12-06
+
+The following five candidate records were refreshed in `public.affiliate_programs`. Their status remains `research`; none is approved or active for KAPAY.
+
+| Program | Public commission evidence | Attribution / payout evidence | Key restriction / unresolved item |
+|---|---|---|---|
+| HubSpot | 30% recurring up to 1 year | 180-day cookie on official overview; application routes to Impact | Exact payout, country and tax eligibility require dashboard/terms review. Official: https://www.hubspot.com/partners/affiliates |
+| Pipedrive | 20% year-one revenue share; 30% tier after sustained 2–5 sales/month; custom at 6+ | 90-day cookie; commission lock and monthly payout schedule described on official page; PartnerStack dashboard | Confirm actual payout rail/country availability and program approval. Official: https://www.pipedrive.com/en/affiliate-partnership |
+| Make | 35% subscription commission for 12 months | 30-day cookie; payout requires USD 100 and 3 unique paying users; Wise only | Check Wise availability for the payout account country; Make trademark prohibited in ads without written consent; no commission on extra operations. Official: https://www.make.com/affiliate and https://help.make.com/affiliate-program |
+| ElevenLabs | 22% on Starter/Creator/Pro/Scale; 11% on Business; first 12 months | Paid at end of third month following earning | Natural persons only, 18+, active account; no bot/script/automated registration, no self-referral; no enterprise commission. Official: https://elevenlabs.io/affiliates-terms |
+| beehiiv | Current public page: up to 60% recurring for one year; exact tier rate varies | Official help says monthly payouts via Dub and tax forms through Stripe Express; 60-day cookie is documented in a May 2026 help article | Public pages differ on payout wording; latest Help Center materials describe Dub, while a public landing page still mentions PayPal. Verify live dashboard terms and country payout route before applying. Google/Bing search ads prohibited; no self-referral. Official: https://www.beehiiv.com/partners and https://www.beehiiv.com/support/article/13091611134103-how-to-join-the-partner-program-and-get-your-partner-link |
+
+No offer received a final 100-point score in this pass: country eligibility, audience geography, exact payout route, full traffic restrictions and some attribution details remain incomplete. Numeric scores and a top-five final recommendation must wait for those checks.
+
+## 14. Owner input required before PartnerStack application
+
+The PartnerStack Network Profile asks for a functioning business website, location, business description, partner type, industries, sales channels, audience countries, customer types, monthly audience/traffic size and preferred commission structure. Typical review is stated as up to 5 business days, not guaranteed. Official onboarding: https://support.partnerstack.com/hc/en-us/articles/20574018677395-Joining-the-PartnerStack-Network
+
+Do not infer tax residence from current physical location. Do not submit until the owner confirms the required profile facts and personally reviews the application.
