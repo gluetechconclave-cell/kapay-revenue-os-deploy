@@ -73,60 +73,71 @@ Deno.serve(async (req: Request) => {
     const click = clicks[0];
     if (!click) return json({ error: "unknown_click_ref" }, 404);
 
-    const conversion = {
+    const conversion: Record<string, unknown> = {
       direction_id: click.direction_id,
       campaign_id: click.campaign_id,
       offer_id: click.offer_id,
       click_id: click.id,
       external_conversion_id: externalId,
       conversion_type: type,
-      occurred_at: clip(p.get("occurred_at"), 40) || new Date().toISOString(),
-      amount: amountRaw === null ? null : Number(amountRaw),
-      currency: currency || null,
       status,
       source,
-      notes: clip(p.get("notes"), 500),
     };
+    const occurredAt = clip(p.get("occurred_at"), 40);
+    if (occurredAt) {
+      const parsedDate = new Date(occurredAt);
+      if (!Number.isFinite(parsedDate.getTime())) return json({ error: "invalid_occurred_at" }, 400);
+      conversion.occurred_at = parsedDate.toISOString();
+    }
+    if (amountRaw !== null) conversion.amount = Number(amountRaw);
+    if (currency) conversion.currency = currency;
+    const notes = clip(p.get("notes"), 500);
+    if (notes) conversion.notes = notes;
+
     const conversionUrl = new URL(`${projectUrl}/rest/v1/affiliate_conversions`);
     conversionUrl.searchParams.set("on_conflict", "source,external_conversion_id");
     const inserted = await fetch(conversionUrl, {
       method: "POST",
-      headers: { ...apiHeaders, Prefer: "resolution=ignore-duplicates,return=representation" },
+      headers: { ...apiHeaders, Prefer: "resolution=merge-duplicates,return=representation" },
       body: JSON.stringify(conversion),
     });
     if (!inserted.ok) return json({ error: "conversion_save_failed" }, 503);
     const insertedRows = await inserted.json();
-    let conversionId = insertedRows[0]?.id;
-    if (!conversionId) {
-      const existingUrl = new URL(`${projectUrl}/rest/v1/affiliate_conversions`);
-      existingUrl.searchParams.set("source", `eq.${source}`);
-      existingUrl.searchParams.set("external_conversion_id", `eq.${externalId}`);
-      existingUrl.searchParams.set("select", "id");
-      existingUrl.searchParams.set("limit", "1");
-      const existing = await fetch(existingUrl, { headers: apiHeaders });
-      if (!existing.ok) return json({ error: "conversion_lookup_failed" }, 503);
-      conversionId = (await existing.json())[0]?.id;
-      if (!conversionId) return json({ error: "conversion_idempotency_failed" }, 503);
-    }
+    const conversionId = insertedRows[0]?.id;
+    if (!conversionId) return json({ error: "conversion_idempotency_failed" }, 503);
+
+    const commissionStatus = status === "approved"
+      ? "approved"
+      : status === "rejected" ? "rejected"
+      : status === "refunded" ? "reversed" : "pending";
 
     if (commissionRaw !== null) {
       const commissionUrl = new URL(`${projectUrl}/rest/v1/affiliate_commissions`);
       commissionUrl.searchParams.set("on_conflict", "conversion_id");
       const commissionResponse = await fetch(commissionUrl, {
         method: "POST",
-        headers: { ...apiHeaders, Prefer: "resolution=ignore-duplicates,return=minimal" },
+        headers: { ...apiHeaders, Prefer: "resolution=merge-duplicates,return=minimal" },
         body: JSON.stringify({
           direction_id: click.direction_id,
           conversion_id: conversionId,
           offer_id: click.offer_id,
           amount: Number(commissionRaw),
           currency: commissionCurrency || "USD",
-          status: status === "approved" ? "approved" : status === "rejected" ? "rejected" : "pending",
+          status: commissionStatus,
           external_ref: externalId,
-          notes: "Created by authenticated affiliate postback",
+          notes: "Created or updated by authenticated affiliate postback",
         }),
       });
       if (!commissionResponse.ok) return json({ error: "commission_save_failed" }, 503);
+    } else {
+      const commissionUrl = new URL(`${projectUrl}/rest/v1/affiliate_commissions`);
+      commissionUrl.searchParams.set("conversion_id", `eq.${conversionId}`);
+      const commissionUpdate = await fetch(commissionUrl, {
+        method: "PATCH",
+        headers: { ...apiHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({ status: commissionStatus }),
+      });
+      if (!commissionUpdate.ok) return json({ error: "commission_status_update_failed" }, 503);
     }
     return json({ ok: true, conversion_id: conversionId, duplicate_safe: true });
   } catch {
