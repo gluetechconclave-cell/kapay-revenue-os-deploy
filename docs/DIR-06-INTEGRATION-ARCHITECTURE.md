@@ -23,7 +23,7 @@ Updated: 2026-12-06
 | Web analytics | GA4 | Sessions, landing pages, outbound affiliate clicks | Recommended; no connection confirmed |
 | Organic search | Google Search Console | Queries, pages, impressions, clicks | Recommended; no connection confirmed |
 | Tag/event management | Google Tag Manager (optional) | Consistent GA4 event deployment | Optional; use only if direct GA4 tagging becomes hard to maintain |
-| Owner notifications | Telegram Bot API | Alerts for approvals, postback errors, payout events and overdue tasks | Recommended; bot/token not configured |
+| Owner notifications | Existing KAPAY Telegram notification adapter (reuse PR #2 implementation if/when merged and verified) | Alerts for approvals, postback errors, payout events and overdue tasks | Reuse before creating anything new; DIR-06 alerts are not connected yet |
 | Lightweight scheduled jobs | Supabase scheduled functions where available; otherwise GitHub Actions for repository-only jobs | Daily reconciliation and health checks | Not configured; choose one scheduler, avoid duplicate runners |
 | Content planning | Existing `affiliate_content` table | Editorial pipeline and disclosure checklist | Available in CRM |
 | Partner network reporting | Native PartnerStack/Awin/impact exports or approved APIs | Reconcile clicks, conversions, commissions and payout statements | Network access not yet approved; adapter mapping pending |
