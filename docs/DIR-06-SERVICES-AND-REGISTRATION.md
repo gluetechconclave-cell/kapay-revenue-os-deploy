@@ -20,7 +20,8 @@ Do not create duplicate projects or accounts for these services.
 - Create a partner account, complete the Network Profile, submit the Network application, then apply to individual SaaS programs.
 - Prepare: legal/display name, business website, LinkedIn profile (if available), country of residence/tax residence, audience countries, promotion channels, audience size, customer profile, business description.
 - The network approval is separate from each advertiser's approval.
-- Payouts: the official provider guide lists PayPal, Stripe and Airwallex direct deposit. Airwallex direct deposit includes Indonesia; confirm the exact available method and bank account in the signed-in dashboard before relying on it. Official guide: https://support.partnerstack.com/hc/en-us/articles/360009377934-Configuring-payout-providers
+- Payouts: the official guide lists PayPal, Stripe and Airwallex direct deposit. The published Airwallex bank-country list does **not** include Russia; do not treat an Indonesian bank route as available just because the operator may be physically outside Russia. PayPal/Stripe eligibility for this specific Russian tax-resident profile remains unverified. Check the actual account's payout options and bank-account country before applying or promoting. Official guide: https://support.partnerstack.com/hc/en-us/articles/360009377934-Configuring-payout-providers
+- The network onboarding guide says partners are welcome from all locations, but that is not a guarantee that a supported payout route exists for every tax/bank profile. Network approval and payout eligibility are separate gates.
 
 ### Priority 2 — Awin
 - Publisher registration: https://ui.awin.com/publisher-signup/en/awin/
@@ -28,7 +29,7 @@ Do not create duplicate projects or accounts for these services.
 - Requirements: age 18+, an owned promotional asset (website, blog, social channel or newsletter), accurate description of how traffic is generated; tax and bank details are required for payouts.
 - Choose the primary market based on where most audience and sales originate, not simply the country where the operator is physically located.
 - Payment guide: https://success.awin.com/articles/en_US/Knowledge/what-are-the-available-payment-methods
-- For publishers outside the main currency region, Payoneer may be used for international payments. Confirm the Indonesia/IDR route and fees in the account before promoting.
+- For publishers outside the main currency region, international payment methods may be offered. Russia-specific bank and payout eligibility is unverified; confirm directly in the publisher account before promoting.
 - Awin's public help pages have differed on the signup deposit/fee; verify the amount shown in the live signup flow before paying.
 
 ### Priority 3 — impact.com
@@ -79,7 +80,11 @@ Use the official partner pages below; terms, geography and acceptance can change
 - Start: https://www.bing.com/webmasters/
 - Import the verified Search Console property where available, or verify the site separately.
 
-## 5. Notifications and automation
+
+## 5A. Per-entity application profile (implemented in DIR-06 branch)
+Each network application and each direct-program application carries its own independent Network Profile data. Fields: business/display name; business website; LinkedIn URL; business/operator location country; legal-entity registration country; business description; business/partner type; industries; promotion channels and URLs; customer types; preferred commission model; tax-residence country; audience countries and shares; monthly audience size and metric; audience evidence URL; monthly website sessions; GA4 evidence/period; verification date. Russia (RU) is saved only as the owner-confirmed tax-residence value. Other fields remain blank until evidence/owner confirmation. No audience number or physical/business location is inferred.
+
+## 6. Notifications and automation
 
 ### Telegram Bot — recommended, free
 - Create a bot with the official BotFather: https://t.me/BotFather
@@ -93,7 +98,7 @@ Use the official partner pages below; terms, geography and acceptance can change
 - n8n can be added later if a persistent automation host is available. Do not assume n8n Cloud or a free always-on server is available.
 - Google Sheets may be used for exports and manual reconciliation, not as the source of truth.
 
-## 6. Legal and payout readiness
+## 7. Legal and payout readiness
 
 Before publishing affiliate content or receiving commissions:
 1. Confirm the operator's legal name, tax residence and individual/company status.
@@ -212,3 +217,22 @@ No offer received a final 100-point score in this pass: country eligibility, aud
 The PartnerStack Network Profile asks for a functioning business website, location, business description, partner type, industries, sales channels, audience countries, customer types, monthly audience/traffic size and preferred commission structure. Typical review is stated as up to 5 business days, not guaranteed. Official onboarding: https://support.partnerstack.com/hc/en-us/articles/20574018677395-Joining-the-PartnerStack-Network
 
 Do not infer tax residence from current physical location. Do not submit until the owner confirms the required profile facts and personally reviews the application.
+
+
+## 8. Integration architecture — free-first
+
+| Layer | Integration | Role | Status / gate |
+|---|---|---|---|
+| Source of truth | Supabase | CRM, applications, campaign, click, conversion, commission and payout data | Connected; keep canonical |
+| Source control / deploy | GitHub + Cloudflare Pages | Branch reviews, CI, hosting | Connected; DIR-06 stays in Draft PR until tests pass |
+| Search acquisition | Google Search Console + OpenSEO | Search queries, impressions, ranking and content research | OpenSEO connected; GSC account/property not yet confirmed |
+| Web analytics | GA4 | Sessions, traffic geography, conversions and monthly audience evidence | Setup required; no traffic claims until data exists |
+| Tag/event management | Google Tag Manager | Optional central tag management when multiple tools/events are needed | Defer; avoid duplicate GA4 tags |
+| Alerts | Telegram Bot via Supabase Edge Functions | New conversion, commission status, payout reminders, webhook failures, weekly summary | Planned; bot token/chat ID not configured |
+| Conversion attribution | affiliate-click + affiliate-postback | Redirect, click_ref, conversion and commission reconciliation | Functions deployed; secret, network macro mapping and E2E tests are blockers |
+| Automation | Supabase Edge Functions + GitHub Actions | Event workflows and code/test automation | Existing; n8n only if a genuinely free reliable runtime is verified |
+| Reporting aggregation | Windsor.ai (optional) | Consolidate GA4, Search Console, ad/social sources when several active channels exist | Optional; connect only after checking plan/limits and granting minimum scopes |
+| Documents | GitHub docs + Supabase registry | Versioned operating docs and live application register | Active; Google Drive connector blocked by admin, do not create duplicate sheet |
+| Payments | Network payout dashboards + bank/provider rails | Reconcile payable, withdrawn and received amounts | Blocked until payout eligibility for Russia tax residence and actual bank country is confirmed |
+
+Avoid parallel CRM/task/document systems unless a concrete bottleneck appears. Paid connectors, paid traffic, and any service with non-zero billing require owner approval.
