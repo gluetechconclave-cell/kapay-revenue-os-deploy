@@ -16,7 +16,7 @@ Deno.serve(async (req: Request) => {
   if (req.headers.get("origin") !== "https://kapay-revenue-os.pages.dev") return reply({ error: "Origin is not allowed" }, 403);
 
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const key = Deno.env.get("SUPABASE_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const url = Deno.env.get("SUPABASE_URL");
   if (!secret || !key || !url) return reply({ error: "Форма временно не настроена" }, 503);
 
