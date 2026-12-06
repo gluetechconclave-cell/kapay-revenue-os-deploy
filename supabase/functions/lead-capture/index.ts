@@ -60,6 +60,7 @@ Deno.serve(async (req: Request) => {
   if (x.consent !== true) return reply({ error: "Необходимо согласие на обработку данных" }, 400);
 
   const code = clean(x.direction_code, 10);
+  const productCode = clean(x.product_code, 80);
   const name = clean(x.name, 100);
   const email = clean(x.email, 254).toLowerCase();
   const phone = clean(x.phone, 30);
