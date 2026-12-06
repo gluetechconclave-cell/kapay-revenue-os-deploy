@@ -7,6 +7,26 @@
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#182438;background:#f4f6fa;--line:#e4e9f0;--muted:#718096;--blue:#426cf5;--green:#16744f;--amber:#93651c}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:1320px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:850;letter-spacing:.8px}.brand small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--muted);margin-top:4px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:12px 0;box-shadow:0 5px 20px #17223508}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.muted,.hint{color:var(--muted)}.small{font-size:12px;line-height:1.5}.h{font-size:25px;margin:0 0 6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfe}.stat b{font-size:24px;display:block;margin-top:4px}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#edf1f7;color:#4b5c73}.badge.good{background:#e8f7ef;color:var(--green)}.badge.warn{background:#fff5e6;color:var(--amber)}.notice{padding:12px 14px;border-radius:10px;background:#fff5e6;color:#76541c;font-size:13px;line-height:1.5;margin:12px 0}.notice.ok{background:#e8f7ef;color:var(--green)}.notice.error{background:#fff0f0;color:#a33}.field{display:grid;gap:5px;margin:9px 0}.field input,.field select,.field textarea,.search{width:100%;padding:10px;border:1px solid #dce3ed;border-radius:8px;background:#fff;font:inherit}.field textarea{min-height:70px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.wide{grid-column:1/-1}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#edf1f7;color:#34445e}button.danger{background:#fff0f0;color:#a33}button:disabled{opacity:.5;cursor:wait}a{color:#345fd5}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.partner{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff;min-width:0}.partner h3{margin:0 0 6px;font-size:16px}.partner .meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.partner .detail{font-size:12px;line-height:1.5;color:#5e6b7e;margin:7px 0}.partner form{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.partner .formgrid{grid-template-columns:1fr 1fr}.partner .field{margin:6px 0}.section-title{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.section-title p{margin:4px 0}.instrument{border:1px solid var(--line);border-radius:11px;padding:13px;margin:8px 0}.instrument.primary{border-color:#91c9a9;background:#f5fcf7}.instrument h4{margin:0 0 5px}.hidden{display:none!important}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.toolbar .search{flex:1;min-width:220px}.empty{padding:18px;text-align:center;color:var(--muted)}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}details>summary{cursor:pointer;font-weight:700;padding:5px 0}.small-link{font-size:12px}@media(max-width:650px){.wrap{padding:12px}.panel{padding:13px}.formgrid,.partner .formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.h{font-size:21px}.cards{grid-template-columns:1fr}.top{align-items:flex-start}}
+
+/* Shared KAPAY workspace design tokens and responsive interaction layer */
+:root{--ux-line:#e2e8f1;--ux-ink:#172235;--ux-accent:#315efb}
+html{scroll-behavior:smooth;scroll-padding-top:105px}
+body{background:radial-gradient(ellipse at 10% 0%,#edf2ff 0,transparent 36%),#f5f7fb;color:var(--ux-ink)}
+.wrap{max-width:1560px;padding:clamp(12px,2vw,26px)}
+.panel{border-radius:14px;border-color:var(--ux-line);box-shadow:0 5px 22px rgba(24,42,72,.045)}
+.top{position:sticky;top:0;z-index:45;padding:10px 0;background:rgba(245,247,251,.92);backdrop-filter:blur(14px)}
+.section-jump{position:sticky;top:62px;z-index:40;display:flex;gap:7px;overflow:auto;padding:9px;margin:8px 0 14px;background:rgba(255,255,255,.95);border:1px solid var(--ux-line);border-radius:13px;box-shadow:0 6px 18px #1722350d}
+.section-jump a{white-space:nowrap;text-decoration:none;padding:8px 11px;border-radius:8px;background:#f0f3f9;color:#34445e;font-size:12px;font-weight:650}
+.section-jump a:hover{background:#e4ebff;color:#244ed4}
+button,input,select,textarea{transition:border-color .16s ease,box-shadow .16s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #a9bcff;outline-offset:2px}
+.instrument{border-radius:12px}
+.partner{border-radius:14px;box-shadow:0 3px 12px #17223508}
+.partner form{background:#fbfcfe;border-radius:10px;padding:10px;margin-top:12px}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{outline:2px solid #b9c8ff;border-color:#7893f7}
+@media(max-width:650px){.wrap{padding:10px}.top{top:0}.section-jump{top:56px}.panel{padding:13px}.cards{grid-template-columns:1fr}.toolbar .search{min-width:150px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -16,7 +36,10 @@
 <div class="section-title"><div><h1 class="h">Платёжный профиль и выплаты</h1><p class="small muted">Один источник актуальных платёжных инструментов · отдельная настройка для каждой сети и программы · история статусов и проверок.</p></div><span class="badge" id="profileState">Профиль не заполнен</span></div>
 <div class="notice"><b>Разделение фактов.</b> Налоговое резидентство, фактическая страна работы, страна регистрации бизнеса и страна банковского счёта — разные параметры. Страна счёта Россия ранее сообщена владельцем, но банк и конкретный инструмент ещё не указаны. Поэтому она не отображается как подтверждённый рабочий платёжный маршрут. Не вводите номера карт/счетов, IBAN, SWIFT, CVV, пароли, OTP, налоговые номера или KYC-документы.</div>
 <div class="stats" id="summary"></div>
-<section class="panel"><div class="section-title"><div><h2>1. Основной профиль владельца</h2><p class="small muted">Профиль используется как единый источник для заявок партнёрам. Вносите только актуальные факты.</p></div></div>
+<nav class="section-jump" aria-label="Быстрая навигация по платёжному центру">
+<a href="#profileBlock">Профиль владельца</a><a href="#instrumentBlock">Платёжные инструменты</a><a href="#partnerBlock">Партнёрские выплаты</a><a href="#readinessBlock">Готовность</a>
+</nav>
+<section class="panel" id="profileBlock"><div class="section-title"><div><h2>1. Основной профиль владельца</h2><p class="small muted">Профиль используется как единый источник для заявок партнёрам. Вносите только актуальные факты.</p></div></div>
 <form id="profileForm"><div class="formgrid">
 <label class="field">Налоговое резидентство (ISO-2)<input name="tax_residence_country" maxlength="2" value="RU" required><span class="hint small">Ранее подтверждено владельцем: RU</span></label>
 <label class="field">Фактическая операционная страна (ISO-2)<input name="operating_country" maxlength="2" placeholder="Не указана"></label>
@@ -29,7 +52,7 @@
 <label class="field wide">Заметки (без секретных реквизитов)<textarea name="profile_notes" placeholder="Фактические сведения и ссылки на публичные источники"></textarea></label>
 <label class="field">Статус подтверждения<select name="tax_profile_status"><option value="owner_unconfirmed">Не подтверждено</option><option value="owner_attested">Подтверждено владельцем</option></select><span class="hint small">Система не присваивает статус независимой проверки.</span></label>
 </div><div class="row"><button type="submit">Сохранить профиль</button><span class="small muted" id="profileMsg"></span></div></form></section>
-<section class="panel"><div class="section-title"><div><h2>2. Мои платёжные инструменты</h2><p class="small muted">Подтверждённые и действующие инструменты будут показаны первыми. Остальные доступны в свернутом блоке.</p></div><span class="badge" id="instrumentCount">0 инструментов</span></div>
+<section class="panel" id="instrumentBlock"><div class="section-title"><div><h2>2. Мои платёжные инструменты</h2><p class="small muted">Подтверждённые и действующие инструменты будут показаны первыми. Остальные доступны в свернутом блоке.</p></div><span class="badge" id="instrumentCount">0 инструментов</span></div>
 <div class="notice ok"><b>Рекомендуемый порядок:</b> добавьте банк / провайдера, страну, валюту и реально доступные каналы зачисления. Отметку «подтверждено владельцем» ставьте только после проверки в личном кабинете банка или провайдера.</div>
 <form id="instrumentForm"><div class="formgrid">
 <label class="field">Банк / платёжный сервис<input name="institution" required placeholder="Название банка / провайдера"></label>
@@ -44,10 +67,10 @@
 <label class="field wide">Комментарий<textarea name="notes" placeholder="Ограничения, лимиты, дата последней проверки — без номера счёта"></textarea></label>
 </div><button type="submit">Добавить инструмент</button><span class="small muted" id="instrumentMsg"></span></form>
 <div id="activeInstruments"></div><details id="otherInstruments"><summary>Дополнительные / неподтверждённые инструменты</summary><div id="inactiveInstruments"></div></details></section>
-<section class="panel"><div class="section-title"><div><h2>3. Выплаты по каждой партнёрской сети и программе</h2><p class="small muted">Карточка партнёра показывает официально известные условия, текущий статус и выбранный вами платёжный инструмент. Отсутствие подтверждённого маршрута не удаляет программу из каталога.</p></div></div>
+<section class="panel" id="partnerBlock"><div class="section-title"><div><h2>3. Выплаты по каждой партнёрской сети и программе</h2><p class="small muted">Карточка партнёра показывает официально известные условия, текущий статус и выбранный вами платёжный инструмент. Отсутствие подтверждённого маршрута не удаляет программу из каталога.</p></div></div>
 <div class="toolbar"><input id="partnerSearch" class="search" placeholder="Найти сеть или программу…"><select id="partnerFilter" class="search" style="max-width:230px"><option value="all">Все партнёры</option><option value="configured">Настроенные выплаты</option><option value="confirmed">Подтверждённые маршруты</option><option value="needs">Требуют настройки</option></select></div>
 <div class="cards" id="partnerCards"><div class="empty">Загрузка партнёрских программ…</div></div></section>
-<section class="panel"><h2>4. Сводка платёжной готовности</h2><div id="readiness"></div><hr class="divider"><p class="small muted">Правило системы: сначала проверяется уже имеющийся инструмент; далее — возможность подключить альтернативный платёжный сервис; открытие счёта в другой стране рассматривается только при законном основании и подтверждении от сети и банка. Налоговое резидентство не меняется из-за открытия счёта.</p></section>
+<section class="panel" id="readinessBlock"><h2>4. Сводка платёжной готовности</h2><div id="readiness"></div><hr class="divider"><p class="small muted">Правило системы: сначала проверяется уже имеющийся инструмент; далее — возможность подключить альтернативный платёжный сервис; открытие счёта в другой стране рассматривается только при законном основании и подтверждении от сети и банка. Налоговое резидентство не меняется из-за открытия счёта.</p></section>
 </main>
 <footer class="small muted" style="text-align:center;padding:20px">KAPAY Revenue OS · Приватные данные профиля доступны только владельцу аккаунта.</footer>
 </div>
