@@ -71,3 +71,13 @@
 
 - Первый Playwright run завершился неуспешно до запуска тестов: Playwright 1.56.1 не поддерживает GitHub runner Ubuntu 26.04. Workflow закреплён на `ubuntu-24.04`; повторный запуск ожидается.
 - Добавлены read-only проверки: desktop/mobile layout, login shell, legal disclosure, malformed/unknown affiliate-click IDs, unauthenticated postback и CORS origin. Эти проверки не генерируют реальные клики, конверсии или комиссии.
+
+
+## Cloudflare Pages preview verification
+
+- Cloudflare Pages project `kapay-revenue-os` is connected to repository `gluetechconclave-cell/kapay-revenue-os-deploy`, production branch `main`, preview deployments enabled for all branches.
+- Latest preview deployment for feature branch commit `9c9950cd2d9539a10513ef6d87247d4009709713` completed all stages successfully (queued → initialize → clone → build → deploy).
+- Preview URL: https://13881c13.kapay-revenue-os.pages.dev
+- Branch alias returned by Cloudflare: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
+- Canonical production deployment remains commit `f784a5600cd24a013c6a048853ff4a9b34170999`; no production deployment was initiated.
+- Playwright workflow is configured to use the exact branch alias returned by Cloudflare. Its run is still queued; browser assertions remain unverified until the workflow completes.
