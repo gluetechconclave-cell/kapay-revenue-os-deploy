@@ -7,23 +7,19 @@ on:
       - "index.html"
       - "tests/**"
       - ".github/workflows/release-smoke.yml"
-  push:
-    branches: [feature/dir06-tracking-engine]
-    paths:
-      - "index.html"
-      - "tests/**"
-      - ".github/workflows/release-smoke.yml"
-  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-smoke-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
-      # Cloudflare Pages truncates the branch alias to its DNS label limit.
       PAGES_PREVIEW_URL: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
       SUPABASE_URL: https://oliyosohbvroweyywzhf.supabase.co
     steps:
