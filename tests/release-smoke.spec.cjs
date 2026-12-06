@@ -20,6 +20,32 @@ test.describe("KAPAY Revenue OS preview", () => {
     expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
   });
 
+  test("desktop UX workspace and payment center entry points are present", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(preview, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("#commandDialog")).toHaveCount(1);
+    await expect(page.locator("#globalSearchTrigger")).toHaveCount(1);
+    await expect(page.locator('[data-quick="leads"]')).toHaveCount(1);
+    await expect(page.locator('[data-quick="tasks"]')).toHaveCount(1);
+    await expect(page.locator('[data-quick="opportunities"]')).toHaveCount(1);
+    await expect(page.locator('[data-quick="affiliate_applications"]')).toHaveCount(1);
+    await expect(page.locator('[data-quick="payment"]')).toHaveCount(1);
+    await expect(page.locator("#commandDialog")).toHaveAttribute("aria-label", /Глобальный поиск/);
+  });
+
+  test("payment center login and section shortcuts render on desktop and mobile", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${preview}/payments.html`, { waitUntil: "domcontentloaded" });
+    await expect(page).toHaveTitle(/KAPAY.*Центр выплат/i);
+    await expect(page.locator("#loginForm")).toBeVisible();
+    await expect(page.locator(".section-jump a")).toHaveCount(4);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+  });
+
   test("mobile login has no horizontal overflow", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(preview, { waitUntil: "domcontentloaded" });
