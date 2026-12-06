@@ -146,3 +146,24 @@ A campaign is not ready to launch until all are true:
 - Click tracking UI change: in draft GitHub PR #3; not in production.
 - Function runtime test: pending because this environment could not reach the public Supabase function URL. Do not activate real links until browser-level test confirms insert + redirect.
 - Conversion postback: not implemented yet; build after the first approved network identifies its exact postback format and sub-ID rules.
+
+## 10. Conversion postback endpoint (engineering ready; secret setup required)
+
+- Endpoint: `https://oliyosohbvroweyywzhf.supabase.co/functions/v1/affiliate-postback`
+- Function is deployed and ACTIVE. It accepts GET postbacks with these parameters:
+  - `token`: shared secret (or Authorization: Bearer header when the network supports headers)
+  - `source`: stable network/program identifier (2–80 letters/numbers/underscore/dot/hyphen)
+  - `click_ref`: the internal click ID appended by the KAPAY tracking redirect
+  - `conversion_id`: the partner network's unique conversion/order ID
+  - optional `type`: lead, sale, trial, subscription, other
+  - optional `status`: pending, approved, rejected, refunded
+  - optional `amount` + `currency`: order value, not commission
+  - optional `commission` + `commission_currency`: partner commission value
+  - optional `occurred_at`: ISO timestamp
+- Example template (replace values with real network macros only after checking that network's docs):
+  `https://oliyosohbvroweyywzhf.supabase.co/functions/v1/affiliate-postback?token=YOUR_SECRET&source=network-code&click_ref={subid}&conversion_id={transaction_id}&amount={sale_amount}&currency={currency}&commission={commission}&commission_currency={currency}&status=pending`
+- Do not paste the secret in GitHub, the browser, public documents, or ChatGPT. Configure `AFFILIATE_POSTBACK_TOKEN` in Supabase Edge Function Secrets: https://supabase.com/dashboard/project/oliyosohbvroweyywzhf/functions/secrets
+- Generate a long random value (at least 32 bytes), store it once, then copy the exact value into the partner network's postback template. Never use the literal placeholder above.
+- This is a generic adapter, not a verified native integration for every network. Before activation, map the network's documented macros to the parameters above and run a controlled test conversion.
+- Duplicate protection is enforced by unique (source, external_conversion_id) conversion identity and one commission record per conversion.
+- Until the secret is configured, requests return 401/503 and no real conversion can be accepted.
