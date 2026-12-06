@@ -74,7 +74,7 @@
 ## Обновление проверки 2026-12-07
 
 - GitHub PR #3: 48 коммитов ahead, 0 behind на момент последнего сравнения; остаётся Draft.
-- Добавлен SQL migration file `20261207150000_index_tasks_opportunity_fk.sql` в feature-ветку, соответствующий применённой миграции Supabase.
+- Добавлен SQL migration file `20261206162400_index_tasks_opportunity_fk.sql` в feature-ветку, соответствующий применённой миграции Supabase.
 - Две GitHub Actions проверки типов Edge Functions ранее прошли успешно. Полный UI browser/E2E тест не выполнялся.
 
 ## Ограничения проверки
