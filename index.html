@@ -269,7 +269,7 @@ const searchableEntities=[
  ['affiliate_programs','Партнёрская программа',x=>x.program_name||x.advertiser_name],['affiliate_offers','Оффер',x=>x.name||x.title],
  ['affiliate_campaigns','Кампания',x=>x.name||x.title],['affiliate_tracking_links','Tracking-ссылка',x=>x.name||x.slug],
  ['affiliate_conversions','Конверсия',x=>x.conversion_id||x.external_conversion_id],['affiliate_commissions','Комиссия',x=>x.commission_id||x.id],
- ['affiliate_payouts','Выплата',x=>x.reference||x.id]
+ ['affiliate_payouts','Выплата',x=>x.reference||x.id],['financialInstruments','Платёжный инструмент',x=>x.institution],['taxScenarios','Налоговый сценарий',x=>x.country],['payoutRoutes','Маршрут выплат',x=>x.network_name]
 ];
 let commandMatches=[];
 function openCommand(){commandDialog.showModal();commandInput.value='';renderCommandResults('');setTimeout(()=>commandInput.focus(),30);}
@@ -284,11 +284,11 @@ function renderCommandResults(query){
  commandMatches=hits.slice(0,30);
  commandResults.innerHTML=commandMatches.length?commandMatches.map((x,i)=>'<button type="button" class="command-result" data-command-index="'+i+'"><span>↗</span><b>'+esc(x.title)+'</b><span class="result-type">'+esc(x.type)+'</span></button>').join(''):'<div class="empty">Совпадений не найдено. Попробуйте другое название или создайте новую запись через быстрые действия.</div>';
 }
-$('#globalSearchTrigger').addEventListener('focus',openCommand);
+$('#globalSearchTrigger').addEventListener('click',openCommand);
 $('#globalSearchTrigger').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='ArrowDown'){e.preventDefault();openCommand();}});
 commandInput.addEventListener('input',()=>renderCommandResults(commandInput.value));
 commandInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&commandMatches.length){e.preventDefault();openCommandResult(0)}});
-function openCommandResult(index){const hit=commandMatches[index];if(!hit)return;const tab=hit.key.startsWith('affiliate_')?'affiliate':hit.key;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===tab));commandDialog.close();if(defs[hit.key])openForm(hit.key,hit.row);else{const target=document.querySelector('[data-search="'+hit.key+'"]');if(target){target.value=hit.title;target.dispatchEvent(new Event('input',{bubbles:true}));}}}
+function openCommandResult(index){const hit=commandMatches[index];if(!hit)return;if(hit.key==='financialInstruments'||hit.key==='taxScenarios'||hit.key==='payoutRoutes'){commandDialog.close();location.href='/payments.html#'+(hit.key==='financialInstruments'?'instrumentBlock':hit.key==='taxScenarios'?'profileBlock':'partnerBlock');return;}const tab=hit.key.startsWith('affiliate_')?'affiliate':hit.key;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===tab));commandDialog.close();if(defs[hit.key])openForm(hit.key,hit.row);else if(hit.key.startsWith('affiliate_')){const target=$('#affiliateGlobalSearch');if(target){target.value=hit.title;target.dispatchEvent(new Event('input',{bubbles:true}));}}else{const target=document.querySelector('[data-search="'+hit.key+'"]');if(target){target.value=hit.title;target.dispatchEvent(new Event('input',{bubbles:true}));}}}
 commandResults.addEventListener('click',e=>{const item=e.target.closest('[data-command-index]');if(item)openCommandResult(Number(item.dataset.commandIndex));});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!commandDialog.open)openCommand();}if(e.key==='Escape'&&commandDialog.open)commandDialog.close();});
 document.addEventListener('click',e=>{const quick=e.target.closest('[data-quick]');if(!quick)return;const key=quick.dataset.quick;if(key==='payment'){location.href='/payments.html';return;}if(defs[key])openForm(key);});
