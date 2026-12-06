@@ -57,3 +57,17 @@
 - Browser/Playwright tests созданы, но ещё не подтверждены успешным запуском.
 - Реальные партнёрские заявки, KYC, договоры, tax/payout details, бюджеты, токены и другие owner-only действия не выполнялись.
 - Этот документ — технический статус, а не юридическое заключение и не подтверждение production readiness.
+
+
+## Дополнительная проверка выплат и Auth (официальные источники, 2026-12-07)
+
+- PartnerStack указывает, что прямые выплаты Airwallex доступны для счетов в перечне стран, включающем Индонезию, но не Россию; также доступны PayPal и Stripe. Это подтверждает только географию банковского счёта для direct deposit, но не подтверждает право налогового резидента РФ на участие/выплату. Перед заявкой нужна проверка конкретного payout profile и tax residency в аккаунте PartnerStack. Источники: https://support.partnerstack.com/hc/en-us/articles/360009377934-Configuring-payout-providers и https://support.partnerstack.com/hc/en-us/articles/20574018677395-Joining-the-PartnerStack-Network
+- Awin публикует, что AWIN LTD terms применяются к non-EU tax residents; отдельный официальный отчёт Awin указывает, что выплаты издателям, находящимся в России и Беларуси, были прекращены из-за санкций к банкам этих стран. Это относится к publisher location и не доказывает автоматическую блокировку налогового резидента РФ, физически/банковски находящегося в другой стране. Статус остаётся HOLD до письменного подтверждения Awin. Источники: https://www.awin.com/us/publisher-terms и https://find-and-update.company-information.service.gov.uk/company/04010229/filing-history/MzM5NTYwNTM3MmFkaXF6a2N4/document#page=48
+- Awin payment method guidance описывает Payoneer для международных выплат, но доступность Payoneer для конкретного налогового резидента и банковского счёта должна быть подтверждена отдельно. Источник: https://success.awin.com/s/article/what-are-the-available-payment-methods?language=en_US
+- Supabase leaked-password protection доступна только на Pro Plan и выше. Если текущий проект на Free, включить HaveIBeenPwned-проверку нельзя без смены тарифа; минимальная длина пароля и требования к символам доступны как отдельные настройки. Текущий тариф проекта не возвращается доступной project metadata операцией и не считается подтверждённым. Источник: https://supabase.com/docs/guides/auth/password-security
+- Добавлен документ-шаблон `docs/PRIVACY-POLICY-DRAFT.md`. Он намеренно не опубликован и содержит незаполненные юридические поля оператора, целей/оснований, сроков хранения, регионов обработки и контактных данных. До их подтверждения нельзя размещать его как действующую политику или включать публичный сбор лидов.
+
+## CI status correction
+
+- Первый Playwright run завершился неуспешно до запуска тестов: Playwright 1.56.1 не поддерживает GitHub runner Ubuntu 26.04. Workflow закреплён на `ubuntu-24.04`; повторный запуск ожидается.
+- Добавлены read-only проверки: desktop/mobile layout, login shell, legal disclosure, malformed/unknown affiliate-click IDs, unauthenticated postback и CORS origin. Эти проверки не генерируют реальные клики, конверсии или комиссии.
