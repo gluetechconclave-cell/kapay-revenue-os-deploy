@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
   const company = clean(x.company, 140);
   const message = clean(x.message, 3000);
   const token = clean(x.turnstile_token, 2048);
-  if (!/^DIR-[0-9]{2}$/.test(code) || name.length < 2 || !emailOk(email) ||
+  if (!/^DIR-[0-9]{2}$/.test(code) || (productCode && productCode !== "CLAUDE_KIT_STARTER") || name.length < 2 || !emailOk(email) ||
       (phone && !/^\+?[0-9() .-]{7,30}$/.test(phone)) || !message || !token) {
     return reply({ error: "Проверьте обязательные поля" }, 400);
   }
