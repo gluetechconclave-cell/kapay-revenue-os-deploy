@@ -167,3 +167,12 @@ A campaign is not ready to launch until all are true:
 - This is a generic adapter, not a verified native integration for every network. Before activation, map the network's documented macros to the parameters above and run a controlled test conversion.
 - Duplicate protection is enforced by unique (source, external_conversion_id) conversion identity and one commission record per conversion. Repeat postbacks update the existing conversion and commission status (for example pending → approved/rejected/refunded) instead of creating duplicates.
 - Until the secret is configured, requests return 401/503 and no real conversion can be accepted.
+
+
+## 11. Registration workbook and Google Sheets integration status
+
+- Workbook template: `docs/DIR-06-PARTNER-REGISTRATION-REGISTRY.xlsx` is maintained as a separate deliverable outside this repository; the downloadable XLSX contains tabs «Регистрации», «Программы», «Интеграции», «Контроль запуска».
+- Current CRM inventory: 30 program candidates are present in `affiliate_programs`; all remain in `research` status. This is a research backlog, not evidence of applications or approvals.
+- The Google Drive connector lookup returned `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`. No Google spreadsheet was created or edited. To initialize a user-owned spreadsheet after access is enabled, use `docs/DIR-06-GOOGLE-SHEETS-SETUP.gs` from Extensions → Apps Script and run `setupKapayDir06()`.
+- Keep Supabase as the source of truth; Google Sheets is an operational view. Do not store passwords, OTPs, API secrets, tax IDs, bank details, identity documents or unrestricted personal affiliate URLs in a broadly shared sheet.
+- Master operating prompt: `docs/DIR-06-MASTER-PROMPT.md`.
