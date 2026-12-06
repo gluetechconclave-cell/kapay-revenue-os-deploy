@@ -1,0 +1,44 @@
+name: Application static checks
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - '.github/workflows/app-static-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/app-static-check.yml'
+jobs:
+  inline-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.parts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.in_script = True
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script":
+                      self.in_script = False
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.parts.append(data)
+          parser = Scripts()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          Path("/tmp/kapay-inline.js").write_text("\n;\n".join(parser.parts), encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/kapay-inline.js
