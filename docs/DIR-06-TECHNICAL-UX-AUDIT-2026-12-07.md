@@ -1,113 +1,75 @@
-# DIR-06 — технический и UX-аудит KAPAY Revenue OS
+# DIR-06 — технический аудит и готовность к релизу
 
-Дата проверки: 2026-12-07
-Среда: https://kapay-revenue-os.pages.dev
-Ветка изменений: feature/dir06-tracking-engine
+Дата: 2026-12-07
 
-## Итог
+## Состояние релиза
 
-Проведён read-only аудит production/Supabase и выполнены ограниченные защитные исправления. Последняя версия остаётся в feature-ветке; production не переключался. Технические smoke tests добавлены в GitHub Actions, но результат их первого запуска ещё не подтверждён.
+- PR #3: https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/pull/3
+- Ветка: `feature/dir06-tracking-engine`
+- Проверенный HEAD на момент аудита: `4b8979ddfb58c633738c82949c97594d79fcc170`
+- PR открыт, Draft, mergeable=true; merge не выполнялся.
+- Последний Cloudflare Pages preview: https://251780e6.kapay-revenue-os.pages.dev
+- Стабильный preview alias: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
+- Preview commit: `4b8979ddfb58c633738c82949c97594d79fcc170`, deployment stage success.
+- Production остаётся на commit `f784a5600cd24a013c6a048853ff4a9b34170999`; URL https://kapay-revenue-os.pages.dev. Production не переключался.
 
-## Проверенные факты
+## Что выполнено
 
-- Production: https://kapay-revenue-os.pages.dev (предыдущая версия; последняя ветка не опубликована).
-- Приложение — закрытая CRM с авторизацией; robots noindex,nofollow соответствует назначению.
-- В Supabase: 13 affiliate-таблиц; RLS включён на всех 13.
-- В DIR-06: 30 программ-кандидатов, 30 офферов-кандидатов, 3 регистрационные записи; фактических подтверждённых партнёрских кликов, конверсий и комиссий пока нет.
-- Edge Functions affiliate-click и affiliate-postback имеют статус ACTIVE; полная цепочка click→network→postback→commission не прошла end-to-end тест.
-- PR #3 остаётся Draft; PR #2 (lead capture / Telegram) также открыт как Draft и имеет mergeable=false. Telegram-адаптер не объединён с основной веткой и не подключён к DIR-06.
+### Supabase / RLS
+- RLS включён на всех 13 таблицах `affiliate_*`.
+- Миграция `20261206163622_revoke_anon_access_affiliate_tables` отозвала прямые привилегии роли `anon` на все 13 affiliate-таблиц.
+- Повторная проверка подтвердила: 13/13 RLS=true; anon SELECT=false и INSERT=false; authenticated SELECT сохранён и ограничен direction-scoped policies.
+- Миграция `20261206164200_restrict_private_helper_function_execute` отозвала EXECUTE у PUBLIC/anon для четырёх SECURITY DEFINER helper-функций private; authenticated сохраняет EXECUTE для RLS.
+- ACL проверка: для всех четырёх функций anon_execute=false, auth_execute=true. Дополнительный аудит не обнаружил SECURITY DEFINER функций в public/private, доступных anon.
+- Внутренние таблицы `private.direction_memberships` и `private.user_roles` оставлены без policies: anon и authenticated не имеют SELECT.
+- Добавлены индексы на 28 affiliate FK и `public.tasks(opportunity_id)`; advisor ранее подтвердил 0 неиндексированных FK в public.
+- Security advisor: leaked-password protection выключена. По документации Supabase эта функция доступна на Pro и выше; тариф проекта не подтверждён доступной project metadata операцией.
+- Performance advisor показывает 69 unused-index notices. Не удалять индексы без статистики нагрузки.
 
-## Исправления и проверки
+### CI / browser / endpoints
+- На проверенном feature commit прошли application static JS check и обе Deno type checks Edge Functions.
+- Playwright run: https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47674666616 — **6/6 passed**.
+- Проверено: desktop login/disclosure; mobile layout без горизонтального overflow; malformed click ID → 400 без redirect; неизвестный synthetic tracking ID → 404; postback без авторизации → 401; CORS reject недоверенного Origin → 403.
+- Browser Run desktop render отдельно подтвердил, что форма входа, email/password и disclosure присутствуют и отображаются.
+- Это smoke coverage, не полный E2E: не тестировались авторизованный CRUD, RLS двух разных пользователей и валидный подписанный postback с начислением комиссии.
+- Дополнительный mobile Browser Run запрос получил 429 rate limit; повтор не выполнялся. Mobile viewport проверен Playwright успешно.
 
-1. В index.html добавлены description/referrer meta, robots noindex,nofollow; H1 переведены на H2.
-2. Для 28 внешних ключей affiliate-таблиц добавлены индексы; отдельно добавлен индекс public.tasks(opportunity_id). Advisor ранее подтвердил 0 неиндексированных FK в public.
-3. Применена миграция Supabase `20261206163622_revoke_anon_access_affiliate_tables`. Для всех 13 таблиц `affiliate_*` отозваны все прямые привилегии роли `anon`; RLS оставлен включённым, доступ `authenticated` сохранён и продолжает ограничиваться существующими direction-scoped policies. Повторный SQL-аудит подтвердил: 13/13 RLS=true, anon SELECT=false, anon INSERT=false, authenticated SELECT=true.
-4. Соответствующий SQL-файл добавлен в feature-ветку: `supabase/migrations/20261206163622_revoke_anon_access_affiliate_tables.sql`.
-5. Добавлены Playwright smoke tests для desktop/mobile login shell, отсутствия горизонтального overflow, legal disclosure, защиты affiliate-click от некорректного ID и проверки unauthenticated postback. Тесты не создают клики или конверсии.
-6. Добавлен GitHub Actions workflow `.github/workflows/release-smoke.yml`, который использует Pages preview branch и read-only endpoint checks. Последний Playwright run завершился успешно: 6/6 тестов.
-7. PR #2 проверен: его Telegram-интеграция требует owner secrets и остаётся отдельным Draft с конфликтами; не копировали и не создавали второй bot/notification pipeline.
+### Affiliate tracking / исследование
+- Edge Functions `affiliate-click` и `affiliate-postback` имеют статус ACTIVE.
+- Postback использует idempotency по source + external conversion ID и поддерживает pending/approved/rejected/refunded.
+- 30 программ и 30 офферов — кандидаты исследования, не подтверждённые партнёрства. В `affiliate_applications` три подготовленные записи; ни одна заявка не отправлена и не одобрена.
+- Токен postback не установлен. Секрет нельзя помещать в GitHub или чат.
+- Provider-specific macros и успешный synthetic conversion не проверены.
 
-## Supabase advisors и безопасность
+### Privacy / disclosure
+- Создан `docs/PRIVACY-POLICY-DRAFT.md`. Это шаблон, не действующая политика: поля оператора, основания, сроки хранения, контактные данные и регионы обработки не заполнены.
+- В интерфейсе DIR-06 есть публикационный guard, который блокирует публикацию без disclosure.
+- Публичную политику нельзя публиковать до заполнения и правовой проверки. Публичный сбор лидов не запускать до этого.
 
-- Security advisor: leaked-password protection выключена. Это остаётся owner action в Supabase Auth settings; доступная интеграция не предоставляет поддерживаемую операцию изменения этой настройки.
-- Две таблицы private.direction_memberships и private.user_roles имеют RLS без policies. ACL-проверка подтвердила отсутствие SELECT у anon и authenticated; политики не добавлялись вслепую.
-- Performance advisor: 69 индексов помечены unused. Не удалять без профиля нагрузки и достаточной статистики.
-- Публичные affiliate-таблицы до исправления имели прямые table grants роли anon при включённом RLS. Привилегии отозваны. Это defense-in-depth; Edge Functions используют серверный secret key.
-- Rate limiting для affiliate-click не подтверждён. Supabase hosted function endpoint находится на домене supabase.co, поэтому правило Cloudflare Pages на kapay-revenue-os.pages.dev не защищает этот endpoint. Не добавляли фиктивное/неработающее правило. Нужна отдельная проверенная реализация распределённого лимитера либо gateway/proxy перед endpoint.
-- В affiliate-postback поддержан токен в query string для совместимости с сетями, но такой токен потенциально попадает в URL access logs. Предпочтителен Authorization header, если партнёрская сеть поддерживает передачу заголовков; query token нужно ротировать и ограничить доступ к логам.
-- Секрет `AFFILIATE_POSTBACK_TOKEN` не установлен инструментом и не помещался в GitHub/чат. Его должен сгенерировать владелец и добавить только в Supabase Function Secrets.
+## Внешние ограничения
 
-## Оставшиеся release gates
+- Налоговое резидентство пользователя подтверждено как Россия. Страна банковского счёта, операционная локация и география аудитории не подтверждены.
+- PartnerStack публикует Airwallex direct deposit для банковских счетов в Индонезии, но это не подтверждает право налогового резидента РФ на участие/выплату.
+- Awin сообщал об остановке выплат издателям, находящимся в России и Беларуси. Это не доказывает автоматическую блокировку налоговых резидентов РФ, находящихся за рубежом. Eligibility необходимо подтвердить по конкретному payout profile.
+- GA4 и Search Console не подключены.
+- Telegram-адаптер находится в отдельном Draft PR #2 с конфликтами; не создавался второй бот/пайплайн.
+- Cloudflare Pages rate-limit rule не защищает endpoint на домене `supabase.co`. Рабочий distributed rate limiting для `affiliate-click` пока не внедрён. Для реализации требуется отдельная проверенная защита; хранение IP/производных идентификаторов нужно согласовать с privacy policy.
+- Supabase leaked-password protection доступна только на Pro и выше; проверить тариф в Dashboard и включить настройку, если доступна. На Free можно усилить password length/complexity, но это не эквивалентно проверке скомпрометированных паролей.
 
-1. Выполнено: Playwright CI проверил preview, desktop/mobile login shell и read-only tracking endpoints (6/6 passed).
-2. Проверить UI после реальной авторизации: CRUD, роли, direction-level RLS и операции DIR-06. Это требует owner login/session; учётные данные не запрашиваются в чате.
-3. Установить `AFFILIATE_POSTBACK_TOKEN` через Supabase Dashboard, затем выполнить synthetic postback test с тестовым кликом и проверить idempotency, повторные события, refunds/reversals и commission reconciliation.
-4. Настроить реальные макросы только после одобрения партнёрской сети; generic endpoint не доказывает совместимость с каждым provider.
-5. Установить Auth leaked-password protection через Dashboard.
-6. Определить рабочую политику rate limiting для публичного click endpoint и проверить abuse/traffic limits.
-7. Опубликовать privacy policy и корректные consent/affiliate/cookie/analytics disclosures. Нельзя завершить юридический текст без подтверждённых данных оператора, целей, сроков хранения, каналов обработки и контактных реквизитов.
-8. Подключить GA4/Search Console только после owner OAuth и определения географии аудитории. Нельзя выводить целевой рынок из налогового резидентства.
-9. Проверить payout eligibility/KYC отдельно по каждой сети. Налоговое резидентство пользователя подтверждено как Россия; страна банковского счёта, операционная локация и география аудитории не подтверждены. Не заявлять доступность выплат по предположению.
-10. После всех ворот — полный diff review, non-draft review, merge и проверка Cloudflare Pages deployment. До этого production не переключать.
+## Что остаётся до production
 
-## Текущие границы
+1. Владелец генерирует `AFFILIATE_POSTBACK_TOKEN` локально: `openssl rand -hex 32`, затем добавляет его только в Supabase Function Secrets.
+2. После установки токена выполнить synthetic click → redirect → authenticated postback → idempotency → approved/rejected/refunded → commission reconciliation.
+3. Проверить реальный authenticated CRUD и RLS минимум двумя пользователями с разными direction memberships.
+4. Выбрать и внедрить распределённый rate limiter для публичного click endpoint с учётом privacy/retention.
+5. Проверить Supabase plan и включить leaked-password protection, если доступна.
+6. Заполнить юридические сведения оператора, основания обработки, retention, subprocessors, регионы и контакты; пройти юридическую проверку privacy/consent/affiliate disclosures.
+7. Подтвердить банковскую страну и отдельно проверить payout/tax eligibility в каждой сети; подтвердить целевую географию аудитории.
+8. Подключать GA4/GSC и Telegram только после owner OAuth/secrets и проверки отсутствия дублирующих потоков.
+9. После всех ворот провести финальный diff review, снять Draft, merge и проверить production deployment.
 
-- PR #3 остаётся Draft; последний проверенный head до новых smoke-test коммитов: `bb7afa91e477e576a044d2a6b447a87b46708263`. Новые изменения добавлены в ту же feature-ветку и должны пройти CI.
-- PR #2 остаётся отдельным Draft и не был объединён.
-- Browser/Playwright tests выполнены: 6/6 passed; авторизованный CRUD/RLS двух пользователей и валидный signed postback остаются непроверенными.
-- Реальные партнёрские заявки, KYC, договоры, tax/payout details, бюджеты, токены и другие owner-only действия не выполнялись.
-- Этот документ — технический статус, а не юридическое заключение и не подтверждение production readiness.
+## Границы полномочий
 
+Не выполнялись и не должны выполняться без владельца: отправка партнёрских заявок, KYC, принятие договоров, внесение налоговых и платёжных реквизитов, создание/передача секретов, подключение OAuth, платные сервисы и рекламные бюджеты.
 
-## Дополнительная проверка выплат и Auth (официальные источники, 2026-12-07)
-
-- PartnerStack указывает, что прямые выплаты Airwallex доступны для счетов в перечне стран, включающем Индонезию, но не Россию; также доступны PayPal и Stripe. Это подтверждает только географию банковского счёта для direct deposit, но не подтверждает право налогового резидента РФ на участие/выплату. Перед заявкой нужна проверка конкретного payout profile и tax residency в аккаунте PartnerStack. Источники: https://support.partnerstack.com/hc/en-us/articles/360009377934-Configuring-payout-providers и https://support.partnerstack.com/hc/en-us/articles/20574018677395-Joining-the-PartnerStack-Network
-- Awin публикует, что AWIN LTD terms применяются к non-EU tax residents; отдельный официальный отчёт Awin указывает, что выплаты издателям, находящимся в России и Беларуси, были прекращены из-за санкций к банкам этих стран. Это относится к publisher location и не доказывает автоматическую блокировку налогового резидента РФ, физически/банковски находящегося в другой стране. Статус остаётся HOLD до письменного подтверждения Awin. Источники: https://www.awin.com/us/publisher-terms и https://find-and-update.company-information.service.gov.uk/company/04010229/filing-history/MzM5NTYwNTM3MmFkaXF6a2N4/document#page=48
-- Awin payment method guidance описывает Payoneer для международных выплат, но доступность Payoneer для конкретного налогового резидента и банковского счёта должна быть подтверждена отдельно. Источник: https://success.awin.com/s/article/what-are-the-available-payment-methods?language=en_US
-- Supabase leaked-password protection доступна только на Pro Plan и выше. Если текущий проект на Free, включить HaveIBeenPwned-проверку нельзя без смены тарифа; минимальная длина пароля и требования к символам доступны как отдельные настройки. Текущий тариф проекта не возвращается доступной project metadata операцией и не считается подтверждённым. Источник: https://supabase.com/docs/guides/auth/password-security
-- Добавлен документ-шаблон `docs/PRIVACY-POLICY-DRAFT.md`. Он намеренно не опубликован и содержит незаполненные юридические поля оператора, целей/оснований, сроков хранения, регионов обработки и контактных данных. До их подтверждения нельзя размещать его как действующую политику или включать публичный сбор лидов.
-
-## CI status correction
-
-- Первый Playwright run не стартовал из-за несовместимого Ubuntu 26.04 runner. После закрепления Ubuntu 24.04 повторный run завершился успешно (6/6).
-- Добавлены read-only проверки: desktop/mobile layout, login shell, legal disclosure, malformed/unknown affiliate-click IDs, unauthenticated postback и CORS origin. Эти проверки не генерируют реальные клики, конверсии или комиссии.
-
-
-## Cloudflare Pages preview verification
-
-- Cloudflare Pages project `kapay-revenue-os` is connected to repository `gluetechconclave-cell/kapay-revenue-os-deploy`, production branch `main`, preview deployments enabled for all branches.
-- Latest preview deployment for feature branch commit `9c9950cd2d9539a10513ef6d87247d4009709713` completed all stages successfully (queued → initialize → clone → build → deploy).
-- Preview URL: https://13881c13.kapay-revenue-os.pages.dev
-- Branch alias returned by Cloudflare: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
-- Canonical production deployment remains commit `f784a5600cd24a013c6a048853ff4a9b34170999`; no production deployment was initiated.
-- Playwright workflow использует фактический Cloudflare branch alias; 6/6 desktop/mobile/API smoke tests прошли.
-
-
-## Дополнительное усиление RLS helper-функций
-
-- Проверены все 4 функции схемы private: `can_edit_any_direction()`, `can_edit_direction(uuid)`, `has_direction_access(uuid)`, `is_admin()`. Все SECURITY DEFINER, с пустым search_path, читают внутренние role/membership записи и возвращают boolean.
-- Применена миграция `20261206164200_restrict_private_helper_function_execute`: EXECUTE отозван у PUBLIC и anon; EXECUTE оставлен authenticated для работы direction-scoped RLS policies.
-- Повторная проверка `has_function_privilege`: anon_execute=false и auth_execute=true для всех 4 функций.
-- Дополнительный аудит SECURITY DEFINER функций в public/private не обнаружил ни одной функции, доступной роли anon.
-- Миграция сохранена в feature-ветке: `supabase/migrations/20261206164200_restrict_private_helper_function_execute.sql`.
-
-
-## Финальная проверка preview и браузерного рендера
-
-- Cloudflare Pages preview для последнего проверенного feature-коммита `2ad44cff422d4226432e3e051265af466015d961` прошёл все стадии и имеет статус deploy=success.
-- Preview: https://571dbbad.kapay-revenue-os.pages.dev
-- Стабильный branch alias: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
-- Browser Run desktop render завершился успешно: HTML отрендерен браузером, title и элементы `#authForm`, `#email`, `#password`, `.auth-disclaimer` присутствуют; логин-форма видима. Это smoke test экрана входа, не проверка авторизованного CRUD.
-- Дополнительный mobile Browser Run запрос был отклонён Cloudflare 429 rate limit; повтор не выполнялся. Независимый Playwright mobile test успешно подтвердил отсутствие горизонтального overflow.
-- GitHub Actions static JS check и обе Deno type checks прошли; Playwright suite также завершился успешно (6/6).
-- Production deployment не менялся: canonical production остаётся commit `f784a5600cd24a013c6a048853ff4a9b34170999`.
-
-
-## Playwright CI — успешно (2026-12-07)
-
-- Workflow run: https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47674666616
-- Проверенный commit: `88686439daa498f70dc5737c80dcbc13fd36b8ea`. После него менялись только audit documentation; приложение и тесты не менялись.
-- Результат: **6 passed** за 3.5 секунды.
-- Успешно: desktop login/disclosure, mobile login без горизонтального overflow, malformed click ID → 400 без redirect, неизвестный synthetic tracking ID → 404, unauthenticated postback → 401, CORS reject для недоверенного Origin → 403.
-- На этом commit также прошли application static JS check и обе Deno type checks Edge Functions.
-- Эти тесты не проверяют вход с реальной учётной записью, CRUD после авторизации, RLS с двумя разными пользователями или успешный валидный postback/commission event. Эти сценарии остаются отдельными release gates.
+Этот документ фиксирует технические факты и блокеры; не является юридическим заключением или подтверждением production readiness.
