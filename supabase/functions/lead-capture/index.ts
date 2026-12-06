@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "https://kapay-revenue-os.pages.dev",
-  "Access-Control-Allow-Headers": "content-type",
+  "Access-Control-Allow-Headers": "content-type, apikey",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 };
@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: verifyBody,
   });
   const verdict = await verify.json();
-  if (!verify.ok || verdict.success !== true) return reply({ error: "Проверка защиты не пройдена" }, 403);
+  if (!verify.ok || verdict.success !== true || verdict.hostname !== "kapay-revenue-os.pages.dev") return reply({ error: "Проверка защиты не пройдена" }, 403);
 
   const headers = { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" };
   const directionUrl = new URL("/rest/v1/directions", url);
