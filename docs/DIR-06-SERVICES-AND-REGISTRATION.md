@@ -176,3 +176,18 @@ A campaign is not ready to launch until all are true:
 - The Google Drive connector lookup returned `DISABLED_BY_ADMIN` / `NOT_AVAILABLE`. No Google spreadsheet was created or edited. To initialize a user-owned spreadsheet after access is enabled, use `docs/DIR-06-GOOGLE-SHEETS-SETUP.gs` from Extensions → Apps Script and run `setupKapayDir06()`.
 - Keep Supabase as the source of truth; Google Sheets is an operational view. Do not store passwords, OTPs, API secrets, tax IDs, bank details, identity documents or unrestricted personal affiliate URLs in a broadly shared sheet.
 - Master operating prompt: `docs/DIR-06-MASTER-PROMPT.md`.
+
+
+## 12. Unified cloud registration registry — Supabase
+
+The canonical registration pipeline is stored in `public.affiliate_applications` in the existing KAPAY Supabase project. Do not create a second spreadsheet/database as the source of truth.
+
+Each row represents one network registration or one advertiser-program application. Exactly one of `network_id` or `program_id` must be set. The registry stores status, signup URL, account email (optional; only after owner confirms the account), dashboard URL, application ID, submitted/decision/check dates, next action, next-action owner, next-check date, decision reason and evidence URL.
+
+Statuses: `not_started` → `draft` → `owner_action_required` → `submitted` → `under_review` → `approved` / `rejected` / `changes_required` → `active` / `paused`.
+
+RLS is enabled. Authenticated users need direction access to read and direction edit permission to create/update/delete. Anonymous access is revoked. Do not store passwords, OTPs, recovery codes, API secrets, tax IDs, bank details or identity documents. Personal affiliate URLs belong only in the protected offer/tracking workflow, not in broad exports.
+
+Initial owner-action queue seeded with status `not_started`: PartnerStack (priority 1), Awin (priority 2 backup), impact.com (priority 3/defer). This records planned registrations only; no applications have been submitted and no accounts have been created by this process.
+
+Supabase table is the canonical registry. XLSX/CSV exports are snapshots only. Google Drive connector is still blocked by admin, so no Google Sheet is claimed to exist. If an approved spreadsheet connector becomes available later, expose a read-only operational view from Supabase rather than maintaining duplicate records.
