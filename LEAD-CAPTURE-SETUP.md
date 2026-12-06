@@ -8,7 +8,7 @@ Prepared in this branch:
 ## Required before enabling
 1. Create a Cloudflare Turnstile widget for `kapay-revenue-os.pages.dev`.
 2. Replace `REPLACE_WITH_TURNSTILE_SITE_KEY` in `lead-capture.html` with the public site key.
-3. Configure Supabase Edge Function secrets: `TURNSTILE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_URL`.
+3. Configure Supabase Edge Function secrets: `TURNSTILE_SECRET_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_URL` (legacy `SUPABASE_SERVICE_ROLE_KEY` is also accepted).
 4. For Telegram notifications, also configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 5. Deploy `lead-capture` with JWT verification disabled only after secrets are configured. The endpoint is public, but fails closed if secrets are missing and requires valid Turnstile verification.
 
