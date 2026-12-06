@@ -37,6 +37,40 @@
 <div class="panel"><div class="muted small">Подтверждённые комиссии</div><div class="stat" id="affApprovedKpi">0</div></div>
 <div class="panel"><div class="muted small">Выплачено</div><div class="stat" id="affPaidKpi">0</div></div>
 </div>
+<div class="panel">
+<h3>Стратегия и финансовая модель</h3>
+<p class="muted small">Сценарный калькулятор в USD. Это иллюстративные допущения, а не прогноз и не обещание дохода. Замените их фактической статистикой после первых кампаний.</p>
+<div class="grid" id="affiliateScenarios">
+<div class="panel aff-scenario" data-scenario="conservative"><h4>Консервативный · органический MVP</h4><div class="field"><label>Посетители / месяц</label><input type="number" data-field="visitors" min="0" value="1000"></div><div class="field"><label>CTR в оффер, %</label><input type="number" data-field="ctr" min="0" max="100" step="0.1" value="15"></div><div class="field"><label>CR клика в конверсию, %</label><input type="number" data-field="cr" min="0" max="100" step="0.1" value="2"></div><div class="field"><label>Комиссия за конверсию, USD</label><input type="number" data-field="commission" min="0" step="0.01" value="20"></div><div class="field"><label>Расходы / месяц, USD</label><input type="number" data-field="spend" min="0" step="0.01" value="0"></div><div class="notice" data-result>Ожидаемый результат появится после расчёта.</div></div>
+<div class="panel aff-scenario" data-scenario="base"><h4>Базовый · несколько каналов</h4><div class="field"><label>Посетители / месяц</label><input type="number" data-field="visitors" min="0" value="5000"></div><div class="field"><label>CTR в оффер, %</label><input type="number" data-field="ctr" min="0" max="100" step="0.1" value="20"></div><div class="field"><label>CR клика в конверсию, %</label><input type="number" data-field="cr" min="0" max="100" step="0.1" value="2.5"></div><div class="field"><label>Комиссия за конверсию, USD</label><input type="number" data-field="commission" min="0" step="0.01" value="30"></div><div class="field"><label>Расходы / месяц, USD</label><input type="number" data-field="spend" min="0" step="0.01" value="100"></div><div class="notice" data-result>Ожидаемый результат появится после расчёта.</div></div>
+<div class="panel aff-scenario" data-scenario="scale"><h4>Масштабируемый · рост бюджета</h4><div class="field"><label>Посетители / месяц</label><input type="number" data-field="visitors" min="0" value="20000"></div><div class="field"><label>CTR в оффер, %</label><input type="number" data-field="ctr" min="0" max="100" step="0.1" value="25"></div><div class="field"><label>CR клика в конверсию, %</label><input type="number" data-field="cr" min="0" max="100" step="0.1" value="3"></div><div class="field"><label>Комиссия за конверсию, USD</label><input type="number" data-field="commission" min="0" step="0.01" value="35"></div><div class="field"><label>Расходы / месяц, USD</label><input type="number" data-field="spend" min="0" step="0.01" value="1200"></div><div class="notice" data-result>Ожидаемый результат появится после расчёта.</div></div>
+</div>
+<div class="row"><button type="button" id="calcAffiliateModel">Рассчитать сценарии</button><span class="muted small">Формулы: клики = посетители × CTR; конверсии = клики × CR; чистый результат = комиссия − расходы.</span></div>
+</div>
+<div class="panel"><h3>Канальная стратегия</h3><div class="grid">
+<div><b>SEO</b><p class="muted small">Сравнения, обзоры, альтернативы, use cases, страницы с коммерческим интентом. Основной долгосрочный актив.</p></div>
+<div><b>Telegram и социальные сети</b><p class="muted small">Образовательные посты, демонстрации рабочих процессов, кейсы и подборки с прозрачным раскрытием партнёрской связи.</p></div>
+<div><b>Видео</b><p class="muted small">Пошаговые обзоры, тесты, разборы интеграций и демонстрации до/после.</p></div>
+<div><b>Email и комьюнити</b><p class="muted small">Только собственная база с согласием и релевантные сообщества; никаких массовых unsolicited рассылок.</p></div>
+<div><b>Paid Traffic</b><p class="muted small">Только после проверки разрешённых источников, trademark rules, географии, unit economics и письменного утверждения бюджета.</p></div>
+<div><b>Собственные продукты KAPAY</b><p class="muted small">Связывать affiliate-контент с собственными наборами, услугами и автоматизацией; не подменять независимый обзор скрытой рекламой.</p></div>
+</div></div>
+<div class="panel"><h3>30-дневный план запуска</h3><ol>
+<li><b>Дни 1–5:</b> подтвердить географию, способы выплат, правила трафика; проверить 30 программ и выбрать 3–5 приоритетных.</li>
+<li><b>Дни 6–10:</b> подать заявки, заполнить профили издателя, согласовать рекламные методы; не публиковать партнёрские ссылки до одобрения.</li>
+<li><b>Дни 11–15:</b> настроить UTM, click ID, postback/API импорт конверсий и сверку отчётов рекламодателя.</li>
+<li><b>Дни 16–20:</b> подготовить 3 сравнительных материала, 3 посадочные страницы и контент-календарь.</li>
+<li><b>Дни 21–25:</b> запустить ограниченный органический тест, проверить путь от перехода до подтверждённой комиссии.</li>
+<li><b>Дни 26–30:</b> сверить конверсии, расходы и выплаты; остановить слабые связки и подготовить решение о масштабировании.</li>
+</ol></div>
+<div class="panel"><h3>Контрольные правила и автоматизация</h3><ul>
+<li>Статусы DONE / IN PROGRESS / BLOCKED / PLANNED / UNVERIFIED — не считать заявку в партнёрскую сеть одобрением.</li>
+<li>Не активировать оффер до проверки официальных условий, доступности страны, метода выплат и разрешённых каналов.</li>
+<li>Маркировать партнёрские материалы и раскрывать коммерческий интерес в соответствии с законодательством и правилами площадки.</li>
+<li>Не использовать мотивированный трафик, искусственные клики, cookie stuffing, поддельные отзывы и запрещённые брендовые запросы.</li>
+<li>Клики, конверсии и выплаты сейчас можно заносить вручную. Автоматический публичный tracking endpoint и postback webhook ещё не развернуты.</li>
+<li>Плановые и фактические расходы, pending / approved / paid commissions учитывать раздельно. ROI рассчитывать только при наличии фактических затрат.</li>
+</ul></div>
 <div class="panel"><h3>Affiliate Intelligence · экономика по валютам</h3><p class="muted small">Комиссии и расходы считаются отдельно по каждой валюте. Ожидаемые и выплаченные суммы не смешиваются.</p><div id="affiliateEconomics" class="grid"></div></div>
 <div class="panel"><h3>Приоритетные действия</h3><div id="affiliateActions" class="grid"></div></div>
 <div class="panel"><h3>Рейтинг офферов</h3><p class="muted small">Оценка из 100 баллов: спрос 20, комиссия 15, конверсия 15, качество 15, география 10, LTV 10, выплаты 5, конкуренция 5, соответствие каналам 5. Оценки без источников остаются гипотезами.</p><div class="tablewrap" id="affiliateRanking"></div></div>
@@ -126,5 +160,5 @@ document.addEventListener('click',e=>{const item=e.target.closest('[data-open-di
 document.addEventListener('click',e=>{const add=e.target.closest('[data-add]'),edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete]');if(add)openForm(add.dataset.add);if(edit){const row=state[edit.dataset.edit].find(x=>x.id===edit.dataset.id);if(row)openForm(edit.dataset.edit,row);}if(del)removeRecord(del.dataset.delete,del.dataset.id);});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-task]');if(b)createAiLeadTask(b.dataset.aiTask,b);});$('#aiRefresh').addEventListener('click',renderAssistant);
 document.querySelectorAll('[data-search]').forEach(x=>x.addEventListener('input',()=>renderTable(x.dataset.search)));$('#accountStatus').addEventListener('change',()=>renderTable('accounts'));document.addEventListener('input',e=>{if(e.target.name==='phone'){let v=e.target.value.replace(/[^0-9+]/g,'');if(v.indexOf('+')>0)v=v.replace(/\+/g,'');if(v.length>1)v='+'+v.replace(/\+/g,'');e.target.value=v.slice(0,16);}});
-const {data:{session}}=await sb.auth.getSession();await sessionView(session);sb.auth.onAuthStateChange((_event,s)=>{sessionView(s);});
+$('#calcAffiliateModel').addEventListener('click',()=>{document.querySelectorAll('.aff-scenario').forEach(card=>{const val=k=>Number(card.querySelector('[data-field="'+k+'"]').value||0),vis=val('visitors'),ctr=val('ctr')/100,cr=val('cr')/100,commission=val('commission'),spend=val('spend');if(ctr<0||ctr>1||cr<0||cr>1||[vis,commission,spend].some(x=>x<0)){card.querySelector('[data-result]').textContent='Проверьте входные данные: проценты должны быть от 0 до 100, суммы — неотрицательными.';return;}const clicks=vis*ctr,conversions=clicks*cr,gross=conversions*commission,net=gross-spend,roi=spend>0?(net/spend*100).toFixed(1)+'%':'н/д';card.querySelector('[data-result]').innerHTML='<b>Клики:</b> '+clicks.toFixed(0)+' · <b>Конверсии:</b> '+conversions.toFixed(2)+'<br><b>Комиссия:</b> '+gross.toLocaleString('ru-RU',{maximumFractionDigits:2})+' USD<br><b>Расходы:</b> '+spend.toLocaleString('ru-RU')+' USD<br><b>Чистый результат:</b> '+net.toLocaleString('ru-RU',{maximumFractionDigits:2})+' USD · <b>ROI:</b> '+roi;});});const {data:{session}}=await sb.auth.getSession();await sessionView(session);sb.auth.onAuthStateChange((_event,s)=>{sessionView(s);});
 </script></body></html>
