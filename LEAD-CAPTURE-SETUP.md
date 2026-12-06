@@ -1,24 +1,70 @@
-# Lead capture and Telegram setup
+# Сбор заявок и уведомления Telegram
 
-Prepared in this branch:
-- `lead-capture.html`: Russian public lead form with direction, contact fields, consent, honeypot and UTM/click-ID capture.
-- `supabase/functions/lead-capture/index.ts`: server-side handler. Checks exact production origin, validates fields and consent, verifies Cloudflare Turnstile, inserts a CRM lead, and optionally sends a Telegram notification.
-- Existing `leads.source` and `leads.notes` fields are reused; no database migration is required.
+В ветке подготовлены:
+- `lead-capture.html` — публичная форма на русском языке: направление, контакты, описание задачи, обязательное согласие, honeypot, UTM и click ID.
+- `supabase/functions/lead-capture/index.ts` — серверный обработчик: проверка origin, формата и размера запроса, полей и согласия, серверная проверка Turnstile, сохранение лида и необязательное уведомление Telegram.
+- `leads.source` и `leads.notes` используются для источника, контактов и атрибуции. Миграция БД не требуется.
 
-## Required before enabling
-1. Create a Cloudflare Turnstile widget for `kapay-revenue-os.pages.dev`.
-2. Replace `REPLACE_WITH_TURNSTILE_SITE_KEY` in `lead-capture.html` with the public site key.
-3. Configure Supabase Edge Function secrets: `TURNSTILE_SECRET_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_URL` (legacy `SUPABASE_SERVICE_ROLE_KEY` is also accepted).
-4. For Telegram notifications, also configure `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
-5. Deploy `lead-capture` with JWT verification disabled only after secrets are configured. The endpoint is public, but fails closed if secrets are missing and requires valid Turnstile verification.
+## Что исправлено в серверной авторизации
 
-## Tests before production
-- Missing or invalid Turnstile token is rejected.
-- Valid token creates exactly one lead.
-- Source and UTM values appear in lead notes.
-- Telegram notification works when configured.
-- Service-role key is never present in HTML or repository.
-- Requests from non-production origins are rejected.
+Новые Supabase API secret keys — не JWT. Они передаются только в заголовке `apikey`, не в `Authorization: Bearer`. Функция читает ключ `default` из встроенной переменной `SUPABASE_SECRET_KEYS`, с совместимым fallback на `SUPABASE_SECRET_KEY` и `SUPABASE_SERVICE_ROLE_KEY`. `SUPABASE_URL` предоставляется Supabase автоматически. Секретный ключ не находится в HTML и не коммитится в Git.
 
-## Limitations
-Contact details are stored in lead notes in this first version to avoid changing the DB schema. Telegram is outbound notification only; incoming bot commands are not connected. Turnstile is the anti-bot gate; a persistent per-IP quota would require a dedicated rate-limit store and is not included.
+## Настройка Cloudflare Turnstile
+
+1. Откройте Cloudflare Dashboard → Turnstile.
+2. Создайте виджет для домена `kapay-revenue-os.pages.dev`.
+3. Включите режим Managed.
+4. Скопируйте **Sitekey** и замените только `REPLACE_WITH_TURNSTILE_SITE_KEY` в `lead-capture.html`. Sitekey публичный.
+5. В настройке виджета используйте action `lead_submit` (форма отправляет это action, сервер его проверяет).
+6. **Secret key** не вставляйте в HTML, GitHub или чат — он нужен только в Supabase Secrets.
+
+## Настройка Supabase Secrets
+
+Откройте [Supabase → Edge Function Secrets](https://supabase.com/dashboard/project/oliyosohbvroweyywzhf/functions/secrets) и добавьте:
+- `TURNSTILE_SECRET_KEY` — Secret key из Turnstile.
+- `TELEGRAM_BOT_TOKEN` — необязательно, токен созданного через BotFather бота.
+- `TELEGRAM_CHAT_ID` — необязательно, ID чата/группы для уведомлений.
+
+`SUPABASE_URL` и `SUPABASE_SECRET_KEYS` на hosted Supabase доступны функциям автоматически. Не создавайте дублирующие секреты для них, если они уже предоставляются платформой.
+
+## Telegram
+
+1. Создайте бота через `@BotFather` и получите токен.
+2. Откройте диалог с ботом и отправьте ему `/start`; для группы добавьте бота в нужную группу.
+3. Узнайте chat ID безопасным способом (например, через Bot API `getUpdates` в своём браузере/терминале, не публикуя токен).
+4. Сохраните токен и chat ID в Supabase Secrets. Не передавайте токен в чат и не коммитьте его в репозиторий.
+
+Без этих двух Telegram-переменных заявки всё равно будут сохраняться в CRM; уведомления просто не отправляются.
+
+## Публикация — только после конфигурации
+
+1. Установить Turnstile Sitekey в HTML.
+2. Добавить `TURNSTILE_SECRET_KEY` в Supabase Secrets.
+3. Проверить наличие встроенных `SUPABASE_URL` и `SUPABASE_SECRET_KEYS` (или согласовать legacy secret key).
+4. Для Telegram при необходимости добавить `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID`.
+5. Развернуть Edge Function `lead-capture` с `verify_jwt=false`: для новых ключей встроенная JWT-проверка не принимает opaque API keys. Обработчик сам проверяет Turnstile, origin и остальные поля.
+6. Выполнить end-to-end тесты на preview/production.
+7. Только после успешных тестов опубликовать форму на основном сайте.
+
+Функция принимает запросы только с точного origin `https://kapay-revenue-os.pages.dev`, проверяет Turnstile hostname и action `lead_submit`, ограничивает размер тела запроса, использует таймауты внешних вызовов и не раскрывает серверные ошибки посетителю.
+
+## Приёмочные тесты
+
+- OPTIONS preflight с разрешённого origin.
+- Запрос с постороннего origin отклоняется.
+- Неподдерживаемый Content-Type отклоняется.
+- Пустые/невалидные обязательные поля отклоняются.
+- Honeypot возвращает нейтральный ответ, но не создаёт лид.
+- Отсутствующий, повторный или недействительный Turnstile token отклоняется.
+- Неверные hostname/action Turnstile отклоняются.
+- Валидная заявка создаёт одну запись в `leads` с корректным `direction_id`, `source` и данными атрибуции в `notes`.
+- Telegram уведомление отправляется при наличии двух Telegram secrets; отказ Telegram не отменяет сохранённую заявку.
+- В HTML и GitHub отсутствуют серверные секреты.
+
+## Границы текущей версии
+
+- Контакты и компания сохраняются в тексте лида, не создавая автоматически отдельные записи `accounts` и `contacts`. Это предотвращает нежелательное создание дублей до внедрения отдельной логики дедупликации.
+- Telegram работает только на исходящие уведомления; команды бота не подключены.
+- Turnstile обеспечивает проверку посетителя и одноразовость токена, но не заменяет лимит частоты запросов на IP. Для production желательно дополнительно включить Cloudflare Rate Limiting на маршрут `/functions/v1/lead-capture`. Это правило зависит от доступности функции в тарифе и должно быть проверено отдельно.
+- Перед сбором персональных данных необходимо разместить доступную политику обработки персональных данных и корректно определить оператора, цели, сроки хранения и порядок отзыва согласия. Текущий checkbox сам по себе не заменяет юридически корректную политику.
+- Автоматическое создание лидов в CRM уже реализовано на сервере, но не включается на production до конфигурации секретов и прохождения тестов.
