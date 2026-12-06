@@ -101,3 +101,13 @@
 - Дополнительный mobile Browser Run запрос был отклонён Cloudflare 429 rate limit; повтор не выполнялся. Mobile layout остаётся ожидающим Playwright CI.
 - GitHub Actions static JS check и обе Deno type checks прошли на последнем feature commit. Playwright workflow ещё в очереди, поэтому полный browser/API suite не считается пройденным.
 - Production deployment не менялся: canonical production остаётся commit `f784a5600cd24a013c6a048853ff4a9b34170999`.
+
+
+## Playwright CI — успешно (2026-12-07)
+
+- Workflow run: https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47674666616
+- Проверенный commit: `88686439daa498f70dc5737c80dcbc13fd36b8ea`. После него менялись только audit documentation; приложение и тесты не менялись.
+- Результат: **6 passed** за 3.5 секунды.
+- Успешно: desktop login/disclosure, mobile login без горизонтального overflow, malformed click ID → 400 без redirect, неизвестный synthetic tracking ID → 404, unauthenticated postback → 401, CORS reject для недоверенного Origin → 403.
+- На этом commit также прошли application static JS check и обе Deno type checks Edge Functions.
+- Эти тесты не проверяют вход с реальной учётной записью, CRUD после авторизации, RLS с двумя разными пользователями или успешный валидный postback/commission event. Эти сценарии остаются отдельными release gates.
