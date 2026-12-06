@@ -90,3 +90,14 @@
 - Повторная проверка `has_function_privilege`: anon_execute=false и auth_execute=true для всех 4 функций.
 - Дополнительный аудит SECURITY DEFINER функций в public/private не обнаружил ни одной функции, доступной роли anon.
 - Миграция сохранена в feature-ветке: `supabase/migrations/20261206164200_restrict_private_helper_function_execute.sql`.
+
+
+## Финальная проверка preview и браузерного рендера
+
+- Cloudflare Pages preview для последнего проверенного feature-коммита `2ad44cff422d4226432e3e051265af466015d961` прошёл все стадии и имеет статус deploy=success.
+- Preview: https://571dbbad.kapay-revenue-os.pages.dev
+- Стабильный branch alias: https://feature-dir06-tracking-engin.kapay-revenue-os.pages.dev
+- Browser Run desktop render завершился успешно: HTML отрендерен браузером, title и элементы `#authForm`, `#email`, `#password`, `.auth-disclaimer` присутствуют; логин-форма видима. Это smoke test экрана входа, не проверка авторизованного CRUD.
+- Дополнительный mobile Browser Run запрос был отклонён Cloudflare 429 rate limit; повтор не выполнялся. Mobile layout остаётся ожидающим Playwright CI.
+- GitHub Actions static JS check и обе Deno type checks прошли на последнем feature commit. Playwright workflow ещё в очереди, поэтому полный browser/API suite не считается пройденным.
+- Production deployment не менялся: canonical production остаётся commit `f784a5600cd24a013c6a048853ff4a9b34170999`.
