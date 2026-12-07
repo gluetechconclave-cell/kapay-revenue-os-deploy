@@ -115,6 +115,33 @@ grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
 grant execute on function private.can_manage_workspace(uuid) to authenticated;
 
+-- A narrowly scoped API for the signed-in user to discover their own workspaces.
+-- Membership rows remain private; the function never accepts an arbitrary user ID.
+create or replace function public.get_my_workspace_memberships()
+returns table (
+  workspace_id uuid,
+  workspace_name text,
+  workspace_kind text,
+  owner_user_id uuid,
+  role text,
+  status text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select w.id, w.name, w.kind, w.owner_user_id, wm.role, wm.status
+  from private.workspace_memberships wm
+  join public.workspaces w on w.id = wm.workspace_id
+  where wm.user_id = (select auth.uid())
+    and wm.status = 'active'
+  order by w.created_at asc, w.id asc;
+$function$;
+
+revoke all on function public.get_my_workspace_memberships() from public, anon;
+grant execute on function public.get_my_workspace_memberships() to authenticated;
+
 drop policy if exists workspaces_select_member on public.workspaces;
 create policy workspaces_select_member on public.workspaces
   for select to authenticated
