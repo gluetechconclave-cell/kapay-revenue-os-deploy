@@ -7,8 +7,8 @@ create role service_role nologin bypassrls;
 create schema private;
 create schema auth;
 create table auth.users(id uuid primary key);
-create function private.is_workspace_member(uuid) returns boolean language sql stable as $ select true $;
-create function private.can_write_workspace(uuid) returns boolean language sql stable as $ select true $;
+create function private.is_workspace_member(uuid) returns boolean language sql stable as $fn$ select true $fn$;
+create function private.can_write_workspace(uuid) returns boolean language sql stable as $fn$ select true $fn$;
 grant usage on schema private to authenticated,service_role;
 grant usage on schema auth to authenticated;
 grant execute on function private.is_workspace_member(uuid),private.can_write_workspace(uuid) to authenticated;
@@ -49,7 +49,7 @@ create table public.affiliate_commissions(
 );
 grant usage on schema public to service_role;
 grant select,insert,update on public.affiliate_clicks,public.affiliate_campaigns,
- public.affiliate_workspace_offers,public.affiliate_tracking_links,
+ public.affiliate_tracking_links,
  public.affiliate_conversions,public.affiliate_commissions to service_role;
 
 \ir ../docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql
@@ -156,7 +156,7 @@ do $$ declare v record; begin
 end $$;
 
 -- The same conversion cannot be replayed against a click from another workspace.
-do $ begin
+do $body$ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
   'rewardful','evt-cross',decode(repeat('55',32),'hex'),'click-b','conv-a1',
@@ -165,9 +165,9 @@ do $ begin
  exception when raise_exception then
   if sqlerrm<>'affiliate_postback_conversion_identity_conflict' then raise; end if;
  end;
-end $;
+end $body$;
 -- Unknown click references are rejected without creating receipts or conversions.
-do $ begin
+do $body$ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
   'rewardful','evt-unknown',decode(repeat('56',32),'hex'),'not-a-click','conv-unknown',
@@ -179,16 +179,17 @@ do $ begin
  if exists(select 1 from private.affiliate_provider_event_receipts where provider_event_id='evt-unknown') then
   raise exception 'FAIL: rejected event receipt persisted';
  end if;
-end $;
+end $body$;
 
 -- A legacy/test marker cannot create a financial event.
+reset role;
 alter table public.affiliate_clicks disable trigger affiliate_click_derive_enrollment;
 insert into public.affiliate_clicks(id,workspace_id,direction_id,campaign_id,offer_id,workspace_offer_id,tracking_link_id,click_ref,is_test)
 values ('44000000-0000-4000-8000-000000000099','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
  'dddddddd-dddd-4ddd-8ddd-dddddddddddd','22000000-0000-4000-8000-000000000001',null,
  '11000000-0000-4000-8000-000000000001','33000000-0000-4000-8000-000000000001','click-test',true);
 alter table public.affiliate_clicks enable trigger affiliate_click_derive_enrollment;
-do $ begin
+do $body$ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
   'rewardful','evt-test',decode(repeat('66',32),'hex'),'click-test','conv-test',
@@ -213,8 +214,10 @@ do $$ begin
 end $$;
 
 -- Injected commission failure rolls back receipt + conversion.
+reset role;
 update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id='rewardful';
-do $$ begin
+set role service_role;
+do $ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
   'rewardful','evt-rollback',decode(repeat('88',32),'hex'),'click-a','conv-rollback',
