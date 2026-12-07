@@ -69,7 +69,7 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ApplicationInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      assertAffiliateWorkspaceScope('affiliate_applications', workspaceMode, workspaceId);
+      assertAffiliateWorkspaceScope('affiliate_applications', workspaceMode, workspaceId, 'write');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
@@ -147,7 +147,7 @@ function ContentPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ContentInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      assertAffiliateWorkspaceScope('affiliate_content', workspaceMode, workspaceId);
+      assertAffiliateWorkspaceScope('affiliate_content', workspaceMode, workspaceId, 'write');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
