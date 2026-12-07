@@ -34,7 +34,7 @@ Deno.test("invalid click ID parameter is rejected", () => {
 Deno.test("metadata is minimized and raw user-agent/query data are not returned", () => {
   const metadata = normalizeClickMetadata(
     "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile",
-    "https://publisher.example/articles/123?email=person@example.com",
+    "https://publisher.example/articles/person%40example.com?email=person@example.com",
   );
   assertEquals(metadata.device_type, "mobile");
   assertEquals(metadata.referrer_host, "publisher.example");
