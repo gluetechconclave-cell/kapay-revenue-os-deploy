@@ -7,6 +7,7 @@
 - `affiliate_tracking_links`: 0 rows.
 - `affiliate_clicks`: 0 rows.
 - `affiliate_conversions`: 0 rows.
+- The 5 existing campaign→offer references all resolve; the read-only audit found 0 orphan offers and 0 direction mismatches.
 - Tracking links already reference campaigns, but `campaign_id` is nullable and current RLS is direction-based.
 - Clicks and conversions also reference campaigns; conversions optionally reference clicks.
 - `click_ref` is unique. `(offer_id, external_conversion_id)` is unique, but NULL values do not provide reliable idempotency.
