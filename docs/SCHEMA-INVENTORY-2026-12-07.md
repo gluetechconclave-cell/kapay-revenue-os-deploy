@@ -31,7 +31,22 @@ All 30 public base tables currently have RLS enabled. RLS enabled is not equival
 - The private helper functions observed (`is_admin`, `has_direction_access`, `can_edit_direction`, `can_edit_any_direction`) are SECURITY DEFINER, use an empty search_path and check `auth.uid()` against private membership/role rows. Review grants and ownership as part of the tenant migration; do not replace them casually.
 - Private `direction_memberships` and `user_roles` both have RLS enabled and no direct policies. The security advisor reports these as informational. They are currently accessed by private helper functions.
 
-## 3. Confirmed privacy and tenant-isolation risk
+## 3. Ownership-column map (structural, not a verified owner map)
+
+The current schema has no `workspace_id` column in the public tables.
+
+| Ownership pattern | Tables / fields observed | Migration implication |
+|---|---|---|
+| Direction-scoped | Most operational and affiliate tables have a non-null `direction_id`; access is checked through direction memberships. | Candidate for mapping direction → workspace, but direction may be shared across multiple customers; do not assume one direction equals one tenant. |
+| User-owned | `user_financial_profiles.user_id`, `user_financial_instruments.user_id`, `user_tax_scenarios.user_id`, `user_affiliate_payout_profiles.user_id`. | Preserve user ownership and add workspace scope only where a reviewed business requirement exists. |
+| User/record owner hints | `leads.owner_id`, `opportunities.owner_id`, `delivery_projects.owner_id`, `affiliate_campaigns.owner_id`, plus nullable `created_by` fields. | Useful evidence for review, not sufficient by itself to assign tenant ownership. Nulls and shared records require explicit handling. |
+| Shared CRM candidates | `accounts` has nullable `created_by`; `contacts` has nullable `created_by` and `account_id`, but no `direction_id` or `owner_id`. | Must resolve account/contact collaboration and linked-record ownership before narrowing access or adding workspace constraints. |
+| Shared reference | `directions` and reference/lookup entities referenced by affiliate tables. | Keep shared/read-only unless there is a concrete tenant-owned configuration need. |
+| Audit | `audit_log.actor_id`, optional `direction_id`. | Future audit model needs workspace association without losing legacy events. |
+
+The CRM graph has cross-table references (accounts → contacts/leads/opportunities/tasks/activities/projects). Tenant-safe backfill must validate the entire graph; it cannot be done by independently filling each table's `created_by` or `owner_id`.
+
+## 4. Confirmed privacy and tenant-isolation risk
 
 The SELECT policies on `public.accounts` and `public.contacts` are named `accounts_read_authenticated` and `contacts_read_authenticated`. Their predicates are equivalent to:
 
@@ -45,7 +60,7 @@ This means any authenticated user can read all rows in those two tables, rather 
 
 **Do not apply a guessed fix.** The records may be shared business accounts/contacts or legacy data. The `created_by` column alone is not a verified ownership map. First establish whether the intended model is per-user, per-direction, per-workspace or deliberately shared; map every related lead/opportunity/task/activity/project relationship; then prepare a tested transition.
 
-## 4. Relevant aggregate row counts
+## 5. Relevant aggregate row counts
 
 | Table | Rows observed |
 |---|---:|
@@ -64,7 +79,7 @@ This means any authenticated user can read all rows in those two tables, rather 
 
 These are aggregate counts only, not an export of record contents. Counts can change after the audit timestamp.
 
-## 5. Advisor findings at inspection
+## 6. Advisor findings at inspection
 
 ### Security
 - **WARN:** Supabase Auth leaked-password protection is disabled. Enabling it is a Production Auth configuration change and has not been performed.
@@ -75,7 +90,7 @@ These are aggregate counts only, not an export of record contents. Counts can ch
 - **WARN:** `affiliate_payout_routes` has multiple permissive SELECT policies for authenticated users.
 - **INFO:** 84 indexes were reported as unused. This is not a deletion instruction: the project has low observed activity, and indexes may be needed for future query paths, FK checks or workload patterns. Use query plans and workload evidence before changing indexes.
 
-## 6. Tenant migration implications
+## 7. Tenant migration implications
 
 1. Treat `directions` as shared reference/module definitions unless later evidence establishes workspace-owned variants.
 2. Map each current direction membership and global role to the new workspace role model.
@@ -86,7 +101,7 @@ These are aggregate counts only, not an export of record contents. Counts can ch
 7. Workspace provisioning must coexist with `handle_new_user()`; avoid replacing the existing profile trigger/function.
 8. Keep current direction policies in place during additive migration; compare old and new authorization outcomes before cutover.
 
-## 7. Rollout boundary
+## 8. Rollout boundary
 
 - This inventory was read-only.
 - No SQL DDL, DML, grants, policies, triggers, functions, secrets, Auth settings or Cloudflare resources were changed.
