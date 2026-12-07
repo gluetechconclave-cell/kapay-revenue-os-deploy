@@ -4,6 +4,7 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useDirections } from '../directions/useDirections';
+import AffiliateManagementPanel from './AffiliateManagementPanel';
 
 type Offer = Pick<Database['public']['Tables']['affiliate_offers']['Row'], 'id' | 'name' | 'category' | 'commission_type' | 'commission_value' | 'commission_currency' | 'score_total' | 'status'>;
 type Campaign = Pick<Database['public']['Tables']['affiliate_campaigns']['Row'], 'id' | 'name' | 'channel' | 'status' | 'budget' | 'budget_currency' | 'start_date' | 'end_date'>;
@@ -109,7 +110,7 @@ export default function MonetizationWorkspace() {
     {isLoading && <p role="status">Загружаем направления…</p>}
     {isError && <p role="alert">Не удалось загрузить направления для фильтра.</p>}
     {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
-    {!!directionId && <AffiliateOffers directionId={directionId}/>}
+    {!!directionId && <AffiliateManagementPanel directionId={directionId}/>}
     {!!directionId && <AffiliateCampaigns directionId={directionId}/>}
     {!!directionId && <AffiliateCommissions directionId={directionId}/>}
     {!!directionId && <AffiliatePayouts directionId={directionId}/>}
