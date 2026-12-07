@@ -3,9 +3,8 @@
 -- WORKSPACE-IDENTITY-CORE-DRAFT.sql and AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql.
 -- No live migration, grants, backfill or Production changes are performed here.
 --
--- Workspace-mode tracking links must reference a workspace-owned campaign.
--- Legacy direction-only links with campaign_id/workspace_id NULL remain compatible,
--- but are intentionally outside workspace visibility.
+-- Every new tracking link must reference a workspace-owned campaign.
+-- Existing unmapped rows remain NULL and invisible until explicit owner mapping.
 -- Click/conversion rows are append-only server-ingested events. Browser writes are denied.
 
 do $preflight$
@@ -277,12 +276,12 @@ create policy affiliate_tracking_links_workspace_member_select on public.affilia
 drop policy if exists affiliate_tracking_links_workspace_writer_insert on public.affiliate_tracking_links;
 create policy affiliate_tracking_links_workspace_writer_insert on public.affiliate_tracking_links
   as restrictive for insert to authenticated
-  with check (workspace_id is null or (select private.can_write_workspace(workspace_id)));
+  with check ((select private.can_write_workspace(workspace_id)));
 drop policy if exists affiliate_tracking_links_workspace_writer_update on public.affiliate_tracking_links;
 create policy affiliate_tracking_links_workspace_writer_update on public.affiliate_tracking_links
   as restrictive for update to authenticated
-  using (workspace_id is null or (select private.can_write_workspace(workspace_id)))
-  with check (workspace_id is null or (select private.can_write_workspace(workspace_id)));
+  using ((select private.can_write_workspace(workspace_id)))
+  with check ((select private.can_write_workspace(workspace_id)));
 drop policy if exists affiliate_tracking_links_workspace_writer_delete on public.affiliate_tracking_links;
 create policy affiliate_tracking_links_workspace_writer_delete on public.affiliate_tracking_links
   as restrictive for delete to authenticated
