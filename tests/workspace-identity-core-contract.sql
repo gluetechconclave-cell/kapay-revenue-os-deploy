@@ -43,6 +43,7 @@ create table public.directions (
   code text not null unique,
   name text not null
 );
+grant select on public.directions to authenticated;
 
 \ir ../docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql
 
