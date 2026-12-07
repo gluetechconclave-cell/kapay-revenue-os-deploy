@@ -177,6 +177,13 @@ Confirmed baseline:
 - Minimal RLS contract passed (run 47792710318). Expanded RLS role matrix + signup provisioning/idempotency contracts both passed on commit `a36ff7712e90d1145bca78fa5c7569debb6363ba` in GitHub Actions push run [47793549060](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47793549060) and PR run [47793559753](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47793559753).
 - Workflow: `.github/workflows/tenant-rls-contract.yml`; SQL: `tests/tenant-workspace-rls-contract.sql` and `tests/tenant-signup-provisioning-contract.sql`.
 
+
+### Non-production environment decision
+- The only Supabase development branch currently listed is named `main`; its migration status is `MIGRATIONS_FAILED`. It is not a trustworthy validation target and was not reset or modified.
+- Supabase quoted a new development branch at **$0.01344/hour** for the current organization.
+- Because the project constraint is free-tier/no paid actions without approval, no new Supabase branch was created. The GitHub Actions PostgreSQL 17 contract remains the zero-additional-Supabase-cost validation layer.
+- Actual migration validation remains blocked until a free isolated database is available or the owner explicitly authorizes the quoted branch cost. No paid resource was started.
+
 ### Next implementation steps
 1. Run and pass the isolated PostgreSQL contract workflow.
 2. Extend the test harness to cover signup provisioning idempotency and all six workspace roles.
