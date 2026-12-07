@@ -50,7 +50,8 @@ insert into public.workspaces values
  ('10000000-0000-4000-8000-000000000002');
 insert into public.directions values
  ('20000000-0000-4000-8000-000000000001'),
- ('20000000-0000-4000-8000-000000000002');
+ ('20000000-0000-4000-8000-000000000002'),
+ ('20000000-0000-4000-8000-000000000003');
 insert into private.workspace_memberships values
  ('10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','owner','active'),
  ('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','owner','active');
@@ -67,7 +68,7 @@ create table public.affiliate_workspace_offers(
  catalog_offer_id uuid references public.affiliate_catalog_offers(id),
  offer_name_snapshot text not null,affiliate_url text,
  unique(workspace_id,id),unique(workspace_id,direction_id,id),
- unique(workspace_id,catalog_offer_id)
+ unique(workspace_id,direction_id,catalog_offer_id)
 );
 create table public.affiliate_campaigns(
  id uuid primary key,workspace_id uuid not null references public.workspaces(id),
@@ -103,7 +104,8 @@ insert into public.affiliate_catalog_offers values
  ('30000000-0000-4000-8000-000000000002','rewardful','catalog-002','Advertiser B','Unpublished offer','https://example.test/source2',now(),false);
 insert into public.affiliate_workspace_offers values
  ('40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Offer A — Workspace A','https://affiliate.example/a'),
- ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Offer A — Workspace B','https://affiliate.example/b');
+ ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Offer A — Workspace B','https://affiliate.example/b'),
+ ('40000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000003','30000000-0000-4000-8000-000000000001','Offer A — Workspace A Direction 2','https://affiliate.example/a2');
 insert into public.affiliate_campaigns values
  ('50000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001'),
  ('50000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000002');
@@ -113,7 +115,7 @@ set request.jwt.claim.sub='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 do $$
 begin
  if (select count(*) from public.affiliate_catalog_offers)<>1 then raise exception 'FAIL: unpublished catalogue row visible'; end if;
- if (select count(*) from public.affiliate_workspace_offers)<>1 then raise exception 'FAIL: cross-workspace enrollment visible'; end if;
+ if (select count(*) from public.affiliate_workspace_offers)<>2 then raise exception 'FAIL: cross-workspace enrollment visible or same offer cannot be enrolled in another direction'; end if;
  if (select count(*) from public.affiliate_campaigns)<>1 then raise exception 'FAIL: cross-workspace campaign visible'; end if;
  if (select affiliate_url from public.affiliate_workspace_offers limit 1)<>'https://affiliate.example/a' then raise exception 'FAIL: own enrollment URL unavailable'; end if;
  begin
@@ -121,6 +123,12 @@ begin
    ('40000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Injected cross-tenant','https://affiliate.example/x');
   raise exception 'FAIL: cross-tenant enrollment write succeeded';
  exception when insufficient_privilege then null;
+ end;
+ begin
+  insert into public.affiliate_workspace_offers values
+   ('40000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Duplicate same direction','https://affiliate.example/duplicate');
+  raise exception 'FAIL: duplicate workspace/direction enrollment succeeded';
+ exception when unique_violation then null;
  end;
  begin
   insert into public.affiliate_campaigns values
