@@ -1,0 +1,13 @@
+name = "kapay-affiliate-gateway"
+main = "src/index.ts"
+compatibility_date = "2026-12-08"
+workers_dev = true
+
+[vars]
+SUPABASE_FUNCTION_URL = "https://oliyosohbvroweyywzhf.supabase.co/functions/v1/affiliate-click"
+
+[[ratelimits]]
+name = "AFFILIATE_RATE_LIMITER"
+# Account-scoped namespace ID; confirm it is unused before first deployment.
+namespace_id = "9126120801"
+simple = { limit = 30, period = 60 }
