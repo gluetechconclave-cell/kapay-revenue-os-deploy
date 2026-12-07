@@ -4,6 +4,8 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useDirections } from '../directions/useDirections';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 type LeadMetric = Pick<Database['public']['Tables']['leads']['Row'], 'id' | 'status'>;
 type OpportunityMetric = Pick<Database['public']['Tables']['opportunities']['Row'], 'id' | 'amount' | 'currency' | 'probability'>;
@@ -13,16 +15,23 @@ type AnalyticsData = { leads: LeadMetric[]; opportunities: OpportunityMetric[]; 
 
 function useDirectionAnalytics(directionId: string) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   return useQuery({
-    queryKey: ['direction-analytics', user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: ['direction-analytics', user?.id, directionId, workspaceId],
+    enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<AnalyticsData> => {
-      const supabase = getSupabaseClient();
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const supabase = getSupabaseClient() as unknown as SupabaseClient;
+      const leadsQuery = supabase.from('leads').select('id,status').eq('direction_id', directionId);
+      const opportunitiesQuery = supabase.from('opportunities').select('id,amount,currency,probability').eq('direction_id', directionId);
+      const conversionsQuery = supabase.from('affiliate_conversions').select('id,status,amount,currency').eq('direction_id', directionId);
+      const commissionsQuery = supabase.from('affiliate_commissions').select('id,status,amount,currency').eq('direction_id', directionId);
       const [leads, opportunities, conversions, commissions] = await Promise.all([
-        supabase.from('leads').select('id,status').eq('direction_id', directionId),
-        supabase.from('opportunities').select('id,amount,currency,probability').eq('direction_id', directionId),
-        supabase.from('affiliate_conversions').select('id,status,amount,currency').eq('direction_id', directionId),
-        supabase.from('affiliate_commissions').select('id,status,amount,currency').eq('direction_id', directionId)
+        workspaceMode && workspaceId ? leadsQuery.eq('workspace_id', workspaceId) : leadsQuery,
+        workspaceMode && workspaceId ? opportunitiesQuery.eq('workspace_id', workspaceId) : opportunitiesQuery,
+        workspaceMode && workspaceId ? conversionsQuery.eq('workspace_id', workspaceId) : conversionsQuery,
+        workspaceMode && workspaceId ? commissionsQuery.eq('workspace_id', workspaceId) : commissionsQuery
       ]);
       if (leads.error) throw leads.error;
       if (opportunities.error) throw opportunities.error;
