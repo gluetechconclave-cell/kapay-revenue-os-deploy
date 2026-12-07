@@ -52,7 +52,9 @@ grant select,insert,update on public.affiliate_clicks,public.affiliate_campaigns
  public.affiliate_tracking_links,
  public.affiliate_conversions,public.affiliate_commissions to service_role;
 
+\ir ../docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql
 \ir ../docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql
+grant select on public.affiliate_workspace_offers to service_role;
 \ir ../docs/sql/AFFILIATE-ENROLLMENT-POSTBACK-ATOMIC-DRAFT.sql
 
 insert into public.workspaces values
@@ -189,6 +191,7 @@ values ('44000000-0000-4000-8000-000000000099','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa
  'dddddddd-dddd-4ddd-8ddd-dddddddddddd','22000000-0000-4000-8000-000000000001',null,
  '11000000-0000-4000-8000-000000000001','33000000-0000-4000-8000-000000000001','click-test',true);
 alter table public.affiliate_clicks enable trigger affiliate_click_derive_enrollment;
+set role service_role;
 do $body$ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
@@ -217,7 +220,7 @@ end $$;
 reset role;
 update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id='rewardful';
 set role service_role;
-do $ begin
+do $body$ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
   'rewardful','evt-rollback',decode(repeat('88',32),'hex'),'click-a','conv-rollback',
