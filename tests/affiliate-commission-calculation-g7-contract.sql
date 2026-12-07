@@ -47,9 +47,12 @@ begin
  if commission_g7_contract.calc('percentage',50,100,'USD','USD',2,null,20)<>20.00 then
    raise exception 'maximum_cap_failed';
  end if;
- if commission_g7_contract.calc('percentage',10,100,'USD','USD',2,101,null) is not null then
+ begin
+   perform commission_g7_contract.calc('percentage',10,100,'USD','USD',2,101,null);
    raise exception 'minimum_basis_not_rejected';
- end if;
+ exception when others then
+   if sqlerrm='minimum_basis_not_rejected' then raise; end if;
+ end;
  begin
    perform commission_g7_contract.calc('percentage',10,100,'EUR','USD',2,null,null);
    raise exception 'currency_mismatch_not_rejected';
