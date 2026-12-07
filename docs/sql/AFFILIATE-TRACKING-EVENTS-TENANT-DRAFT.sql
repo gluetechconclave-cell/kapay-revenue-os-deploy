@@ -58,6 +58,11 @@ begin
     alter table public.affiliate_tracking_links add constraint affiliate_tracking_links_campaign_required
       check(campaign_id is not null) not valid;
   end if;
+  if exists(select 1 from pg_constraint where conname='affiliate_tracking_links_campaign_id_fkey' and conrelid='public.affiliate_tracking_links'::regclass) then
+    alter table public.affiliate_tracking_links drop constraint affiliate_tracking_links_campaign_id_fkey;
+  end if;
+  alter table public.affiliate_tracking_links add constraint affiliate_tracking_links_campaign_id_fkey
+    foreign key(campaign_id) references public.affiliate_campaigns(id) on delete restrict not valid;
   if not exists(select 1 from pg_constraint where conname='affiliate_tracking_links_campaign_same_workspace_fk' and conrelid='public.affiliate_tracking_links'::regclass) then
     alter table public.affiliate_tracking_links add constraint affiliate_tracking_links_campaign_same_workspace_fk
       foreign key(workspace_id,campaign_id)
