@@ -67,7 +67,7 @@ type TrackingLink = {
 const enrollmentLabels: Record<WorkspaceOffer['enrollment_status'], string> = {
   draft: 'Черновик',
   applied: 'Заявка отправлена',
-  approved: 'Подтверждено',
+  approved: 'Подтверждено вручную',
   rejected: 'Отклонено',
   paused: 'Приостановлено',
   ended: 'Завершено',
@@ -470,7 +470,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
               </label>}
               <div className="affiliate-workflow-actions">
                 {item.enrollment_status === 'draft' && <button type="button" disabled={updateEnrollment.isPending} onClick={() => updateEnrollment.mutate({ enrollment: item, status: 'applied' })}>Заявка отправлена</button>}
-                {item.enrollment_status !== 'approved' && item.enrollment_status !== 'ended' && <button type="button" disabled={updateEnrollment.isPending} onClick={() => updateEnrollment.mutate({ enrollment: item, status: 'approved' })}>Подтвердить подключение</button>}
+                {item.enrollment_status !== 'approved' && item.enrollment_status !== 'ended' && <button type="button" disabled={updateEnrollment.isPending} onClick={() => updateEnrollment.mutate({ enrollment: item, status: 'approved' })}>Отметить подтверждённым вручную</button>}
                 {item.enrollment_status === 'approved' && <button type="button" className="secondary-button" disabled={updateEnrollment.isPending} onClick={() => updateEnrollment.mutate({ enrollment: item, status: 'paused' })}>Приостановить</button>}
                 {item.enrollment_status === 'paused' && <button type="button" disabled={updateEnrollment.isPending} onClick={() => updateEnrollment.mutate({ enrollment: item, status: 'approved' })}>Возобновить</button>}
               </div>
@@ -487,7 +487,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
         event.preventDefault();
         createCampaign.mutate();
       }}>
-        <label>Подтверждённое подключение
+        <label>Подключение, подтверждённое вручную
           <select value={selectedEnrollmentForCampaignId} onChange={(event) => setSelectedEnrollmentForCampaignId(event.target.value)}>
             <option value="">Выберите подключение</option>
             {approvedEnrollments.map((item) => <option key={item.id} value={item.id}>{item.offer_name_snapshot}</option>)}
