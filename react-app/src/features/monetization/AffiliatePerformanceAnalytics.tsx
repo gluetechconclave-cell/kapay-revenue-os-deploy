@@ -8,6 +8,18 @@ type ConversionRow = { id: string; click_id: string | null; conversion_type: str
 type CommissionRow = { id: string; conversion_id: string | null; amount: number; currency: string; status: string; created_at: string };
 type LinkRow = { id: string; label: string; tracking_id: string; status: string; campaign_id: string | null; offer_id: string | null };
 
+async function fetchAllPages<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
+  const pageSize = 1000;
+  const rows: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error) throw new Error(error.message);
+    const page = data ?? [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+  }
+}
+
 function useAffiliatePerformance(directionId: string) {
   const { user } = useAuth();
   return useQuery({
@@ -18,18 +30,12 @@ function useAffiliatePerformance(directionId: string) {
     queryFn: async () => {
       const client = getSupabaseClient();
       const [clicks, conversions, commissions, links] = await Promise.all([
-        client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId).order('clicked_at', { ascending: false }),
-        client.from('affiliate_conversions').select('id,click_id,conversion_type,occurred_at,amount,currency,status,source').eq('direction_id', directionId).order('occurred_at', { ascending: false }),
-        client.from('affiliate_commissions').select('id,conversion_id,amount,currency,status,created_at').eq('direction_id', directionId).order('created_at', { ascending: false }),
-        client.from('affiliate_tracking_links').select('id,label,tracking_id,status,campaign_id,offer_id').eq('direction_id', directionId).order('created_at', { ascending: false })
+        fetchAllPages<ClickRow>((from, to) => client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId).order('clicked_at', { ascending: false }).range(from, to)),
+        fetchAllPages<ConversionRow>((from, to) => client.from('affiliate_conversions').select('id,click_id,conversion_type,occurred_at,amount,currency,status,source').eq('direction_id', directionId).order('occurred_at', { ascending: false }).range(from, to)),
+        fetchAllPages<CommissionRow>((from, to) => client.from('affiliate_commissions').select('id,conversion_id,amount,currency,status,created_at').eq('direction_id', directionId).order('created_at', { ascending: false }).range(from, to)),
+        fetchAllPages<LinkRow>((from, to) => client.from('affiliate_tracking_links').select('id,label,tracking_id,status,campaign_id,offer_id').eq('direction_id', directionId).order('created_at', { ascending: false }).range(from, to))
       ]);
-      for (const result of [clicks, conversions, commissions, links]) if (result.error) throw result.error;
-      return {
-        clicks: (clicks.data ?? []) as ClickRow[],
-        conversions: (conversions.data ?? []) as ConversionRow[],
-        commissions: (commissions.data ?? []) as CommissionRow[],
-        links: (links.data ?? []) as LinkRow[]
-      };
+      return { clicks, conversions, commissions, links };
     }
   });
 }
