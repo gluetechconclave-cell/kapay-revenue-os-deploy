@@ -28,7 +28,7 @@ const emptyApplication: ApplicationInput = { network_id: null, program_id: null,
 const emptyContent: ContentInput = { title: '', content_type: 'article', channel: null, target_keyword: null, audience: null, intent: null, cta: null, canonical_url: null, disclosure_required: true, disclosure_checked: false, status: 'idea', publish_at: null, published_at: null, campaign_id: null, offer_id: null, notes: null };
 
 function nullable(value: string) { return value.trim() || null; }
-function toLocal(value: string | null) { return value ? new Date(value).toISOString().slice(0, 16) : ''; }
+function toLocal(value: string | null | undefined) { return value ? new Date(value).toISOString().slice(0, 16) : ''; }
 function toIso(value: string) { return value ? new Date(value).toISOString() : null; }
 function message(error: unknown) { return error instanceof Error ? error.message : 'Не удалось сохранить запись. Проверьте поля и права доступа.'; }
 
