@@ -61,7 +61,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     staleTime: 30_000
   });
 
-  const memberships = membershipsQuery.data ?? [];
+  const memberships = useMemo(() => membershipsQuery.data ?? [], [membershipsQuery.data]);
   const activeWorkspace = memberships.find((item) => item.workspace_id === selectedWorkspaceId)
     ?? memberships[0]
     ?? null;
