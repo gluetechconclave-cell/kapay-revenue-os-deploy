@@ -6,9 +6,13 @@ import { useAuth } from '../auth/AuthProvider';
 
 type DemoWorkspace = {
   id: string;
+  owner_id: string;
+  template_id: string;
+  template_version: string;
+  registered_at: string;
+  assigned_at: string;
   name: string;
   scenario: Record<string, unknown>;
-  created_at: string;
 };
 type DemoRecord = {
   id: string;
@@ -21,6 +25,7 @@ type DemoRecord = {
   relationships: Record<string, string>;
   sort_order: number;
 };
+type DemoBundle = { workspace: DemoWorkspace | null; records: DemoRecord[] };
 
 const categoryLabels: Record<string, string> = {
   accounts: 'CRM · Компании',
@@ -47,33 +52,23 @@ const money = (value: unknown, currency: unknown = 'RUB') => {
   if (!Number.isFinite(amount)) return null;
   return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(amount) + ' ' + String(currency || 'RUB');
 };
+const formatDate = (value: string) => new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
 export default function DemoDataWorkspace() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // The demo tables are defined by the accompanying migration; generated Supabase types will be refreshed after schema rollout.
+  // The snapshot tables and RPC are introduced by the accompanying isolated migration.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = getSupabaseClient() as SupabaseClient<any>;
 
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['demo-workspace', user?.id],
     enabled: Boolean(user),
-    queryFn: async () => {
-      const workspaceResult = await client
-        .from('demo_workspaces')
-        .select('id,name,scenario,created_at')
-        .eq('owner_id', user!.id)
-        .maybeSingle();
-      if (workspaceResult.error) throw workspaceResult.error;
-      if (!workspaceResult.data) return { workspace: null as DemoWorkspace | null, records: [] as DemoRecord[] };
-      const recordsResult = await client
-        .from('demo_records')
-        .select('id,category,record_key,title,status,description,payload,relationships,sort_order')
-        .eq('workspace_id', workspaceResult.data.id)
-        .order('sort_order', { ascending: true });
-      if (recordsResult.error) throw recordsResult.error;
-      return { workspace: workspaceResult.data as DemoWorkspace, records: (recordsResult.data ?? []) as DemoRecord[] };
+    queryFn: async (): Promise<DemoBundle> => {
+      const { data: bundle, error: bundleError } = await client.rpc('get_demo_workspace_bundle');
+      if (bundleError) throw bundleError;
+      return (bundle ?? { workspace: null, records: [] }) as DemoBundle;
     }
   });
 
@@ -118,21 +113,21 @@ export default function DemoDataWorkspace() {
   return (
     <section className="demo-workspace" aria-labelledby="demo-data-title">
       <div className="demo-warning" role="note">
-        <strong>ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ · ИЗОЛИРОВАНЫ ПО АККАУНТУ</strong>
-        <p>Записи принадлежат только текущему аккаунту. Они не попадают в рабочие CRM, рекламные кампании, реальные события аналитики или финансовый учёт. Никакие внешние публикации, списания и выплаты не выполняются.</p>
+        <strong>ЭТАЛОННЫЙ ДЕМО-СЦЕНАРИЙ · ПЕРСОНАЛЬНАЯ ПРИВЯЗКА</strong>
+        <p>Система хранит один общий версионируемый эталонный набор и выдаёт аккаунту ссылку на его версию. Сущности не копируются при каждой регистрации. Рабочие данные, реальные события аналитики и финансовый учёт полностью отделены. Демонстрация доступна только для чтения.</p>
       </div>
 
       {hasWorkspace ? (
         <>
           <header className="demo-scenario-header">
-            <div><p className="eyebrow">Сквозной сценарий</p><h2>{data!.workspace!.name}</h2><p>От первого контакта до модельного финансового результата.</p></div>
-            <span className="demo-status">85 синтетических записей</span>
+            <div><p className="eyebrow">Сквозной сценарий · версия {data!.workspace!.template_version}</p><h2>{data!.workspace!.name}</h2><p>От первого контакта до модельного финансового результата.</p><p className="demo-date">Регистрация аккаунта: {formatDate(data!.workspace!.registered_at)} · Назначение сценария: {formatDate(data!.workspace!.assigned_at)}</p></div>
+            <span className="demo-status">{data?.records.length ?? 0} эталонных сущностей</span>
           </header>
 
           <div className="demo-summary">
             <div><span>Категорий</span><strong>{groups.length}</strong></div>
-            <div><span>Записей</span><strong>{data?.records.length ?? 0}</strong></div>
-            <div><span>Реальных операций</span><strong>0</strong></div>
+            <div><span>Эталонных записей</span><strong>{data?.records.length ?? 0}</strong></div>
+            <div><span>Копий на аккаунт</span><strong>0</strong></div>
           </div>
 
           <section className="demo-profit-panel" aria-labelledby="demo-profit-title">
@@ -155,7 +150,7 @@ export default function DemoDataWorkspace() {
 
           {groups.map(([category, records]) => (
             <section className="demo-category" key={category} aria-labelledby={`demo-${category}`}>
-              <div className="demo-category-heading"><h3 id={`demo-${category}`}>{categoryLabels[category] ?? category}</h3><span>{records.length} записей</span></div>
+              <div className="demo-category-heading"><h3 id={`demo-${category}`}>{categoryLabels[category] ?? category}</h3><span>{records.length} эталонная запись</span></div>
               <div className="demo-table-wrap">
                 <table className="demo-table">
                   <thead><tr><th>Ключ</th><th>Наименование</th><th>Статус</th><th>Описание</th><th>Связи</th></tr></thead>
@@ -174,16 +169,16 @@ export default function DemoDataWorkspace() {
           ))}
 
           <div className="demo-actions">
-            {confirmDelete ? <><span>Удалить весь демонстрационный набор этого аккаунта?</span><button type="button" className="danger-button" disabled={busy} onClick={() => removeMutation.mutate()}>{busy ? 'Удаление…' : 'Подтвердить удаление'}</button><button type="button" className="secondary-button" onClick={() => setConfirmDelete(false)}>Отмена</button></> : <button type="button" className="secondary-button" disabled={busy} onClick={() => setConfirmDelete(true)}>Удалить демо-данные</button>}
-            {removeMutation.isError && <p role="alert">Не удалось удалить набор. Проверьте права доступа.</p>}
+            {confirmDelete ? <><span>Удалить только персональную привязку этого аккаунта?</span><button type="button" className="danger-button" disabled={busy} onClick={() => removeMutation.mutate()}>{busy ? 'Удаление…' : 'Подтвердить удаление'}</button><button type="button" className="secondary-button" onClick={() => setConfirmDelete(false)}>Отмена</button></> : <button type="button" className="secondary-button" disabled={busy} onClick={() => setConfirmDelete(true)}>Скрыть демо-данные в этом аккаунте</button>}
+            {removeMutation.isError && <p role="alert">Не удалось удалить персональную привязку.</p>}
           </div>
         </>
       ) : (
         <div className="demo-empty">
-          <h2>Демонстрационный набор удалён</h2>
-          <p>Можно восстановить исходный сценарий в этом аккаунте. Рабочие данные при этом не затрагиваются.</p>
-          <button type="button" disabled={busy} onClick={() => restoreMutation.mutate()}>{restoreMutation.isPending ? 'Восстанавливаем…' : 'Восстановить демо-данные'}</button>
-          {restoreMutation.isError && <p role="alert">Не удалось восстановить набор. Проверьте, применена ли миграция базы данных.</p>}
+          <h2>Демонстрация отключена для аккаунта</h2>
+          <p>Можно подключить актуальную опубликованную версию сценария. Это создаст только персональную привязку, без копирования сущностей.</p>
+          <button type="button" disabled={busy} onClick={() => restoreMutation.mutate()}>{restoreMutation.isPending ? 'Подключаем…' : 'Подключить демо-сценарий'}</button>
+          {restoreMutation.isError && <p role="alert">Не удалось подключить сценарий. Проверьте, применена ли миграция базы данных.</p>}
         </div>
       )}
     </section>
