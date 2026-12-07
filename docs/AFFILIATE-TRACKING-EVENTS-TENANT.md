@@ -17,7 +17,7 @@
 
 1. A workspace-mode tracking link must reference a workspace-owned campaign.
 2. The tracking-link trigger derives `workspace_id`, `direction_id`, and campaign-bound offer from that campaign. Client-provided tenant/direction values are not authoritative.
-3. Legacy direction-only links with both `campaign_id` and `workspace_id` NULL remain compatible. They are not visible in workspace mode.
+3. Every new tracking link requires a campaign. Existing unmapped rows, if any, must be explicitly mapped before cutover; the current live audit found zero tracking-link rows.
 4. A click must reference an active tracking link. Its workspace, direction, campaign and offer are derived server-side from the link.
 5. A conversion must reference an existing click and a nonblank server-generated idempotency key. Its workspace/direction/campaign/offer are derived from the click.
 6. Composite foreign keys prevent cross-workspace link/click/conversion chains.
@@ -43,7 +43,7 @@ The Worker/Edge Function and secrets are intentionally not created in this stage
 ## Cutover gates
 
 - [ ] Apply identity, campaign/content, and tracking/event drafts in disposable staging.
-- [ ] Map any legacy links explicitly; currently no click or conversion rows exist.
+- [ ] Map any legacy links explicitly; the current live audit found zero tracking links, clicks and conversions.
 - [ ] Validate link→campaign, click→link, conversion→click ownership and direction consistency.
 - [ ] Make workspace-mode tracking links campaign-required in UI and API.
 - [ ] Validate composite constraints, backfill explicit records, then set required workspace/event columns NOT NULL where appropriate.
