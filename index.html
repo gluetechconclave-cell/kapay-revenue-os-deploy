@@ -99,6 +99,41 @@ body.direction-workspace-open .wrap{width:100%;max-width:none;padding:clamp(10px
 @media(max-width:900px){#directions #allDirections,.workspace-kpis,.channel-grid,.automation-grid,.topic-list,.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#directions #allDirections,.workspace-kpis,.channel-grid,.automation-grid,.topic-list,.category-grid{grid-template-columns:1fr}}
 
+
+/* Unified compact controls and configurable data tables inside every popup */
+.section-popup-body{font-size:13px}
+.section-popup-body .row{gap:7px;align-items:center}
+.section-popup-body .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px}
+.section-popup-body button,.section-popup-body select,.section-popup-body input:not([type=checkbox]),.section-popup-body textarea{font-size:12px}
+.section-popup-body button{min-height:30px;padding:6px 10px;border-radius:7px}
+.section-popup-body .nav,.section-popup-body .workspace-nav,.section-popup-body .workspace-tabs{gap:5px;margin:7px 0}
+.section-popup-body .nav button,.section-popup-body .workspace-nav button,.section-popup-body .workspace-tabs button{min-height:28px;padding:5px 8px;font-size:11px}
+.section-popup-body .panel{padding:12px;margin:0 0 9px}
+.section-popup-body h2{font-size:17px}.section-popup-body h3{font-size:14px}.section-popup-body h4{font-size:12px}
+.tablewrap{position:relative;width:100%;max-width:100%;overflow:auto;overscroll-behavior:contain}
+.table-config-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 7px;position:relative}
+.table-config-trigger{display:inline-flex;align-items:center;gap:5px;min-height:27px!important;padding:4px 8px!important;font-size:11px!important;font-weight:600}
+.table-config-panel{display:none;position:relative;margin:0 0 9px;padding:10px;border:1px solid #e1e7f0;border-radius:9px;background:#f8faff}
+.table-config-panel[data-open="true"]{display:block}
+.table-config-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;font-weight:700;color:#40516b}
+.table-config-options{display:flex;flex-wrap:wrap;gap:6px 12px}
+.table-config-options label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11px;font-weight:450;color:#526176;cursor:pointer}
+.table-config-options input{width:13px;height:13px;margin:0}
+.table-config-reset{border:0;background:transparent;color:#4568c9;font-size:10px;cursor:pointer;padding:2px 4px}
+table.customizable-table{min-width:0;width:100%;font-size:11px;line-height:1.35}
+table.customizable-table th{font-size:10px;font-weight:650;white-space:normal;padding:7px 8px}
+table.customizable-table td{padding:7px 8px;vertical-align:top}
+table.customizable-table th[hidden],table.customizable-table td[hidden]{display:none!important}
+table.customizable-table tbody tr:nth-child(even){background:#fafbfd}
+table.customizable-table .actions{white-space:nowrap}
+table.customizable-table .actions button{min-height:25px;padding:4px 7px;font-size:10px}
+@media(max-width:680px){
+ .section-popup-body .toolbar>*{max-width:100%;flex:1 1 130px}
+ .table-config-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ table.customizable-table{font-size:10px}
+ table.customizable-table th,table.customizable-table td{padding:6px}
+}
+
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand">KAPAY MARKETING<small>ОПЕРАЦИОННАЯ СИСТЕМА ВЫРУЧКИ</small></div><div class="row"><span id="connection" class="pill">Supabase · ожидание</span><button id="logout" class="secondary hidden">Выйти</button></div></header>
 <section id="auth" class="panel auth"><h2 class="h">Вход в Revenue OS</h2><p class="muted small">Единая система управления клиентами, заявками, продажами и исполнением по шести направлениям</p><div id="authMsg" class="notice hidden"></div><form id="authForm"><div class="field"><label>Электронная почта</label><input id="email" type="email" required autocomplete="email"></div><div class="field"><label>Пароль</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row"><button type="submit" id="signIn">Войти</button><button type="button" id="signUp" class="secondary">Создать аккаунт</button></div></form><p class="muted small">Регистрация может потребовать подтверждения email. После регистрации администратор назначает роль и доступ к направлениям. Самостоятельное получение прав администратора отключено.</p><details class="auth-disclaimer"><summary>Условия использования и дисклеймер</summary><p>Система и её материалы предоставляются в информационных и ознакомительных целях. Сайт и демонстрационные предложения не являются публичной офертой по статье 437 ГК РФ, приглашением к сделке или обязательством оказать услуги. Условия сотрудничества, стоимость, сроки и объём работ согласуются отдельно в письменном соглашении.</p><p>Проект может работать в тестовом, экспериментальном или демонстрационном режиме. Возможны ошибки, перерывы, изменения функциональности и некорректное отображение или потеря данных. Результаты не гарантируются и зависят от исходных данных, внешних сервисов, рынка и действий пользователя.</p><p>Пользователь самостоятельно проверяет информацию, оценивает рекомендации, принимает решения и отвечает за свои действия, настройки, публикации, передаваемые данные и последствия их использования. Рекомендуется регулярно создавать резервные копии. Функции предоставляются «как есть» в пределах, допустимых законом; обязательные права пользователей и неотчуждаемая законом ответственность не ограничиваются.</p></details></section>
@@ -376,4 +411,86 @@ enhanceDashboardTiles();
 const dashboardObserver=new MutationObserver(()=>enhanceDashboardTiles());
 const dashboardRoot=document.querySelector('#app');
 if(dashboardRoot)dashboardObserver.observe(dashboardRoot,{childList:true,subtree:true});
+
+/* Column visibility controls: data is never removed; user choices persist per table */
+(function installTablePreferences(){
+ const priority=/^(статус|действия|приоритет|следующий шаг|конверсия|выручка|сумма|взвешенная воронка|открытые задачи|оценка|сделки|клиенты|заявки)$/i;
+ const secondary=/^(описание|примечание|примечания|комментарий|комментарии|источник|основание|страна|валюта|способы|роль в процессе|следующее действие|ограничения \/ статус)$/i;
+ function tableKey(table,wrap){
+  const section=table.closest('.section')?.id||table.closest('#app')?.id||'popup';
+  const host=wrap.id||table.closest('[data-entity]')?.dataset.entity||'table';
+  const index=[...wrap.querySelectorAll('table')].indexOf(table);
+  return 'kapay-table:'+section+':'+host+':'+index;
+ }
+ function configure(table){
+  if(table.dataset.preferencesReady==='1')return;
+  const head=table.querySelector('thead tr');if(!head)return;
+  const headers=[...head.children];if(headers.length<2)return;
+  const wrap=table.closest('.tablewrap')||table.parentElement;
+  if(!wrap)return;
+  const key=tableKey(table,wrap);
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(_){}
+  const names=headers.map((th,i)=>(th.textContent||'').replace(/\s+/g,' ').trim()||('Действия '+(i+1)));
+  const defaults=headers.map((th,i)=>{
+   const name=names[i];
+   if(/^(действия|редактировать|удалить)$/i.test(name))return true;
+   if(i<3)return true;
+   if(priority.test(name))return true;
+   if(secondary.test(name))return false;
+   return false;
+  });
+  const visible=defaults.map((v,i)=>typeof saved[i]==='boolean'?saved[i]:v);
+  const apply=()=>{
+   const rows=[...table.querySelectorAll('tr')];
+   rows.forEach(row=>[...row.children].forEach((cell,i)=>{cell.hidden=visible[i]===false;}));
+   table.dataset.visibleColumns=String(visible.filter(Boolean).length);
+  };
+  const bar=document.createElement('div');bar.className='table-config-toolbar';
+  const button=document.createElement('button');button.type='button';button.className='secondary table-config-trigger';button.textContent='⚙ Настроить таблицу';
+  button.setAttribute('aria-expanded','false');
+  const panel=document.createElement('div');panel.className='table-config-panel';panel.dataset.open='false';
+  const heading=document.createElement('div');heading.className='table-config-heading';
+  const title=document.createElement('span');title.textContent='Отображаемые столбцы';
+  const reset=document.createElement('button');reset.type='button';reset.className='table-config-reset';reset.textContent='Сбросить';
+  heading.append(title,reset);
+  const options=document.createElement('div');options.className='table-config-options';
+  names.forEach((name,i)=>{
+   const label=document.createElement('label'),check=document.createElement('input');
+   check.type='checkbox';check.checked=visible[i]!==false;
+   check.addEventListener('change',()=>{
+    visible[i]=check.checked;
+    try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(visible.map((v,n)=>[n,v]))))}catch(_){}
+    apply();
+   });
+   label.append(check,document.createTextNode(name));options.append(label);
+  });
+  reset.addEventListener('click',()=>{
+   defaults.forEach((v,i)=>visible[i]=v);
+   [...options.querySelectorAll('input')].forEach((x,i)=>x.checked=visible[i]);
+   try{localStorage.removeItem(key)}catch(_){}
+   apply();
+  });
+  button.addEventListener('click',()=>{
+   const open=panel.dataset.open!=='true';panel.dataset.open=String(open);
+   button.setAttribute('aria-expanded',String(open));
+  });
+  panel.append(heading,options);bar.append(button);
+  wrap.insertBefore(panel,table);wrap.insertBefore(bar,panel);
+  table.classList.add('customizable-table');table.dataset.preferencesReady='1';
+  apply();
+ }
+ function scan(root){
+  if(root?.matches?.('table'))configure(root);
+  root?.querySelectorAll?.('table').forEach(configure);
+ }
+ scan(document);
+ const observer=new MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType===1)scan(node);
+  }));
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
+
 </script></body></html>
