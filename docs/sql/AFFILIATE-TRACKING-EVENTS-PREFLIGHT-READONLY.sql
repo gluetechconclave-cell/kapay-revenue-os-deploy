@@ -14,9 +14,12 @@ select
  count(*) filter(where l.campaign_id is null) links_without_campaign,
  count(*) filter(where l.campaign_id is not null and c.id is null) orphan_campaign_links,
  count(*) filter(where l.campaign_id is not null and c.id is not null and l.direction_id is distinct from c.direction_id) direction_mismatches,
- count(*) filter(where l.campaign_id is not null and c.id is not null and c.workspace_id is null) campaign_workspace_unresolved
+ count(*) filter(where l.campaign_id is not null and c.id is not null and c.workspace_id is null) campaign_workspace_unresolved,
+ count(*) filter(where l.offer_id is not null and o.id is null) orphan_offer_links,
+ count(*) filter(where l.offer_id is not null and o.id is not null and o.direction_id is distinct from l.direction_id) offer_direction_mismatches
 from public.affiliate_tracking_links l
-left join public.affiliate_campaigns c on c.id=l.campaign_id;
+left join public.affiliate_campaigns c on c.id=l.campaign_id
+left join public.affiliate_offers o on o.id=l.offer_id;
 
 select
  count(*) filter(where c.tracking_link_id is null) as clicks_without_tracking_link,
