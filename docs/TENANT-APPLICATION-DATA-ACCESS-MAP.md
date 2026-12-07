@@ -153,6 +153,13 @@ Read-only `information_schema`, `pg_class`, `pg_policies` and FK catalog queries
 
 This is a schema/catalog audit only; no row values or secrets were read and no database writes were made.
 
+
+### Data integrity preflight snapshot — 2026-12-07
+
+Read-only count and relationship checks returned the following snapshot for the inspected live tables: 3 accounts, 3 contacts, 3 leads, 3 opportunities, 8 tasks, 3 activities, 3 touchpoints; affiliate catalogue/management tables contain 85 rows in total across networks (7), programs (30), offers (30), advertisers (5), applications (3), campaigns (5) and content (5). Clicks, conversions, commissions, expenses, payouts and tracking links currently contain 0 rows. These are operational counts only, not business-performance metrics.
+
+The following checks returned zero mismatches/orphans: campaign→offer direction, offer→program direction, program→network direction, program→advertiser direction, click→campaign direction, conversion→click direction, commission→conversion direction, touchpoint→account missing reference, and touchpoint→contact missing reference. This is a useful clean baseline, not proof of tenant isolation. The current FK constraints still validate IDs rather than same-workspace ownership.
+
 ## 8. Verification performed
 
 - Read the current React query/mutation implementations for CRM, sales, operations, analytics and affiliate monetization.
