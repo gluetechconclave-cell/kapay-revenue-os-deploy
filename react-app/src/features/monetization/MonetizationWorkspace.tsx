@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import AffiliateEnrollmentWorkspace from './AffiliateEnrollmentWorkspace';
+import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
@@ -20,6 +21,7 @@ function useDirectionRows<T>(table: 'affiliate_commissions' | 'affiliate_payouts
     queryKey: [table, user?.id, directionId, workspaceId],
     enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
+      assertAffiliateWorkspaceScope(table, workspaceMode, workspaceId, 'read');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       let query = (getSupabaseClient() as unknown as SupabaseClient)
         .from(table)
