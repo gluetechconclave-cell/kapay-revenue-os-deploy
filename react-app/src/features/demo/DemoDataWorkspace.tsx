@@ -52,6 +52,8 @@ export default function DemoDataWorkspace() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The demo tables are defined by the accompanying migration; generated Supabase types will be refreshed after schema rollout.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const client = getSupabaseClient() as SupabaseClient<any>;
 
   const { data, isLoading, isError, error } = useQuery({
