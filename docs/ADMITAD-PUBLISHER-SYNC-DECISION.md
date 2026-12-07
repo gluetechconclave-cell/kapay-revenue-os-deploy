@@ -10,7 +10,7 @@ Reasons:
 - Admitad documents OAuth 2.0 client authorization with `client_credentials` and an access token.
 - The Publisher API exposes `GET /statistics/actions/` with action-level data including `action_id`, `status`, `status_updated`, `payment`, `cart`, `currency`, `action_type`, `order_id`, `subid4`, `paid`, and `processed`.
 - The report supports `status_updated_start` / `status_updated_end` filters and offset/limit pagination, which supports incremental polling and replay-safe reconciliation.
-- Admitad documents `subid4` as the field for passing a publisher's `click_id` or `transaction_id`; the same field is returned in the actions report. KAPAY can place its opaque `click_ref` there and join provider actions back to the click ledger.
+- Admitad returns `subid4` in the actions report. The help center documents SubID values as embedded in the program-specific Admitad tracking parameter (often `admitad_uid`, but some programs use `dp` or `click_id`) and separated by double underscores; SubID must **not** be appended as a standalone query parameter. KAPAY can place its opaque `click_ref` in SubID4 only after the exact advertiser/program link format is verified and dynamic SubID support is confirmed with the program or Admitad support.
 - A server-to-server pull avoids an unauthenticated inbound callback endpoint and avoids exposing provider secrets in query strings.
 
 ## Official documentation
@@ -33,7 +33,7 @@ Never store OAuth client secrets or bearer tokens in a database table, browser b
 ## Attribution contract
 
 1. Generate an opaque KAPAY `click_ref` at click time.
-2. For Admitad links, place that exact value in `subid4` (maximum documented length 120 characters). Do not use a user-supplied workspace ID or campaign ID as the SubID.
+2. For a verified program-specific tracking URL, encode that exact value in the fourth SubID position using the program's documented Admitad parameter format (SubID values are separated by double underscores). Do not append a standalone `subid4` query parameter. Do not use a user-supplied workspace ID or campaign ID as the SubID.
 3. Admitad returns `subid4` in the action report. Resolve it only as a lookup key into the already-recorded click ledger.
 4. Resolve workspace, direction, campaign and workspace enrollment from the KAPAY click chain. Never trust provider-returned tenant identifiers.
 5. If `subid4` is missing, malformed, unknown, or belongs to a test click, quarantine/skip the action; never infer a workspace.
@@ -104,3 +104,11 @@ Cloudflare's published Workers Free limits list up to five Cron Triggers per acc
 - https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/
 
 The sync Edge Function is separately disabled unless `ADMITAD_SYNC_ENABLED=true`; the Worker also remains inert unless `SYNC_ENABLED=true`. Both gates must be deliberately configured after staging validation.
+
+### SubID link-format safety
+
+The help center's current SubID guide shows that SubIDs are appended to the program-specific Admitad tracking identifier using double-underscore separators; examples use `admitad_uid`, while other programs may use `dp` or `click_id`. It explicitly warns against adding SubID as standalone parameters and recommends confirming dynamic SubID placement with support:
+- https://support.admitad.ru/category/64?product=6hMRsL5sPqByqshc
+- https://support.admitad.ru/article/ru/6.html
+
+Therefore the current runtime only consumes `subid4` returned by the API. It does not rewrite partner URLs. A separate program-specific link-template adapter and staging click verification are mandatory before enabling attribution for any program.
