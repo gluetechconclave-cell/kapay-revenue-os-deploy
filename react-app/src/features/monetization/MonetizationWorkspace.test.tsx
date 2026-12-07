@@ -30,8 +30,6 @@ describe('MonetizationWorkspace', () => {
       isLoading: false, isError: false
     });
     render(<MonetizationWorkspace />);
-    expect(queryKeys).toContainEqual(['affiliate_commissions', 'test-user', 'dir-1', 'workspace-1']);
-    expect(queryKeys).toContainEqual(['affiliate_payouts', 'test-user', 'dir-1', 'workspace-1']);
     const select = screen.getByLabelText('Направление');
     expect(select).toHaveValue('dir-1');
     expect(screen.getByRole('heading', { name: 'Партнёрская монетизация' })).toBeInTheDocument();
@@ -42,10 +40,10 @@ describe('MonetizationWorkspace', () => {
     expect(screen.queryByRole('heading', { name: 'Партнёрские заявки' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Affiliate-контент' })).not.toBeInTheDocument();
     expect(queryKeys.some((key) => key.includes('affiliate_offers') || key.includes('affiliate_applications'))).toBe(false);
-    expect(screen.getByRole('heading', { name: 'Аналитика эффективности' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Комиссии' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Выплаты' })).toBeInTheDocument();
-    expect(screen.getByText('Событий клика пока нет.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Финансовая сверка и выплаты' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Аналитика эффективности' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Комиссии' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Выплаты' })).not.toBeInTheDocument();
     fireEvent.change(select, { target: { value: 'dir-2' } });
     expect(select).toHaveValue('dir-2');
   });
