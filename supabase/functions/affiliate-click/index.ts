@@ -1,147 +1,144 @@
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://kapay-revenue-os.pages.dev",
-  "Access-Control-Allow-Methods": "GET, OPTIONS",
-  "Access-Control-Allow-Headers": "content-type",
-  "Cache-Control": "no-store",
-  "Referrer-Policy": "no-referrer",
-  "X-Content-Type-Options": "nosniff",
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import {
+  buildSafeRedirectUrl,
+  constantTimeEqual,
+  normalizeClickMetadata,
+  parseTrackingId,
+} from "../_shared/affiliate-click-core.ts";
+
+type TrackingLink = {
+  id: string;
+  tracking_id: string;
+  destination_url: string;
+  click_id_parameter: string | null;
+  status: string;
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), {
+const json = (message: string, status: number) =>
+  new Response(JSON.stringify({ error: message }), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-const clip = (value: string | null, max = 180) =>
-  value ? value.trim().slice(0, max) : null;
+function getSupabaseSecret(): string {
+  const named = Deno.env.get("SUPABASE_SECRET_KEYS");
+  if (named) {
+    try {
+      const keys = JSON.parse(named);
+      if (typeof keys?.default === "string" && keys.default) return keys.default;
+    } catch { /* continue to compatible legacy variables */ }
+  }
+  return Deno.env.get("SUPABASE_SECRET_KEY") ||
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
+}
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") {
-    const origin = req.headers.get("origin");
-    if (origin && origin !== "https://kapay-revenue-os.pages.dev") {
-      return new Response(null, { status: 403, headers: corsHeaders });
-    }
-    return new Response(null, { status: 204, headers: corsHeaders });
+  if (req.method !== "GET") return json("Method not allowed", 405);
+
+  // Inert until a trusted Cloudflare ingress Worker, rate limiting,
+  // staging schema validation and secrets are verified.
+  if (Deno.env.get("AFFILIATE_CLICK_INGESTION_ENABLED") !== "true") {
+    return json("Click tracking is not enabled", 503);
   }
 
-  if (req.method !== "GET") return json({ error: "method_not_allowed" }, 405);
-
-  const origin = req.headers.get("origin");
-  if (origin && origin !== "https://kapay-revenue-os.pages.dev") {
-    return json({ error: "origin_not_allowed" }, 403);
+  const ingressToken = Deno.env.get("AFFILIATE_CLICK_INGRESS_TOKEN") || "";
+  const suppliedToken = req.headers.get("x-kapay-ingress-token") || "";
+  if (!ingressToken || !constantTimeEqual(ingressToken, suppliedToken)) {
+    return json("Not found", 404);
   }
 
-  const url = new URL(req.url);
-  const trackingId = url.pathname.split("/").filter(Boolean).at(-1) || "";
-  if (!/^[A-Za-z0-9_-]{8,80}$/.test(trackingId)) {
-    return json({ error: "invalid_tracking_id" }, 400);
+  const trackingId = parseTrackingId(new URL(req.url));
+  if (!trackingId) return json("Invalid tracking link", 400);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") || "";
+  const supabaseSecret = getSupabaseSecret();
+  if (!supabaseUrl || !supabaseSecret) {
+    console.error("Affiliate click ingestion is missing server configuration");
+    return json("Tracking temporarily unavailable", 503);
   }
 
-  const projectUrl = Deno.env.get("SUPABASE_URL");
-  const secretMapRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
-  if (!projectUrl || !secretMapRaw) return json({ error: "tracking_unavailable" }, 503);
-
-  let secretKey = "";
+  let base: URL;
   try {
-    secretKey = JSON.parse(secretMapRaw).default || "";
+    base = new URL(supabaseUrl);
+    if (base.protocol !== "https:") throw new Error("https required");
   } catch {
-    return json({ error: "tracking_unavailable" }, 503);
+    console.error("Affiliate click ingestion has invalid Supabase URL configuration");
+    return json("Tracking temporarily unavailable", 503);
   }
-  if (!secretKey) return json({ error: "tracking_unavailable" }, 503);
 
-  const apiHeaders = { apikey: secretKey, "Content-Type": "application/json" };
-  const linkQuery = new URLSearchParams({
-    tracking_id: `eq.${trackingId}`,
+  const headers = { apikey: supabaseSecret, "Content-Type": "application/json" };
+  const lookupUrl = new URL("/rest/v1/affiliate_tracking_links", base);
+  lookupUrl.search = new URLSearchParams({
+    tracking_id: "eq." + trackingId,
     status: "eq.active",
-    select: "id,direction_id,campaign_id,offer_id,destination_url,click_id_parameter,source,medium,campaign,content,term",
+    select: "id,tracking_id,destination_url,click_id_parameter,status",
     limit: "1",
-  });
+  }).toString();
 
-  let links: Array<Record<string, unknown>>;
+  let links: TrackingLink[];
   try {
-    const response = await fetch(`${projectUrl}/rest/v1/affiliate_tracking_links?${linkQuery}`, {
-      headers: apiHeaders,
+    const response = await fetch(lookupUrl, {
+      headers,
+      signal: AbortSignal.timeout(7000),
     });
-    if (!response.ok) return json({ error: "tracking_lookup_failed" }, 503);
+    if (!response.ok) {
+      console.error("Affiliate tracking-link lookup failed", response.status);
+      return json("Tracking temporarily unavailable", 503);
+    }
     links = await response.json();
   } catch {
-    return json({ error: "tracking_lookup_failed" }, 503);
+    return json("Tracking temporarily unavailable", 503);
   }
 
   const link = links[0];
-  if (!link) return json({ error: "tracking_link_not_found_or_inactive" }, 404);
-
-  let destination: URL;
-  try {
-    destination = new URL(String(link.destination_url || ""));
-  } catch {
-    return json({ error: "invalid_destination" }, 422);
-  }
-  if (destination.protocol !== "https:" || destination.username || destination.password) {
-    return json({ error: "destination_must_be_https" }, 422);
-  }
+  if (!link || link.status !== "active") return json("Tracking link not found", 404);
 
   const clickRef = crypto.randomUUID();
-  const clickParameter = typeof link.click_id_parameter === "string"
-    ? link.click_id_parameter
-    : "";
-  if (clickParameter) {
-    if (!/^[A-Za-z0-9_.-]{1,40}$/.test(clickParameter)) {
-      return json({ error: "invalid_click_id_parameter" }, 422);
-    }
-    destination.searchParams.set(clickParameter, clickRef);
-  }
-
-  const referer = req.headers.get("referer");
-  let referrerHost: string | null = null;
-  let landingPath: string | null = null;
-  if (referer) {
-    try {
-      const ref = new URL(referer);
-      referrerHost = clip(ref.hostname, 120);
-      landingPath = clip(ref.pathname, 300);
-    } catch {
-      // Ignore malformed referrer values.
-    }
-  }
-
-  const userAgent = req.headers.get("user-agent") || "";
-  const deviceType = /mobile|android|iphone/i.test(userAgent)
-    ? "mobile"
-    : /tablet|ipad/i.test(userAgent) ? "tablet" : "desktop";
-  const country = req.headers.get("cf-ipcountry") || "";
-  const params = url.searchParams;
-  const clickRow = {
-    direction_id: link.direction_id,
-    campaign_id: link.campaign_id || null,
-    offer_id: link.offer_id || null,
-    click_ref: clickRef,
-    source: clip(params.get("utm_source"), 120) || clip(String(link.source || ""), 120),
-    medium: clip(params.get("utm_medium"), 120) || clip(String(link.medium || ""), 120),
-    campaign: clip(params.get("utm_campaign"), 160) || clip(String(link.campaign || ""), 160),
-    content: clip(params.get("utm_content"), 160) || clip(String(link.content || ""), 160),
-    term: clip(params.get("utm_term"), 160) || clip(String(link.term || ""), 160),
-    country_code: /^[A-Z]{2}$/.test(country) ? country : null,
-    device_type: deviceType,
-    landing_path: landingPath,
-    referrer_host: referrerHost,
-    is_test: false,
-  };
-
+  let destination: URL;
   try {
-    const response = await fetch(`${projectUrl}/rest/v1/affiliate_clicks`, {
+    destination = buildSafeRedirectUrl(
+      link.destination_url,
+      link.click_id_parameter,
+      clickRef,
+    );
+  } catch (error) {
+    console.error("Affiliate tracking link has an unsafe destination", String(error));
+    return json("Tracking link is unavailable", 503);
+  }
+
+  const metadata = normalizeClickMetadata(
+    req.headers.get("user-agent"),
+    req.headers.get("referer"),
+  );
+  try {
+    const saved = await fetch(new URL("/rest/v1/affiliate_clicks", base), {
       method: "POST",
-      headers: { ...apiHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify(clickRow),
+      headers: { ...headers, Prefer: "return=minimal" },
+      body: JSON.stringify({
+        tracking_link_id: link.id,
+        click_ref: clickRef,
+        country_code: metadata.country_code,
+        device_type: metadata.device_type,
+        referrer_host: metadata.referrer_host,
+        landing_path: metadata.landing_path,
+      }),
+      signal: AbortSignal.timeout(8000),
     });
-    if (!response.ok) return json({ error: "click_record_failed" }, 503);
+    if (!saved.ok) {
+      console.error("Affiliate click event insert failed", saved.status);
+      return json("Tracking temporarily unavailable", 503);
+    }
   } catch {
-    return json({ error: "click_record_failed" }, 503);
+    return json("Tracking temporarily unavailable", 503);
   }
 
   return new Response(null, {
     status: 302,
-    headers: { ...corsHeaders, Location: destination.toString() },
+    headers: {
+      Location: destination.toString(),
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Robots-Tag": "noindex, nofollow",
+    },
   });
 });
