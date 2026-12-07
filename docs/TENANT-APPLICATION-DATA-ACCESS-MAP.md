@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07  
 **Branch:** `feature/tenant-data-mapping`  
-**Status:** source audit completed; implementation contract for workspace-aware repositories  
+**Status:** source audit completed; CRM accounts/contacts hooks migrated on feature branch; database migration still pending  
 **Safety:** no database changes, no production deployment, no credentials or row contents included.
 
 ## 1. Purpose
@@ -84,7 +84,7 @@ These remain user-scoped by default. Mixed references from payout profiles to af
 
 ## 5. Confirmed application gaps to close
 
-1. CRM hooks currently have no workspace filter. This matches the live broad SELECT policies on accounts/contacts and is unsafe for multi-tenant onboarding.
+1. CRM `accounts` and `contacts` hooks are now workspace-aware on this feature branch: reads include `workspace_id`, cache keys include user and workspace, inserts attach the active workspace, and ID-based updates add a workspace predicate. Four hook-level tests cover these boundaries. The live Supabase tables still have no `workspace_id`, so this code must remain gated until the additive migration and RLS policies are validated.
 2. Sales and operations hooks filter only by direction. Since directions are shared across workspaces, this is not tenant isolation.
 3. Monetization and analytics hooks also filter only by direction. All those queries need workspace scope, including paginated click/conversion reads.
 4. Current query keys generally contain user ID and direction ID, but not workspace ID. Cache identity must change before tenant data is enabled.
