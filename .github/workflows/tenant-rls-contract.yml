@@ -16,6 +16,10 @@ on:
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
+      - 'tests/affiliate-campaign-content-tenant-contract.sql'
+      - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-PREFLIGHT-READONLY.sql'
+      - 'docs/AFFILIATE-CAMPAIGN-CONTENT-TENANT.md'
       - 'docs/sql/TOUCHPOINTS-TENANT-ADDITIVE-DRAFT.sql'
       - 'docs/sql/TOUCHPOINTS-TENANT-POST-MIGRATION-PREFLIGHT-READONLY.sql'
       - 'docs/TOUCHPOINTS-TENANT-OWNERSHIP.md'
@@ -43,6 +47,10 @@ on:
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
+      - 'tests/affiliate-campaign-content-tenant-contract.sql'
+      - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-PREFLIGHT-READONLY.sql'
+      - 'docs/AFFILIATE-CAMPAIGN-CONTENT-TENANT.md'
       - 'docs/sql/TOUCHPOINTS-TENANT-ADDITIVE-DRAFT.sql'
       - 'docs/sql/TOUCHPOINTS-TENANT-POST-MIGRATION-PREFLIGHT-READONLY.sql'
       - 'docs/TOUCHPOINTS-TENANT-OWNERSHIP.md'
@@ -104,3 +112,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
