@@ -5,6 +5,8 @@ on:
     paths:
       - 'tests/tenant-workspace-rls-contract.sql'
       - 'tests/tenant-signup-provisioning-contract.sql'
+      - 'tests/workspace-identity-core-contract.sql'
+      - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
       - '.github/workflows/tenant-rls-contract.yml'
   push:
     branches:
@@ -54,3 +56,4 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-signup-provisioning-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/workspace-identity-core-contract.sql
