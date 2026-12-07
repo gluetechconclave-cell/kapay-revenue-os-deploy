@@ -82,7 +82,7 @@ create policy affiliate_catalog_verified_read on public.affiliate_catalog_offers
 drop policy if exists affiliate_workspace_offers_member_read on public.affiliate_workspace_offers;
 create policy affiliate_workspace_offers_member_read on public.affiliate_workspace_offers
   for select to authenticated
-  using (private.is_active_workspace_member(workspace_id));
+  using (private.is_workspace_member(workspace_id));
 
 drop policy if exists affiliate_workspace_offers_manager_insert on public.affiliate_workspace_offers;
 create policy affiliate_workspace_offers_manager_insert on public.affiliate_workspace_offers
