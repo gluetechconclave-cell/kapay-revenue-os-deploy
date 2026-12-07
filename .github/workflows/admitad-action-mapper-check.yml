@@ -1,0 +1,27 @@
+name: Admitad action mapper check
+on:
+  pull_request:
+    paths:
+      - 'supabase/functions/_shared/admitad-action-mapper.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
+      - '.github/workflows/admitad-action-mapper-check.yml'
+  push:
+    branches: [main, feature/admitad-publisher-sync-v1]
+    paths:
+      - 'supabase/functions/_shared/admitad-action-mapper.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
+      - '.github/workflows/admitad-action-mapper-check.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type check
+        run: deno check supabase/functions/_shared/admitad-action-mapper.ts supabase/functions/_shared/admitad-action-mapper.test.ts
+      - name: Unit tests
+        run: deno test supabase/functions/_shared/admitad-action-mapper.test.ts
