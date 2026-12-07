@@ -80,7 +80,7 @@ begin
  end if;
  update webhook_processor_contract.inbox set available_at=now()-interval '1 second'
  where id=a.id;
- select * into a from webhook_processor_contract.claim('worker-B',10,60,3);
+ select * into a from webhook_processor_contract.claim('worker-B',1,60,3);
  if a.id is null or a.attempts<>2 or a.token=old_token then
    raise exception 'retry claim did not rotate lease token';
  end if;
