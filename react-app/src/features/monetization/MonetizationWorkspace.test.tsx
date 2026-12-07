@@ -9,7 +9,7 @@ vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: [], isLoading
 
 describe('MonetizationWorkspace', () => {
   beforeEach(() => useDirections.mockReset());
-  it('shares one direction across affiliate offers, campaigns, commissions and payouts', () => {
+  it('shares one direction across affiliate workflows, analytics, commissions and payouts', () => {
     useDirections.mockReturnValue({
       data: [{ id: 'dir-1', code: 'DIR-01', name: 'Marketing' }, { id: 'dir-2', code: 'DIR-02', name: 'Automation' }],
       isLoading: false, isError: false
@@ -29,6 +29,7 @@ describe('MonetizationWorkspace', () => {
     expect(screen.getByRole('heading', { name: 'Affiliate-контент' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Новый affiliate-материал' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Новая tracking-ссылка' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Аналитика эффективности' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Комиссии' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Выплаты' })).toBeInTheDocument();
     fireEvent.change(select, { target: { value: 'dir-2' } });
