@@ -59,7 +59,7 @@ export function buildSafeRedirectUrl(
     // Direct advertiser URLs use a different embedded format and are rejected
     // until a program-specific adapter is explicitly configured.
     if (clickIdParameter === "subid4") {
-      if (host !== "ad.admitad.com" || !/^\\/(?:g|goto)\\//.test(url.pathname)) {
+      if (host !== "ad.admitad.com" || !/^\/(?:g|goto)\//.test(url.pathname)) {
         throw new Error("affiliate_admitad_standard_link_required");
       }
       if (!/^[A-Za-z0-9_-]{8,120}$/.test(clickRef)) {
