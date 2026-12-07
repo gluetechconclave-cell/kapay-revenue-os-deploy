@@ -1,4 +1,5 @@
 import { assertEquals, assertThrows } from "jsr:@std/assert";
+import { mapAdmitadAction } from "../_shared/admitad-action-mapper.ts";
 import {
   buildSafeRedirectUrl,
   constantTimeEqual,
@@ -44,6 +45,29 @@ Deno.test("Admitad SubID4 is added only to standard network tracking links", () 
     "admitad_uid",
     "550e8400-e29b-41d4-a716-446655440000",
   ));
+});
+
+Deno.test("Admitad SubID4 roundtrips from click redirect into the provider action mapper", async () => {
+  const clickRef = "550e8400-e29b-41d4-a716-446655440000";
+  const redirect = buildSafeRedirectUrl(
+    "https://ad.admitad.com/g/abcdef0123456789/?subid=campaign",
+    "subid4",
+    clickRef,
+  );
+  const action = await mapAdmitadAction({
+    action_id: "987654321",
+    status: "approved",
+    status_updated: "08.12.2026 10:00:00",
+    subid4: redirect.searchParams.get("subid4"),
+    action_type: "sale",
+    cart: "100.00",
+    payment: "10.00",
+    currency: "USD",
+    action_date: "08.12.2026 09:00:00",
+  }, "UTC");
+  if (!action.ok) throw new Error(action.reason);
+  assertEquals(action.value.click_ref, clickRef);
+  assertEquals(action.value.external_conversion_id, "987654321");
 });
 
 Deno.test("redirect refuses non-http protocols and embedded credentials", () => {
