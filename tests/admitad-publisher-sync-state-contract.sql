@@ -130,9 +130,12 @@ select public.record_affiliate_provider_sync_issues_batch(jsonb_build_array(
 do $issues$
 declare v record;
 begin
- select * into v from public.list_affiliate_provider_sync_issues(10) limit 1;
- if v.provider_event_id not in ('admitad-101-a1b2c3d4','admitad-102-a1b2c3d4') then
+ select * into v from public.list_affiliate_provider_sync_issues(10) where provider_event_id='admitad-101-a1b2c3d4';
+ if not found then
   raise exception 'FAIL: issue ledger read mismatch';
+ end if;
+ if (select count(*) from public.list_affiliate_provider_sync_issues(10))<>2 then
+  raise exception 'FAIL: batch issue ledger count mismatch';
  end if;
 end;
 $issues$;
