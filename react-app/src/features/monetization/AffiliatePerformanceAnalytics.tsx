@@ -4,11 +4,13 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { calculateAffiliateFinanceSummary } from './affiliateFinanceSummary';
 
 type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
 type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
 type CommissionRow = { id: string; conversion_id: string | null; amount: number; currency: string; status: string; created_at: string };
 type LinkRow = { id: string; label: string; tracking_id: string; status: string; campaign_id: string | null; offer_id: string | null };
+type ExpenseRow = { id: string; amount: number; currency: string; status: 'planned' | 'incurred' | 'refunded'; occurred_on: string; expense_type: string; campaign_id: string | null };
 
 async function fetchAllPages<T>(fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const pageSize = 1000;
@@ -34,7 +36,7 @@ function useAffiliatePerformance(directionId: string) {
     queryFn: async () => {
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const client = getSupabaseClient() as unknown as SupabaseClient;
-      const [clicks, conversions, commissions, links] = await Promise.all([
+      const [clicks, conversions, commissions, links, expenses] = await Promise.all([
         fetchAllPages<ClickRow>((from, to) => {
           let query = client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
@@ -54,9 +56,14 @@ function useAffiliatePerformance(directionId: string) {
           let query = client.from('affiliate_tracking_links').select('id,label,tracking_id,status,campaign_id,offer_id').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
           return query.order('created_at', { ascending: false }).range(from, to);
+        }),
+        fetchAllPages<ExpenseRow>((from, to) => {
+          let query = client.from('affiliate_expenses').select('id,amount,currency,status,occurred_on,expense_type,campaign_id').eq('direction_id', directionId);
+          if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
+          return query.order('occurred_on', { ascending: false }).range(from, to);
         })
       ]);
-      return { clicks, conversions, commissions, links };
+      return { clicks, conversions, commissions, links, expenses };
     }
   });
 }
@@ -80,6 +87,7 @@ function Metric({ label, value, hint }: { label: string; value: string; hint?: s
 
 export default function AffiliatePerformanceAnalytics({ directionId }: { directionId: string }) {
   const { data, isLoading, isError, error, dataUpdatedAt } = useAffiliatePerformance(directionId);
+  const financeSummary = useMemo(() => data ? calculateAffiliateFinanceSummary(data.commissions, data.expenses) : [], [data]);
   const metrics = useMemo(() => {
     if (!data) return null;
     const realClicks = data.clicks.filter(item => !item.is_test);
@@ -117,6 +125,11 @@ export default function AffiliatePerformanceAnalytics({ directionId }: { directi
         <Metric label="Сумма конверсий" value={formatMoneyByCurrency(data.conversions.filter(row => row.status === 'approved'))} hint="Только статус approved; по валютам отдельно"/>
         <Metric label="Комиссии" value={formatMoneyByCurrency(data.commissions.filter(row => ['pending', 'approved', 'paid'].includes(row.status)))} hint="Учётная сумма, не выплата"/>
       </div>
+      <h4>Финансовый результат по валютам</h4>
+      {financeSummary.length ? <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Валюта</th><th>Ожидает</th><th>Подтверждено</th><th>Получено</th><th>Расходы (нетто)</th><th>Денежный результат</th></tr></thead><tbody>
+        {financeSummary.map(item => <tr key={item.currency}><td>{item.currency}</td><td>{formatMoneyByCurrency([{ amount: item.pendingCommissions, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.approvedCommissions, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.paidCommissions, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.netIncurredExpenses, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.cashResult, currency: item.currency }])}</td></tr>)}
+      </tbody></table></div> : <p>Финансовых операций пока нет.</p>}
+      <p className="affiliate-analytics-footnote">Подтверждённые комиссии не равны полученным деньгам. Денежный результат = комиссии со статусом paid минус понесённые расходы с учётом возвратов. Плановые расходы показаны отдельно в финансовом контракте. Валюты не конвертируются. Реестр выплат не прибавляется к комиссиям, чтобы исключить двойной учёт.</p>
       <div className="affiliate-analytics-columns">
         <div><h4>Источники кликов</h4>
           {metrics.bySource.length ? <ul className="affiliate-analytics-list">{metrics.bySource.map(([source, count]) => <li key={source}><span>{source}</span><strong>{formatNumber(count)}</strong></li>)}</ul> : <p>Событий клика пока нет.</p>}
