@@ -12,6 +12,16 @@
 
 The unused `kapay-revenue-os` Worker is a possible reuse candidate for ingress after owner approval and a code-level review. It was not modified.
 
+## Live Supabase function discrepancy — release blocker
+
+A read-only check of the connected Supabase project found an already active `affiliate-click` Edge Function (version 1, `verify_jwt=false`). Its deployed handler currently:
+- extracts the tracking ID from the URL path rather than the `tid` query parameter;
+- does not require the new private ingress token;
+- accepts UTM values from the incoming request and trusts the `cf-ipcountry` request header;
+- is directly callable without a user JWT.
+
+This is not the hardened handler in this branch. The proposed Cloudflare Worker intentionally calls the hardened query-string contract and will not work correctly with the currently deployed version. No deployed function was replaced or disabled during this stage because that would change live behavior. Before any Worker route is enabled, the owner must approve replacement of the existing `affiliate-click` function with the reviewed branch version, then run staging and negative security tests. Do not point public traffic at the current handler as if it were protected by the Worker.
+
 ## Request flow
 
 1. Visitor requests `GET /r?tid=<opaque-tracking-id>` on the future ingress Worker URL.
@@ -59,4 +69,4 @@ Namespace IDs are proposed configuration identifiers only; no rate-limit binding
 
 ## Explicitly not done
 
-No Worker source was uploaded to Cloudflare, no Worker binding/secret/subdomain/route was created or changed, no Pages setting was changed, no Supabase config was deployed, no DB migration was applied, and no public traffic was enabled.
+No Worker source was uploaded to Cloudflare, no Worker binding/secret/subdomain/route was created or changed, no Pages setting was changed, no Supabase function was replaced or disabled, no Supabase config was deployed, no DB migration was applied, and no public traffic was enabled.
