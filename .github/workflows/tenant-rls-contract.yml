@@ -11,6 +11,7 @@ on:
       - 'tests/affiliate-finance-audit-contract.sql'
       - 'tests/workspace-audit-access-contract.sql'
       - 'tests/tenant-workspace-composite-fk-contract.sql'
+      - 'tests/tenant-explicit-legacy-mapping-contract.sql'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
       - 'docs/WORKSPACE-AUDIT-EVENT-CATALOG.md'
       - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
@@ -29,6 +30,7 @@ on:
       - 'tests/affiliate-finance-audit-contract.sql'
       - 'tests/workspace-audit-access-contract.sql'
       - 'tests/tenant-workspace-composite-fk-contract.sql'
+      - 'tests/tenant-explicit-legacy-mapping-contract.sql'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
       - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
@@ -81,3 +83,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-finance-audit-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-audit-access-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-composite-fk-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/tenant-explicit-legacy-mapping-contract.sql
