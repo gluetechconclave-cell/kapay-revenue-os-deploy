@@ -38,7 +38,7 @@ function useDirectionAnalytics(directionId: string) {
   });
 }
 
-function groupAmounts(rows: Array<{ amount: number; currency: string | null }>, multiplier: (row: { amount: number; currency: string | null }) => number = () => 1) {
+function groupAmounts<T extends { amount: number; currency: string | null }>(rows: T[], multiplier: (row: T) => number = () => 1) {
   const totals = new Map<string, number>();
   for (const row of rows) {
     const currency = row.currency ?? '—';
