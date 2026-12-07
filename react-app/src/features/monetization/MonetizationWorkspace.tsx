@@ -7,6 +7,7 @@ import { useDirections } from '../directions/useDirections';
 import AffiliateManagementPanel from './AffiliateManagementPanel';
 import AffiliateCampaignsManagement from './AffiliateCampaignsManagement';
 import AffiliatePartnerContentManagement from './AffiliatePartnerContentManagement';
+import AffiliatePerformanceAnalytics from './AffiliatePerformanceAnalytics';
 
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
@@ -84,6 +85,7 @@ export default function MonetizationWorkspace() {
     {!!directionId && <AffiliateManagementPanel directionId={directionId}/>}
     {!!directionId && <AffiliateCampaignsManagement directionId={directionId}/>}
     {!!directionId && <AffiliatePartnerContentManagement directionId={directionId}/>}
+    {!!directionId && <AffiliatePerformanceAnalytics directionId={directionId}/>}
     {!!directionId && <AffiliateCommissions directionId={directionId}/>}
     {!!directionId && <AffiliatePayouts directionId={directionId}/>}
   </section>;
