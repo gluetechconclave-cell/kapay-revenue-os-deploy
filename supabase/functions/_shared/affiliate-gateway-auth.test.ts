@@ -18,6 +18,8 @@ Deno.test("gateway HMAC accepts a valid request within the timestamp window", as
     1796688030,
   );
   if (!valid) throw new Error("valid gateway signature was rejected");
+  const boundaryValid = await verifyAffiliateGatewayRequest("test-only-secret-never-use-in-production", timestamp, "tracking-link-123", signature, 1796688060);
+  if (!boundaryValid) throw new Error("60-second boundary should be accepted");
 });
 
 Deno.test("gateway HMAC rejects tampering, wrong secret and stale timestamps", async () => {
