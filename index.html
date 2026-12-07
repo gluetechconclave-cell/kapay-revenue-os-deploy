@@ -158,6 +158,21 @@ body.category-workspace-open #app>.section{display:none!important}
 .category-workspace-content .dashboard-tile[open]>summary{background:#f8faff}
 .category-workspace-content .section>.row:first-child{margin-top:0}
 .nav-dropdown-toggle.category-active{background:#172235;color:#fff}
+.category-sidebar-category{font-weight:750}
+.category-sidebar-category:disabled{opacity:.48;cursor:default;background:transparent;color:#8490a1}
+.category-sidebar-subheading{margin-top:8px;border-top:1px solid #edf0f4;padding-top:12px}
+.category-sidebar-subitem{margin-left:7px;width:calc(100% - 7px)}
+.category-landing-intro{padding:22px 24px;background:linear-gradient(135deg,#fff,#f7f9fd);border:1px solid #e4e9f0;border-radius:14px}
+.category-landing-description{max-width:900px;margin:0;color:#52627a;font-size:14px;line-height:1.7}
+.category-landing-subtitle{margin:22px 0 12px;font-size:15px;color:#26364d}
+.category-landing-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.category-landing-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:112px;padding:17px;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:12px;color:#26364d;cursor:pointer;transition:border-color .15s,transform .15s}
+.category-landing-card:hover{border-color:#9db4e8;transform:translateY(-1px)}
+.category-landing-card strong{font-size:13px;line-height:1.4}
+.category-landing-card span:not(.category-landing-arrow){font-size:11px;color:#8290a4}
+.category-landing-arrow{position:absolute;right:15px;bottom:13px;color:#4568c9;font-size:18px}
+@media(max-width:900px){.category-landing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.category-landing-grid{grid-template-columns:1fr}.category-landing-intro{padding:16px}}
 @media(max-width:760px){.category-workspace{grid-template-columns:1fr;gap:9px}.category-sidebar{position:static;display:flex;align-items:center;gap:5px;max-height:none;overflow-x:auto;white-space:nowrap;padding:7px}.category-sidebar-heading,.category-sidebar-foot{display:none}.category-sidebar-item{width:auto;flex:0 0 auto;min-height:38px}.category-workspace-main{min-height:0}}
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand">KAPAY MARKETING<small>ОПЕРАЦИОННАЯ СИСТЕМА ВЫРУЧКИ</small></div><div class="row"><span id="connection" class="pill">Supabase · ожидание</span><button id="logout" class="secondary hidden">Выйти</button></div></header>
@@ -402,17 +417,81 @@ function restoreCategorySection(){
  section.classList.remove('category-workspace-section');
  categoryWorkspaceState=null;
 }
+const categoryLandingCopy={
+ navMenuOverview:"Центральная панель состояния системы: сводные показатели, текущие задачи и быстрый переход к основным рабочим процессам.",
+ navMenuBase:"CRM объединяет клиентскую базу и историю контактов. Здесь ведутся лиды, клиенты, контактные данные и маркетинговые касания.",
+ navMenuSales:"Коммерческий контур для управления сделками и предложениями: от фиксации возможностей до подготовки коммерческих условий.",
+ navMenuDelivery:"Операционный контур исполнения: проекты, задачи и история взаимодействий, необходимые для контроля текущей работы.",
+ navMenuRevenue:"Инструменты формирования и учёта дохода: направления монетизации, партнёрская инфраструктура, финансовые настройки и выплаты.",
+ navMenuControl:"Контроль эффективности и поддержка принятия решений на основе аналитики и AI-помощника."
+};
+function categoryDropdowns(){return [...document.querySelectorAll('#nav .nav-dropdown')];}
+function renderCategorySidebar(activeDropdown,meta){
+ const sidebar=document.getElementById('categorySidebar');if(!sidebar)return;
+ sidebar.replaceChildren();
+ const heading=document.createElement('div');heading.className='category-sidebar-heading';heading.textContent='Разделы системы';sidebar.append(heading);
+ categoryDropdowns().forEach(dropdown=>{
+  const toggle=dropdown.querySelector('.nav-dropdown-toggle');
+  const name=(toggle?.textContent||'Раздел').replace(/▾/g,'').trim();
+  const button=document.createElement('button');button.type='button';
+  button.className='category-sidebar-item category-sidebar-category'+(dropdown===activeDropdown?' active':'');
+  button.textContent=name;button.disabled=dropdown!==activeDropdown;
+  button.setAttribute('aria-current',dropdown===activeDropdown?'page':'false');
+  sidebar.append(button);
+ });
+ const subHeading=document.createElement('div');subHeading.className='category-sidebar-heading category-sidebar-subheading';subHeading.textContent='Подразделы';sidebar.append(subHeading);
+ (meta?.items||[]).forEach(item=>{
+  const button=document.createElement('button');button.type='button';
+  button.className='category-sidebar-item category-sidebar-subitem'+(item.dataset.tab===meta.currentId?' active':'');
+  button.textContent=item.textContent.replace(/\s+/g,' ').trim();
+  button.setAttribute('aria-current',item.dataset.tab===meta.currentId?'page':'false');
+  button.addEventListener('click',()=>openCategoryWorkspace(item.dataset.tab));
+  sidebar.append(button);
+ });
+ const foot=document.createElement('div');foot.className='category-sidebar-foot';foot.textContent='Другие разделы доступны через верхнее меню';sidebar.append(foot);
+}
+function openCategoryLanding(dropdown){
+ if(!dropdown)return;
+ const toggle=dropdown.querySelector('.nav-dropdown-toggle');
+ const meta=categoryMeta(dropdown.querySelector('[data-tab]')?.dataset.tab);
+ if(!meta.items.length)return;
+ const root=ensureCategoryWorkspace();if(!root)return;
+ restoreCategorySection();
+ const content=root.querySelector('#categoryWorkspaceContent');content.replaceChildren();
+ const title=root.querySelector('#categoryWorkspaceTitle');title.textContent=meta.title;
+ const description=document.createElement('p');description.className='category-landing-description';
+ description.textContent=categoryLandingCopy[dropdown.querySelector('.nav-dropdown-menu')?.id]||'Рабочие инструменты и подразделы выбранного направления.';
+ const intro=document.createElement('div');intro.className='category-landing-intro';intro.append(description);
+ const subTitle=document.createElement('h3');subTitle.className='category-landing-subtitle';subTitle.textContent='Подразделы и инструменты';
+ const cards=document.createElement('div');cards.className='category-landing-grid';
+ meta.items.forEach(item=>{
+  const card=document.createElement('button');card.type='button';card.className='category-landing-card';
+  const name=document.createElement('strong');name.textContent=item.textContent.replace(/\s+/g,' ').trim();
+  const hint=document.createElement('span');hint.textContent='Открыть рабочий подраздел';
+  const mark=document.createElement('span');mark.className='category-landing-arrow';mark.textContent='→';
+  card.append(name,hint,mark);card.addEventListener('click',()=>openCategoryWorkspace(item.dataset.tab));cards.append(card);
+ });
+ content.append(intro,subTitle,cards);
+ document.querySelectorAll('#app>.section').forEach(x=>x.classList.remove('active'));
+ document.querySelectorAll('.nav-dropdown-toggle').forEach(t=>t.classList.toggle('category-active',t===toggle));
+ document.querySelectorAll('.nav-dropdown-menu').forEach(m=>m.classList.add('hidden'));
+ document.querySelectorAll('.nav-dropdown-toggle').forEach(t=>t.setAttribute('aria-expanded','false'));
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));
+ renderCategorySidebar(dropdown,{...meta,currentId:null});
+ document.body.classList.add('category-workspace-open');
+ document.body.classList.remove('direction-workspace-open','popup-open');
+ activeDirectionCode=null;
+ const popup=document.getElementById('sectionPopup');if(popup&&!popup.classList.contains('hidden'))closeSectionPopup();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 function openCategoryWorkspace(id){
- const section=document.getElementById(id);
- if(!section)return;
- const meta=categoryMeta(id);
- const root=ensureCategoryWorkspace();
- if(!root)return;
+ const section=document.getElementById(id);if(!section)return;
+ const meta=categoryMeta(id);const root=ensureCategoryWorkspace();if(!root)return;
  const content=root.querySelector('#categoryWorkspaceContent');
  restoreCategorySection();
  const parent=section.parentNode,next=section.nextSibling;
  categoryWorkspaceState={section,parent,next};
- content.appendChild(section);
+ content.replaceChildren();content.appendChild(section);
  section.querySelectorAll('.dashboard-tile').forEach(tile=>{tile.open=true;});
  section.classList.add('category-workspace-section','active');
  document.querySelectorAll('#app>.section').forEach(x=>x.classList.remove('active'));
@@ -421,22 +500,11 @@ function openCategoryWorkspace(id){
  document.querySelectorAll('.nav-dropdown-toggle').forEach(t=>t.setAttribute('aria-expanded','false'));
  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));
  const title=root.querySelector('#categoryWorkspaceTitle');title.textContent=meta.title;
- const sidebar=root.querySelector('#categorySidebar');sidebar.innerHTML='';
- const heading=document.createElement('div');heading.className='category-sidebar-heading';heading.textContent=meta.title;sidebar.append(heading);
- meta.items.forEach(item=>{
-  const button=document.createElement('button');button.type='button';button.className='category-sidebar-item'+(item.dataset.tab===id?' active':'');
-  button.textContent=item.textContent.replace(/\s+/g,' ').trim();
-  button.setAttribute('aria-current',item.dataset.tab===id?'page':'false');
-  button.addEventListener('click',()=>openCategoryWorkspace(item.dataset.tab));
-  sidebar.append(button);
- });
- const foot=document.createElement('div');foot.className='category-sidebar-foot';foot.textContent='Подразделы категории · рабочая область без дополнительных окон';sidebar.append(foot);
+ renderCategorySidebar(meta.dropdown,{...meta,currentId:id});
  document.body.classList.add('category-workspace-open');
- document.body.classList.remove('direction-workspace-open');
+ document.body.classList.remove('direction-workspace-open','popup-open');
  activeDirectionCode=null;
- document.body.classList.remove('popup-open');
- const popup=document.getElementById('sectionPopup');
- if(popup&&!popup.classList.contains('hidden'))closeSectionPopup();
+ const popup=document.getElementById('sectionPopup');if(popup&&!popup.classList.contains('hidden'))closeSectionPopup();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function closeCategoryWorkspace(){
@@ -454,7 +522,7 @@ function openSectionPopup(id){const section=document.getElementById(id),popup=$(
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>openCategoryWorkspace(b.dataset.tab)));
 document.querySelectorAll('[data-popup-close]').forEach(b=>b.addEventListener('click',closeSectionPopup));
 document.querySelectorAll('[data-popup-url]').forEach(b=>b.addEventListener('click',()=>{closeSectionPopup();const popup=$('#sectionPopup'),body=$('#sectionPopupBody'),frame=document.createElement('iframe');frame.src=b.dataset.popupUrl;frame.title=b.dataset.popupTitle||'Встроенный раздел';frame.style.cssText='display:block;width:100%;height:100%;min-height:calc(100dvh - 58px);border:0;border-radius:0;background:#fff';$('#sectionPopupTitle').textContent=b.dataset.popupTitle||'Раздел';body.appendChild(frame);popup.classList.remove('hidden');popup.setAttribute('aria-hidden','false');document.body.classList.add('popup-open');document.querySelectorAll('.nav-dropdown-menu').forEach(m=>m.classList.add('hidden'));}));
-document.querySelectorAll('.nav-dropdown-toggle').forEach(toggle=>toggle.addEventListener('click',()=>{const menu=document.getElementById(toggle.getAttribute('aria-controls'));if(!menu)return;const open=menu.classList.contains('hidden');document.querySelectorAll('.nav-dropdown-menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('.nav-dropdown-toggle').forEach(t=>t.setAttribute('aria-expanded','false'));menu.classList.toggle('hidden',!open);toggle.setAttribute('aria-expanded',String(open));}));
+document.querySelectorAll('.nav-dropdown-toggle').forEach(toggle=>toggle.addEventListener('click',()=>openCategoryLanding(toggle.closest('.nav-dropdown'))));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#sectionPopup')?.classList.contains('hidden'))closeSectionPopup();if(document.body.classList.contains('direction-workspace-open'))closeDirectionWorkspace();document.querySelectorAll('.nav-dropdown-menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('.nav-dropdown-toggle').forEach(t=>t.setAttribute('aria-expanded','false'));}});
 document.addEventListener('click',e=>{const item=e.target.closest('[data-open-direction]'),close=e.target.closest('[data-close-direction]'),task=e.target.closest('[data-dir-task]');if(item){openDirectionWorkspace(item.dataset.openDirection);}else if(close){closeDirectionWorkspace();}else if(task){createDirectionTask(task.dataset.dirTask,task.dataset.taskKind||'Рабочая задача',task);}else if(!e.target.closest('.nav-dropdown')){document.querySelectorAll('.nav-dropdown-menu').forEach(m=>m.classList.add('hidden'));document.querySelectorAll('.nav-dropdown-toggle').forEach(t=>t.setAttribute('aria-expanded','false'));}});
 
