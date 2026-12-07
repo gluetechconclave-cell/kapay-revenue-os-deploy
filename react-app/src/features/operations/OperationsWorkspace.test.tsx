@@ -7,6 +7,9 @@ vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../tasks/TasksPanel', () => ({
   default: ({ directionId }: { directionId: string }) => <div data-testid="tasks-direction">{directionId}</div>
 }));
+vi.mock('../activities/ActivitiesPanel', () => ({
+  default: ({ directionId }: { directionId: string }) => <div data-testid="activities-direction">{directionId}</div>
+}));
 vi.mock('../delivery-projects/DeliveryProjectsPanel', () => ({
   default: ({ directionId }: { directionId: string }) => <div data-testid="projects-direction">{directionId}</div>
 }));
@@ -24,8 +27,10 @@ describe('OperationsWorkspace', () => {
     const select = screen.getByLabelText('Направление');
     expect(screen.getByTestId('tasks-direction')).toHaveTextContent('dir-1');
     expect(screen.getByTestId('projects-direction')).toHaveTextContent('dir-1');
+    expect(screen.getByTestId('activities-direction')).toHaveTextContent('dir-1');
     fireEvent.change(select, { target: { value: 'dir-2' } });
     expect(screen.getByTestId('tasks-direction')).toHaveTextContent('dir-2');
     expect(screen.getByTestId('projects-direction')).toHaveTextContent('dir-2');
+    expect(screen.getByTestId('activities-direction')).toHaveTextContent('dir-2');
   });
 });

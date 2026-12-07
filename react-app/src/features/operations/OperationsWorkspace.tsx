@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useDirections } from '../directions/useDirections';
 import TasksPanel from '../tasks/TasksPanel';
 import DeliveryProjectsPanel from '../delivery-projects/DeliveryProjectsPanel';
+import ActivitiesPanel from '../activities/ActivitiesPanel';
 
 export default function OperationsWorkspace() {
   const { data: directions, isLoading, isError } = useDirections();
@@ -28,6 +29,7 @@ export default function OperationsWorkspace() {
       {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
       {!!directionId && <TasksPanel directionId={directionId} />}
       {!!directionId && <DeliveryProjectsPanel directionId={directionId} />}
+      {!!directionId && <ActivitiesPanel directionId={directionId} />}
     </section>
   );
 }

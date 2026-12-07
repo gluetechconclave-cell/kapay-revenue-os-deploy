@@ -123,3 +123,12 @@
 .analytics-amount-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #e8edf4;border-radius:8px;background:#fff}
 .analytics-amount-list strong{font-variant-numeric:tabular-nums}
 @media(max-width:650px){.analytics-kpi-grid{grid-template-columns:1fr}}
+
+.activities-panel{margin-top:18px;padding:18px 20px;border:1px solid #e1e6ee;border-radius:12px;background:#fbfcfe}
+.activities-list{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.activities-list li{display:grid;gap:7px;padding:13px;border:1px solid #e8edf4;border-radius:9px;background:#fff}
+.activity-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#758197;font-size:11px}
+.activity-type{font-weight:700;color:#46536a}
+.activities-list strong{color:#172033;font-size:13px}
+.activities-list p{margin:0;color:#596579;font-size:12px;line-height:1.5}
+.activity-account{color:#758197;font-size:11px}
