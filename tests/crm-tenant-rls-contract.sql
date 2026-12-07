@@ -48,9 +48,9 @@ grant execute on function private.can_write_workspace(uuid) to authenticated;
 create table private.platform_admins (user_id uuid primary key);
 create function private.is_admin()
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $function$
   select exists (select 1 from private.platform_admins where user_id = (select auth.uid()))
-$;
+$function$;
 revoke all on function private.is_admin() from public;
 grant execute on function private.is_admin() to authenticated;
 
