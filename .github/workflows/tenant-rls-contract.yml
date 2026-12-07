@@ -74,7 +74,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: tenant-rls-contract-${{ github.ref }}
+  group: tenant-rls-contract-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
