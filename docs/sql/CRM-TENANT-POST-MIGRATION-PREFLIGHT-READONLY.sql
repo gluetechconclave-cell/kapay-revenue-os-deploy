@@ -69,5 +69,43 @@ union all select 'delivery_projects.account_id', count(*) from public.delivery_p
 union all select 'delivery_projects.opportunity_id', count(*) from public.delivery_projects c left join public.opportunities p on p.id=c.opportunity_id where c.opportunity_id is not null and p.id is null
 order by relationship;
 
+
+
+-- 4) Effective policy inventory. Review every permissive policy before cutover:
+-- restrictive workspace policies AND together with permissive direction policies.
+select
+  schemaname,
+  tablename,
+  policyname,
+  permissive,
+  roles,
+  cmd,
+  qual,
+  with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in (
+    'accounts','contacts','leads','opportunities','tasks','activities','delivery_projects'
+  )
+order by tablename, cmd, permissive, policyname;
+
+-- 5) RLS state and table grants. FORCE RLS must be true after cutover.
+select
+  c.relname as table_name,
+  c.relrowsecurity as rls_enabled,
+  c.relforcerowsecurity as force_rls,
+  has_table_privilege('authenticated', c.oid, 'SELECT') as authenticated_select,
+  has_table_privilege('authenticated', c.oid, 'INSERT') as authenticated_insert,
+  has_table_privilege('authenticated', c.oid, 'UPDATE') as authenticated_update,
+  has_table_privilege('authenticated', c.oid, 'DELETE') as authenticated_delete
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relname in (
+    'accounts','contacts','leads','opportunities','tasks','activities','delivery_projects'
+  )
+  and c.relkind = 'r'
+order by c.relname;
+
 -- This file intentionally has no DDL/DML, no automatic repair and no assumptions
 -- about ownership of legacy rows. Investigate any non-zero result manually.
