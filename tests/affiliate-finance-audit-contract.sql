@@ -63,7 +63,7 @@ grant insert, update, delete on public.affiliate_commissions, public.affiliate_p
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
-select set_config('request.jwt.claim.admin', 'false', true);
+select set_config('request.jwt.claim.admin', 'true', true);
 
 -- INSERT records a minimal allow-list, actor and direction.
 insert into public.affiliate_commissions(
@@ -161,7 +161,8 @@ end $$;
 delete from public.affiliate_payouts where id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 -- Browser roles cannot read or directly mutate audit rows; admin visibility remains.
-do $$
+select set_config('request.jwt.claim.admin', 'false', true);
+do $
 begin
   if (select count(*) from public.audit_log) <> 0 then
     raise exception 'FAIL: ordinary authenticated user read admin-only audit rows';
