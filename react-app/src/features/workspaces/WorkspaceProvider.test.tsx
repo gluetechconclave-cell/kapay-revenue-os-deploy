@@ -68,7 +68,7 @@ describe('WorkspaceProvider rollout gate', () => {
     expect(screen.queryByText('Business modules')).not.toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'KAPAY Team · analyst' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Рабочая область'), { target: { value: 'workspace-b' } });
-    expect(screen.getByRole('combobox')).toHaveValue('workspace-b');
+    await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('workspace-b'));
   });
 
   it('renders business modules only when both workspace and tenant-data flags are enabled', async () => {
