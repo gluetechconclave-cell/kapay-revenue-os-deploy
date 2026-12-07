@@ -19,7 +19,7 @@ function nullable(value: string) { return value.trim() || null; }
 function makeTrackingId() { return globalThis.crypto?.randomUUID?.().replaceAll('-', '').slice(0, 16) ?? Math.random().toString(36).slice(2, 18); }
 function makeTrackingUrl(input: LinkInput) {
   const url = new URL(input.destination_url);
-  const values: Array<[string, string | null]> = [
+  const values: Array<[string, string | null | undefined]> = [
     ['utm_source', input.source], ['utm_medium', input.medium], ['utm_campaign', input.campaign],
     ['utm_content', input.content], ['utm_term', input.term]
   ];
