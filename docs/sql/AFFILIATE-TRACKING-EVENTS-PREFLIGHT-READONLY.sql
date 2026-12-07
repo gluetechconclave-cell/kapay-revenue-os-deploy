@@ -11,6 +11,7 @@ select 'affiliate_conversions',count(*),count(*) filter(where workspace_id is nu
 from public.affiliate_conversions;
 
 select
+ count(*) filter(where l.campaign_id is null) links_without_campaign,
  count(*) filter(where l.campaign_id is not null and c.id is null) orphan_campaign_links,
  count(*) filter(where l.campaign_id is not null and c.id is not null and l.direction_id is distinct from c.direction_id) direction_mismatches,
  count(*) filter(where l.campaign_id is not null and c.id is not null and c.workspace_id is null) campaign_workspace_unresolved
