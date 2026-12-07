@@ -154,7 +154,7 @@ async function getAccessToken(clientId: string, clientSecret: string): Promise<s
       "Content-Type": "application/x-www-form-urlencoded",
       Accept: "application/json",
     },
-    body: new URLSearchParams({ grant_type: "client_credentials", scope: "statistics" }),
+    body: new URLSearchParams({ grant_type: "client_credentials", scope: "statistics", client_id: clientId }),
   });
   if (response.status === 401 || response.status === 403) throw new SyncError("provider_auth_failed");
   if (response.status === 429) throw new SyncError("provider_rate_limited");
