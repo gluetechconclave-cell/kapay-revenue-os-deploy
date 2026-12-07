@@ -15,9 +15,7 @@ on:
       - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql'
       - 'docs/sql/AFFILIATE-ENROLLMENT-POSTBACK-ATOMIC-DRAFT.sql'
-      - 'docs/sql/ADMITAD-PUBLISHER-SYNC-STATE-DRAFT.sql'
       - 'tests/affiliate-enrollment-postback-contract.sql'
-      - 'tests/admitad-publisher-sync-state-contract.sql'
       - '.github/workflows/affiliate-enrollment-postback-contract.yml'
 permissions:
   contents: read
