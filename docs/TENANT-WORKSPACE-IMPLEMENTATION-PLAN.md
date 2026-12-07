@@ -172,7 +172,7 @@ Confirmed baseline:
 - Documented the DIR-06 quarantine and cross-tenant FK requirements.
 - Added a disposable PostgreSQL 17 CI contract test for workspace membership RLS, owner/admin/manager/operator writes, analyst/finance_viewer read-only access, invited/suspended membership denial, personal finance privacy, membership revocation, workspace reassignment denial and composite-FK tenant integrity.
 - Added a separate signup contract: the existing profile trigger and an additive workspace trigger coexist; each new user gets one personal workspace and owner membership; repeated provisioning is idempotent; different signups remain isolated; privileged provisioning helpers are not directly executable by browser roles.
-- First minimal RLS contract run passed (GitHub Actions run 47792710318). Expanded role and signup contracts are running separately.
+- Minimal RLS contract passed (run 47792710318). Expanded RLS role matrix + signup provisioning/idempotency contracts both passed on commit `a36ff7712e90d1145bca78fa5c7569debb6363ba` in GitHub Actions push run [47793549060](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47793549060) and PR run [47793559753](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/47793559753).
 - Workflow: `.github/workflows/tenant-rls-contract.yml`; SQL: `tests/tenant-workspace-rls-contract.sql` and `tests/tenant-signup-provisioning-contract.sql`.
 
 ### Next implementation steps
