@@ -43,19 +43,6 @@ function PanelHeading({ title, count, loading }: { title: string; count: number;
   return <div className="monetization-heading"><h3>{title}</h3><span>{loading ? 'Загрузка…' : String(count) + ' записей'}</span></div>;
 }
 
-function AffiliateOffers({ directionId }: { directionId: string }) {
-  const { data, isLoading, isError } = useDirectionRows<Offer>('affiliate_offers', directionId, 'id,name,category,commission_type,commission_value,commission_currency,score_total,status', 'name', true);
-  return <section className="monetization-panel" aria-labelledby="offers-title">
-    <div id="offers-title"><PanelHeading title="Партнёрские офферы" count={data?.length ?? 0} loading={isLoading}/></div>
-    {isLoading && <p role="status">Загружаем офферы…</p>}
-    {isError && <p role="alert">Нет доступа к офферам выбранного направления или данные временно недоступны.</p>}
-    {!isLoading && !isError && !data?.length && <p>Нет доступных офферов для выбранного направления.</p>}
-    {!!data?.length && <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Оффер</th><th>Категория</th><th>Модель</th><th>Комиссия</th><th>Оценка</th><th>Статус</th></tr></thead><tbody>
-      {data.map((item) => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.category || '—'}</td><td>{commissionTypes[item.commission_type] ?? item.commission_type}</td><td>{item.commission_value === null ? '—' : money(item.commission_value, item.commission_currency)}</td><td>{item.score_total ?? '—'}</td><td><span className="monetization-status">{offerStatuses[item.status] ?? item.status}</span></td></tr>)}
-    </tbody></table></div>}
-  </section>;
-}
-
 function AffiliateCampaigns({ directionId }: { directionId: string }) {
   const { data, isLoading, isError } = useDirectionRows<Campaign>('affiliate_campaigns', directionId, 'id,name,channel,status,budget,budget_currency,start_date,end_date', 'created_at');
   return <section className="monetization-panel" aria-labelledby="campaigns-title">
