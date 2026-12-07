@@ -1,5 +1,5 @@
 name: Affiliate click function check
-run-name: Affiliate gateway validation — ${{ github.event_name }}
+run-name: Affiliate gateway and conversion contract validation — ${{ github.event_name }}
 
 on:
   pull_request:
@@ -8,8 +8,12 @@ on:
       - "supabase/functions/_shared/affiliate-click-core.ts"
       - "supabase/functions/_shared/affiliate-gateway-auth.ts"
       - "supabase/functions/_shared/affiliate-gateway-auth.test.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts"
       - "supabase/functions/affiliate-click/**"
       - "cloudflare/workers/affiliate-gateway/**"
+      - "docs/AFFILIATE-CONVERSION-WEBHOOK-CONTRACT.md"
+      - "docs/sql/AFFILIATE-CONVERSION-RECONCILIATION-READONLY.sql"
       - ".github/workflows/affiliate-click-function-check.yml"
   push:
     branches:
@@ -19,8 +23,12 @@ on:
       - "supabase/functions/_shared/affiliate-click-core.ts"
       - "supabase/functions/_shared/affiliate-gateway-auth.ts"
       - "supabase/functions/_shared/affiliate-gateway-auth.test.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts"
       - "supabase/functions/affiliate-click/**"
       - "cloudflare/workers/affiliate-gateway/**"
+      - "docs/AFFILIATE-CONVERSION-WEBHOOK-CONTRACT.md"
+      - "docs/sql/AFFILIATE-CONVERSION-RECONCILIATION-READONLY.sql"
       - ".github/workflows/affiliate-click-function-check.yml"
 
 permissions:
@@ -43,3 +51,5 @@ jobs:
         run: deno test supabase/functions/affiliate-click/affiliate-click-core.test.ts
       - name: Test signed gateway authentication
         run: deno test supabase/functions/_shared/affiliate-gateway-auth.test.ts
+      - name: Test signed conversion envelope and idempotency contract
+        run: deno test supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts
