@@ -8,7 +8,7 @@ import { calculateAffiliateFinanceSummary } from './affiliateFinanceSummary';
 
 type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
 type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
-type CommissionRow = { id: string; conversion_id: string | null; amount: number; currency: string; status: string; created_at: string };
+type CommissionRow = { id: string; conversion_id: string | null; amount: number; currency: string; status: 'pending' | 'approved' | 'rejected' | 'paid' | 'reversed'; created_at: string };
 type LinkRow = { id: string; label: string; tracking_id: string; status: string; campaign_id: string | null; offer_id: string | null };
 type ExpenseRow = { id: string; amount: number; currency: string; status: 'planned' | 'incurred' | 'refunded'; occurred_on: string; expense_type: string; campaign_id: string | null };
 
