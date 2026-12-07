@@ -99,7 +99,8 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
   const [acceptedTerms, setAcceptedTerms] = useState<Record<string, boolean>>({});
   const [campaignName, setCampaignName] = useState('');
   const [campaignChannel, setCampaignChannel] = useState('website');
-  const [selectedCampaignId, setSelectedCampaignId] = useState('');
+  const [selectedEnrollmentForCampaignId, setSelectedEnrollmentForCampaignId] = useState('');
+  const [selectedCampaignForLinkId, setSelectedCampaignForLinkId] = useState('');
   const [trackingLabel, setTrackingLabel] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -228,7 +229,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
       if (affiliateUrl && !isSafeAffiliateDestination(affiliateUrl)) {
         throw new Error('Партнёрская ссылка должна использовать HTTPS и не содержать встроенные логин/пароль.');
       }
-      if (input.status === 'approved' && (!affiliateUrl || !acceptedTerms[input.enrollment.id])) {
+      if (input.status === 'approved' && (!affiliateUrl || (!input.enrollment.terms_accepted_at && !acceptedTerms[input.enrollment.id]))) {
         throw new Error('Для подтверждения укажите партнёрскую ссылку и отметьте принятие условий программы.');
       }
       const now = new Date().toISOString();
@@ -255,7 +256,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
 
   const createCampaign = useMutation({
     mutationFn: async () => {
-      const selected = enrollmentById.get(selectedCampaignId);
+      const selected = enrollmentById.get(selectedEnrollmentForCampaignId);
       if (!selected || selected.enrollment_status !== 'approved') {
         throw new Error('Кампания может быть создана только на основе подтверждённого подключения.');
       }
@@ -278,6 +279,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     },
     onSuccess: async () => {
       setCampaignName('');
+      setSelectedEnrollmentForCampaignId('');
       setNotice('Кампания создана в статусе «Черновик».');
       await invalidateWorkspace();
     },
@@ -285,7 +287,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
 
   const createTrackingLink = useMutation({
     mutationFn: async () => {
-      const selectedCampaign = campaigns.find((item) => item.id === selectedCampaignId);
+      const selectedCampaign = campaigns.find((item) => item.id === selectedCampaignForLinkId);
       if (!selectedCampaign) throw new Error('Выберите кампанию.');
       const enrollment = enrollmentById.get(selectedCampaign.workspace_offer_id);
       if (!enrollment || enrollment.enrollment_status !== 'approved' || !enrollment.affiliate_url) {
@@ -327,6 +329,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     },
     onSuccess: async () => {
       setTrackingLabel('');
+      setSelectedCampaignForLinkId('');
       setNotice(ingressBaseUrl
         ? 'Tracking link создан как черновик. Проверьте переход и активируйте его после staging-проверки.'
         : 'Tracking link сохранён как черновик. Публичный адрес появится после подключения Cloudflare ingress.');
@@ -461,7 +464,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
         createCampaign.mutate();
       }}>
         <label>Подтверждённое подключение
-          <select value={selectedCampaignId} onChange={(event) => setSelectedCampaignId(event.target.value)}>
+          <select value={selectedEnrollmentForCampaignId} onChange={(event) => setSelectedEnrollmentForCampaignId(event.target.value)}>
             <option value="">Выберите подключение</option>
             {approvedEnrollments.map((item) => <option key={item.id} value={item.id}>{item.offer_name_snapshot}</option>)}
           </select>
@@ -501,7 +504,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
         createTrackingLink.mutate();
       }}>
         <label>Кампания
-          <select value={selectedCampaignId} onChange={(event) => setSelectedCampaignId(event.target.value)}>
+          <select value={selectedCampaignForLinkId} onChange={(event) => setSelectedCampaignForLinkId(event.target.value)}>
             <option value="">Выберите кампанию</option>
             {campaigns.filter((item) => item.status !== 'cancelled').map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
