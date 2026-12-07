@@ -530,7 +530,14 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
           <td className="monetization-title">{item.label}</td>
           <td>{campaigns.find((campaign) => campaign.id === item.campaign_id)?.name ?? '—'}</td>
           <td>{item.tracking_url ? <button type="button" className="secondary-button" onClick={() => {
-            void navigator.clipboard.writeText(item.tracking_url!).then(() => setNotice('Tracking URL скопирован.'));
+            if (!navigator.clipboard?.writeText) {
+              setNotice('Буфер обмена недоступен в этом браузере.');
+              return;
+            }
+            void navigator.clipboard.writeText(item.tracking_url!).then(
+              () => setNotice('Tracking URL скопирован.'),
+              () => setNotice('Не удалось скопировать URL; откройте его в деталях ссылки.'),
+            );
           }}>Копировать URL</button> : 'Ingress не настроен'}</td>
           <td><span className="monetization-status">{linkLabels[item.status]}</span></td>
           <td><div className="affiliate-workflow-actions">
