@@ -100,8 +100,9 @@ export default function MonetizationWorkspace() {
     {isError && <p role="alert">Не удалось загрузить направления для фильтра.</p>}
     {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
     {!!directionId && <AffiliateEnrollmentWorkspace directionId={directionId}/>}
-    {!!directionId && <AffiliatePerformanceAnalytics directionId={directionId}/>}
-    {!!directionId && <AffiliateCommissions directionId={directionId}/>}
-    {!!directionId && <AffiliatePayouts directionId={directionId}/>}
+    <section className="monetization-panel" aria-labelledby="affiliate-finance-locked-title">
+      <h3 id="affiliate-finance-locked-title">Финансовая сверка и выплаты</h3>
+      <p>Финансовые комиссии, расходы, payout routes и персональные платёжные профили останутся скрыты до отдельной проверки tenant-изоляции и разделения workspace-данных от личных финансовых реквизитов.</p>
+    </section>
   </section>;
 }
