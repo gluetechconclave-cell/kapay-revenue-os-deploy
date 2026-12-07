@@ -18,7 +18,13 @@ on:
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
+      - 'tests/affiliate-catalog-workspace-contract.sql'
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
       - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'tests/affiliate-catalog-workspace-contract.sql'
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
@@ -126,3 +132,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-catalog-workspace-contract.sql
