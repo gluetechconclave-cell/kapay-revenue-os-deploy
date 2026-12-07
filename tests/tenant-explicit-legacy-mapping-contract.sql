@@ -77,14 +77,35 @@ where a.created_by=m.auth_user_id and a.workspace_id is null;
 -- Touchpoints map only when at least one parent exists and all populated
 -- parent references resolve to the same workspace.
 update public.touchpoints t
-set workspace_id=coalesce(a.workspace_id,c.workspace_id)
-from public.accounts a
-full join public.contacts c on c.id=t.contact_id
-where (t.account_id is null or a.id=t.account_id)
-  and (t.contact_id is null or c.id=t.contact_id)
-  and (a.workspace_id is null or c.workspace_id is null or a.workspace_id=c.workspace_id)
-  and coalesce(a.workspace_id,c.workspace_id) is not null
-  and t.workspace_id is null;
+set workspace_id=coalesce(
+  (select a.workspace_id from public.accounts a where a.id=t.account_id),
+  (select c.workspace_id from public.contacts c where c.id=t.contact_id)
+)
+where t.workspace_id is null
+  and (t.account_id is not null or t.contact_id is not null)
+  and (
+    t.account_id is null
+    or exists (
+      select 1 from public.accounts a
+      where a.id=t.account_id and a.workspace_id is not null
+    )
+  )
+  and (
+    t.contact_id is null
+    or exists (
+      select 1 from public.contacts c
+      where c.id=t.contact_id and c.workspace_id is not null
+    )
+  )
+  and (
+    t.account_id is null
+    or t.contact_id is null
+    or (
+      (select a.workspace_id from public.accounts a where a.id=t.account_id)
+      =
+      (select c.workspace_id from public.contacts c where c.id=t.contact_id)
+    )
+  );
 
 do $$
 begin
