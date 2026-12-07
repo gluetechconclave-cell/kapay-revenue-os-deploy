@@ -5,10 +5,12 @@ on:
       - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql'
       - 'docs/sql/AFFILIATE-ENROLLMENT-POSTBACK-ATOMIC-DRAFT.sql'
+      - 'docs/sql/ADMITAD-PUBLISHER-SYNC-STATE-DRAFT.sql'
       - 'tests/affiliate-enrollment-postback-contract.sql'
+      - 'tests/admitad-publisher-sync-state-contract.sql'
       - '.github/workflows/affiliate-enrollment-postback-contract.yml'
   push:
-    branches: [main, feature/affiliate-enrollment-attribution-v1]
+    branches: [main, feature/affiliate-enrollment-attribution-v1, feature/admitad-sync-runtime-v1]
     paths:
       - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql'
@@ -50,4 +52,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql-client
       - name: Run enrollment attribution + atomic postback contract
-        run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-enrollment-postback-contract.sql
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-enrollment-postback-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/admitad-publisher-sync-state-contract.sql
