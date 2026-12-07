@@ -5,7 +5,7 @@ import {
 } from './affiliateWorkspaceDataContract';
 
 describe('affiliate workspace data contract', () => {
-  it('allows only campaign and content tables in workspace mode', () => {
+  it('allows only campaign, content and tracking-link tables in workspace mode', () => {
     expect(isAffiliateTableWorkspaceScoped('affiliate_campaigns')).toBe(true);
     expect(isAffiliateTableWorkspaceScoped('affiliate_content')).toBe(true);
     expect(isAffiliateTableWorkspaceScoped('affiliate_tracking_links')).toBe(true);
@@ -30,7 +30,7 @@ describe('affiliate workspace data contract', () => {
       .toThrow('ещё не переведена на workspace-доступ');
   });
 
-  it('allows tenant-scoped campaign/content operations', () => {
+  it('allows tenant-scoped campaign/content/tracking-link operations', () => {
     expect(() => assertAffiliateWorkspaceScope('affiliate_campaigns', true, 'workspace-a')).not.toThrow();
     expect(() => assertAffiliateWorkspaceScope('affiliate_content', true, 'workspace-a')).not.toThrow();
     expect(() => assertAffiliateWorkspaceScope('affiliate_tracking_links', true, 'workspace-a')).not.toThrow();
