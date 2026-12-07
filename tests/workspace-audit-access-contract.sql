@@ -94,6 +94,23 @@ insert into public.workspace_audit_events(
  ('10000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','security','member.suspended','workspace_memberships','20000000-0000-4000-8000-000000000003','active','suspended',null,null,null),
  ('10000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','66666666-6666-4666-8666-666666666666','operations','task.updated','tasks','20000000-0000-4000-8000-000000000004','open','done',null,null,null);
 
+-- Closed event taxonomy: reject unreviewed event types at the database boundary.
+do $
+begin
+  begin
+    insert into public.workspace_audit_events(
+      id,workspace_id,event_domain,event_type,entity_table
+    ) values (
+      '10000000-0000-4000-8000-000000000099',
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      'operations','arbitrary.unreviewed','tasks'
+    );
+    raise exception 'FAIL: unreviewed event type was accepted';
+  exception
+    when check_violation then null;
+  end;
+end $;
+
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 do $$ begin
