@@ -4,12 +4,14 @@ import AnalyticsWorkspace from './AnalyticsWorkspace';
 
 const useDirections = vi.hoisted(() => vi.fn());
 const queryResults = vi.hoisted(() => ({ current: null as unknown }));
+const queryKeys = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'test-user' } }) }));
-vi.mock('@tanstack/react-query', () => ({ useQuery: () => queryResults.current ?? { data: undefined, isLoading: true, isError: false } }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, activeWorkspace: { workspace_id: 'workspace-1' } }) }));
+vi.mock('@tanstack/react-query', () => ({ useQuery: ({ queryKey }: { queryKey: unknown[] }) => { queryKeys.push(queryKey); return queryResults.current ?? { data: undefined, isLoading: true, isError: false }; } }));
 
 describe('AnalyticsWorkspace', () => {
-  beforeEach(() => { useDirections.mockReset(); queryResults.current = null; });
+  beforeEach(() => { useDirections.mockReset(); queryResults.current = null; queryKeys.length = 0; });
 
   it('renders direction-scoped KPIs and currency-separated summaries', () => {
     useDirections.mockReturnValue({
@@ -28,6 +30,7 @@ describe('AnalyticsWorkspace', () => {
       isError: false
     };
     render(<AnalyticsWorkspace />);
+    expect(queryKeys).toContainEqual(['direction-analytics', 'test-user', 'dir-1', 'workspace-1']);
     expect(screen.getByText('2')).toBeInTheDocument();
     expect(screen.getByText('1 квалифицировано / в работе')).toBeInTheDocument();
     expect(screen.getByText('Взвешенная воронка')).toBeInTheDocument();
