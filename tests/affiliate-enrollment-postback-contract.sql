@@ -98,11 +98,11 @@ begin
  end if;
 end $$;
 
-do $ begin
+do $admitad_default$ begin
  if (select enabled from private.affiliate_provider_ingress_allowlist where provider_id='admitad') is distinct from false then
   raise exception 'FAIL: Admitad must be disabled by default';
  end if;
-end $;
+end $admitad_default$;
 update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id in ('rewardful','admitad');
 create function public.fail_test_commission_insert() returns trigger language plpgsql as $$
 begin if new.amount=13.37 then raise exception 'simulated_commission_insert_failure'; end if; return new; end $$;
