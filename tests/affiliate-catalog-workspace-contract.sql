@@ -66,7 +66,8 @@ create table public.affiliate_workspace_offers(
  direction_id uuid not null references public.directions(id),
  catalog_offer_id uuid references public.affiliate_catalog_offers(id),
  offer_name_snapshot text not null,affiliate_url text,
- unique(workspace_id,id),unique(workspace_id,catalog_offer_id)
+ unique(workspace_id,id),unique(workspace_id,direction_id,id),
+ unique(workspace_id,catalog_offer_id)
 );
 create table public.affiliate_campaigns(
  id uuid primary key,workspace_id uuid not null references public.workspaces(id),
