@@ -66,7 +66,7 @@ export function calculateAffiliateFinanceSummary(
     return summary;
   };
 
-  for (const commission of commissions) {
+  for (const commission of commissions ?? []) {
     const summary = getSummary(commission.currency);
     const amount = safeAmount(commission.amount);
     switch (commission.status) {
@@ -78,7 +78,7 @@ export function calculateAffiliateFinanceSummary(
     }
   }
 
-  for (const expense of expenses) {
+  for (const expense of expenses ?? []) {
     const summary = getSummary(expense.currency);
     const amount = safeAmount(expense.amount);
     switch (expense.status) {
