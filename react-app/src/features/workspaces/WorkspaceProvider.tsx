@@ -1,0 +1,121 @@
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type PropsWithChildren
+} from 'react';
+import { useQuery } from '@tanstack/react-query';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { getSupabaseClient } from '../../integrations/supabase/client';
+import { useAuth } from '../auth/AuthProvider';
+
+export type WorkspaceMembership = {
+  workspace_id: string;
+  workspace_name: string;
+  workspace_kind: 'personal' | 'organization';
+  owner_user_id: string;
+  role: 'owner' | 'admin' | 'manager' | 'operator' | 'analyst' | 'finance_viewer';
+  status: 'active';
+};
+
+type WorkspaceContextValue = {
+  enabled: boolean;
+  tenantDataReady: boolean;
+  memberships: WorkspaceMembership[];
+  activeWorkspace: WorkspaceMembership | null;
+  setActiveWorkspaceId: (workspaceId: string) => void;
+};
+
+const defaultValue: WorkspaceContextValue = {
+  enabled: false,
+  tenantDataReady: false,
+  memberships: [],
+  activeWorkspace: null,
+  setActiveWorkspaceId: () => undefined
+};
+
+const WorkspaceContext = createContext<WorkspaceContextValue>(defaultValue);
+
+export function useWorkspace(): WorkspaceContextValue {
+  return useContext(WorkspaceContext);
+}
+
+export function WorkspaceProvider({ children }: PropsWithChildren) {
+  const { user } = useAuth();
+  const enabled = import.meta.env.VITE_ENABLE_WORKSPACES === 'true';
+  const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
+  const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
+
+  const membershipsQuery = useQuery({
+    queryKey: ['workspace-memberships', user?.id],
+    enabled: Boolean(enabled && user),
+    queryFn: async (): Promise<WorkspaceMembership[]> => {
+      const client = getSupabaseClient() as unknown as SupabaseClient;
+      const { data, error } = await client.rpc('get_my_workspace_memberships');
+      if (error) throw error;
+      return (data ?? []) as unknown as WorkspaceMembership[];
+    },
+    staleTime: 30_000
+  });
+
+  const memberships = membershipsQuery.data ?? [];
+  const activeWorkspace = memberships.find((item) => item.workspace_id === selectedWorkspaceId)
+    ?? memberships[0]
+    ?? null;
+
+  const value = useMemo<WorkspaceContextValue>(() => ({
+    enabled,
+    tenantDataReady,
+    memberships,
+    activeWorkspace,
+    setActiveWorkspaceId: setSelectedWorkspaceId
+  }), [enabled, tenantDataReady, memberships, activeWorkspace]);
+
+  if (enabled && user && membershipsQuery.isLoading) {
+    return <main className="workspace-gate"><p role="status">Загружаем доступные рабочие области…</p></main>;
+  }
+
+  if (enabled && user && membershipsQuery.isError) {
+    return (
+      <main className="workspace-gate">
+        <h1>Рабочие области пока недоступны</h1>
+        <p role="alert">Не удалось проверить членство. Доступ к рабочим данным закрыт. Проверьте миграцию workspace identity и повторите попытку.</p>
+      </main>
+    );
+  }
+
+  if (enabled && user && !activeWorkspace) {
+    return (
+      <main className="workspace-gate">
+        <h1>Нет активной рабочей области</h1>
+        <p role="alert">Для этой учётной записи не найдено активного членства. Доступ к бизнес-данным закрыт.</p>
+      </main>
+    );
+  }
+
+  if (enabled && user && activeWorkspace && !tenantDataReady) {
+    return (
+      <main className="workspace-gate">
+        <p className="eyebrow">KAPAY Revenue OS · Workspace preview</p>
+        <h1>Контекст рабочей области подключён</h1>
+        <label htmlFor="workspace-preview-select">Рабочая область</label>
+        <select
+          id="workspace-preview-select"
+          value={activeWorkspace.workspace_id}
+          onChange={(event) => setSelectedWorkspaceId(event.target.value)}
+        >
+          {memberships.map((membership) => (
+            <option key={membership.workspace_id} value={membership.workspace_id}>
+              {membership.workspace_name} · {membership.role}
+            </option>
+          ))}
+        </select>
+        <p>Членство подтверждено для {memberships.length} рабочей области(ей).</p>
+        <p className="workspace-gate-note">Бизнес-модули пока заблокированы: таблицы CRM, продаж и монетизации ещё не переведены на workspace_id и проверенные RLS-политики. Это защитное ограничение нельзя отключать до завершения миграции данных.</p>
+      </main>
+    );
+  }
+
+  return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
+}
