@@ -103,3 +103,7 @@ The connected Supabase project is currently `ACTIVE_HEALTHY` on PostgreSQL 17.12
 The Supabase changelog reviewed for this stage lists the 2026-10-30 change that new public tables are no longer automatically exposed through the Data API. New catalogue tables therefore use explicit grants and RLS rather than relying on implicit exposure. No change to the project's Data API settings was made.
 
 - Cloudflare Pages React preview project `kapay-revenue-os-react-preview` now includes this feature branch in its preview allowlist; `production_deployments_enabled` remains `false`. This enables a non-production React build on the next branch push without changing the production project.
+
+### Enrollment uniqueness across directions
+
+A workspace may use the same verified catalogue offer in more than one direction. Therefore the enrollment uniqueness key is `(workspace_id, direction_id, catalog_offer_id)`, not just `(workspace_id, catalog_offer_id)`. This preserves one enrollment per offer per direction while allowing separate campaigns and attribution boundaries across the five directions. The PostgreSQL contract now covers both permitted cross-direction enrollment and rejection of a duplicate within the same direction.
