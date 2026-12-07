@@ -44,7 +44,7 @@ export function useSaveDeliveryProject(){
     const insertPayload=workspaceId?withWorkspaceId(payload,workspaceId):payload;
     const {data,error}=await client.from('delivery_projects').insert(insertPayload).select('id').single();
     if(error)throw error;return data;
-  },onSuccess:async(_d,v)=>{
+  },onSuccess:async()=>{
     await qc.invalidateQueries({queryKey:['delivery-projects',user?.id]});
     await qc.invalidateQueries({queryKey:['tasks',user?.id]});
   }});
