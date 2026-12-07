@@ -128,7 +128,7 @@ grant usage on schema private to service_role;
 grant select on table private.affiliate_provider_ingress_allowlist to service_role;
 grant select,insert,update on table private.affiliate_provider_event_receipts to service_role;
 
-create or replace function private.ingest_affiliate_conversion(
+create or replace function private.ingest_affiliate_conversion_v2(
   p_provider_id text,
   p_provider_event_id text,
   p_payload_sha256 bytea,
@@ -306,9 +306,9 @@ begin
 end;
 $function$;
 
-revoke all on function private.ingest_affiliate_conversion(
+revoke all on function private.ingest_affiliate_conversion_v2(
   text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
 ) from public,anon,authenticated;
-grant execute on function private.ingest_affiliate_conversion(
+grant execute on function private.ingest_affiliate_conversion_v2(
   text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
 ) to service_role;
