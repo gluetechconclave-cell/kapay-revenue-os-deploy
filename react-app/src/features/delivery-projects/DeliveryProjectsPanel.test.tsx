@@ -3,9 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DeliveryProjectsPanel from './DeliveryProjectsPanel';
 
 const useDeliveryProjects = vi.hoisted(() => vi.fn());
-const useAccounts = vi.hoisted(() => vi.fn());\nconst useSaveDeliveryProject = vi.hoisted(() => vi.fn());\nconst useOpportunities = vi.hoisted(() => vi.fn());
+const useAccounts = vi.hoisted(() => vi.fn());
+const useSaveDeliveryProject = vi.hoisted(() => vi.fn());
+const useOpportunities = vi.hoisted(() => vi.fn());
 vi.mock('./useDeliveryProjects', () => ({ useDeliveryProjects, useSaveDeliveryProject }));
-vi.mock('../accounts/useAccounts', () => ({ useAccounts }));\nvi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
+vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
+vi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
 
 describe('DeliveryProjectsPanel', () => {
   beforeEach(() => { useDeliveryProjects.mockReset(); useAccounts.mockReset(); useSaveDeliveryProject.mockReset(); useOpportunities.mockReset(); useSaveDeliveryProject.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useOpportunities.mockReturnValue({ data: [] }); });
