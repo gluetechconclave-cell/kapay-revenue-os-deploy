@@ -76,7 +76,7 @@ select w.id, d.id, auth.uid()
 from public.workspaces w cross join public.directions d
 where w.owner_user_id = auth.uid() and w.kind = 'personal';
 
-do $
+do $$
 begin
   if (select count(*) from public.get_my_workspace_memberships()) <> 1 then
     raise exception 'FAIL: owner membership discovery did not return exactly one workspace';
@@ -120,7 +120,7 @@ reset role;
 
 -- Anonymous browser sessions cannot call the membership discovery API.
 set local role anon;
-do $
+do $$
 begin
   begin
     perform * from public.get_my_workspace_memberships();
@@ -138,7 +138,7 @@ grant select on test_workspace_ids to authenticated;
 -- User B cannot see or change A's workspace/module settings.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
-do $
+do $$
 begin
   if (select count(*) from public.get_my_workspace_memberships()) <> 1 then
     raise exception 'FAIL: user B membership discovery leaked or omitted workspace membership';
@@ -175,7 +175,7 @@ from public.workspaces where owner_user_id='11111111-1111-4111-8111-111111111111
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
-do $
+do $$
 begin
   if (select count(*) from public.get_my_workspace_memberships()) <> 2 then
     raise exception 'FAIL: analyst cannot discover personal and invited workspace memberships';
