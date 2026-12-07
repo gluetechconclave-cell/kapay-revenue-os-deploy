@@ -99,7 +99,7 @@ alter table public.affiliate_content force row level security;
 drop policy if exists affiliate_campaigns_workspace_member_select on public.affiliate_campaigns;
 create policy affiliate_campaigns_workspace_member_select on public.affiliate_campaigns
   as restrictive for select to authenticated
-  using ((select private.is_workspace_member(workspace_id));
+  using ((select private.is_workspace_member(workspace_id)));
 drop policy if exists affiliate_campaigns_workspace_writer_insert on public.affiliate_campaigns;
 create policy affiliate_campaigns_workspace_writer_insert on public.affiliate_campaigns
   as restrictive for insert to authenticated
