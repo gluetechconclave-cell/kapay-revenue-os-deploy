@@ -118,6 +118,18 @@ begin
 end $$;
 reset role;
 
+-- Anonymous browser sessions cannot call the membership discovery API.
+set local role anon;
+do $
+begin
+  begin
+    perform * from public.get_my_workspace_memberships();
+    raise exception 'FAIL: anonymous role called workspace membership API';
+  exception when insufficient_privilege then null;
+  end;
+end $;
+reset role;
+
 -- Test-only snapshot lets the second identity attempt a known cross-workspace write.
 create temporary table test_workspace_ids as
 select owner_user_id, id as workspace_id from public.workspaces;
