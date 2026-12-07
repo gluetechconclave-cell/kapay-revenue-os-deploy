@@ -129,10 +129,10 @@ begin
      or p_external_conversion_id !~ '^[A-Za-z0-9_-]+$'
      or p_conversion_type is null or p_conversion_type not in ('lead','sale','trial','subscription','other')
      or p_conversion_status is null or p_conversion_status not in ('pending','approved','rejected','refunded')
-     or p_amount is null or p_amount < 0
+     or p_amount is null or p_amount < 0 or p_amount::text in ('NaN','Infinity','-Infinity')
      or p_currency is null or p_currency !~ '^[A-Z]{3}
      or p_occurred_at is null
-     or (p_commission_amount is not null and p_commission_amount < 0)
+     or (p_commission_amount is not null and (p_commission_amount < 0 or p_commission_amount::text in ('NaN','Infinity','-Infinity')))
      or (p_commission_amount is not null and (p_commission_currency is null or p_commission_currency !~ '^[A-Z]{3}
     raise exception 'affiliate_postback_invalid_payload';
   end if;
@@ -217,7 +217,9 @@ begin
     ) returning id into v_conversion_id;
   end if;
 
-  if p_commission_amount is not null then
+  if p_commission_amount is not null or exists (
+    select 1 from public.affiliate_commissions c where c.conversion_id=v_conversion_id
+  ) then
     v_commission_status := case p_conversion_status
       when 'pending' then 'pending' when 'approved' then 'approved'
       when 'rejected' then 'rejected' when 'refunded' then 'reversed' end;
@@ -227,8 +229,8 @@ begin
       if v_existing_commission.workspace_id is distinct from v_workspace_id
          or v_existing_commission.direction_id is distinct from v_direction_id
          or v_existing_commission.offer_id is distinct from v_offer_id
-         or v_existing_commission.amount is distinct from p_commission_amount
-         or v_existing_commission.currency is distinct from p_commission_currency then
+         or (p_commission_amount is not null and v_existing_commission.amount is distinct from p_commission_amount)
+         or (p_commission_amount is not null and v_existing_commission.currency is distinct from p_commission_currency) then
         raise exception 'affiliate_postback_commission_identity_conflict';
       end if;
       if v_existing_commission.status is distinct from v_commission_status then
@@ -239,7 +241,7 @@ begin
         update public.affiliate_commissions set status=v_commission_status
         where id=v_existing_commission.id;
       end if;
-    else
+    elsif p_commission_amount is not null then
       insert into public.affiliate_commissions(
         workspace_id,direction_id,offer_id,conversion_id,amount,currency,status
       ) values (
