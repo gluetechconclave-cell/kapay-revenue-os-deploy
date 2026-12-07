@@ -63,7 +63,7 @@ export function useSaveLead() {
       if (error) throw error;
       return data;
     },
-    onSuccess: async (_data, variables) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ['leads', user?.id] });
       await queryClient.invalidateQueries({ queryKey: ['analytics', user?.id] });
     }
