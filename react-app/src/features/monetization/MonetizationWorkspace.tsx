@@ -7,7 +7,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import AffiliateEnrollmentWorkspace from './AffiliateEnrollmentWorkspace';
-import AffiliatePartnerContentManagement from './AffiliatePartnerContentManagement';
 import AffiliatePerformanceAnalytics from './AffiliatePerformanceAnalytics';
 
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
@@ -101,7 +100,6 @@ export default function MonetizationWorkspace() {
     {isError && <p role="alert">Не удалось загрузить направления для фильтра.</p>}
     {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
     {!!directionId && <AffiliateEnrollmentWorkspace directionId={directionId}/>}
-    {!!directionId && <AffiliatePartnerContentManagement directionId={directionId}/>}
     {!!directionId && <AffiliatePerformanceAnalytics directionId={directionId}/>}
     {!!directionId && <AffiliateCommissions directionId={directionId}/>}
     {!!directionId && <AffiliatePayouts directionId={directionId}/>}
