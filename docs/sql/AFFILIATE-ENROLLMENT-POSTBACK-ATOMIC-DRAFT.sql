@@ -32,7 +32,7 @@ begin
       ('affiliate_conversions','source'),('affiliate_conversions','external_conversion_id'),
       ('affiliate_conversions','click_id'),('affiliate_conversions','campaign_id'),
       ('affiliate_conversions','offer_id'),('affiliate_conversions','direction_id'),
-      ('affiliate_commissions','workspace_id'),('affiliate_commissions','workspace_offer_id'),('affiliate_commissions','conversion_id')
+      ('affiliate_commissions','workspace_id'),('affiliate_commissions','conversion_id')
     ) as required(table_name,column_name)
   loop
     if not exists (
@@ -77,8 +77,8 @@ begin
   end if;
   if not exists(select 1 from pg_constraint where conname='affiliate_conversions_workspace_click_enrollment_fk' and conrelid='public.affiliate_conversions'::regclass) then
     alter table public.affiliate_conversions add constraint affiliate_conversions_workspace_click_enrollment_fk
-      foreign key(workspace_id,click_id,workspace_offer_id)
-      references public.affiliate_clicks(workspace_id,id,workspace_offer_id) not valid;
+      foreign key(workspace_id,click_id,direction_id,campaign_id,workspace_offer_id)
+      references public.affiliate_clicks(workspace_id,id,direction_id,campaign_id,workspace_offer_id) not valid;
   end if;
   if not exists(select 1 from pg_constraint where conname='affiliate_commissions_workspace_conversion_enrollment_fk' and conrelid='public.affiliate_commissions'::regclass) then
     alter table public.affiliate_commissions add constraint affiliate_commissions_workspace_conversion_enrollment_fk
