@@ -27,7 +27,7 @@ Updated: 2026-12-07
 - Conversion rate is explicitly calculated as approved conversions divided by non-test clicks. Approved conversion amounts and commission amounts are displayed grouped by currency, never summed across different currencies.
 - A conversion is considered attributed only when `click_id` is populated. Link-level clicks are a best-effort exact match of `click_ref` to `tracking_id`; the schema does not enforce this relation, so unmatched events remain in overall click totals and matched counts must not be treated as guaranteed attribution.
 - Commission data is read-only. No conversion, commission, payout, payment, or financial record is created or changed by analytics.
-- Current database audit found zero rows in clicks, conversions, commissions, and tracking links. The UI therefore displays real empty states / zero counts; no sample revenue or synthetic commercial metrics are inserted.
+- The Supabase production project remains unchanged; no synthetic records are inserted into it. A separate `/demo` workspace provides 85 clearly marked synthetic fixtures (five each across 17 categories) for visual and workflow test planning. Demo fixtures are static, are never sent to Supabase, and must not be interpreted as live business metrics. The real analytics workspace continues to read only actual database records.
 - This is a reporting surface, not a tracking redirect or event-ingestion service. Tracking links currently store UTM URLs; click capture from external traffic and conversion imports/webhooks are not enabled by this stage. Data refreshes when the query becomes stale (60 seconds) and the user returns focus to the page; it is not a continuous polling feed.
 
 ## Legacy functionality still requiring migration
@@ -77,3 +77,10 @@ Tracking-link records store the destination URL and a generated UTM-decorated UR
 ## Current validation boundary
 
 GitHub Actions currently validates TypeScript, ESLint, unit tests, production build, and the browser authentication gate. Cloudflare Preview builds and deploys the isolated React app. A real authenticated user session has not yet been exercised, so live Supabase data rendering remains pending user-session verification.
+
+
+## Isolated demo dataset
+
+- The React Preview navigation includes a dedicated **Тестовые данные** workspace. It contains five deterministic synthetic records in each of 17 categories: CRM accounts/contacts; sales leads/opportunities; operations tasks/projects/activities; monetization offers/advertisers/campaigns/tracking links/partner applications/affiliate content; analytics clicks/conversions; and finance commissions/payouts.
+- All fixture IDs begin with `DEMO-`; the workspace is read-only and uses static TypeScript fixtures. It does not call Supabase, write to any table, create fake revenue in the real analytics panel, or initiate external actions.
+- Unit tests enforce five records per category, unique IDs, and the expected total of 85 records.
