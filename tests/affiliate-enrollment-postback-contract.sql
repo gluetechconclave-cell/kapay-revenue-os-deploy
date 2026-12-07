@@ -47,14 +47,8 @@ create table public.affiliate_commissions(
  amount numeric(14,2) not null,currency text not null,status text not null,
  check(status in ('pending','approved','rejected','reversed','paid')),check(amount>=0)
 );
-grant usage on schema public to service_role;
-grant select,insert,update on public.affiliate_clicks,public.affiliate_campaigns,
- public.affiliate_tracking_links,
- public.affiliate_conversions,public.affiliate_commissions to service_role;
-
 \ir ../docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql
 \ir ../docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql
-grant select on public.affiliate_workspace_offers to service_role;
 \ir ../docs/sql/AFFILIATE-ENROLLMENT-POSTBACK-ATOMIC-DRAFT.sql
 
 insert into public.workspaces values
@@ -244,8 +238,12 @@ begin
   raise exception 'FAIL: browser role can invoke provider ingestion';
  end if;
  if has_table_privilege('authenticated','private.affiliate_provider_event_receipts','SELECT')
- or has_table_privilege('anon','private.affiliate_provider_event_receipts','SELECT') then
-  raise exception 'FAIL: browser role can read provider receipts';
+ or has_table_privilege('anon','private.affiliate_provider_event_receipts','SELECT')
+ or has_table_privilege('service_role','private.affiliate_provider_event_receipts','SELECT') then
+  raise exception 'FAIL: caller role can directly read provider receipts';
+ end if;
+ if not has_function_privilege('service_role','private.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE') then
+  raise exception 'FAIL: service role cannot invoke secured ingestion RPC';
  end if;
 end $$;
 rollback;
