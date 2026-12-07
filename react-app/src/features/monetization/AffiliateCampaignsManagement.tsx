@@ -63,9 +63,14 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
       if (!user) throw new Error('Требуется авторизация.');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_campaigns').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_campaigns').insert({ ...payload, created_by: user.id }).select('id').single();
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_campaigns').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_campaigns').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
@@ -128,9 +133,14 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const trackingUrl = makeTrackingUrl(values);
       const payload = { ...values, tracking_url: trackingUrl, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_tracking_links').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_tracking_links').insert({ ...payload, created_by: user.id }).select('id').single();
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_tracking_links').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_tracking_links').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
