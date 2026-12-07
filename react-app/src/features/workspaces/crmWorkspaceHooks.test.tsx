@@ -1,0 +1,106 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createElement, type PropsWithChildren } from 'react';
+import { renderHook, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { useAccounts, useSaveAccount } from './useAccounts';
+import { useContacts, useSaveContact } from '../contacts/useContacts';
+
+const mocks = vi.hoisted(() => ({
+  user: { id: 'user-a' },
+  workspace: {
+    enabled: true,
+    tenantDataReady: true,
+    activeWorkspace: { workspace_id: 'workspace-a' }
+  },
+  calls: [] as Array<{ table: string; operation: string; args: unknown[] }>,
+  client: { from: vi.fn() }
+}));
+
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: mocks.user }) }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => mocks.workspace }));
+vi.mock('../../integrations/supabase/client', () => ({
+  getSupabaseClient: () => mocks.client
+}));
+
+function makeBuilder(table: string) {
+  const builder: Record<string, any> = {};
+  const record = (operation: string, ...args: unknown[]) => {
+    mocks.calls.push({ table, operation, args });
+    return builder;
+  };
+  builder.select = (...args: unknown[]) => record('select', ...args);
+  builder.eq = (...args: unknown[]) => record('eq', ...args);
+  builder.order = async (...args: unknown[]) => {
+    record('order', ...args);
+    return { data: [], error: null };
+  };
+  builder.update = (...args: unknown[]) => record('update', ...args);
+  builder.insert = (...args: unknown[]) => record('insert', ...args);
+  builder.single = async () => ({ data: { id: 'created-row' }, error: null });
+  return builder;
+}
+
+function createWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
+  });
+  return ({ children }: PropsWithChildren) =>
+    createElement(QueryClientProvider, { client: queryClient }, children);
+}
+
+describe('CRM hooks workspace scope', () => {
+  beforeEach(() => {
+    mocks.calls.length = 0;
+    mocks.client.from.mockReset();
+    mocks.client.from.mockImplementation((table: string) => makeBuilder(table));
+  });
+
+  it('scopes account reads to the active workspace', async () => {
+    const { result } = renderHook(() => useAccounts(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({
+      table: 'accounts',
+      operation: 'eq',
+      args: ['workspace_id', 'workspace-a']
+    });
+    expect(result.current.data).toEqual([]);
+  });
+
+  it('attaches the active workspace to new account records', async () => {
+    const { result } = renderHook(() => useSaveAccount(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { name: 'Acme' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'accounts',
+      operation: 'insert',
+      args: [expect.objectContaining({
+        name: 'Acme',
+        created_by: 'user-a',
+        workspace_id: 'workspace-a'
+      })]
+    });
+  });
+
+  it('scopes contact reads to the active workspace', async () => {
+    const { result } = renderHook(() => useContacts(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({
+      table: 'contacts',
+      operation: 'eq',
+      args: ['workspace_id', 'workspace-a']
+    });
+  });
+
+  it('attaches the active workspace to new contact records', async () => {
+    const { result } = renderHook(() => useSaveContact(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { full_name: 'Alex Example' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'contacts',
+      operation: 'insert',
+      args: [expect.objectContaining({
+        full_name: 'Alex Example',
+        created_by: 'user-a',
+        workspace_id: 'workspace-a'
+      })]
+    });
+  });
+});
