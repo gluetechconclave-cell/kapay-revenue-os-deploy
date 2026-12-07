@@ -78,14 +78,13 @@ Deno.test("rate limiter failure fails closed", async () => {
 });
 
 Deno.test("forwards only opaque tracking ID, ingress token and bounded metadata; relays redirect", async () => {
-  let capturedUrl: URL | null = null;
-  let capturedInit: RequestInit | null = null;
+  const captured: { url?: URL; init?: RequestInit } = {};
   const response = await handleAffiliateClickIngress(
     request(),
     env(),
     async (input, init) => {
-      capturedUrl = new URL(String(input));
-      capturedInit = init || null;
+      captured.url = new URL(String(input));
+      captured.init = init || undefined;
       return new Response(null, {
         status: 302,
         headers: { Location: "https://merchant.example/item?sub_id=opaque-click-ref" },
@@ -94,16 +93,16 @@ Deno.test("forwards only opaque tracking ID, ingress token and bounded metadata;
   );
   assertEquals(response.status, 302);
   assertEquals(response.headers.get("location"), "https://merchant.example/item?sub_id=opaque-click-ref");
-  assertEquals(capturedUrl?.origin, "https://oliyosohbvroweyywzhf.supabase.co");
-  assertEquals(capturedUrl?.pathname, "/functions/v1/affiliate-click");
-  assertEquals(capturedUrl?.searchParams.get("tid"), "0123456789abcdef");
-  const forwarded = new Headers(capturedInit?.headers);
+  assertEquals(captured.url?.origin, "https://oliyosohbvroweyywzhf.supabase.co");
+  assertEquals(captured.url?.pathname, "/functions/v1/affiliate-click");
+  assertEquals(captured.url?.searchParams.get("tid"), "0123456789abcdef");
+  const forwarded = new Headers(captured.init?.headers);
   assertEquals(forwarded.get("x-kapay-ingress-token"), "test-only-ingress-token");
   assertEquals(forwarded.get("user-agent"), "test-agent");
   assertEquals(forwarded.get("referer"), "https://publisher.example/story?secret=discarded");
   assertEquals(forwarded.get("authorization"), null);
   assertEquals(forwarded.get("x-forwarded-for"), null);
-  assertEquals(capturedInit?.redirect, "manual");
+  assertEquals(captured.init?.redirect, "manual");
 });
 
 Deno.test("upstream errors are mapped to safe responses", async () => {
