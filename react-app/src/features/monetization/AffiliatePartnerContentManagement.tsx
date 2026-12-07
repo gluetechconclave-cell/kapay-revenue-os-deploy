@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Application = Database['public']['Tables']['affiliate_applications']['Row'];
 type ContentItem = Database['public']['Tables']['affiliate_content']['Row'];
@@ -34,11 +36,16 @@ function message(error: unknown) { return error instanceof Error ? error.message
 
 function useRows<T>(table: 'affiliate_applications' | 'affiliate_content' | 'affiliate_networks' | 'affiliate_programs' | 'affiliate_campaigns' | 'affiliate_offers', directionId: string) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   return useQuery({
-    queryKey: [table, user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: [table, user?.id, directionId, workspaceId],
+    enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      const { data, error } = await getSupabaseClient().from(table).select('*').eq('direction_id', directionId).order('updated_at', { ascending: false });
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      let query = (getSupabaseClient() as unknown as SupabaseClient).from(table).select('*').eq('direction_id', directionId);
+      if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
+      const { data, error } = await query.order('updated_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as T[];
     }
@@ -47,6 +54,8 @@ function useRows<T>(table: 'affiliate_applications' | 'affiliate_content' | 'aff
 
 function ApplicationsPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const qc = useQueryClient();
   const { data: rows = [], isLoading, isError } = useRows<Application>('affiliate_applications', directionId);
   const { data: networks = [] } = useRows<Network>('affiliate_networks', directionId);
@@ -59,14 +68,20 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ApplicationInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_applications').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_applications').insert({ ...payload, created_by: user.id }).select('id').single();
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_applications').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_applications').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['affiliate_applications', user?.id, directionId] }); setEditing(null); setForm(emptyApplication); setTargetId(''); setErrorText(''); }
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['affiliate_applications', user?.id, directionId, workspaceId] }); setEditing(null); setForm(emptyApplication); setTargetId(''); setErrorText(''); }
   });
   function startEdit(row: Application) {
     setEditing(row);
@@ -119,6 +134,8 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
 
 function ContentPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const qc = useQueryClient();
   const { data: rows = [], isLoading, isError } = useRows<ContentItem>('affiliate_content', directionId);
   const { data: campaigns = [] } = useRows<Campaign>('affiliate_campaigns', directionId);
@@ -129,14 +146,20 @@ function ContentPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ContentInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_content').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_content').insert({ ...payload, created_by: user.id }).select('id').single();
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_content').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_content').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['affiliate_content', user?.id, directionId] }); setEditing(null); setForm(emptyContent); setErrorText(''); }
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['affiliate_content', user?.id, directionId, workspaceId] }); setEditing(null); setForm(emptyContent); setErrorText(''); }
   });
   function startEdit(row: ContentItem) {
     setEditing(row);
