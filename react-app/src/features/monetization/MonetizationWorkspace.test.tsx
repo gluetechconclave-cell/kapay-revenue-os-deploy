@@ -5,7 +5,16 @@ import MonetizationWorkspace from './MonetizationWorkspace';
 const useDirections = vi.hoisted(() => vi.fn());
 vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'test-user' } }) }));
-vi.mock('@tanstack/react-query', () => ({ useQuery: () => ({ data: [], isLoading: false, isError: false }), useMutation: () => ({ mutate: vi.fn(), isPending: false }), useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: ({ queryKey }: { queryKey: unknown[] }) => ({
+    data: queryKey[0] === 'affiliate-performance'
+      ? { clicks: [], conversions: [], commissions: [], links: [] }
+      : [],
+    isLoading: false, isError: false, dataUpdatedAt: 0
+  }),
+  useMutation: () => ({ mutate: vi.fn(), isPending: false }),
+  useQueryClient: () => ({ invalidateQueries: vi.fn() })
+}));
 
 describe('MonetizationWorkspace', () => {
   beforeEach(() => useDirections.mockReset());
@@ -32,6 +41,7 @@ describe('MonetizationWorkspace', () => {
     expect(screen.getByRole('heading', { name: 'Аналитика эффективности' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Комиссии' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Выплаты' })).toBeInTheDocument();
+    expect(screen.getByText('Событий клика пока нет.')).toBeInTheDocument();
     fireEvent.change(select, { target: { value: 'dir-2' } });
     expect(select).toHaveValue('dir-2');
   });
