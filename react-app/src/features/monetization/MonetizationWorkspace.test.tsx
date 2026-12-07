@@ -22,6 +22,9 @@ describe('MonetizationWorkspace', () => {
     expect(screen.getByRole('heading', { name: 'Новый рекламодатель' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Новый оффер' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Рекламные кампании' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Новая кампания' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tracking-ссылки' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Новая tracking-ссылка' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Комиссии' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Выплаты' })).toBeInTheDocument();
     fireEvent.change(select, { target: { value: 'dir-2' } });
