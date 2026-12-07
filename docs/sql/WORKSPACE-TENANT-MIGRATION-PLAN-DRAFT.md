@@ -141,6 +141,15 @@ Use isolated fixtures and transaction rollback. Test:
 
 The official changelog reports that, from 2026-10-30, new public-schema tables are no longer automatically exposed to the Data API by default; explicit API exposure and role grants must be checked for any future tables. It also notes Supabase CLI v3 changes its default local/hosted behavior and asks for confirmation before hosted changes. This plan uses neither automatic exposure assumptions nor CLI-driven production changes. See https://supabase.com/changelog?types=breaking-change.
 
+
+### Additional legacy ownership and relationship verification — 2026-12-07
+
+A second read-only assertion confirmed all four baseline conditions: exactly one profile, exactly one distinct user in legacy `private.direction_memberships`, that user matches the sole profile, and exactly five legacy direction-membership rows exist. This makes a one-workspace initial backfill plausible, subject to the creator/owner equality checks in the eventual migration itself.
+
+A separate set of 21 relationship checks returned zero mismatches/orphans across the inspected CRM/operations and affiliate edges. It covered affiliate program→network/advertiser, offer→program, application→network/program, campaign→offer, tracking link→campaign/offer, click→campaign/offer, conversion→click/campaign/offer, content→campaign/offer, expense→campaign, commission→conversion/offer/payout, and touchpoint→account/contact. The checks compare existing IDs and direction values only; they cannot prove same-workspace ownership before workspace IDs exist.
+
+Additional creator-attribution counts: all inspected CRM/sales/operations rows had non-null creator/owner fields (3 accounts, 3 contacts, 3 leads, 3 opportunities, 8 tasks, 3 activities, 3 delivery projects). Affiliate advertisers (5), applications (3) and campaigns (5) had null creator/owner fields. These affiliate records therefore must be assigned only from the verified legacy direction-membership scope, not inferred from a missing creator field.
+
 ## 10. Verification status
 
 - Live inspection: read-only only.
