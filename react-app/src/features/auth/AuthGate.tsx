@@ -3,6 +3,7 @@ import { useAuth } from './AuthProvider';
 
 export default function AuthGate({ children }: PropsWithChildren) {
   const { configured, loading, user, signIn, signUp, signOut } = useAuth();
+  const signupEnabled = import.meta.env.VITE_ENABLE_SIGNUP === 'true';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,10 +84,12 @@ export default function AuthGate({ children }: PropsWithChildren) {
           <label htmlFor="auth-password">Пароль</label>
           <input id="auth-password" type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
           <button type="submit" disabled={busy}>{busy ? 'Подождите…' : 'Войти'}</button>
-          <button type="button" className="secondary-button" disabled={busy} onClick={() => void createAccount()}>Создать аккаунт</button>
+          {signupEnabled && <button type="button" className="secondary-button" disabled={busy} onClick={() => void createAccount()}>Создать аккаунт</button>}
         </form>
         {message && <p className="auth-message" role="status">{message}</p>}
-        <p className="auth-note">После регистрации администратор назначает роль и доступные направления. Права доступа по-прежнему контролируются Supabase RLS.</p>
+        <p className="auth-note">{signupEnabled
+          ? 'После регистрации администратор назначает роль и доступные направления. Права доступа по-прежнему контролируются Supabase RLS.'
+          : 'Самостоятельная регистрация временно отключена до завершения workspace-изоляции и проверки политик доступа. Используйте существующую учётную запись.'}</p>
       </section>
     </main>
   );
