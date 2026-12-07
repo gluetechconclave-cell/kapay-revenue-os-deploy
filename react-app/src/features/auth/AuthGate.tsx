@@ -37,21 +37,33 @@ export default function AuthGate({ children }: PropsWithChildren) {
     );
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>, mode: 'sign-in' | 'sign-up') {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
     setMessage('');
     try {
-      if (mode === 'sign-in') {
-        const error = await signIn(email.trim(), password);
-        setMessage(error ? error.message : 'Вход выполнен.');
-      } else {
-        const result = await signUp(email.trim(), password);
-        if (result.error) setMessage(result.error.message);
-        else setMessage(result.confirmationRequired
-          ? 'Регистрация создана. Проверьте почту для подтверждения адреса.'
-          : 'Регистрация завершена. Теперь можно войти.');
-      }
+      const error = await signIn(email.trim(), password);
+      setMessage(error ? error.message : 'Вход выполнен.');
+    } catch {
+      setMessage('Не удалось связаться с Supabase. Проверьте настройки Preview-среды.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createAccount() {
+    if (password.length < 8) {
+      setMessage('Пароль должен содержать не менее 8 символов.');
+      return;
+    }
+    setBusy(true);
+    setMessage('');
+    try {
+      const result = await signUp(email.trim(), password);
+      if (result.error) setMessage(result.error.message);
+      else setMessage(result.confirmationRequired
+        ? 'Регистрация создана. Проверьте почту для подтверждения адреса.'
+        : 'Регистрация завершена. Теперь можно войти.');
     } catch {
       setMessage('Не удалось связаться с Supabase. Проверьте настройки Preview-среды.');
     } finally {
@@ -65,13 +77,13 @@ export default function AuthGate({ children }: PropsWithChildren) {
         <p className="eyebrow">KAPAY Revenue OS</p>
         <h1>Вход в систему</h1>
         <p>Используйте существующую учётную запись Supabase.</p>
-        <form onSubmit={(event) => void submit(event, 'sign-in')}>
+        <form onSubmit={(event) => void submit(event)}>
           <label htmlFor="auth-email">Электронная почта</label>
           <input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
           <label htmlFor="auth-password">Пароль</label>
           <input id="auth-password" type="password" autoComplete="current-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
           <button type="submit" disabled={busy}>{busy ? 'Подождите…' : 'Войти'}</button>
-          <button type="button" className="secondary-button" disabled={busy} onClick={(event) => void submit(event as unknown as FormEvent<HTMLFormElement>, 'sign-up')}>Создать аккаунт</button>
+          <button type="button" className="secondary-button" disabled={busy} onClick={() => void createAccount()}>Создать аккаунт</button>
         </form>
         {message && <p className="auth-message" role="status">{message}</p>}
         <p className="auth-note">После регистрации администратор назначает роль и доступные направления. Права доступа по-прежнему контролируются Supabase RLS.</p>
