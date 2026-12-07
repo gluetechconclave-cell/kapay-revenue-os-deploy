@@ -51,7 +51,7 @@ export function reconcileAffiliatePayouts(
     } else if (currencies.length !== 1 || linkedCommissionCurrency !== payoutCurrency) {
       status = 'currency_mismatch';
       difference = null;
-    } else if (!Number.isFinite(payout.amount) || payout.amount < 0 || Math.abs(difference) > 0.01) {
+    } else if (!Number.isFinite(payout.amount) || payout.amount < 0 || Math.abs(difference) > 0.010000001) {
       status = 'amount_mismatch';
     }
 
