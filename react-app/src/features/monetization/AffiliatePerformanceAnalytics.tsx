@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
 type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
@@ -22,18 +24,25 @@ async function fetchAllPages<T>(fetchPage: (from: number, to: number) => Promise
 
 function useAffiliatePerformance(directionId: string) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   return useQuery({
-    queryKey: ['affiliate-performance', user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: ['affiliate-performance', user?.id, directionId, workspaceId],
+    enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     staleTime: 60_000,
     refetchOnWindowFocus: true,
     queryFn: async () => {
-      const client = getSupabaseClient();
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const client = getSupabaseClient() as unknown as SupabaseClient;
+      const clicksQuery = client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId);
+      const conversionsQuery = client.from('affiliate_conversions').select('id,click_id,conversion_type,occurred_at,amount,currency,status,source').eq('direction_id', directionId);
+      const commissionsQuery = client.from('affiliate_commissions').select('id,conversion_id,amount,currency,status,created_at').eq('direction_id', directionId);
+      const linksQuery = client.from('affiliate_tracking_links').select('id,label,tracking_id,status,campaign_id,offer_id').eq('direction_id', directionId);
       const [clicks, conversions, commissions, links] = await Promise.all([
-        fetchAllPages<ClickRow>((from, to) => client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId).order('clicked_at', { ascending: false }).range(from, to)),
-        fetchAllPages<ConversionRow>((from, to) => client.from('affiliate_conversions').select('id,click_id,conversion_type,occurred_at,amount,currency,status,source').eq('direction_id', directionId).order('occurred_at', { ascending: false }).range(from, to)),
-        fetchAllPages<CommissionRow>((from, to) => client.from('affiliate_commissions').select('id,conversion_id,amount,currency,status,created_at').eq('direction_id', directionId).order('created_at', { ascending: false }).range(from, to)),
-        fetchAllPages<LinkRow>((from, to) => client.from('affiliate_tracking_links').select('id,label,tracking_id,status,campaign_id,offer_id').eq('direction_id', directionId).order('created_at', { ascending: false }).range(from, to))
+        fetchAllPages<ClickRow>((from, to) => (workspaceMode && workspaceId ? clicksQuery.eq('workspace_id', workspaceId) : clicksQuery).order('clicked_at', { ascending: false }).range(from, to)),
+        fetchAllPages<ConversionRow>((from, to) => (workspaceMode && workspaceId ? conversionsQuery.eq('workspace_id', workspaceId) : conversionsQuery).order('occurred_at', { ascending: false }).range(from, to)),
+        fetchAllPages<CommissionRow>((from, to) => (workspaceMode && workspaceId ? commissionsQuery.eq('workspace_id', workspaceId) : commissionsQuery).order('created_at', { ascending: false }).range(from, to)),
+        fetchAllPages<LinkRow>((from, to) => (workspaceMode && workspaceId ? linksQuery.eq('workspace_id', workspaceId) : linksQuery).order('created_at', { ascending: false }).range(from, to))
       ]);
       return { clicks, conversions, commissions, links };
     }
