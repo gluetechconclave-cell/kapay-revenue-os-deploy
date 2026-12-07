@@ -201,7 +201,8 @@ declare t text; n integer;
 begin
   foreach t in array array['accounts','contacts','leads','opportunities','tasks','activities','delivery_projects'] loop
     execute format('select count(*) from public.%I',t) into n;
-    if n <> case when t in ('accounts','contacts') then 1 else 0 end then
+    if (t in ('accounts','contacts') and n <> 1)
+       or (t not in ('accounts','contacts') and n <> 0) then
       raise exception 'FAIL: analyst visibility differs from expected legacy + tenant intersection on %',t;
     end if;
   end loop;
