@@ -53,6 +53,12 @@ create table public.delivery_projects (
   account_id uuid not null references public.accounts(id), opportunity_id uuid references public.opportunities(id),
   offer_id uuid, created_by uuid references auth.users(id)
 );
+create table public.touchpoints (
+  id uuid primary key, direction_id uuid not null references public.directions(id),
+  account_id uuid references public.accounts(id), contact_id uuid references public.contacts(id),
+  channel text not null, source text, campaign text, external_ref text,
+  occurred_at timestamptz not null default now(), created_at timestamptz not null default now()
+);
 
 -- Minimal model of the current legacy direction authorization boundary.
 create table private.direction_memberships (
@@ -101,6 +107,11 @@ begin
     execute format('create policy %I on public.%I for update to authenticated using ((select private.can_edit_any_direction())) with check ((select private.can_edit_any_direction()))',t||'_legacy_update',t);
     execute format('create policy %I on public.%I for delete to authenticated using ((select private.is_admin()))',t||'_legacy_delete',t);
   end loop;
+  execute 'alter table public.touchpoints enable row level security';
+  execute 'create policy touchpoints_legacy_select on public.touchpoints for select to authenticated using ((select private.has_direction_access(direction_id)))';
+  execute 'create policy touchpoints_legacy_insert on public.touchpoints for insert to authenticated with check ((select private.can_edit_direction(direction_id)))';
+  execute 'create policy touchpoints_legacy_update on public.touchpoints for update to authenticated using ((select private.can_edit_direction(direction_id))) with check ((select private.can_edit_direction(direction_id)))';
+  execute 'create policy touchpoints_legacy_delete on public.touchpoints for delete to authenticated using ((select private.can_edit_direction(direction_id)))';
   foreach t in array array['leads','opportunities','tasks','activities','delivery_projects'] loop
     execute format('alter table public.%I enable row level security',t);
     execute format('create policy %I on public.%I for select to authenticated using ((select private.has_direction_access(direction_id)))',t||'_legacy_select',t);
@@ -113,11 +124,13 @@ $legacy$;
 
 grant select,insert,update,delete on public.accounts,public.contacts,public.leads,
   public.opportunities,public.tasks,public.activities,public.delivery_projects to authenticated;
+grant select,insert,update,delete on public.touchpoints to authenticated;
 
 -- Apply the same review drafts in dependency order.
 \i docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql
 \i docs/sql/CRM-TENANT-ADDITIVE-DRAFT.sql
 \i docs/sql/CRM-TENANT-RLS-DRAFT.sql
+\i docs/sql/TOUCHPOINTS-TENANT-ADDITIVE-DRAFT.sql
 
 -- Seed two users and verify the actual signup trigger provisions personal workspaces.
 insert into auth.users(id) values
@@ -166,6 +179,9 @@ insert into public.activities(id,direction_id,account_id,contact_id,opportunity_
  ('60000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 insert into public.delivery_projects(id,direction_id,account_id,opportunity_id,created_by,workspace_id) values
  ('70000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+insert into public.touchpoints(id,direction_id,account_id,contact_id,channel,workspace_id) values
+ ('80000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','email','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
+ ('80000000-0000-4000-8000-000000000002','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','web','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 
 -- Owner A can see only A even though legacy direction policy admits both A and B.
 set local role authenticated;
@@ -191,6 +207,39 @@ begin
   end;
 end
 $owner$;
+reset role;
+
+-- Touchpoint workspace is derived from CRM parents; browser-supplied workspace_id is ignored.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $touchpoints$
+declare n integer;
+begin
+  select count(*) into n from public.touchpoints;
+  if n <> 1 then raise exception 'FAIL: touchpoint SELECT did not isolate workspace A'; end if;
+
+  insert into public.touchpoints(id,direction_id,account_id,contact_id,channel,workspace_id)
+  values ('80000000-0000-4000-8000-000000000003','dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+          '10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',
+          'api','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+  select count(*) into n from public.touchpoints
+  where id='80000000-0000-4000-8000-000000000003'
+    and workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  if n <> 1 then raise exception 'FAIL: trigger did not override forged workspace_id'; end if;
+
+  begin
+    insert into public.touchpoints(id,direction_id,account_id,contact_id,channel)
+    values ('80000000-0000-4000-8000-000000000004','dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+            '10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','mismatch');
+    raise exception 'FAIL: mixed-workspace parents accepted' using errcode='P0002';
+  exception
+    when sqlstate 'P0001' then null;
+    when sqlstate 'P0002' then raise;
+  end;
+  select count(*) into n from public.touchpoints where id='80000000-0000-4000-8000-000000000004';
+  if n <> 0 then raise exception 'FAIL: mixed-workspace touchpoint was persisted'; end if;
+end
+$touchpoints$;
 reset role;
 
 -- Analyst can read A, but cannot write; B's records remain invisible.
