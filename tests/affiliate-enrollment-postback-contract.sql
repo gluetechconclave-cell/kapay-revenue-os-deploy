@@ -114,7 +114,7 @@ set role service_role;
 do $$
 declare v record;
 begin
- select * into v from private.ingest_affiliate_conversion_v2(
+ select * into v from public.ingest_affiliate_conversion_v2(
  'rewardful','evt-a1',decode(repeat('11',32),'hex'),'click-a','conv-a1',
  'sale','pending',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
  if v.outcome<>'accepted' then raise exception 'FAIL: valid enrollment event rejected'; end if;
@@ -127,7 +127,7 @@ end $$;
 
 -- Admitad lead events may legitimately omit order/cart value; no fake zero is stored.
 do $lead$ declare v record; begin
- select * into v from private.ingest_affiliate_conversion_v2(
+ select * into v from public.ingest_affiliate_conversion_v2(
  'admitad','action-101-rev1',decode(repeat('19',32),'hex'),'click-a','101',
  'lead','pending',null,'RUB',null,null,'2026-12-08T10:00:00Z');
  if v.outcome<>'accepted'
@@ -139,11 +139,11 @@ end $lead$;
 
 -- Duplicate delivery is idempotent; a changed digest conflicts.
 do $dup$ declare v record; begin
- select * into v from private.ingest_affiliate_conversion_v2(
+ select * into v from public.ingest_affiliate_conversion_v2(
  'rewardful','evt-a1',decode(repeat('11',32),'hex'),'click-a','conv-a1',
  'sale','pending',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
  if v.outcome<>'duplicate' then raise exception 'FAIL: exact duplicate not deduplicated'; end if;
- select * into v from private.ingest_affiliate_conversion_v2(
+ select * into v from public.ingest_affiliate_conversion_v2(
  'rewardful','evt-a1',decode(repeat('22',32),'hex'),'click-a','conv-a1',
  'sale','approved',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
  if v.outcome<>'conflict' then raise exception 'FAIL: digest conflict not detected'; end if;
@@ -151,7 +151,7 @@ end $dup$;
 
 -- Lifecycle status-only event updates conversion and commission without changing financial identity.
 do $$ declare v record; begin
- select * into v from private.ingest_affiliate_conversion_v2(
+ select * into v from public.ingest_affiliate_conversion_v2(
  'rewardful','evt-a2',decode(repeat('33',32),'hex'),'click-a','conv-a1',
  'sale','approved',120.00,'USD',null,null,'2026-12-08T10:00:00Z');
  if v.outcome<>'accepted'
@@ -159,7 +159,7 @@ do $$ declare v record; begin
  or (select status from public.affiliate_commissions where conversion_id=v.conversion_id)<>'approved' then
   raise exception 'FAIL: status-only lifecycle update failed';
  end if;
- select * into v from private.ingest_affiliate_conversion_v2(
+ select * into v from public.ingest_affiliate_conversion_v2(
  'rewardful','evt-a3',decode(repeat('44',32),'hex'),'click-a','conv-a1',
  'sale','refunded',120.00,'USD',null,null,'2026-12-08T10:00:00Z');
  if v.outcome<>'accepted'
@@ -171,7 +171,7 @@ end $$;
 -- The same conversion cannot be replayed against a click from another workspace.
 do $body$ begin
  begin
-  perform * from private.ingest_affiliate_conversion_v2(
+  perform * from public.ingest_affiliate_conversion_v2(
   'rewardful','evt-cross',decode(repeat('55',32),'hex'),'click-b','conv-a1',
   'sale','pending',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
   raise exception 'FAIL: cross-workspace conversion identity accepted';
@@ -182,7 +182,7 @@ end $body$;
 -- Unknown click references are rejected without creating receipts or conversions.
 do $body$ begin
  begin
-  perform * from private.ingest_affiliate_conversion_v2(
+  perform * from public.ingest_affiliate_conversion_v2(
   'rewardful','evt-unknown',decode(repeat('56',32),'hex'),'not-a-click','conv-unknown',
   'sale','pending',50.00,'USD',5.00,'USD','2026-12-08T10:00:00Z');
   raise exception 'FAIL: unknown click accepted';
@@ -205,7 +205,7 @@ alter table public.affiliate_clicks enable trigger affiliate_click_derive_enroll
 set role service_role;
 do $body$ begin
  begin
-  perform * from private.ingest_affiliate_conversion_v2(
+  perform * from public.ingest_affiliate_conversion_v2(
   'rewardful','evt-test',decode(repeat('66',32),'hex'),'click-test','conv-test',
   'sale','pending',10.00,'USD',1.00,'USD','2026-12-08T10:00:00Z');
   raise exception 'FAIL: test click accepted';
@@ -218,7 +218,7 @@ update private.affiliate_provider_ingress_allowlist set enabled=false where prov
 set role service_role;
 do $$ begin
  begin
-  perform * from private.ingest_affiliate_conversion_v2(
+  perform * from public.ingest_affiliate_conversion_v2(
   'rewardful','evt-disabled',decode(repeat('77',32),'hex'),'click-b','conv-disabled',
   'sale','pending',10.00,'USD',1.00,'USD','2026-12-08T10:00:00Z');
   raise exception 'FAIL: disabled provider accepted';
@@ -233,7 +233,7 @@ update private.affiliate_provider_ingress_allowlist set enabled=true where provi
 set role service_role;
 do $body$ begin
  begin
-  perform * from private.ingest_affiliate_conversion_v2(
+  perform * from public.ingest_affiliate_conversion_v2(
   'rewardful','evt-rollback',decode(repeat('88',32),'hex'),'click-a','conv-rollback',
   'sale','pending',42.00,'USD',13.37,'USD','2026-12-08T10:00:00Z');
   raise exception 'FAIL: simulated commission failure did not abort';
@@ -259,9 +259,10 @@ end $admitad_disabled$;
 reset role;
 do $$
 begin
- if has_function_privilege('authenticated','private.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE')
- or has_function_privilege('anon','private.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE') then
-  raise exception 'FAIL: browser role can invoke provider ingestion';
+ if has_function_privilege('authenticated','public.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE')
+ or has_function_privilege('anon','public.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE')
+ or has_function_privilege('service_role','private.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE') then
+  raise exception 'FAIL: private ingestion function is exposed outside its owner';
  end if;
  if has_table_privilege('authenticated','private.affiliate_provider_event_receipts','SELECT')
  or has_table_privilege('anon','private.affiliate_provider_event_receipts','SELECT') then
@@ -272,7 +273,7 @@ begin
  or has_table_privilege('service_role','private.affiliate_provider_event_receipts','UPDATE') then
   raise exception 'FAIL: service role receipt privileges are not read-only';
  end if;
- if not has_function_privilege('service_role','private.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE') then
+ if not has_function_privilege('service_role','public.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE') then
   raise exception 'FAIL: service role cannot invoke secured ingestion RPC';
  end if;
 end $$;
