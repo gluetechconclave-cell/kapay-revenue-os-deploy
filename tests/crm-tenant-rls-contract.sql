@@ -79,7 +79,9 @@ begin
     -- their legacy direction-editor DELETE gate (represented as true in this
     -- isolated model). New restrictive policies must intersect with these.
     if t in ('accounts','contacts') then
-      execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
+      execute format('create policy %I on public.%I as permissive for select to authenticated using (true)', t || '_legacy_select_contract', t);
+      execute format('create policy %I on public.%I as permissive for insert to authenticated with check (true)', t || '_legacy_insert_contract', t);
+      execute format('create policy %I on public.%I as permissive for update to authenticated using (true) with check (true)', t || '_legacy_update_contract', t);
       execute format('create policy %I on public.%I as permissive for delete to authenticated using ((select private.is_admin()))', t || '_legacy_admin_delete_contract', t);
     else
       execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
