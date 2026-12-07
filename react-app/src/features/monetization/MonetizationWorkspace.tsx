@@ -5,8 +5,8 @@ import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useDirections } from '../directions/useDirections';
 import AffiliateManagementPanel from './AffiliateManagementPanel';
+import AffiliateCampaignsManagement from './AffiliateCampaignsManagement';
 
-type Campaign = Pick<Database['public']['Tables']['affiliate_campaigns']['Row'], 'id' | 'name' | 'channel' | 'status' | 'budget' | 'budget_currency' | 'start_date' | 'end_date'>;
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
 
@@ -38,19 +38,6 @@ const payoutStatuses: Record<string, string> = { pending: 'Ожидает', proc
 
 function PanelHeading({ title, count, loading }: { title: string; count: number; loading: boolean }) {
   return <div className="monetization-heading"><h3>{title}</h3><span>{loading ? 'Загрузка…' : String(count) + ' записей'}</span></div>;
-}
-
-function AffiliateCampaigns({ directionId }: { directionId: string }) {
-  const { data, isLoading, isError } = useDirectionRows<Campaign>('affiliate_campaigns', directionId, 'id,name,channel,status,budget,budget_currency,start_date,end_date', 'created_at');
-  return <section className="monetization-panel" aria-labelledby="campaigns-title">
-    <div id="campaigns-title"><PanelHeading title="Рекламные кампании" count={data?.length ?? 0} loading={isLoading}/></div>
-    {isLoading && <p role="status">Загружаем кампании…</p>}
-    {isError && <p role="alert">Нет доступа к кампаниям выбранного направления или данные временно недоступны.</p>}
-    {!isLoading && !isError && !data?.length && <p>Нет доступных кампаний для выбранного направления.</p>}
-    {!!data?.length && <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Кампания</th><th>Канал</th><th>Бюджет</th><th>Период</th><th>Статус</th></tr></thead><tbody>
-      {data.map((item) => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.channel}</td><td>{money(item.budget, item.budget_currency)}</td><td>{item.start_date ?? '—'} — {item.end_date ?? '—'}</td><td><span className="monetization-status">{campaignStatuses[item.status] ?? item.status}</span></td></tr>)}
-    </tbody></table></div>}
-  </section>;
 }
 
 function AffiliateCommissions({ directionId }: { directionId: string }) {
@@ -95,7 +82,7 @@ export default function MonetizationWorkspace() {
     {isError && <p role="alert">Не удалось загрузить направления для фильтра.</p>}
     {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
     {!!directionId && <AffiliateManagementPanel directionId={directionId}/>}
-    {!!directionId && <AffiliateCampaigns directionId={directionId}/>}
+    {!!directionId && <AffiliateCampaignsManagement directionId={directionId}/>}
     {!!directionId && <AffiliateCommissions directionId={directionId}/>}
     {!!directionId && <AffiliatePayouts directionId={directionId}/>}
   </section>;
