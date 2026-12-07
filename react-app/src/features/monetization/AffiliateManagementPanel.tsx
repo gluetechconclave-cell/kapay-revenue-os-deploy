@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Advertiser = Database['public']['Tables']['affiliate_advertisers']['Row'];
 type Offer = Database['public']['Tables']['affiliate_offers']['Row'];
@@ -22,11 +24,16 @@ function safeError(error: unknown) {
 
 function useRegistryRows<T>(table: 'affiliate_advertisers' | 'affiliate_offers', directionId: string) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   return useQuery({
-    queryKey: [table, user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: [table, user?.id, directionId, workspaceId],
+    enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      const { data, error } = await getSupabaseClient().from(table).select('*').eq('direction_id', directionId).order('updated_at', { ascending: false });
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      let query = (getSupabaseClient() as unknown as SupabaseClient).from(table).select('*').eq('direction_id', directionId);
+      if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
+      const { data, error } = await query.order('updated_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as T[];
     }
@@ -35,6 +42,8 @@ function useRegistryRows<T>(table: 'affiliate_advertisers' | 'affiliate_offers',
 
 function AdvertisersPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const client = useQueryClient();
   const { data = [], isLoading, isError } = useRegistryRows<Advertiser>('affiliate_advertisers', directionId);
   const [editing, setEditing] = useState<Advertiser | null>(null);
@@ -43,14 +52,15 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: AdvertiserInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       const result = editing
         ? await getSupabaseClient().from('affiliate_advertisers').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
         : await getSupabaseClient().from('affiliate_advertisers').insert({ ...payload, created_by: user.id }).select('id').single();
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_advertisers', user?.id, directionId] }); setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_advertisers', user?.id, directionId, workspaceId] }); setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }
   });
   function startEdit(item: Advertiser) {
     setEditing(item);
@@ -102,7 +112,7 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_offers', user?.id, directionId] }); setEditing(null); setForm(emptyOffer); setErrorText(''); }
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_offers', user?.id, directionId, workspaceId] }); setEditing(null); setForm(emptyOffer); setErrorText(''); }
   });
   function startEdit(item: Offer) {
     setEditing(item);
