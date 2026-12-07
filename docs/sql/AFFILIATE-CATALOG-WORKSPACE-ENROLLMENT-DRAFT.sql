@@ -4,8 +4,13 @@
 
 do $preflight$
 begin
-  if to_regclass('public.workspaces') is null then
-    raise exception 'affiliate_catalog_requires_workspace_identity';
+  if to_regclass('public.workspaces') is null
+     or to_regclass('public.affiliate_campaigns') is null then
+    raise exception 'affiliate_catalog_requires_workspace_identity_and_campaigns';
+  end if;
+  if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_campaigns' and column_name='workspace_id')
+     or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_campaigns' and column_name='direction_id') then
+    raise exception 'affiliate_catalog_campaign_tenant_columns_missing';
   end if;
   if to_regclass('public.workspace_members') is null then
     raise exception 'affiliate_catalog_requires_workspace_membership_contract';
@@ -56,12 +61,29 @@ create table if not exists public.affiliate_workspace_offers (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   constraint affiliate_workspace_offers_workspace_id_id_uidx unique(workspace_id,id),
+  constraint affiliate_workspace_offers_workspace_direction_id_id_uidx unique(workspace_id,direction_id,id),
   constraint affiliate_workspace_offers_catalog_once_uidx unique(workspace_id,catalog_offer_id),
   constraint affiliate_workspace_offers_snapshot_nonblank check (length(btrim(offer_name_snapshot)) between 1 and 240),
   constraint affiliate_workspace_offers_approved_consistency check (
     enrollment_status <> 'approved' or (approved_at is not null and terms_accepted_at is not null)
   )
 );
+
+-- Additive campaign binding. Legacy offer_id remains untouched for historical reads.
+alter table public.affiliate_campaigns add column if not exists workspace_offer_id uuid;
+create index if not exists affiliate_campaigns_workspace_offer_idx
+  on public.affiliate_campaigns(workspace_id,direction_id,workspace_offer_id)
+  where workspace_offer_id is not null;
+do $campaign_fk$
+begin
+  if not exists(select 1 from pg_constraint where conname='affiliate_campaigns_workspace_offer_same_tenant_fk' and conrelid='public.affiliate_campaigns'::regclass) then
+    alter table public.affiliate_campaigns add constraint affiliate_campaigns_workspace_offer_same_tenant_fk
+      foreign key(workspace_id,direction_id,workspace_offer_id)
+      references public.affiliate_workspace_offers(workspace_id,direction_id,id)
+      on delete restrict not valid;
+  end if;
+end
+$campaign_fk$;
 
 alter table public.affiliate_catalog_offers enable row level security;
 alter table public.affiliate_catalog_offers force row level security;
