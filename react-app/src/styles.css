@@ -15,3 +15,11 @@
 .auth-note{font-size:12px!important;color:#758197!important}
 .auth-session-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;border-bottom:1px solid #e1e6ee;background:#fff;color:#46536a;font-size:13px}
 .auth-session-bar button{flex:0 0 auto}
+
+.directions-panel{margin-top:24px;padding:18px 20px;border:1px solid #e1e6ee;border-radius:12px;background:#fbfcfe}
+.directions-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.directions-heading h2{margin:0;font-size:17px}
+.directions-heading>span{color:#758197;font-size:12px}
+.direction-list{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.direction-list li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #e8edf4;border-radius:8px;background:#fff}
+.direction-code{min-width:66px;color:#174ea6;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
