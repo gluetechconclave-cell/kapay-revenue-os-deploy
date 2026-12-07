@@ -1,0 +1,96 @@
+# Provider integration decision: Admitad Publisher API sync
+
+**Status:** architecture decision / implementation contract. Provider remains disabled. No credentials, account authorization, API calls, production rows, or external subscriptions have been created.
+
+## Decision
+
+Use **Admitad Publisher API polling** as the first candidate integration for Russian-speaking affiliate operations. Do not use Admitad's legacy inbound GET postback as the default ingestion path.
+
+Reasons:
+- Admitad documents OAuth 2.0 client authorization with `client_credentials` and an access token.
+- The Publisher API exposes `GET /statistics/actions/` with action-level data including `action_id`, `status`, `status_updated`, `payment`, `cart`, `currency`, `action_type`, `order_id`, `subid4`, `paid`, and `processed`.
+- The report supports `status_updated_start` / `status_updated_end` filters and offset/limit pagination, which supports incremental polling and replay-safe reconciliation.
+- Admitad documents `subid4` as the field for passing a publisher's `click_id` or `transaction_id`; the same field is returned in the actions report. KAPAY can place its opaque `click_ref` there and join provider actions back to the click ledger.
+- A server-to-server pull avoids an unauthenticated inbound callback endpoint and avoids exposing provider secrets in query strings.
+
+## Official documentation
+
+- OAuth 2.0 and client credentials: https://developers.mitgo.com/hc/en-us/articles/34481290690834-Introduction and https://developers.mitgo.com/hc/en-us/articles/34481345606546-Client-authorization
+- Publisher action reports and fields: https://developers.mitgo.com/hc/en-us/articles/34481279018130-Publisher-reports
+- SubID / click_id / transaction_id rules: https://support.admitad.ru/article/ru/77.html
+- Deeplink API with SubID fields: https://support.admitad.ru/article/ru/321
+
+## Required account permissions and secrets
+
+The publisher account must create/authorize an API application and grant the `statistics` scope. Credentials must be stored only as server-side secrets:
+- `ADMITAD_CLIENT_ID`
+- `ADMITAD_CLIENT_SECRET`
+- `ADMITAD_TIME_ZONE` — explicit IANA timezone for the publisher account/report timestamps
+- `ADMITAD_SYNC_ENABLED` — default false
+
+Never store OAuth client secrets or bearer tokens in a database table, browser bundle, GitHub file, logs, or URL. Do not request broad `private_data` permissions; the sync needs statistics only.
+
+## Attribution contract
+
+1. Generate an opaque KAPAY `click_ref` at click time.
+2. For Admitad links, place that exact value in `subid4` (maximum documented length 120 characters). Do not use a user-supplied workspace ID or campaign ID as the SubID.
+3. Admitad returns `subid4` in the action report. Resolve it only as a lookup key into the already-recorded click ledger.
+4. Resolve workspace, direction, campaign and workspace enrollment from the KAPAY click chain. Never trust provider-returned tenant identifiers.
+5. If `subid4` is missing, malformed, unknown, or belongs to a test click, quarantine/skip the action; never infer a workspace.
+6. `action_id` is the external conversion identity. A status revision key is `admitad-${action_id}-${sha256(status_updated)[0:16]}`. The payload digest is computed from canonical normalized action fields. Same revision + same digest is a duplicate; same revision + changed digest is a conflict.
+7. Poll with an overlapping time window and idempotent revision keys; persist a cursor only after the entire page/window has been processed successfully.
+
+## Field mapping
+
+| Admitad field | KAPAY mapping | Rule |
+|---|---|---|
+| `action_id` | `external_conversion_id` | Decimal/string ID; immutable |
+| `action_id` + `status_updated` | `provider_event_id` | Revision-specific, sanitized, deterministic |
+| `subid4` | `click_ref` | Must resolve to a non-test click |
+| `action_type` | `conversion_type` | `lead` or `sale` |
+| `status` | `conversion_status` | Explicit map below; unknown values quarantine |
+| `cart` | `amount` | Order value; may be null for a lead, never fabricated |
+| `payment` | `commission_amount` | Provider's publisher reward |
+| `currency` | both currency fields | Validate ISO 4217 three-letter code |
+| `action_date` | `occurred_at` | Parse only with configured `ADMITAD_TIME_ZONE`; reject DST gaps/ambiguous times |
+| `status_updated` | revision identity | Preserve raw provider value in digest/event key; do not guess timezone |
+| `paid` | payout reconciliation input | Not equivalent to conversion approval; do not mark commission paid in the ingestion RPC |
+| `processed` | reconciliation diagnostic | Do not interpret as publisher payout |
+
+### Status mapping
+
+| Admitad status | KAPAY conversion status |
+|---|---|
+| `pending` | `pending` |
+| `approved`, `confirmed` | `approved` |
+| `approved_but_stalled` | `pending` |
+| `declined` | `rejected` |
+| Unknown | Quarantine; no financial write |
+
+A later decline after an already approved action must not be silently forced through an invalid state transition. It is a reconciliation exception until an explicit reversal rule is approved. Provider `paid=1` is a separate settlement fact and must not be inferred from `approved`.
+
+## Time handling
+
+The API examples document `action_date` and `status_updated` as wall-clock strings without an explicit UTC offset. Therefore the poller must require `ADMITAD_TIME_ZONE` (IANA name), convert local time deterministically, and reject nonexistent/ambiguous daylight-saving times. Do not assume UTC or Moscow time without the account's configured timezone.
+
+## Polling and reliability
+
+- Proposed cadence: every 15 minutes, with a 48-hour overlap to capture delayed status changes.
+- Request only the minimum `statistics` scope.
+- Use `status_updated_start` and `status_updated_end` filters plus bounded pagination.
+- Honor HTTP 429 and Retry-After; use exponential backoff and a maximum page count per run.
+- Do not advance the durable cursor until all pages are processed.
+- Each action revision calls the postgres-owned `private.ingest_affiliate_conversion_v2` RPC; the RPC performs receipt dedupe, digest conflict detection and atomic conversion/commission writes.
+- The `admitad` provider allowlist entry is inserted disabled by default. Enabling it requires successful staging OAuth, a known test action with a real SubID4, and reconciliation against the provider report.
+
+## Non-goals / blockers
+
+- No Admitad account registration or API application creation is performed here; it requires the user's own account identity and acceptance of provider terms.
+- No OAuth credentials or tokens are available in this repository.
+- No real program, tracking link, click, conversion or commission is created.
+- No production migration, provider activation, scheduled job deployment or payout action is performed.
+- Some advertiser programs may not support deeplinks or dynamic SubID in the same way. Verify each program's tracking instructions before activation.
+
+## Why not Rewardful as the first network adapter?
+
+Rewardful documents signed HMAC-SHA256 webhooks, but it is a merchant-side SaaS referral platform. Its webhook event payload identifies Rewardful sales/referrals, not KAPAY's internal click_ref by default. It is useful later for KAPAY's own SaaS referral channel, after an explicit referral-ID mapping is designed. Admitad's Publisher API exposes a direct SubID4-to-action-report mapping that fits the current publisher attribution model more naturally.
