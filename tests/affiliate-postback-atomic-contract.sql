@@ -100,6 +100,18 @@ do $$ declare v_result record; begin
  or (select status from public.affiliate_commissions where conversion_id=v_result.conversion_id)<>'approved' then raise exception 'FAIL: status update not atomic'; end if;
 end $$;
 
+-- Status-only provider events still advance an existing commission when amount is omitted.
+do $ declare v_result record; begin
+ select * into v_result from private.ingest_affiliate_conversion(
+ 'rewardful','evt-002b',decode(repeat('39',32),'hex'),'click-workspace-a','conv-001',
+ 'sale','refunded',120.00,'USD',null,null,'2026-12-08T10:00:00Z');
+ if v_result.outcome<>'accepted' then raise exception 'FAIL: status-only refund event rejected'; end if;
+ if (select status from public.affiliate_conversions where external_conversion_id='conv-001')<>'refunded'
+ or (select status from public.affiliate_commissions where conversion_id=v_result.conversion_id)<>'reversed' then
+  raise exception 'FAIL: status-only event did not reverse commission';
+ end if;
+end $;
+
 -- Backward transition is rejected and receipt is rolled back.
 do $$ begin
  begin
