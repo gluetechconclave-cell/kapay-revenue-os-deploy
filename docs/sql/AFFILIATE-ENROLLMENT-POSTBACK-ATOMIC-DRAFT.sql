@@ -3,7 +3,7 @@
 -- Do NOT apply to Production. This v2 draft resolves attribution through
 -- approved workspace enrollment and never joins legacy affiliate_offers.
 --
--- Security: SECURITY INVOKER; private schema; service_role only; provider and
+-- Security: SECURITY DEFINER owned by postgres; fixed search_path; service_role only; provider and
 -- tenant context are server-derived. Receipt + conversion + commission commit
 -- in one transaction. Only a SHA-256 digest is persisted, never raw payload.
 
@@ -90,11 +90,6 @@ $enrollment_constraints$;
 
 -- The SECURITY INVOKER RPC uses the server role; grant only the minimum
 -- table privileges needed for tenant derivation and atomic financial writes.
-grant select on public.affiliate_clicks,public.affiliate_campaigns,
-  public.affiliate_workspace_offers to service_role;
-grant select,insert,update on public.affiliate_conversions,
-  public.affiliate_commissions to service_role;
-
 create table if not exists private.affiliate_provider_ingress_allowlist (
   provider_id text primary key check (provider_id ~ '^[a-z][a-z0-9_]{1,63}$'),
   enabled boolean not null default false,
@@ -132,9 +127,6 @@ alter table private.affiliate_provider_event_receipts force row level security;
 revoke all on table private.affiliate_provider_ingress_allowlist from public,anon,authenticated;
 revoke all on table private.affiliate_provider_event_receipts from public,anon,authenticated;
 grant usage on schema private to service_role;
-grant select on table private.affiliate_provider_ingress_allowlist to service_role;
-grant select,insert,update on table private.affiliate_provider_event_receipts to service_role;
-
 create or replace function private.ingest_affiliate_conversion_v2(
   p_provider_id text,
   p_provider_event_id text,
@@ -151,7 +143,7 @@ create or replace function private.ingest_affiliate_conversion_v2(
 )
 returns table(outcome text, conversion_id uuid)
 language plpgsql
-security invoker
+security definer
 set search_path = pg_catalog, private, public
 as $function$
 declare
@@ -312,6 +304,10 @@ begin
   return query select 'accepted'::text,v_conversion_id;
 end;
 $function$;
+
+alter function private.ingest_affiliate_conversion_v2(
+  text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
+) owner to postgres;
 
 revoke all on function private.ingest_affiliate_conversion_v2(
   text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
