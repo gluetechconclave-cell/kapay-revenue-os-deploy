@@ -1,0 +1,11 @@
+name = "kapay-admitad-sync-scheduler"
+main = "src/index.ts"
+compatibility_date = "2026-12-08"
+workers_dev = false
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# Safe default: no provider sync until secrets and staging checks are configured.
+SYNC_ENABLED = "false"
