@@ -47,3 +47,17 @@
 .contact-role,.contact-company,.contact-details{color:#758197;font-size:12px}
 .contact-details{display:grid;gap:3px}
 @media(max-width:650px){.contacts-list li{grid-template-columns:1fr;gap:5px}}
+
+.leads-panel{margin-top:24px;padding:18px 20px;border:1px solid #e1e6ee;border-radius:12px;background:#fbfcfe}
+.leads-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.leads-heading h2{margin:0;font-size:17px}
+.lead-filter{display:flex;align-items:center;gap:8px;color:#596579;font-size:12px}
+.lead-filter select{min-height:36px;max-width:260px;padding:7px 10px;border:1px solid #cbd3df;border-radius:8px;background:#fff;color:#172033}
+.leads-table-wrap{overflow-x:auto}
+.leads-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.leads-table th{padding:10px 12px;border-bottom:1px solid #dfe5ee;color:#758197;font-size:11px;font-weight:650}
+.leads-table td{padding:12px;border-bottom:1px solid #e8edf4;color:#344054}
+.leads-table tr:last-child td{border-bottom:0}
+.lead-title{font-weight:650;color:#172033}
+.lead-status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;color:#46536a;font-size:11px;white-space:nowrap}
+.lead-score{font-variant-numeric:tabular-nums;color:#596579}

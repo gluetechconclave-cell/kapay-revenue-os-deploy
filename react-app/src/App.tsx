@@ -2,6 +2,7 @@ import { Navigate, NavLink, Route, Routes, useParams } from 'react-router-dom';
 import DirectionsPanel from './features/directions/DirectionsPanel';
 import AccountsPanel from './features/accounts/AccountsPanel';
 import ContactsPanel from './features/contacts/ContactsPanel';
+import LeadsPanel from './features/leads/LeadsPanel';
 const categories=[{path:'overview',label:'Обзор'},{path:'crm',label:'CRM'},{path:'sales',label:'Продажи'},{path:'operations',label:'Операции'},{path:'monetization',label:'Монетизация'},{path:'analytics',label:'Аналитика'}] as const;
 function CategoryPage(){const {category}=useParams();const selected=categories.find(item=>item.path===category);if(!selected)return <Navigate to="/overview" replace/>;return <section className="workspace" aria-labelledby="workspace-title"><p className="eyebrow">Рабочая область</p><h1 id="workspace-title">{selected.label}</h1><p>Изолированная React-основа. Функциональные модули будут переноситься поэтапно после проверки совместимости с действующей версией.</p>{category === 'overview' && <DirectionsPanel />}
       {category === 'crm' && <><AccountsPanel /><ContactsPanel /></>}
