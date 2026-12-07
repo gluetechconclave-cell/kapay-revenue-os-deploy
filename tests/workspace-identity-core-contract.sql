@@ -127,7 +127,7 @@ begin
     raise exception 'FAIL: anonymous role called workspace membership API';
   exception when insufficient_privilege then null;
   end;
-end $;
+end $$;
 reset role;
 
 -- Test-only snapshot lets the second identity attempt a known cross-workspace write.
