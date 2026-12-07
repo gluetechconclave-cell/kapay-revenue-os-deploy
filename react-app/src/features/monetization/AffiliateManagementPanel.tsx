@@ -54,9 +54,14 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
       if (!user) throw new Error('Требуется авторизация.');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_advertisers').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_advertisers').insert({ ...payload, created_by: user.id }).select('id').single();
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_advertisers').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_advertisers').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
@@ -108,9 +113,14 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
     mutationFn: async (values: OfferInput) => {
       if (!user) throw new Error('Требуется авторизация.');
       const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_offers').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_offers').insert({ ...payload, created_by: user.id }).select('id').single();
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_offers').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_offers').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
