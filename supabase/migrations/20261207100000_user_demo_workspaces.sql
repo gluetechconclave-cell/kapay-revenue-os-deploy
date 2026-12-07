@@ -49,12 +49,20 @@ alter table public.demo_workspaces enable row level security;
 
 drop policy if exists demo_templates_read_authenticated on public.demo_templates;
 create policy demo_templates_read_authenticated on public.demo_templates
-  for select to authenticated using (true);
+  for select to authenticated using (
+    exists (
+      select 1 from public.demo_workspaces w
+      where w.template_id = demo_templates.id and w.owner_id = (select auth.uid())
+    )
+  );
 
 drop policy if exists demo_template_records_read_authenticated on public.demo_template_records;
 create policy demo_template_records_read_authenticated on public.demo_template_records
   for select to authenticated using (
-    exists (select 1 from public.demo_templates t where t.id = demo_template_records.template_id)
+    exists (
+      select 1 from public.demo_workspaces w
+      where w.template_id = demo_template_records.template_id and w.owner_id = (select auth.uid())
+    )
   );
 
 drop policy if exists demo_workspaces_select_owner on public.demo_workspaces;
