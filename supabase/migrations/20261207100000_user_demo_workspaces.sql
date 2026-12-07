@@ -110,20 +110,20 @@ begin
       c.category || '-' || lpad(i.ordinality::text, 2, '0'),
       i.title,
       case
-        when c.category = 'accounts' then (array['active','prospect','active','inactive','prospect'])[i.ordinality]
-        when c.category = 'contacts' then (array['qualified','new','in_progress','qualified','new'])[i.ordinality]
-        when c.category = 'leads' then (array['converted','qualified','in_progress','new','lost'])[i.ordinality]
-        when c.category = 'opportunities' then (array['proposal','discovery','negotiation','won','new'])[i.ordinality]
-        when c.category = 'tasks' then (array['done','in_progress','todo','blocked','todo'])[i.ordinality]
-        when c.category = 'projects' then (array['active','planning','active','on_hold','completed'])[i.ordinality]
-        when c.category = 'activities' then (array['completed','scheduled','completed','scheduled','completed'])[i.ordinality]
-        when c.category in ('offers','advertisers','campaigns','tracking') then (array['active','active','draft','paused','active'])[i.ordinality]
-        when c.category = 'applications' then (array['approved','under_review','submitted','changes_required','draft'])[i.ordinality]
-        when c.category = 'content' then (array['published_demo','review','draft','scheduled','idea'])[i.ordinality]
+        when c.category = 'accounts' then (array['active','prospect','active','inactive','prospect'])[i.ordinality::integer]
+        when c.category = 'contacts' then (array['qualified','new','in_progress','qualified','new'])[i.ordinality::integer]
+        when c.category = 'leads' then (array['converted','qualified','in_progress','new','lost'])[i.ordinality::integer]
+        when c.category = 'opportunities' then (array['proposal','discovery','negotiation','won','new'])[i.ordinality::integer]
+        when c.category = 'tasks' then (array['done','in_progress','todo','blocked','todo'])[i.ordinality::integer]
+        when c.category = 'projects' then (array['active','planning','active','on_hold','completed'])[i.ordinality::integer]
+        when c.category = 'activities' then (array['completed','scheduled','completed','scheduled','completed'])[i.ordinality::integer]
+        when c.category in ('offers','advertisers','campaigns','tracking') then (array['active','active','draft','paused','active'])[i.ordinality::integer]
+        when c.category = 'applications' then (array['approved','under_review','submitted','changes_required','draft'])[i.ordinality::integer]
+        when c.category = 'content' then (array['published_demo','review','draft','scheduled','idea'])[i.ordinality::integer]
         when c.category = 'clicks' then 'synthetic'
-        when c.category = 'conversions' then (array['approved_demo','approved_demo','pending_demo','rejected_demo','pending_demo'])[i.ordinality]
-        when c.category = 'commissions' then (array['approved_demo','pending_demo','reversed_demo','approved_demo','pending_demo'])[i.ordinality]
-        when c.category = 'payouts' then (array['forecast_only','not_payable','forecast_only','not_payable','not_payable'])[i.ordinality]
+        when c.category = 'conversions' then (array['approved_demo','approved_demo','pending_demo','rejected_demo','pending_demo'])[i.ordinality::integer]
+        when c.category = 'commissions' then (array['approved_demo','pending_demo','reversed_demo','approved_demo','pending_demo'])[i.ordinality::integer]
+        when c.category = 'payouts' then (array['forecast_only','not_payable','forecast_only','not_payable','not_payable'])[i.ordinality::integer]
         else 'demo'
       end,
       case
