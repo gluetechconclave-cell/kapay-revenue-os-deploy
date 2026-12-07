@@ -70,9 +70,10 @@ create table public.affiliate_workspace_offers(
 );
 create table public.affiliate_campaigns(
  id uuid primary key,workspace_id uuid not null references public.workspaces(id),
- workspace_offer_id uuid not null,unique(workspace_id,id),
- foreign key(workspace_id,workspace_offer_id)
-  references public.affiliate_workspace_offers(workspace_id,id)
+ direction_id uuid not null references public.directions(id),workspace_offer_id uuid not null,
+ unique(workspace_id,id),
+ foreign key(workspace_id,direction_id,workspace_offer_id)
+  references public.affiliate_workspace_offers(workspace_id,direction_id,id)
 );
 alter table public.affiliate_catalog_offers enable row level security;
 alter table public.affiliate_catalog_offers force row level security;
@@ -103,8 +104,8 @@ insert into public.affiliate_workspace_offers values
  ('40000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Offer A — Workspace A','https://affiliate.example/a'),
  ('40000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Offer A — Workspace B','https://affiliate.example/b');
 insert into public.affiliate_campaigns values
- ('50000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001'),
- ('50000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000002');
+ ('50000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001'),
+ ('50000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000002');
 
 set role authenticated;
 set request.jwt.claim.sub='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -122,8 +123,14 @@ begin
  end;
  begin
   insert into public.affiliate_campaigns values
-   ('50000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002');
+   ('50000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002');
   raise exception 'FAIL: cross-workspace campaign FK succeeded';
+ exception when foreign_key_violation then null;
+ end;
+ begin
+  insert into public.affiliate_campaigns values
+   ('50000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','40000000-0000-4000-8000-000000000001');
+  raise exception 'FAIL: cross-direction campaign FK succeeded';
  exception when foreign_key_violation then null;
  end;
  begin
