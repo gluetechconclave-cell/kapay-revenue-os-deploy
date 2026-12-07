@@ -3,10 +3,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import LeadsPanel from './LeadsPanel';
 
 const useLeads = vi.hoisted(() => vi.fn());
-vi.mock('./useLeads', () => ({ useLeads }));
+const useSaveLead = vi.hoisted(() => vi.fn());
+const useAccounts = vi.hoisted(() => vi.fn());
+const useContacts = vi.hoisted(() => vi.fn());
+vi.mock('./useLeads', () => ({ useLeads, useSaveLead }));
+vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
+vi.mock('../contacts/useContacts', () => ({ useContacts }));
 
 describe('LeadsPanel', () => {
-  beforeEach(() => useLeads.mockReset());
+  beforeEach(() => { useLeads.mockReset(); useSaveLead.mockReset(); useAccounts.mockReset(); useContacts.mockReset(); useSaveLead.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useAccounts.mockReturnValue({ data: [] }); useContacts.mockReturnValue({ data: [] }); });
 
   it('renders leads and status for the selected direction', () => {
     useLeads.mockReturnValue({
