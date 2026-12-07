@@ -235,7 +235,7 @@ enhancePaymentTiles();
   const names=headers.map((th,i)=>(th.textContent||'').replace(/\s+/g,' ').trim()||('Действия '+(i+1)));
   const defaults=headers.map((th,i)=>{
    const name=names[i];
-   if(/^(действия|редактировать|удалить)$/i.test(name))return true;
+   if(/^(действия|редактировать|удалить)$/i.test(name)||(!name.trim()&&table.querySelector('tbody tr:nth-child(1)')?.children[i]?.querySelector('button,a,[role=button]')))return true;
    if(i<3)return true;
    if(priority.test(name))return true;
    if(secondary.test(name))return false;
