@@ -3,9 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import TasksPanel from './TasksPanel';
 
 const useTasks = vi.hoisted(() => vi.fn());
-const useAccounts = vi.hoisted(() => vi.fn());\nconst useSaveTask = vi.hoisted(() => vi.fn());\nconst useOpportunities = vi.hoisted(() => vi.fn());
+const useAccounts = vi.hoisted(() => vi.fn());
+const useSaveTask = vi.hoisted(() => vi.fn());
+const useOpportunities = vi.hoisted(() => vi.fn());
 vi.mock('./useTasks', () => ({ useTasks, useSaveTask }));
-vi.mock('../accounts/useAccounts', () => ({ useAccounts }));\nvi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
+vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
+vi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
 
 describe('TasksPanel', () => {
   beforeEach(() => { useTasks.mockReset(); useAccounts.mockReset(); useSaveTask.mockReset(); useOpportunities.mockReset(); useSaveTask.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useOpportunities.mockReturnValue({ data: [] }); });
