@@ -94,9 +94,9 @@ export default function AffiliatePerformanceAnalytics({ directionId }: { directi
         <div><h4>Источники кликов</h4>
           {metrics.bySource.length ? <ul className="affiliate-analytics-list">{metrics.bySource.map(([source, count]) => <li key={source}><span>{source}</span><strong>{formatNumber(count)}</strong></li>)}</ul> : <p>Событий клика пока нет.</p>}
         </div>
-        <div><h4>Tracking-ссылки</h4>
+        <div><h4>Клики по ссылкам</h4>
           {metrics.linkClicks.length ? <ul className="affiliate-analytics-list">{metrics.linkClicks.slice(0, 6).map(link => <li key={link.id}><span>{link.label} <small>· {link.status}</small></span><strong>{formatNumber(link.clicks)}</strong></li>)}</ul> : <p>Tracking-ссылок пока нет.</p>}
-          <small>Связь клика со ссылкой определяется точным совпадением click_ref и tracking_id. Несовпадающие события остаются в общей статистике кликов.</small>
+          <small>Сопоставление со ссылкой выполняется по точному совпадению click_ref и tracking_id; это best-effort связь, а не гарантированная атрибуция. Несопоставленные события остаются в общей статистике кликов.</small>
         </div>
       </div>
       <h4>Последние конверсии</h4>
