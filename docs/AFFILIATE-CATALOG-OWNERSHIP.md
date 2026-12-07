@@ -101,3 +101,5 @@ The connected Supabase project is currently `ACTIVE_HEALTHY` on PostgreSQL 17.12
 5. Request owner approval before changing Auth settings, applying SQL, rotating secrets, or deploying replacements.
 
 The Supabase changelog reviewed for this stage lists the 2026-10-30 change that new public tables are no longer automatically exposed through the Data API. New catalogue tables therefore use explicit grants and RLS rather than relying on implicit exposure. No change to the project's Data API settings was made.
+
+- Cloudflare Pages React preview project `kapay-revenue-os-react-preview` now includes this feature branch in its preview allowlist; `production_deployments_enabled` remains `false`. This enables a non-production React build on the next branch push without changing the production project.
