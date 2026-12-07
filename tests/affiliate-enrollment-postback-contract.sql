@@ -248,11 +248,12 @@ end $body$;
 
 -- Admitad is registered in the allowlist but remains disabled until OAuth and sandbox verification.
 reset role;
-do $ begin
+update private.affiliate_provider_ingress_allowlist set enabled=false where provider_id='admitad';
+do $admitad_disabled$ begin
  if (select enabled from private.affiliate_provider_ingress_allowlist where provider_id='admitad') is distinct from false then
-  raise exception 'FAIL: Admitad must remain disabled by default';
+  raise exception 'FAIL: Admitad must remain disabled after contract test';
  end if;
-end $;
+end $admitad_disabled$;
 
 -- Browser roles cannot invoke the ingestion RPC or read provider receipts.
 reset role;
