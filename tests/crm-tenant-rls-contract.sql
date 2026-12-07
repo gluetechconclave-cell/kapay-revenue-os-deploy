@@ -45,11 +45,21 @@ revoke all on function private.can_write_workspace(uuid) from public;
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
 
+create table private.platform_admins (user_id uuid primary key);
+create function private.is_admin()
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (select 1 from private.platform_admins where user_id = (select auth.uid()))
+$;
+revoke all on function private.is_admin() from public;
+grant execute on function private.is_admin() to authenticated;
+
 insert into private.workspace_memberships values
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','owner','active'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','owner','active'),
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','33333333-3333-4333-8333-333333333333','analyst','active'),
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','manager','active');
+insert into private.platform_admins values ('11111111-1111-4111-8111-111111111111');
 
 do $setup$
 declare t text;
@@ -64,9 +74,16 @@ begin
     execute format('alter table public.%I enable row level security', t);
     execute format('alter table public.%I force row level security', t);
 
-    -- Simulate the pre-existing direction-based permissive policies. The new
-    -- restrictive policies must intersect with, not replace, this access layer.
-    execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
+    -- Simulate the existing permissive policy boundary. Accounts/contacts
+    -- retain their current platform-admin-only DELETE gate; other tables retain
+    -- their legacy direction-editor DELETE gate (represented as true in this
+    -- isolated model). New restrictive policies must intersect with these.
+    if t in ('accounts','contacts') then
+      execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
+      execute format('create policy %I on public.%I as permissive for delete to authenticated using ((select private.is_admin()))', t || '_legacy_admin_delete_contract', t);
+    else
+      execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
+    end if;
 
     execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))', t || '_workspace_member_select', t);
     execute format('create policy %I on public.%I as restrictive for insert to authenticated with check ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_insert', t);
@@ -148,6 +165,11 @@ begin
     exception when insufficient_privilege then null; end;
     execute format('select count(*) from public.%I where id=1 and workspace_id=%L',t,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') into n;
     if n <> 0 then raise exception 'FAIL: % manager changed tenant ownership',t; end if;
+    if t in ('accounts','contacts') then
+      execute format('delete from public.%I where id=1',t);
+      execute format('select count(*) from public.%I where id=1',t) into n;
+      if n <> 1 then raise exception 'FAIL: % manager bypassed legacy platform-admin delete gate',t; end if;
+    end if;
   end loop;
 end
 $manager$;
