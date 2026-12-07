@@ -5,10 +5,12 @@ import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { calculateAffiliateFinanceSummary } from './affiliateFinanceSummary';
+import { reconcileAffiliatePayouts } from './affiliatePayoutReconciliation';
 
 type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
 type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
-type CommissionRow = { id: string; conversion_id: string | null; amount: number; currency: string; status: 'pending' | 'approved' | 'rejected' | 'paid' | 'reversed'; created_at: string };
+type CommissionRow = { id: string; conversion_id: string | null; payout_id: string | null; amount: number; currency: string; status: 'pending' | 'approved' | 'rejected' | 'paid' | 'reversed'; created_at: string };
+type PayoutRow = { id: string; amount: number; currency: string; status: string; paid_at: string | null; requested_at: string | null };
 type LinkRow = { id: string; label: string; tracking_id: string; status: string; campaign_id: string | null; offer_id: string | null };
 type ExpenseRow = { id: string; amount: number; currency: string; status: 'planned' | 'incurred' | 'refunded'; occurred_on: string; expense_type: string; campaign_id: string | null };
 
@@ -36,7 +38,7 @@ function useAffiliatePerformance(directionId: string) {
     queryFn: async () => {
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const client = getSupabaseClient() as unknown as SupabaseClient;
-      const [clicks, conversions, commissions, links, expenses] = await Promise.all([
+      const [clicks, conversions, commissions, links, expenses, payouts] = await Promise.all([
         fetchAllPages<ClickRow>((from, to) => {
           let query = client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
@@ -48,7 +50,7 @@ function useAffiliatePerformance(directionId: string) {
           return query.order('occurred_at', { ascending: false }).range(from, to);
         }),
         fetchAllPages<CommissionRow>((from, to) => {
-          let query = client.from('affiliate_commissions').select('id,conversion_id,amount,currency,status,created_at').eq('direction_id', directionId);
+          let query = client.from('affiliate_commissions').select('id,conversion_id,payout_id,amount,currency,status,created_at').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
           return query.order('created_at', { ascending: false }).range(from, to);
         }),
@@ -61,9 +63,14 @@ function useAffiliatePerformance(directionId: string) {
           let query = client.from('affiliate_expenses').select('id,amount,currency,status,occurred_on,expense_type,campaign_id').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
           return query.order('occurred_on', { ascending: false }).range(from, to);
+        }),
+        fetchAllPages<PayoutRow>((from, to) => {
+          let query = client.from('affiliate_payouts').select('id,amount,currency,status,paid_at,requested_at').eq('direction_id', directionId);
+          if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
+          return query.order('created_at', { ascending: false }).range(from, to);
         })
       ]);
-      return { clicks, conversions, commissions, links, expenses };
+      return { clicks, conversions, commissions, links, expenses, payouts };
     }
   });
 }
@@ -88,6 +95,7 @@ function Metric({ label, value, hint }: { label: string; value: string; hint?: s
 export default function AffiliatePerformanceAnalytics({ directionId }: { directionId: string }) {
   const { data, isLoading, isError, error, dataUpdatedAt } = useAffiliatePerformance(directionId);
   const financeSummary = useMemo(() => data ? calculateAffiliateFinanceSummary(data.commissions, data.expenses) : [], [data]);
+  const payoutReconciliation = useMemo(() => data ? reconcileAffiliatePayouts(data.payouts, data.commissions) : [], [data]);
   const metrics = useMemo(() => {
     if (!data) return null;
     const realClicks = data.clicks.filter(item => !item.is_test);
@@ -130,6 +138,11 @@ export default function AffiliatePerformanceAnalytics({ directionId }: { directi
         {financeSummary.map(item => <tr key={item.currency}><td>{item.currency}</td><td>{formatMoneyByCurrency([{ amount: item.pendingCommissions, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.approvedCommissions, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.paidCommissions, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.netIncurredExpenses, currency: item.currency }])}</td><td>{formatMoneyByCurrency([{ amount: item.cashResult, currency: item.currency }])}</td></tr>)}
       </tbody></table></div> : <p>Финансовых операций пока нет.</p>}
       <p className="affiliate-analytics-footnote">Подтверждённые комиссии не равны полученным деньгам. Денежный результат = комиссии со статусом paid минус понесённые расходы с учётом возвратов. Плановые расходы показаны отдельно в финансовом контракте. Валюты не конвертируются. Реестр выплат не прибавляется к комиссиям, чтобы исключить двойной учёт.</p>
+      <h4>Сверка выплат с комиссиями</h4>
+      {payoutReconciliation.length ? <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Выплата</th><th>Статус</th><th>Сумма выплаты</th><th>Связанные комиссии</th><th>Разница</th><th>Проверка</th></tr></thead><tbody>
+        {payoutReconciliation.map(item => <tr key={item.payoutId}><td>{item.payoutId.slice(0, 8)}</td><td>{data.payouts.find(payout => payout.id === item.payoutId)?.status ?? '—'}</td><td>{formatMoneyByCurrency([{ amount: item.payoutAmount, currency: item.payoutCurrency }])}</td><td>{item.linkedCommissionCount} · {item.linkedCommissionCurrency ? formatMoneyByCurrency([{ amount: item.linkedCommissionAmount, currency: item.linkedCommissionCurrency }]) : '—'}</td><td>{item.difference === null ? '—' : formatMoneyByCurrency([{ amount: item.difference, currency: item.payoutCurrency }])}</td><td>{({ matched: 'Совпадает', amount_mismatch: 'Расхождение суммы', currency_mismatch: 'Несовпадение валюты', unlinked: 'Нет связанных комиссий' } as const)[item.status]}</td></tr>)}
+      </tbody></table></div> : <p>Записей выплат для сверки пока нет.</p>}
+      <p className="affiliate-analytics-footnote">Сверка использует только явную связь affiliate_commissions.payout_id. Совпадение суммы или даты не считается доказательством связи. Статус «выплачена» сам по себе не подтверждает поступление денег на счёт.</p>
       <div className="affiliate-analytics-columns">
         <div><h4>Источники кликов</h4>
           {metrics.bySource.length ? <ul className="affiliate-analytics-list">{metrics.bySource.map(([source, count]) => <li key={source}><span>{source}</span><strong>{formatNumber(count)}</strong></li>)}</ul> : <p>Событий клика пока нет.</p>}
