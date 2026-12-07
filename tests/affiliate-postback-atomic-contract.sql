@@ -101,7 +101,7 @@ do $$ declare v_result record; begin
 end $$;
 
 -- Status-only provider events still advance an existing commission when amount is omitted.
-do $ declare v_result record; begin
+do $$ declare v_result record; begin
  select * into v_result from private.ingest_affiliate_conversion(
  'rewardful','evt-002b',decode(repeat('39',32),'hex'),'click-workspace-a','conv-001',
  'sale','refunded',120.00,'USD',null,null,'2026-12-08T10:00:00Z');
