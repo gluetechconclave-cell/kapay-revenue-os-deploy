@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { assertAffiliateCatalogRead, assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 import {
   buildPublicTrackingUrl,
   isSafeAffiliateDestination,
@@ -110,6 +111,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     queryKey: [...queryKeyBase, 'catalog'],
     enabled: Boolean(workspaceMode && tenantDataReady && workspaceId && directionId),
     queryFn: async (): Promise<CatalogOffer[]> => {
+      assertAffiliateCatalogRead('affiliate_catalog_offers', 'read');
       const { data, error } = await client
         .from('affiliate_catalog_offers')
         .select('id,provider_id,network_name,advertiser_name,program_name,offer_name,category,commission_terms,cookie_days,source_url,verified_at')
@@ -126,6 +128,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     queryKey: [...queryKeyBase, 'enrollments'],
     enabled: Boolean(workspaceMode && tenantDataReady && workspaceId && directionId),
     queryFn: async (): Promise<WorkspaceOffer[]> => {
+      assertAffiliateWorkspaceScope('affiliate_workspace_offers', workspaceMode, workspaceId, 'read');
       const { data, error } = await client
         .from('affiliate_workspace_offers')
         .select('id,workspace_id,direction_id,catalog_offer_id,offer_name_snapshot,advertiser_name_snapshot,program_name_snapshot,commission_terms_snapshot,affiliate_url,external_account_ref,enrollment_status,approved_at,terms_accepted_at,created_at')
@@ -142,6 +145,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     queryKey: [...queryKeyBase, 'campaigns'],
     enabled: Boolean(workspaceMode && tenantDataReady && workspaceId && directionId),
     queryFn: async (): Promise<Campaign[]> => {
+      assertAffiliateWorkspaceScope('affiliate_campaigns', workspaceMode, workspaceId, 'read');
       const { data, error } = await client
         .from('affiliate_campaigns')
         .select('id,name,workspace_offer_id,channel,status,created_at')
@@ -159,6 +163,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     queryKey: [...queryKeyBase, 'tracking-links'],
     enabled: Boolean(workspaceMode && tenantDataReady && workspaceId && directionId),
     queryFn: async (): Promise<TrackingLink[]> => {
+      assertAffiliateWorkspaceScope('affiliate_tracking_links', workspaceMode, workspaceId, 'read');
       const { data, error } = await client
         .from('affiliate_tracking_links')
         .select('id,label,tracking_id,tracking_url,destination_url,status,campaign_id,workspace_offer_id,click_id_parameter,created_at')
@@ -191,6 +196,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
 
   const createEnrollment = useMutation({
     mutationFn: async () => {
+      assertAffiliateWorkspaceScope('affiliate_workspace_offers', workspaceMode, workspaceId, 'write');
       const selected = catalogById.get(catalogOfferId);
       if (!selected) throw new Error('Выберите опубликованное предложение из проверенного каталога.');
       if (enrollmentAffiliateUrl && !isSafeAffiliateDestination(enrollmentAffiliateUrl)) {
@@ -225,6 +231,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
       enrollment: WorkspaceOffer;
       status: WorkspaceOffer['enrollment_status'];
     }) => {
+      assertAffiliateWorkspaceScope('affiliate_workspace_offers', workspaceMode, workspaceId, 'write');
       const affiliateUrl = (enrollmentUrls[input.enrollment.id] ?? input.enrollment.affiliate_url ?? '').trim();
       if (affiliateUrl && !isSafeAffiliateDestination(affiliateUrl)) {
         throw new Error('Партнёрская ссылка должна использовать HTTPS и не содержать встроенные логин/пароль.');
@@ -256,6 +263,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
 
   const createCampaign = useMutation({
     mutationFn: async () => {
+      assertAffiliateWorkspaceScope('affiliate_campaigns', workspaceMode, workspaceId, 'write');
       const selected = enrollmentById.get(selectedEnrollmentForCampaignId);
       if (!selected || selected.enrollment_status !== 'approved') {
         throw new Error('Кампания может быть создана только на основе подтверждённого подключения.');
@@ -287,6 +295,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
 
   const createTrackingLink = useMutation({
     mutationFn: async () => {
+      assertAffiliateWorkspaceScope('affiliate_tracking_links', workspaceMode, workspaceId, 'write');
       const selectedCampaign = campaigns.find((item) => item.id === selectedCampaignForLinkId);
       if (!selectedCampaign) throw new Error('Выберите кампанию.');
       const enrollment = enrollmentById.get(selectedCampaign.workspace_offer_id);
@@ -339,6 +348,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
 
   const updateLinkStatus = useMutation({
     mutationFn: async (input: { link: TrackingLink; status: 'active' | 'paused' }) => {
+      assertAffiliateWorkspaceScope('affiliate_tracking_links', workspaceMode, workspaceId, 'write');
       if (input.status === 'active' && !input.link.tracking_url) {
         throw new Error('Нельзя активировать ссылку без настроенного публичного ingress URL.');
       }
