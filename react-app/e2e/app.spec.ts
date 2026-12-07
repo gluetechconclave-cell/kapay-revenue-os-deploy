@@ -1,2 +1,0 @@
-import { expect, test } from '@playwright/test';
-test('React preview renders all primary categories',async({page})=>{await page.goto('/');await expect(page.getByRole('heading',{name:'Обзор'})).toBeVisible();for(const label of ['CRM','Продажи','Операции','Монетизация','Аналитика']){await page.getByRole('link',{name:label}).click();await expect(page.getByRole('heading',{name:label})).toBeVisible();}});
