@@ -3,27 +3,34 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import MonetizationWorkspace from './MonetizationWorkspace';
 
 const useDirections = vi.hoisted(() => vi.fn());
+const queryKeys = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'test-user' } }) }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, activeWorkspace: { workspace_id: 'workspace-1' } }) }));
 vi.mock('@tanstack/react-query', () => ({
-  useQuery: ({ queryKey }: { queryKey: unknown[] }) => ({
+  useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
+    queryKeys.push(queryKey);
+    return {
     data: queryKey[0] === 'affiliate-performance'
       ? { clicks: [], conversions: [], commissions: [], links: [] }
       : [],
     isLoading: false, isError: false, dataUpdatedAt: 0
-  }),
+    };
+  },
   useMutation: () => ({ mutate: vi.fn(), isPending: false }),
   useQueryClient: () => ({ invalidateQueries: vi.fn() })
 }));
 
 describe('MonetizationWorkspace', () => {
-  beforeEach(() => useDirections.mockReset());
+  beforeEach(() => { useDirections.mockReset(); queryKeys.length = 0; });
   it('shares one direction across affiliate workflows, analytics, commissions and payouts', () => {
     useDirections.mockReturnValue({
       data: [{ id: 'dir-1', code: 'DIR-01', name: 'Marketing' }, { id: 'dir-2', code: 'DIR-02', name: 'Automation' }],
       isLoading: false, isError: false
     });
     render(<MonetizationWorkspace />);
+    expect(queryKeys).toContainEqual(['affiliate_commissions', 'test-user', 'dir-1', 'workspace-1']);
+    expect(queryKeys).toContainEqual(['affiliate_payouts', 'test-user', 'dir-1', 'workspace-1']);
     const select = screen.getByLabelText('Направление');
     expect(select).toHaveValue('dir-1');
     expect(screen.getByRole('heading', { name: 'Рекламодатели' })).toBeInTheDocument();
