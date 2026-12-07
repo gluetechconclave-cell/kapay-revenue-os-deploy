@@ -5,7 +5,7 @@ import {
   useState,
   type PropsWithChildren
 } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
@@ -46,6 +46,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACES === 'true';
   const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
+  const queryClient = useQueryClient();
 
   const membershipsQuery = useQuery({
     queryKey: ['workspace-memberships', user?.id],
@@ -64,12 +65,22 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     ?? memberships[0]
     ?? null;
 
+  const setActiveWorkspaceId = (workspaceId: string) => {
+    if (workspaceId === activeWorkspace?.workspace_id) return;
+    void queryClient.cancelQueries().then(() => {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== 'workspace-memberships'
+      });
+      setSelectedWorkspaceId(workspaceId);
+    });
+  };
+
   const value = useMemo<WorkspaceContextValue>(() => ({
     enabled,
     tenantDataReady,
     memberships,
     activeWorkspace,
-    setActiveWorkspaceId: setSelectedWorkspaceId
+    setActiveWorkspaceId
   }), [enabled, tenantDataReady, memberships, activeWorkspace]);
 
   if (enabled && user && membershipsQuery.isLoading) {
@@ -103,7 +114,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
         <select
           id="workspace-preview-select"
           value={activeWorkspace.workspace_id}
-          onChange={(event) => setSelectedWorkspaceId(event.target.value)}
+          onChange={(event) => setActiveWorkspaceId(event.target.value)}
         >
           {memberships.map((membership) => (
             <option key={membership.workspace_id} value={membership.workspace_id}>
