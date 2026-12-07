@@ -227,7 +227,7 @@ do $body$ begin
  or exists(select 1 from public.affiliate_conversions where external_conversion_id='conv-rollback') then
   raise exception 'FAIL: partial financial transaction survived';
  end if;
-end $$;
+end $body$;
 
 -- Browser roles cannot invoke the ingestion RPC or read provider receipts.
 reset role;
