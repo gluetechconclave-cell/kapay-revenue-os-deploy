@@ -4,6 +4,8 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAccounts, useSaveAccount } from '../accounts/useAccounts';
 import { useContacts, useSaveContact } from '../contacts/useContacts';
+import { useLeads, useSaveLead } from '../leads/useLeads';
+import { useOpportunities, useSaveOpportunity } from '../opportunities/useOpportunities';
 
 const mocks = vi.hoisted(() => ({
   user: { id: 'user-a' },
@@ -108,6 +110,66 @@ describe('CRM hooks workspace scope', () => {
       args: [expect.objectContaining({
         full_name: 'Alex Example',
         created_by: 'user-a',
+        workspace_id: 'workspace-a'
+      })]
+    });
+  });
+
+  it('scopes lead reads by direction and active workspace', async () => {
+    const { result } = renderHook(() => useLeads('direction-1'), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({
+      table: 'leads',
+      operation: 'eq',
+      args: ['workspace_id', 'workspace-a']
+    });
+    expect(mocks.calls).toContainEqual({
+      table: 'leads',
+      operation: 'eq',
+      args: ['direction_id', 'direction-1']
+    });
+  });
+
+  it('attaches the active workspace to new lead records', async () => {
+    const { result } = renderHook(() => useSaveLead(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { direction_id: 'direction-1', title: 'Qualified lead' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'leads',
+      operation: 'insert',
+      args: [expect.objectContaining({
+        direction_id: 'direction-1',
+        title: 'Qualified lead',
+        owner_id: 'user-a',
+        workspace_id: 'workspace-a'
+      })]
+    });
+  });
+
+  it('scopes opportunity reads by direction and active workspace', async () => {
+    const { result } = renderHook(() => useOpportunities('direction-1'), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({
+      table: 'opportunities',
+      operation: 'eq',
+      args: ['workspace_id', 'workspace-a']
+    });
+    expect(mocks.calls).toContainEqual({
+      table: 'opportunities',
+      operation: 'eq',
+      args: ['direction_id', 'direction-1']
+    });
+  });
+
+  it('attaches the active workspace to new opportunity records', async () => {
+    const { result } = renderHook(() => useSaveOpportunity(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { direction_id: 'direction-1', title: 'New opportunity' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'opportunities',
+      operation: 'insert',
+      args: [expect.objectContaining({
+        direction_id: 'direction-1',
+        title: 'New opportunity',
+        owner_id: 'user-a',
         workspace_id: 'workspace-a'
       })]
     });
