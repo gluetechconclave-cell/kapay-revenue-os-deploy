@@ -1,0 +1,80 @@
+# CRM tenant RLS cutover readiness
+
+**Status:** review draft only; no production SQL applied.  
+**Branch:** `feature/tenant-data-mapping`  
+**Scope:** accounts, contacts, leads, opportunities, tasks, activities, delivery_projects.
+
+## Verified identity contract
+
+The current Workspace Identity Core draft defines:
+
+- `private.is_workspace_member(uuid)`: active membership required for read access.
+- `private.can_write_workspace(uuid)`: active membership with role `owner`, `admin`, `manager`, or `operator`.
+- `private.can_manage_workspace(uuid)`: active `owner` or `admin`.
+- Membership states: `invited`, `active`, `suspended`.
+- Roles: `owner`, `admin`, `manager`, `operator`, `analyst`, `finance_viewer`.
+
+For CRM tables, the proposed matrix is:
+| Role | Read | Insert | Update | Delete |
+|---|---:|---:|---:|---:|
+| owner | yes | yes | yes | yes |
+| admin | yes | yes | yes | yes |
+| manager | yes | yes | yes | yes |
+| operator | yes | yes | yes | yes |
+| analyst | yes | no | no | no |
+| finance_viewer | yes | no | no | no |
+
+This follows the existing `can_write_workspace` helper exactly. It does not infer role permissions beyond that helper. Product-owner review is still required before production activation.
+
+## Why restrictive policies
+
+Live schema audit found existing direction-based RLS policies on the business tables. PostgreSQL permissive policies combine with OR; a new permissive workspace policy alone could therefore broaden access. The proposed policies are `AS RESTRICTIVE`, so workspace membership and write-role checks are ANDed with the existing permissive direction policies. Existing direction authorization remains a second gate.
+
+Before applying:
+1. Inventory every existing policy, command, role, and permissive/restrictive mode for all seven tables.
+2. Confirm each command has a suitable existing permissive policy for the intended role. If not, design a narrow replacement that preserves direction/module authorization; never add `USING (true)` in Production.
+3. Confirm SQL table privileges separately from RLS. This draft intentionally grants no table privileges.
+4. Confirm helper functions exist with fixed empty search_path and execute grants only to authenticated.
+5. Verify no service-role/BYPASSRLS credentials are used by browser clients.
+
+## Files
+
+- `docs/sql/CRM-TENANT-RLS-DRAFT.sql`: review-only restrictive RLS policy proposal.
+- `tests/crm-tenant-rls-contract.sql`: isolated PostgreSQL test for all seven tables.
+- `docs/sql/CRM-TENANT-POST-MIGRATION-PREFLIGHT-READONLY.sql`: SELECT-only validation for null workspace IDs, cross-workspace relationships and orphans.
+
+## Test coverage
+
+The isolated contract creates a non-BYPASSRLS `authenticated` role and uses `SET LOCAL ROLE authenticated`. It tests:
+
+- Workspace A cannot read workspace B; active member reads only own workspace.
+- Owner can create/update/delete within their workspace.
+- Forged cross-workspace INSERT is rejected.
+- Cross-workspace UPDATE/DELETE affect zero rows.
+- Analyst can read but cannot write.
+- Manager can write within workspace but cannot move a row across workspace boundary.
+- Suspended membership loses access on the next statement.
+- Restrictive policies remain intersected with an existing permissive policy, matching PostgreSQL policy composition.
+
+The fixture is rolled back and contains no production data.
+
+## Cutover gates — all required
+
+- [ ] Apply identity + additive CRM schema only in a disposable Supabase project.
+- [ ] Resolve explicit legacy owner-to-workspace mapping; do not infer ownership from one-user row counts.
+- [ ] Run post-migration preflight; all null, orphan and cross-workspace mismatch counts must be zero.
+- [ ] Make `workspace_id` NOT NULL on all seven tables.
+- [ ] Validate every composite FK.
+- [ ] Inventory and preserve direction policies; review restrictive policy composition.
+- [ ] Run tenant RLS contract against actual migration output, not only isolated model.
+- [ ] Verify all six roles and revoked/suspended/invited states.
+- [ ] Verify user-scoped finance/tax/payment records remain private.
+- [ ] Only after all above, request explicit approval for Production migration and feature flag changes.
+
+## Rollback principles
+
+- Do not drop workspace columns or constraints automatically as a rollback.
+- First disable tenant feature flags and restore the previous application build if needed.
+- Preserve workspace mapping data and audit evidence.
+- Any policy rollback must be reviewed against current live policies; do not disable RLS or remove legacy direction controls.
+- Production migration, backfill, RLS activation, and deploy remain approval-gated.
