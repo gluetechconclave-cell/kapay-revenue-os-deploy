@@ -3,9 +3,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ActivitiesPanel from './ActivitiesPanel';
 
 const useActivities = vi.hoisted(() => vi.fn());
-const useAccounts = vi.hoisted(() => vi.fn());\nconst useSaveActivity = vi.hoisted(() => vi.fn());\nconst useContacts = vi.hoisted(() => vi.fn());\nconst useOpportunities = vi.hoisted(() => vi.fn());
+const useAccounts = vi.hoisted(() => vi.fn());
+const useSaveActivity = vi.hoisted(() => vi.fn());
+const useContacts = vi.hoisted(() => vi.fn());
+const useOpportunities = vi.hoisted(() => vi.fn());
 vi.mock('./useActivities', () => ({ useActivities, useSaveActivity }));
-vi.mock('../accounts/useAccounts', () => ({ useAccounts }));\nvi.mock('../contacts/useContacts', () => ({ useContacts }));\nvi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
+vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
+vi.mock('../contacts/useContacts', () => ({ useContacts }));
+vi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
 
 describe('ActivitiesPanel', () => {
   beforeEach(() => { useActivities.mockReset(); useAccounts.mockReset(); useSaveActivity.mockReset(); useContacts.mockReset(); useOpportunities.mockReset(); useSaveActivity.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useContacts.mockReturnValue({ data: [] }); useOpportunities.mockReturnValue({ data: [] }); });
