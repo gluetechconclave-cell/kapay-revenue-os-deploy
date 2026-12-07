@@ -200,7 +200,7 @@ returns table(event_index integer,outcome text,conversion_id uuid,error_code tex
 language plpgsql security definer set search_path=pg_catalog,private,public
 as $batch$
 declare
-  v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text;
+  v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text; v_message text;
 begin
   if p_events is null or jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
     raise exception 'admitad_sync_batch_size_invalid';
@@ -227,12 +227,21 @@ begin
       event_index:=v_index::integer; outcome:=v_outcome; conversion_id:=v_conversion_id; error_code:=null;
       return next;
     exception when others then
-      get stacked diagnostics v_sqlstate=returned_sqlstate;
+      get stacked diagnostics v_sqlstate=returned_sqlstate,v_message=message_text;
       if v_sqlstate in ('40001','40P01','55P03','57014','57P01','08000','08003','08006') then
         raise;
       end if;
       event_index:=v_index::integer; outcome:='rejected'; conversion_id:=null;
-      error_code:='provider_event_rejected';
+      error_code:=case when length(v_message)<=64 and v_message ~ '^[a-z0-9_]+
+      return next;
+    end;
+  end loop;
+end;
+$batch$;
+alter function public.ingest_affiliate_conversion_batch_v2(jsonb) owner to postgres;
+revoke all on function public.ingest_affiliate_conversion_batch_v2(jsonb) from public,anon,authenticated;
+grant execute on function public.ingest_affiliate_conversion_batch_v2(jsonb) to service_role;
+ then v_message else 'provider_event_rejected' end;
       return next;
     end;
   end loop;
