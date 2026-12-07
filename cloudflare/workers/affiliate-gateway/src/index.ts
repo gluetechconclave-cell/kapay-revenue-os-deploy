@@ -1,4 +1,4 @@
-import { signAffiliateGatewayRequest } from "../../../supabase/functions/_shared/affiliate-gateway-auth.ts";
+import { signAffiliateGatewayRequest } from "../../../../supabase/functions/_shared/affiliate-gateway-auth.ts";
 
 export interface Env {
   SUPABASE_FUNCTION_URL: string;
