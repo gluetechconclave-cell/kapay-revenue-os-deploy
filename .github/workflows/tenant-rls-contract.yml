@@ -6,6 +6,7 @@ on:
       - 'tests/tenant-workspace-rls-contract.sql'
       - 'tests/tenant-signup-provisioning-contract.sql'
       - 'tests/workspace-identity-core-contract.sql'
+      - 'tests/workspace-tenant-relational-contract.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
       - '.github/workflows/tenant-rls-contract.yml'
   push:
@@ -59,3 +60,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-signup-provisioning-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-identity-core-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/workspace-tenant-relational-contract.sql
