@@ -129,6 +129,308 @@ alter function public.record_affiliate_provider_sync_issue(text,text,text,text,b
 revoke all on function public.record_affiliate_provider_sync_issue(text,text,text,text,bytea) from public,anon,authenticated;
 grant execute on function public.record_affiliate_provider_sync_issue(text,text,text,text,bytea) to service_role;
 
+create or replace function public.record_affiliate_provider_sync_issues_batch(p_issues jsonb)
+returns integer
+language plpgsql security definer set search_path=pg_catalog,private
+as $record_issues_batch$
+declare v_item jsonb; v_count integer:=0;
+begin
+  if p_issues is null or jsonb_typeof(p_issues)<>'array' or jsonb_array_length(p_issues)>100 then
+    raise exception 'admitad_sync_issue_batch_invalid';
+  end if;
+  for v_item in select value from jsonb_array_elements(p_issues)
+  loop
+    if v_item->>'provider_id'<>'admitad'
+       or coalesce(v_item->>'provider_event_id','') !~ '^[A-Za-z0-9_-]{1,180}(p_limit integer default 50)
+returns table(provider_event_id text,external_conversion_id text,reason_code text,
+  first_seen_at timestamptz,last_seen_at timestamptz,resolved_at timestamptz)
+language sql security definer set search_path=pg_catalog,private
+as $list_issues$
+  select i.provider_event_id,i.external_conversion_id,i.reason_code,
+    i.first_seen_at,i.last_seen_at,i.resolved_at
+  from private.affiliate_provider_sync_issues i
+  where i.provider_id='admitad'
+  order by i.last_seen_at desc
+  limit greatest(1,least(coalesce(p_limit,50),100));
+$list_issues$;
+alter function public.list_affiliate_provider_sync_issues(integer) owner to postgres;
+revoke all on function public.list_affiliate_provider_sync_issues(integer) from public,anon,authenticated;
+grant execute on function public.list_affiliate_provider_sync_issues(integer) to service_role;
+
+-- Batch wrapper avoids one HTTP/RPC request per action. Each item is isolated
+-- by a PL/pgSQL subtransaction; permanent bad records are returned as rejected,
+-- while transient DB failures abort the whole batch so the sync cursor is not
+-- advanced and the poller safely retries the overlapping window.
+create or replace function public.ingest_affiliate_conversion_batch_v2(p_events jsonb)
+returns table(event_index integer,outcome text,conversion_id uuid,error_code text)
+language plpgsql security definer set search_path=pg_catalog,private,public
+as $batch$
+declare
+  v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text;
+begin
+  if p_events is null or jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
+    raise exception 'admitad_sync_batch_size_invalid';
+  end if;
+  for v_item,v_index in
+    select e.value,e.ordinality from jsonb_array_elements(p_events) with ordinality as e(value,ordinality)
+  loop
+    begin
+      select r.outcome,r.conversion_id into v_outcome,v_conversion_id
+      from private.ingest_affiliate_conversion_v2(
+        v_item->>'provider_id',
+        v_item->>'provider_event_id',
+        decode(v_item->>'payload_sha256','hex'),
+        v_item->>'click_ref',
+        v_item->>'external_conversion_id',
+        v_item->>'conversion_type',
+        v_item->>'conversion_status',
+        nullif(v_item->>'amount','')::numeric,
+        v_item->>'currency',
+        nullif(v_item->>'commission_amount','')::numeric,
+        v_item->>'commission_currency',
+        (v_item->>'occurred_at')::timestamptz
+      ) r;
+      event_index:=v_index::integer; outcome:=v_outcome; conversion_id:=v_conversion_id; error_code:=null;
+      return next;
+    exception when others then
+      get stacked diagnostics v_sqlstate=returned_sqlstate;
+      if v_sqlstate in ('40001','40P01','55P03','57014','57P01','08000','08003','08006') then
+        raise;
+      end if;
+      event_index:=v_index::integer; outcome:='rejected'; conversion_id:=null;
+      error_code:='provider_event_rejected';
+      return next;
+    end;
+  end loop;
+end;
+$batch$;
+alter function public.ingest_affiliate_conversion_batch_v2(jsonb) owner to postgres;
+revoke all on function public.ingest_affiliate_conversion_batch_v2(jsonb) from public,anon,authenticated;
+grant execute on function public.ingest_affiliate_conversion_batch_v2(jsonb) to service_role;
+
+       or (v_item->>'external_conversion_id' is not null and v_item->>'external_conversion_id' !~ '^[A-Za-z0-9_-]{1,180}(p_limit integer default 50)
+returns table(provider_event_id text,external_conversion_id text,reason_code text,
+  first_seen_at timestamptz,last_seen_at timestamptz,resolved_at timestamptz)
+language sql security definer set search_path=pg_catalog,private
+as $list_issues$
+  select i.provider_event_id,i.external_conversion_id,i.reason_code,
+    i.first_seen_at,i.last_seen_at,i.resolved_at
+  from private.affiliate_provider_sync_issues i
+  where i.provider_id='admitad'
+  order by i.last_seen_at desc
+  limit greatest(1,least(coalesce(p_limit,50),100));
+$list_issues$;
+alter function public.list_affiliate_provider_sync_issues(integer) owner to postgres;
+revoke all on function public.list_affiliate_provider_sync_issues(integer) from public,anon,authenticated;
+grant execute on function public.list_affiliate_provider_sync_issues(integer) to service_role;
+
+-- Batch wrapper avoids one HTTP/RPC request per action. Each item is isolated
+-- by a PL/pgSQL subtransaction; permanent bad records are returned as rejected,
+-- while transient DB failures abort the whole batch so the sync cursor is not
+-- advanced and the poller safely retries the overlapping window.
+create or replace function public.ingest_affiliate_conversion_batch_v2(p_events jsonb)
+returns table(event_index integer,outcome text,conversion_id uuid,error_code text)
+language plpgsql security definer set search_path=pg_catalog,private,public
+as $batch$
+declare
+  v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text;
+begin
+  if p_events is null or jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
+    raise exception 'admitad_sync_batch_size_invalid';
+  end if;
+  for v_item,v_index in
+    select e.value,e.ordinality from jsonb_array_elements(p_events) with ordinality as e(value,ordinality)
+  loop
+    begin
+      select r.outcome,r.conversion_id into v_outcome,v_conversion_id
+      from private.ingest_affiliate_conversion_v2(
+        v_item->>'provider_id',
+        v_item->>'provider_event_id',
+        decode(v_item->>'payload_sha256','hex'),
+        v_item->>'click_ref',
+        v_item->>'external_conversion_id',
+        v_item->>'conversion_type',
+        v_item->>'conversion_status',
+        nullif(v_item->>'amount','')::numeric,
+        v_item->>'currency',
+        nullif(v_item->>'commission_amount','')::numeric,
+        v_item->>'commission_currency',
+        (v_item->>'occurred_at')::timestamptz
+      ) r;
+      event_index:=v_index::integer; outcome:=v_outcome; conversion_id:=v_conversion_id; error_code:=null;
+      return next;
+    exception when others then
+      get stacked diagnostics v_sqlstate=returned_sqlstate;
+      if v_sqlstate in ('40001','40P01','55P03','57014','57P01','08000','08003','08006') then
+        raise;
+      end if;
+      event_index:=v_index::integer; outcome:='rejected'; conversion_id:=null;
+      error_code:='provider_event_rejected';
+      return next;
+    end;
+  end loop;
+end;
+$batch$;
+alter function public.ingest_affiliate_conversion_batch_v2(jsonb) owner to postgres;
+revoke all on function public.ingest_affiliate_conversion_batch_v2(jsonb) from public,anon,authenticated;
+grant execute on function public.ingest_affiliate_conversion_batch_v2(jsonb) to service_role;
+)
+       or coalesce(v_item->>'reason_code','') !~ '^[a-z0-9_]{1,64}(p_limit integer default 50)
+returns table(provider_event_id text,external_conversion_id text,reason_code text,
+  first_seen_at timestamptz,last_seen_at timestamptz,resolved_at timestamptz)
+language sql security definer set search_path=pg_catalog,private
+as $list_issues$
+  select i.provider_event_id,i.external_conversion_id,i.reason_code,
+    i.first_seen_at,i.last_seen_at,i.resolved_at
+  from private.affiliate_provider_sync_issues i
+  where i.provider_id='admitad'
+  order by i.last_seen_at desc
+  limit greatest(1,least(coalesce(p_limit,50),100));
+$list_issues$;
+alter function public.list_affiliate_provider_sync_issues(integer) owner to postgres;
+revoke all on function public.list_affiliate_provider_sync_issues(integer) from public,anon,authenticated;
+grant execute on function public.list_affiliate_provider_sync_issues(integer) to service_role;
+
+-- Batch wrapper avoids one HTTP/RPC request per action. Each item is isolated
+-- by a PL/pgSQL subtransaction; permanent bad records are returned as rejected,
+-- while transient DB failures abort the whole batch so the sync cursor is not
+-- advanced and the poller safely retries the overlapping window.
+create or replace function public.ingest_affiliate_conversion_batch_v2(p_events jsonb)
+returns table(event_index integer,outcome text,conversion_id uuid,error_code text)
+language plpgsql security definer set search_path=pg_catalog,private,public
+as $batch$
+declare
+  v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text;
+begin
+  if p_events is null or jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
+    raise exception 'admitad_sync_batch_size_invalid';
+  end if;
+  for v_item,v_index in
+    select e.value,e.ordinality from jsonb_array_elements(p_events) with ordinality as e(value,ordinality)
+  loop
+    begin
+      select r.outcome,r.conversion_id into v_outcome,v_conversion_id
+      from private.ingest_affiliate_conversion_v2(
+        v_item->>'provider_id',
+        v_item->>'provider_event_id',
+        decode(v_item->>'payload_sha256','hex'),
+        v_item->>'click_ref',
+        v_item->>'external_conversion_id',
+        v_item->>'conversion_type',
+        v_item->>'conversion_status',
+        nullif(v_item->>'amount','')::numeric,
+        v_item->>'currency',
+        nullif(v_item->>'commission_amount','')::numeric,
+        v_item->>'commission_currency',
+        (v_item->>'occurred_at')::timestamptz
+      ) r;
+      event_index:=v_index::integer; outcome:=v_outcome; conversion_id:=v_conversion_id; error_code:=null;
+      return next;
+    exception when others then
+      get stacked diagnostics v_sqlstate=returned_sqlstate;
+      if v_sqlstate in ('40001','40P01','55P03','57014','57P01','08000','08003','08006') then
+        raise;
+      end if;
+      event_index:=v_index::integer; outcome:='rejected'; conversion_id:=null;
+      error_code:='provider_event_rejected';
+      return next;
+    end;
+  end loop;
+end;
+$batch$;
+alter function public.ingest_affiliate_conversion_batch_v2(jsonb) owner to postgres;
+revoke all on function public.ingest_affiliate_conversion_batch_v2(jsonb) from public,anon,authenticated;
+grant execute on function public.ingest_affiliate_conversion_batch_v2(jsonb) to service_role;
+
+       or coalesce(v_item->>'payload_sha256','') !~ '^[a-fA-F0-9]{64}(p_limit integer default 50)
+returns table(provider_event_id text,external_conversion_id text,reason_code text,
+  first_seen_at timestamptz,last_seen_at timestamptz,resolved_at timestamptz)
+language sql security definer set search_path=pg_catalog,private
+as $list_issues$
+  select i.provider_event_id,i.external_conversion_id,i.reason_code,
+    i.first_seen_at,i.last_seen_at,i.resolved_at
+  from private.affiliate_provider_sync_issues i
+  where i.provider_id='admitad'
+  order by i.last_seen_at desc
+  limit greatest(1,least(coalesce(p_limit,50),100));
+$list_issues$;
+alter function public.list_affiliate_provider_sync_issues(integer) owner to postgres;
+revoke all on function public.list_affiliate_provider_sync_issues(integer) from public,anon,authenticated;
+grant execute on function public.list_affiliate_provider_sync_issues(integer) to service_role;
+
+-- Batch wrapper avoids one HTTP/RPC request per action. Each item is isolated
+-- by a PL/pgSQL subtransaction; permanent bad records are returned as rejected,
+-- while transient DB failures abort the whole batch so the sync cursor is not
+-- advanced and the poller safely retries the overlapping window.
+create or replace function public.ingest_affiliate_conversion_batch_v2(p_events jsonb)
+returns table(event_index integer,outcome text,conversion_id uuid,error_code text)
+language plpgsql security definer set search_path=pg_catalog,private,public
+as $batch$
+declare
+  v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text;
+begin
+  if p_events is null or jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
+    raise exception 'admitad_sync_batch_size_invalid';
+  end if;
+  for v_item,v_index in
+    select e.value,e.ordinality from jsonb_array_elements(p_events) with ordinality as e(value,ordinality)
+  loop
+    begin
+      select r.outcome,r.conversion_id into v_outcome,v_conversion_id
+      from private.ingest_affiliate_conversion_v2(
+        v_item->>'provider_id',
+        v_item->>'provider_event_id',
+        decode(v_item->>'payload_sha256','hex'),
+        v_item->>'click_ref',
+        v_item->>'external_conversion_id',
+        v_item->>'conversion_type',
+        v_item->>'conversion_status',
+        nullif(v_item->>'amount','')::numeric,
+        v_item->>'currency',
+        nullif(v_item->>'commission_amount','')::numeric,
+        v_item->>'commission_currency',
+        (v_item->>'occurred_at')::timestamptz
+      ) r;
+      event_index:=v_index::integer; outcome:=v_outcome; conversion_id:=v_conversion_id; error_code:=null;
+      return next;
+    exception when others then
+      get stacked diagnostics v_sqlstate=returned_sqlstate;
+      if v_sqlstate in ('40001','40P01','55P03','57014','57P01','08000','08003','08006') then
+        raise;
+      end if;
+      event_index:=v_index::integer; outcome:='rejected'; conversion_id:=null;
+      error_code:='provider_event_rejected';
+      return next;
+    end;
+  end loop;
+end;
+$batch$;
+alter function public.ingest_affiliate_conversion_batch_v2(jsonb) owner to postgres;
+revoke all on function public.ingest_affiliate_conversion_batch_v2(jsonb) from public,anon,authenticated;
+grant execute on function public.ingest_affiliate_conversion_batch_v2(jsonb) to service_role;
+ then
+      raise exception 'admitad_sync_issue_batch_item_invalid';
+    end if;
+    insert into private.affiliate_provider_sync_issues(
+      provider_id,provider_event_id,external_conversion_id,reason_code,payload_sha256
+    ) values (
+      'admitad',v_item->>'provider_event_id',v_item->>'external_conversion_id',
+      v_item->>'reason_code',decode(v_item->>'payload_sha256','hex')
+    )
+    on conflict(provider_id,provider_event_id) do update set
+      external_conversion_id=excluded.external_conversion_id,
+      reason_code=excluded.reason_code,
+      payload_sha256=excluded.payload_sha256,
+      last_seen_at=now(),resolved_at=null;
+    v_count:=v_count+1;
+  end loop;
+  return v_count;
+end;
+$record_issues_batch$;
+alter function public.record_affiliate_provider_sync_issues_batch(jsonb) owner to postgres;
+revoke all on function public.record_affiliate_provider_sync_issues_batch(jsonb) from public,anon,authenticated;
+grant execute on function public.record_affiliate_provider_sync_issues_batch(jsonb) to service_role;
+
 create or replace function public.list_affiliate_provider_sync_issues(p_limit integer default 50)
 returns table(provider_event_id text,external_conversion_id text,reason_code text,
   first_seen_at timestamptz,last_seen_at timestamptz,resolved_at timestamptz)
