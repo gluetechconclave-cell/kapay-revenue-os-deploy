@@ -1,4 +1,5 @@
 -- Isolated PostgreSQL 17 contract aligned to WORKSPACE-IDENTITY-CORE-DRAFT helpers.
+-- Regression covers migration from workspace-wide offer uniqueness to per-direction enrollment.
 \set ON_ERROR_STOP on
 begin;
 create role anon nologin nobypassrls;
