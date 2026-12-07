@@ -132,3 +132,20 @@
 .activities-list strong{color:#172033;font-size:13px}
 .activities-list p{margin:0;color:#596579;font-size:12px;line-height:1.5}
 .activity-account{color:#758197;font-size:11px}
+
+/* CRM create/edit forms: Preview-only mutations guarded by existing Supabase RLS */
+.crm-action-button{margin-left:auto;min-height:34px;padding:7px 11px;border:1px solid #174ea6;border-radius:8px;background:#174ea6;color:#fff;font-size:12px;font-weight:650;cursor:pointer}
+.crm-text-button{padding:5px 8px;border:1px solid #d0d7e2;border-radius:7px;background:#fff;color:#174ea6;font-size:12px;font-weight:600;cursor:pointer}
+.crm-action-button:focus-visible,.crm-text-button:focus-visible{outline:3px solid #9cc2ff;outline-offset:2px}
+.crm-form-card{display:grid;gap:14px;margin-top:16px;padding:18px;border:1px solid #cbd8ea;border-radius:12px;background:#fff}
+.crm-form-card h3{margin:0;font-size:16px}
+.crm-form-card form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.crm-form-card label{display:grid;gap:6px;color:#46536a;font-size:12px;font-weight:600}
+.crm-form-card input,.crm-form-card select,.crm-form-card textarea{width:100%;min-height:38px;padding:8px 10px;border:1px solid #cbd3df;border-radius:7px;background:#fff;color:#172033;font:inherit;font-weight:400}
+.crm-form-card textarea{resize:vertical}
+.crm-form-card input:focus-visible,.crm-form-card select:focus-visible,.crm-form-card textarea:focus-visible{outline:3px solid #9cc2ff;outline-offset:1px}
+.crm-form-actions{display:flex;justify-content:flex-end;gap:8px;grid-column:1/-1}
+.crm-form-actions button{min-height:38px;padding:8px 12px;border:1px solid #174ea6;border-radius:8px;background:#174ea6;color:#fff;font-weight:600;cursor:pointer}
+.crm-form-actions button:disabled{opacity:.55;cursor:not-allowed}
+.crm-form-actions .secondary-button{border-color:#d0d7e2;background:#fff;color:#344054}
+@media(max-width:650px){.crm-form-card form{grid-template-columns:1fr}.crm-action-button{margin-left:0}.accounts-heading,.contacts-heading{flex-wrap:wrap}}

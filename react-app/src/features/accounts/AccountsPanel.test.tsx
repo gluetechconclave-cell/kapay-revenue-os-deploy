@@ -1,49 +1,43 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AccountsPanel from './AccountsPanel';
 
 const useAccounts = vi.hoisted(() => vi.fn());
-
-vi.mock('./useAccounts', () => ({
-  useAccounts
-}));
+const mutateAsync = vi.hoisted(() => vi.fn());
+const useSaveAccount = vi.hoisted(() => vi.fn());
+vi.mock('./useAccounts', () => ({ useAccounts, useSaveAccount }));
 
 describe('AccountsPanel', () => {
-  beforeEach(() => {
-    useAccounts.mockReset();
-  });
-
+  beforeEach(() => { useAccounts.mockReset(); useSaveAccount.mockReset(); mutateAsync.mockReset(); useSaveAccount.mockReturnValue({ mutateAsync, isPending: false }); });
   it('renders company records and readable statuses', () => {
-    useAccounts.mockReturnValue({
-      data: [{
-        id: 'account-1',
-        name: 'Example Company',
-        industry: 'Technology',
-        company_size: '11-50',
-        city: 'Jakarta',
-        country: 'Indonesia',
-        status: 'active'
-      }],
-      isLoading: false,
-      isError: false
-    });
-
+    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company', industry: 'Technology', company_size: '11-50', city: 'Jakarta', country: 'Indonesia', status: 'active', website: null, notes: null }], isLoading: false, isError: false });
     render(<AccountsPanel />);
-
     expect(screen.getByRole('heading', { name: 'Компании CRM' })).toBeInTheDocument();
     expect(screen.getByText('Example Company')).toBeInTheDocument();
     expect(screen.getByText('Technology')).toBeInTheDocument();
     expect(screen.getByText('Активный')).toBeInTheDocument();
     expect(screen.getByText('Jakarta, Indonesia')).toBeInTheDocument();
   });
-
-  it('renders an empty state', () => {
+  it('renders an empty state and opens create form', () => {
     useAccounts.mockReturnValue({ data: [], isLoading: false, isError: false });
     render(<AccountsPanel />);
     expect(screen.getByText('Компаний пока нет.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить компанию' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByLabelText(/Название/)).toBeInTheDocument();
   });
-
-  it('renders a safe error state', () => {
+  it('submits a new company and normalizes optional fields', async () => {
+    useAccounts.mockReturnValue({ data: [], isLoading: false, isError: false });
+    mutateAsync.mockResolvedValue({ id: 'new-account' });
+    render(<AccountsPanel />);
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить компанию' }));
+    fireEvent.change(screen.getByLabelText(/Название/), { target: { value: '  Acme  ' } });
+    fireEvent.change(screen.getByLabelText('Отрасль'), { target: { value: 'SaaS' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith({ values: expect.objectContaining({ name: 'Acme', industry: 'SaaS', website: null }) }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+  it('renders a safe read error state', () => {
     useAccounts.mockReturnValue({ data: undefined, isLoading: false, isError: true });
     render(<AccountsPanel />);
     expect(screen.getByRole('alert')).toHaveTextContent('Не удалось загрузить компании');
