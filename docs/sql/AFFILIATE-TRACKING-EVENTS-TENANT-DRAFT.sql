@@ -172,6 +172,11 @@ declare
   v_campaign_id uuid;
   v_offer_id uuid;
   v_status text;
+  v_source text;
+  v_medium text;
+  v_campaign text;
+  v_content text;
+  v_term text;
 begin
   if tg_op <> 'INSERT' then
     raise exception 'affiliate_click_events_are_immutable';
@@ -180,8 +185,10 @@ begin
     raise exception 'affiliate_click_tracking_link_required';
   end if;
 
-  select l.workspace_id,l.direction_id,l.campaign_id,l.offer_id,l.status
-    into v_workspace_id,v_direction_id,v_campaign_id,v_offer_id,v_status
+  select l.workspace_id,l.direction_id,l.campaign_id,l.offer_id,l.status,
+         l.source,l.medium,l.campaign,l.content,l.term
+    into v_workspace_id,v_direction_id,v_campaign_id,v_offer_id,v_status,
+         v_source,v_medium,v_campaign,v_content,v_term
   from public.affiliate_tracking_links l
   where l.id=new.tracking_link_id;
 
@@ -196,6 +203,12 @@ begin
   new.direction_id := v_direction_id;
   new.campaign_id := v_campaign_id;
   new.offer_id := v_offer_id;
+  new.source := v_source;
+  new.medium := v_medium;
+  new.campaign := v_campaign;
+  new.content := v_content;
+  new.term := v_term;
+  new.is_test := false;
   new.clicked_at := pg_catalog.now();
   new.created_at := pg_catalog.now();
   if new.click_ref is null or length(btrim(new.click_ref))=0 then
