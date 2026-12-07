@@ -113,6 +113,8 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
 
 function TrackingLinksPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const queryClient = useQueryClient();
   const { data: links = [], isLoading, isError } = useRows<TrackingLink>('affiliate_tracking_links', directionId);
   const { data: campaigns = [] } = useRows<Campaign>('affiliate_campaigns', directionId);
