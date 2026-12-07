@@ -1,50 +1,63 @@
-# Account-owned demonstration workspace
+# Account demo snapshots and registration lifecycle
 
-## Product behavior
+## Data model
 
-Every newly registered Supabase user receives a private KAPAY demonstration workspace through an AFTER INSERT trigger on auth.users. The seed is idempotent and contains 85 synthetic records: five in each of 17 categories.
+KAPAY uses a shared, versioned demo snapshot instead of copying the same demonstration entities into every new user's database rows.
 
-The workspace remains in the dedicated **Тестовые данные** category. It is not mixed into operational CRM, sales, delivery, affiliate, analytics or finance tables.
+- `demo_templates`: one immutable published snapshot per version, including the scenario economics and version metadata.
+- `demo_template_records`: compact, read-only sample graph. The current baseline contains 17 records — one per product category — with stable relationship keys.
+- `demo_workspaces`: one small assignment row per registered user, containing owner_id, template_id, template_version, auth.users.created_at as registered_at, and assigned_at.
 
-## Connected sample journey
+A partial unique index guarantees at most one current template. A unique owner constraint guarantees at most one active demo assignment per account. Template/category uniqueness guarantees one seed entity per category in a given version.
 
-The sample record graph demonstrates:
+## Registration behavior
 
-1. CRM company and contact.
-2. Lead and sales opportunity.
-3. Project, task and activity.
-4. Advertiser and offer.
-5. Campaign and tracking link.
-6. Synthetic click and conversion events.
-7. Illustrative commission and non-payable payout forecast.
-8. A model-only economics summary.
+An AFTER INSERT trigger on auth.users selects the current published template and inserts only a demo_workspaces reference. It does not clone 17 entities or create 85 rows for every signup.
 
-The linked records use stable workspace-local keys such as accounts-01, leads-01, campaigns-01, clicks-01 and commissions-01. Relationships are displayed alongside each row.
+The assignment is idempotent: owner_id conflicts do nothing. The signup timestamp is copied from the auth.users registration timestamp, not generated from a later page visit.
 
-## Illustrative economics
+## Cross-account and version semantics
 
-The scenario displays 100 synthetic clicks, 12 synthetic conversions, 18,000 RUB modeled conversion value, 4,500 RUB modeled commission, 1,500 RUB hypothetical traffic cost and 3,000 RUB modeled net potential. These are fixed educational assumptions, not live events, actual earnings, financial ledger entries, payable balances or a guarantee of results.
+The template is shared and immutable/read-only; account data is not shared.
 
-## Isolation and lifecycle
+- Every user sees only the template version referenced by their own assignment.
+- A new template release is added as a new version and promoted to is_current in a migration.
+- New signups receive the latest current version.
+- Existing users remain pinned to the version they received at registration; their experience does not silently change.
+- The account's registered_at, assigned_at and template_version make the assignment auditable.
+- No profile, CRM, click, conversion, commission or payout data is copied from one user to another.
 
-- demo_workspaces.owner_id ties each workspace to exactly one Supabase Auth user.
-- demo_records.workspace_id isolates all sample records within that workspace.
-- RLS restricts reads and deletes to the authenticated owner.
-- No anonymous access, no service-role credential in the browser and no writes to operational business/finance tables.
-- Deleting the workspace cascades only to its own demo records.
-- restore_demo_workspace() recreates the sample for the current authenticated user.
-- The frontend labels the sample as synthetic and exposes delete/restore controls.
-- Demo records are not used by operational analytics because they live in dedicated tables.
+This implements "latest committed demo result for the next user" as controlled snapshot versioning, not as transfer of prior users' private data.
 
-## Deployment boundary
+## Query and storage optimization
 
-The migration is committed to the isolated feature/account-demo-seed branch for review. It has **not** been applied to the existing Supabase project. Automatic seeding will only become active after the migration is reviewed and explicitly applied to the target database. Production deployment, the existing main branch, live RLS policies and existing financial records remain untouched.
+- Per-account sample storage: one assignment row, rather than 85 duplicated rows.
+- Shared fixture storage: 17 records per published version, independent of signup count.
+- Composite index supports template_id + sort_order reads.
+- Unique indexes enforce one assignment per owner and one record per category per version.
+- The frontend uses one `get_demo_workspace_bundle()` RPC call to fetch the account assignment, snapshot metadata and its 17 records, avoiding a sequence of table requests.
+- The RPC runs as security invoker; RLS limits the assignment and its referenced snapshot to the authenticated owner.
+- The browser has SELECT on assigned demo snapshot rows and DELETE on its own assignment only. It cannot write or mutate shared templates.
+- Deleting a demo removes only the user's assignment. The shared snapshot is retained for other accounts.
+- Restoring an assignment attaches the latest current version; it does not copy sample rows.
 
-## Verification still required
+## Illustrative scenario
 
-- Apply migration only in a dedicated non-production Supabase environment first.
-- Register a disposable test account and confirm 85 rows / 17 categories are seeded once.
-- Confirm a second account cannot read, update or delete the first account's workspace.
-- Confirm deleting and restoring affects only the current account.
-- Confirm operational tables and affiliate analytics remain unchanged.
-- Run the repository's CI and browser checks against the Preview app.
+The compact 17-record graph links CRM company/contact, lead/opportunity, project/task/activity, advertiser/offer/campaign/tracking, partner/content, synthetic clicks/conversions and a non-payable commission/payout forecast.
+
+Scenario values are fixed educational assumptions: 100 synthetic clicks, 12 conversions, 18,000 RUB modeled conversion value, 4,500 RUB potential commission, 1,500 RUB hypothetical traffic cost and 3,000 RUB model-only result. These are not real activity, ledger entries, payable balances or guaranteed earnings.
+
+## Version publication procedure
+
+To publish a newer snapshot:
+1. Add a new row to `demo_templates` with a new immutable version identifier and its scenario JSON.
+2. Insert one record per category into `demo_template_records` for that version.
+3. Validate all relationship keys and category coverage.
+4. In the same migration, set the old current version to false and the new version to true.
+5. Do not update or delete previously published versions while accounts reference them.
+
+The migration must include validation queries and tests. Existing accounts remain pinned to their original version.
+
+## Rollout and safety
+
+The migration is prepared on `feature/account-demo-seed`; it has not been applied to the connected Supabase project. Production `main`, existing operational tables and RLS policies have not been changed. Before applying, test signup, restore, deletion, version pinning and two-account isolation in a dedicated non-production Supabase project.
