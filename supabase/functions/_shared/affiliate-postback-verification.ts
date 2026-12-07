@@ -56,7 +56,9 @@ export async function verifyRewardfulSignature(
     false,
     ["sign"],
   );
-  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, body));
+  const bodyBuffer = new ArrayBuffer(body.byteLength);
+  new Uint8Array(bodyBuffer).set(body);
+  const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, bodyBuffer));
   return constantTimeHexEqual(signature, toHex(digest));
 }
 
