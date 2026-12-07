@@ -37,6 +37,18 @@ create unique index if not exists affiliate_tracking_links_workspace_id_id_uidx
 create unique index if not exists affiliate_clicks_workspace_id_id_uidx
   on public.affiliate_clicks(workspace_id,id);
 
+-- Replace global event identifiers with tenant-scoped uniqueness. There are no
+-- legacy click/conversion rows in the audited project; staging preflight remains mandatory.
+alter table public.affiliate_clicks drop constraint if exists affiliate_clicks_click_ref_key;
+create unique index if not exists affiliate_clicks_workspace_click_ref_uidx
+  on public.affiliate_clicks(workspace_id,click_ref) where workspace_id is not null;
+
+alter table public.affiliate_conversions
+  drop constraint if exists affiliate_conversions_offer_id_external_conversion_id_key;
+create unique index if not exists affiliate_conversions_workspace_offer_external_uidx
+  on public.affiliate_conversions(workspace_id,offer_id,external_conversion_id)
+  where workspace_id is not null and external_conversion_id is not null;
+
 do $constraints$
 begin
   if not exists(select 1 from pg_constraint where conname='affiliate_tracking_links_workspace_id_fkey' and conrelid='public.affiliate_tracking_links'::regclass) then
@@ -57,6 +69,11 @@ begin
       foreign key(workspace_id,tracking_link_id)
       references public.affiliate_tracking_links(workspace_id,id) not valid;
   end if;
+  if not exists(select 1 from pg_constraint where conname='affiliate_clicks_campaign_same_workspace_fk' and conrelid='public.affiliate_clicks'::regclass) then
+    alter table public.affiliate_clicks add constraint affiliate_clicks_campaign_same_workspace_fk
+      foreign key(workspace_id,campaign_id)
+      references public.affiliate_campaigns(workspace_id,id) not valid;
+  end if;
   if not exists(select 1 from pg_constraint where conname='affiliate_conversions_workspace_id_fkey' and conrelid='public.affiliate_conversions'::regclass) then
     alter table public.affiliate_conversions add constraint affiliate_conversions_workspace_id_fkey
       foreign key(workspace_id) references public.workspaces(id) on delete restrict not valid;
@@ -65,6 +82,11 @@ begin
     alter table public.affiliate_conversions add constraint affiliate_conversions_click_same_workspace_fk
       foreign key(workspace_id,click_id)
       references public.affiliate_clicks(workspace_id,id) not valid;
+  end if;
+  if not exists(select 1 from pg_constraint where conname='affiliate_conversions_campaign_same_workspace_fk' and conrelid='public.affiliate_conversions'::regclass) then
+    alter table public.affiliate_conversions add constraint affiliate_conversions_campaign_same_workspace_fk
+      foreign key(workspace_id,campaign_id)
+      references public.affiliate_campaigns(workspace_id,id) not valid;
   end if;
   if not exists(select 1 from pg_constraint where conname='affiliate_conversions_idempotency_key_nonblank' and conrelid='public.affiliate_conversions'::regclass) then
     alter table public.affiliate_conversions add constraint affiliate_conversions_idempotency_key_nonblank
@@ -186,7 +208,7 @@ $function$;
 revoke all on function private.derive_affiliate_click_context() from public,anon,authenticated;
 drop trigger if exists affiliate_click_derive_context on public.affiliate_clicks;
 create trigger affiliate_click_derive_context
-  before insert or update
+  before insert or update or delete
   on public.affiliate_clicks
   for each row execute function private.derive_affiliate_click_context();
 
@@ -235,7 +257,7 @@ $function$;
 revoke all on function private.derive_affiliate_conversion_context() from public,anon,authenticated;
 drop trigger if exists affiliate_conversion_derive_context on public.affiliate_conversions;
 create trigger affiliate_conversion_derive_context
-  before insert or update
+  before insert or update or delete
   on public.affiliate_conversions
   for each row execute function private.derive_affiliate_conversion_context();
 
