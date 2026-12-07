@@ -62,7 +62,7 @@ Never store OAuth client secrets or bearer tokens in a database table, browser b
 | Admitad status | KAPAY conversion status |
 |---|---|
 | `pending` | `pending` |
-| `approved`, `confirmed` | `approved` |
+| `approved`, `confirmed`, `confirmed_but_delayed` | `approved` |
 | `approved_but_stalled` | `pending` |
 | `declined` | `rejected` |
 | Unknown | Quarantine; no financial write |
