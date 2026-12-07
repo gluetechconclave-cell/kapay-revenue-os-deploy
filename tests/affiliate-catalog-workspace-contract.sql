@@ -1,4 +1,4 @@
--- Isolated PostgreSQL contract for catalogue visibility and workspace enrollment.
+-- Isolated PostgreSQL 17 contract aligned to WORKSPACE-IDENTITY-CORE-DRAFT helpers.
 \set ON_ERROR_STOP on
 begin;
 create role anon nologin nobypassrls;
@@ -8,41 +8,39 @@ create schema auth;
 create schema private;
 create table auth.users(id uuid primary key);
 create function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
+ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
 $$;
 create table public.workspaces(id uuid primary key);
 create table public.directions(id uuid primary key);
-create table public.workspace_members(
+create table private.workspace_memberships(
  workspace_id uuid not null references public.workspaces(id),
  user_id uuid not null references auth.users(id),
- role text not null check(role in ('owner','admin','operator','analyst','viewer')),
- active boolean not null default true,
+ role text not null check(role in ('owner','admin','manager','operator','analyst','finance_viewer')),
+ status text not null default 'active' check(status in ('invited','active','suspended')),
  primary key(workspace_id,user_id)
 );
-alter table public.workspace_members enable row level security;
-create policy workspace_members_self_read on public.workspace_members
- for select to authenticated using(user_id=auth.uid());
-grant usage on schema public,auth to authenticated;
+alter table private.workspace_memberships enable row level security;
+revoke all on private.workspace_memberships from public,anon,authenticated;
+grant usage on schema private to authenticated;
+grant usage on schema auth to authenticated;
 grant execute on function auth.uid() to authenticated;
-grant select on public.workspace_members to authenticated;
 
-create function private.is_active_workspace_member(p_workspace_id uuid)
-returns boolean language sql stable security invoker
-set search_path=pg_catalog,public,auth
+-- Same narrow, database-derived membership predicates as the workspace identity draft.
+create function private.is_workspace_member(p_workspace_id uuid)
+returns boolean language sql stable security definer set search_path=''
 as $$
- select exists(select 1 from public.workspace_members m
-   where m.workspace_id=p_workspace_id and m.user_id=auth.uid() and m.active)
+ select exists(select 1 from private.workspace_memberships wm
+  where wm.workspace_id=p_workspace_id and wm.user_id=(select auth.uid()) and wm.status='active')
 $$;
 create function private.can_write_workspace(p_workspace_id uuid)
-returns boolean language sql stable security invoker
-set search_path=pg_catalog,public,auth
+returns boolean language sql stable security definer set search_path=''
 as $$
- select exists(select 1 from public.workspace_members m
-   where m.workspace_id=p_workspace_id and m.user_id=auth.uid()
-     and m.active and m.role in ('owner','admin','operator'))
+ select exists(select 1 from private.workspace_memberships wm
+  where wm.workspace_id=p_workspace_id and wm.user_id=(select auth.uid())
+   and wm.status='active' and wm.role in ('owner','admin','manager','operator'))
 $$;
-grant usage on schema private to authenticated;
-grant execute on function private.is_active_workspace_member(uuid),private.can_write_workspace(uuid) to authenticated;
+revoke all on function private.is_workspace_member(uuid),private.can_write_workspace(uuid) from public,anon;
+grant execute on function private.is_workspace_member(uuid),private.can_write_workspace(uuid) to authenticated;
 
 insert into auth.users values
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
@@ -53,9 +51,9 @@ insert into public.workspaces values
 insert into public.directions values
  ('20000000-0000-4000-8000-000000000001'),
  ('20000000-0000-4000-8000-000000000002');
-insert into public.workspace_members values
- ('10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','owner',true),
- ('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','owner',true);
+insert into private.workspace_memberships values
+ ('10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','owner','active'),
+ ('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','owner','active');
 
 create table public.affiliate_catalog_offers(
  id uuid primary key,provider_id text not null,external_offer_id text not null,
@@ -72,8 +70,7 @@ create table public.affiliate_workspace_offers(
 );
 create table public.affiliate_campaigns(
  id uuid primary key,workspace_id uuid not null references public.workspaces(id),
- workspace_offer_id uuid not null,
- unique(workspace_id,id),
+ workspace_offer_id uuid not null,unique(workspace_id,id),
  foreign key(workspace_id,workspace_offer_id)
   references public.affiliate_workspace_offers(workspace_id,id)
 );
@@ -86,18 +83,18 @@ alter table public.affiliate_campaigns force row level security;
 create policy catalog_read_verified on public.affiliate_catalog_offers
  for select to authenticated using(is_published and verified_at is not null);
 create policy workspace_offer_read on public.affiliate_workspace_offers
- for select to authenticated using(private.is_active_workspace_member(workspace_id));
+ for select to authenticated using(private.is_workspace_member(workspace_id));
 create policy workspace_offer_write on public.affiliate_workspace_offers
- for all to authenticated
- using(private.can_write_workspace(workspace_id))
+ for all to authenticated using(private.can_write_workspace(workspace_id))
  with check(private.can_write_workspace(workspace_id));
 create policy campaign_read on public.affiliate_campaigns
- for select to authenticated using(private.is_active_workspace_member(workspace_id));
+ for select to authenticated using(private.is_workspace_member(workspace_id));
 create policy campaign_write on public.affiliate_campaigns
  for insert to authenticated with check(private.can_write_workspace(workspace_id));
+grant usage on schema public to authenticated;
 grant select on public.affiliate_catalog_offers,public.affiliate_workspace_offers,public.affiliate_campaigns to authenticated;
 grant insert,update,delete on public.affiliate_workspace_offers to authenticated;
-grant insert,select on public.affiliate_campaigns to authenticated;
+grant insert on public.affiliate_campaigns to authenticated;
 
 insert into public.affiliate_catalog_offers values
  ('30000000-0000-4000-8000-000000000001','rewardful','catalog-001','Advertiser A','Offer A','https://example.test/source',now(),true),
@@ -118,25 +115,32 @@ begin
  if (select count(*) from public.affiliate_campaigns)<>1 then raise exception 'FAIL: cross-workspace campaign visible'; end if;
  if (select affiliate_url from public.affiliate_workspace_offers limit 1)<>'https://affiliate.example/a' then raise exception 'FAIL: own enrollment URL unavailable'; end if;
  begin
-   insert into public.affiliate_workspace_offers values
-    ('40000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Injected cross-tenant','https://affiliate.example/x');
-   raise exception 'FAIL: cross-tenant enrollment write succeeded';
+  insert into public.affiliate_workspace_offers values
+   ('40000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Injected cross-tenant','https://affiliate.example/x');
+  raise exception 'FAIL: cross-tenant enrollment write succeeded';
  exception when insufficient_privilege then null;
  end;
  begin
-   insert into public.affiliate_campaigns values
-    ('50000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002');
-   raise exception 'FAIL: cross-workspace campaign FK succeeded';
+  insert into public.affiliate_campaigns values
+   ('50000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002');
+  raise exception 'FAIL: cross-workspace campaign FK succeeded';
  exception when foreign_key_violation then null;
  end;
  begin
-   insert into public.affiliate_catalog_offers values
-    ('30000000-0000-4000-8000-000000000003','rewardful','catalog-003','Advertiser C','Injected','https://example.test',now(),true);
-   raise exception 'FAIL: authenticated user wrote shared catalogue';
+  insert into public.affiliate_catalog_offers values
+   ('30000000-0000-4000-8000-000000000003','rewardful','catalog-003','Advertiser C','Injected','https://example.test',now(),true);
+  raise exception 'FAIL: authenticated user wrote shared catalogue';
  exception when insufficient_privilege then null;
  end;
 end $$;
 reset role;
 
--- The catalogue/enrollment fixture is disposable and the entire test is rolled back.
+set role authenticated;
+set request.jwt.claim.sub='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+do $$
+begin
+ if (select count(*) from public.affiliate_workspace_offers)<>1 then raise exception 'FAIL: workspace B cannot read its own enrollment'; end if;
+ if (select affiliate_url from public.affiliate_workspace_offers limit 1)<>'https://affiliate.example/b' then raise exception 'FAIL: workspace B received another workspace URL'; end if;
+end $$;
+reset role;
 rollback;
