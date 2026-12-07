@@ -1,0 +1,63 @@
+# React migration feature-parity register
+
+Updated: 2026-12-07
+
+## Current release boundary
+
+- The legacy application in the repository root remains the production source of truth.
+- React is isolated under `react-app/` and deployed only to the separate Cloudflare Pages Preview project.
+- The Preview project accepts the `migration/react-foundation` branch only; production deployments are disabled.
+- This register distinguishes migrated read-only views from functionality that still needs parity work.
+
+## Implemented in React Preview
+
+| Area | Current implementation | Data access |
+|---|---|---|
+| Overview | Active directions list | Read-only, authenticated |
+| CRM | Accounts and contacts, company association | Read-only, existing authenticated RLS |
+| Sales | Leads and opportunities, shared direction selector | Read-only, direction-scoped RLS |
+| Operations | Tasks, delivery projects, activity timeline | Read-only, direction-scoped RLS |
+| Monetization | Affiliate offers, campaigns, commissions, payouts | Read-only, direction-scoped RLS |
+| Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast | Read-only, direction-scoped RLS |
+
+## Legacy functionality still requiring migration
+
+The current legacy `index.html` contains additional workflows that are not yet implemented in React:
+
+- Record forms and mutations: `openForm`, `closeForm`, `save`, `removeRecord`.
+- Direction task workflows: `createDirectionTask`, `directionTaskText`.
+- AI assistant and AI task creation: `renderAssistant`, `createAiLeadTask`.
+- Affiliate task creation and filtering: `createAffiliateTaskOnce`, `applyAffiliateFilters`.
+- Financial profile workflows: `loadFinancialProfile`, `renderFinancialProfile`.
+- Table preferences and personalization: `installTablePreferences`, `tableKey`.
+- Additional dashboard rendering and category-specific widgets.
+
+The legacy `payments.html` contains a separate payment-center workflow that is not migrated:
+
+- Payment instrument and route presentation: `instrumentCard`, `routeFor`, `settingsFor`.
+- Partner and payout readiness presentation: `renderPartners`, `partnerCard`, `renderReadiness`.
+- Financial profile/session helpers: `fillProfile`, `showSession`.
+- Affiliate payout route/profile data and associated settings.
+
+## Recommended migration sequence
+
+1. **Parity audit:** map every legacy form, table action, filter, status transition, and Supabase payload to a React feature contract.
+2. **CRM writes:** migrate account/contact create, edit, and delete flows behind the existing RLS policies.
+3. **Sales writes:** migrate lead/opportunity creation and status transitions, preserving direction membership checks.
+4. **Operations writes:** migrate task/project/activity creation and updates; keep destructive actions behind explicit confirmation.
+5. **Monetization workflows:** migrate affiliate filters and task-generation flows; separately verify commission and payout lifecycle semantics.
+6. **Financial profile and payment center:** isolate this as a high-risk migration. No real transfer, payout, payment-method change, or financial setting mutation during Preview.
+7. **Regression and release gate:** compare legacy and React behavior, test authorization boundaries, and request separate approval before any Production switch.
+
+## Safety requirements
+
+- Do not change Supabase schema or RLS policies merely to simplify the frontend.
+- Never expose a Supabase service-role/secret key in browser code.
+- Keep all write actions disabled until their payloads, authorization checks, and rollback behavior have been reviewed.
+- Do not trigger real payment or payout actions from Preview.
+- Do not change the existing Production Pages project or `main` as part of this migration.
+- Test with fixtures and a dedicated non-production user before claiming end-to-end authenticated parity.
+
+## Current validation boundary
+
+GitHub Actions currently validates TypeScript, ESLint, unit tests, production build, and the browser authentication gate. Cloudflare Preview builds and deploys the isolated React app. A real authenticated user session has not yet been exercised, so live Supabase data rendering remains pending user-session verification.
