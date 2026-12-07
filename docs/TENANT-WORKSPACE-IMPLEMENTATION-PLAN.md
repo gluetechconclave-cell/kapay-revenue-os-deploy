@@ -150,6 +150,7 @@ The demo trigger is best-effort and must not block Auth signup. Workspace provis
 - `docs/TENANT-DATA-OWNERSHIP-MAP.md`
 - `docs/TENANT-FOREIGN-KEY-MAP.md` (all 87 public FK edges)
 - `docs/WORKSPACE-IDENTITY-ARCHITECTURE.md`
+- `docs/sql/TENANT-BACKFILL-PREFLIGHT.sql` (read-only preflight for backfill and graph validation)
 
 Confirmed baseline:
 - 30 public base tables; RLS enabled on all 30; no FORCE RLS.
