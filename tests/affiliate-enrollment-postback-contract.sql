@@ -181,10 +181,14 @@ do $ begin
  end if;
 end $;
 
--- Test click and disabled provider cannot create financial events.
-insert into public.affiliate_clicks(tracking_link_id,click_ref) values ('33000000-0000-4000-8000-000000000001','click-test');
-update public.affiliate_clicks set is_test=true where click_ref='click-test';
-do $$ begin
+-- A legacy/test marker cannot create a financial event.
+alter table public.affiliate_clicks disable trigger affiliate_click_derive_enrollment;
+insert into public.affiliate_clicks(id,workspace_id,direction_id,campaign_id,offer_id,workspace_offer_id,tracking_link_id,click_ref,is_test)
+values ('44000000-0000-4000-8000-000000000099','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+ 'dddddddd-dddd-4ddd-8ddd-dddddddddddd','22000000-0000-4000-8000-000000000001',null,
+ '11000000-0000-4000-8000-000000000001','33000000-0000-4000-8000-000000000001','click-test',true);
+alter table public.affiliate_clicks enable trigger affiliate_click_derive_enrollment;
+do $ begin
  begin
   perform * from private.ingest_affiliate_conversion_v2(
   'rewardful','evt-test',decode(repeat('66',32),'hex'),'click-test','conv-test',
