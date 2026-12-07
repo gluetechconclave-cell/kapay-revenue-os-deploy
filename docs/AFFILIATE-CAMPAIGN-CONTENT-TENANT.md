@@ -54,3 +54,12 @@ It deliberately does not migrate affiliate offers/programs/networks, application
 - `docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql`
 - `docs/sql/AFFILIATE-CAMPAIGN-CONTENT-PREFLIGHT-READONLY.sql`
 - `tests/affiliate-campaign-content-tenant-contract.sql`
+
+
+## Verification checkpoint
+
+- `tests/affiliate-campaign-content-tenant-contract.sql` passed in isolated PostgreSQL 17 CI on PR run 47831364139.
+- The first run correctly surfaced a fixture gap: the analyst had no legacy direction membership, so the existing direction SELECT policy denied rows before the workspace policy was evaluated. The fixture now grants direction read-only access, preserving the intended test of the workspace role boundary.
+- React quality run 47831364115: TypeScript, ESLint, unit tests and production build completed successfully; browser stage was still running at last poll.
+- Browser/read-only smoke run 47831364307 passed.
+- App fail-closed allowlist: only `affiliate_campaigns` and `affiliate_content` are treated as workspace-scoped. Applications, offers, networks, programs and tracking links are blocked in workspace mode until their separate ownership contracts are complete.
