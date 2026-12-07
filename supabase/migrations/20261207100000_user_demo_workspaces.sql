@@ -190,6 +190,7 @@ as $function$
 declare
   v_owner_id uuid := auth.uid();
   v_registered_at timestamptz;
+  v_workspace_id uuid;
 begin
   if v_owner_id is null then
     raise exception 'authentication_required';
