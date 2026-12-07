@@ -49,6 +49,12 @@ insert into public.affiliate_clicks(id,workspace_id,direction_id,campaign_id,off
  ('30000000-0000-4000-8000-000000000004','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','dddddddd-dddd-4ddd-8ddd-dddddddddddd','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','click-test-only',true);
 
 update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id='rewardful';
+-- Trigger is installed as the database owner, before switching to service_role.
+create function public.fail_test_commission_insert() returns trigger language plpgsql as $
+begin if new.amount=13.37 then raise exception 'simulated_commission_insert_failure'; end if; return new; end $;
+create trigger fail_test_commission_insert before insert on public.affiliate_commissions
+for each row execute function public.fail_test_commission_insert();
+
 set role service_role;
 
 -- First delivery creates receipt, conversion and commission atomically.
@@ -127,11 +133,7 @@ do $$ begin
  exception when raise_exception then if sqlerrm<>'affiliate_postback_click_unresolved_or_workspace_mismatch' then raise; end if; end;
 end $$;
 
--- Inject a commission write failure; the event receipt and conversion must roll back.
-create function public.fail_test_commission_insert() returns trigger language plpgsql as $$
-begin if new.amount=13.37 then raise exception 'simulated_commission_insert_failure'; end if; return new; end $$;
-create trigger fail_test_commission_insert before insert on public.affiliate_commissions
-for each row execute function public.fail_test_commission_insert();
+-- Injected commission trigger above simulates a failure; receipt and conversion must roll back.
 do $$ begin
  begin
   perform * from private.ingest_affiliate_conversion(
