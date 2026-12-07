@@ -29,6 +29,8 @@ describe('versioned account demo snapshots', () => {
     expect(migration).toContain('where is_current');
     expect(migration).toContain('public.restore_demo_workspace()');
     expect(migration).toContain('public.get_demo_workspace_bundle()');
+    expect(migration).toContain('Demo provisioning is non-critical');
+    expect(migration).toContain('must never block the primary Auth signup transaction');
   });
 
   it('keeps snapshots read-only and limits access to the assigned account', () => {
