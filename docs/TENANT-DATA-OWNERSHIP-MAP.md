@@ -54,7 +54,7 @@ The current user has direction memberships for DIR-01 through DIR-05, but not DI
 | delivery_projects | 3 | One distinct owner; no null owner | DIR-01, DIR-02, DIR-04 | Legacy workspace; validate account/opportunity/offer references |
 | tasks | 8 | One distinct creator; no null creator or assignee | DIR-01, DIR-02, DIR-04 | Legacy workspace; account is optional; two rows currently have no account |
 | activities | 3 | One distinct creator; no null creator | DIR-01, DIR-02, DIR-04 | Legacy workspace; validate optional account/contact/opportunity references |
-| touchpoints | 3 | No user owner field; all links are to CRM entities | Direction-scoped | Derive workspace only from verified linked entity or direction mapping; otherwise quarantine |
+| touchpoints | 3 | No user owner field; all 3 rows link to an account and contact; no orphaned links | DIR-01, DIR-02, DIR-04 | Derive workspace from the verified CRM graph and keep composite same-workspace account/contact references |
 | offers | 3 | No user owner field | Three distinct directions | Treat as tenant-owned commercial catalogue until confirmed otherwise; do not expose globally |
 
 All CRM contact → account links are present and resolve. No orphaned contacts were found. The current data graph is small, but tenant migration must preserve all relationship edges.
@@ -79,6 +79,9 @@ All CRM contact → account links are present and resolve. No orphaned contacts 
 | affiliate_payouts | 0 | Empty | Future tenant-owned payout records; execution remains disabled |
 
 There are 88 rows across the first eight populated DIR-06 tables. All have no creator/owner attribution where those fields exist. They are not safe to classify as public catalogue content. Keep them in a restricted legacy workspace until the user confirms their provenance, licensing and confidentiality.
+
+
+All observed affiliate relationship checks currently return zero orphans for campaign→offer, offer→program, program→network and application→program/network. This validates the present graph's referential integrity, not its ownership or right to publish. The three rows in `public.offers` span three directions and have no creator field; keep them tenant-owned until their intended sharing model is confirmed.
 
 **Product improvement:** for future accounts, provide an explicit “Copy catalogue to this workspace” workflow that copies only reviewed, licensed, non-personal reference records and rewrites all dependent IDs. Never grant direct cross-workspace reads to a shared operational table merely to reuse seed data.
 
