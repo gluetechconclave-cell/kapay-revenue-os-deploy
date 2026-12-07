@@ -70,6 +70,7 @@ alter table public.affiliate_workspace_offers force row level security;
 
 revoke all on public.affiliate_catalog_offers, public.affiliate_workspace_offers from public,anon,authenticated;
 grant select on public.affiliate_catalog_offers to authenticated;
+grant select,insert,update on public.affiliate_catalog_offers to service_role;
 grant select,insert,update,delete on public.affiliate_workspace_offers to authenticated;
 
 drop policy if exists affiliate_catalog_verified_read on public.affiliate_catalog_offers;
