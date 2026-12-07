@@ -22,6 +22,7 @@ The live schema currently has no `workspace_id` columns. The current generated `
 | Operations — tasks | `tasks` | `direction_id` filter | Add workspace scope; validate optional account/opportunity references |
 | Operations — delivery projects | `delivery_projects` | `direction_id` filter | Add workspace scope; validate account/opportunity/offer references |
 | Operations — activities | `activities` | `direction_id` filter | Add workspace scope; validate optional account/contact/opportunity references |
+| Operations — touchpoints | `touchpoints` | No React hook/component currently found; DB has direction-based RLS | Add a workspace-aware repository before exposing a timeline; validate account/contact same-workspace references |
 | Monetization — advertiser catalogue | `affiliate_advertisers` | `direction_id` filter; update additionally filters by id and direction | Workspace scope for all reads and writes; keep legacy advertiser data private |
 | Monetization — affiliate offers | `affiliate_offers` | `direction_id` filter | Workspace scope; same-workspace program relationship |
 | Monetization — campaigns | `affiliate_campaigns` | `direction_id` filter | Workspace scope; same-workspace offer relationship |
@@ -29,7 +30,8 @@ The live schema currently has no `workspace_id` columns. The current generated `
 | Monetization — partner applications | `affiliate_applications` | `direction_id` filter | Workspace scope; treat all existing application details as confidential |
 | Monetization — partner content | `affiliate_content` | `direction_id` filter | Workspace scope; keep ownership and publication rights explicit |
 | Monetization — performance | `affiliate_clicks`, `affiliate_conversions`, `affiliate_commissions`, `affiliate_tracking_links` | `direction_id` filter, paginated event reads | Workspace scope on each event and parent relationship; analytics must never aggregate across workspaces |
-| Monetization — payout view | `affiliate_commissions`, `affiliate_payouts` | `direction_id` filter | Workspace scope for business ledger summaries; execution remains disabled pending separate approval |
+| Monetization — commissions and payouts | `affiliate_commissions`, `affiliate_payouts` | `direction_id` filter | Workspace scope added to query keys and read predicates on feature branch; execution remains disabled pending separate approval |
+| Monetization — expenses | `affiliate_expenses` | No current React UI/hook found | Workspace scope required before future expense UI, exports or jobs |
 | Analytics | `leads`, `opportunities`, `affiliate_conversions`, `affiliate_commissions` | `direction_id` filter | Workspace-aware query keys and predicates; verify all source rows belong to active workspace |
 | Module catalogue | `directions` | Shared active catalogue; auth user in cache key | Keep shared catalogue; filter enabled modules through `workspace_direction_access` once available |
 | Workspace context | RPC `get_my_workspace_memberships()` | Server-side membership lookup | Keep RPC result as context only; DB RLS must independently validate every data request |
@@ -133,11 +135,25 @@ These remain user-scoped by default. Mixed references from payout profiles to af
 - CRM, sales and core operations repositories: workspace-aware on the feature branch.
 - Affiliate advertiser registry, offers, campaigns, tracking links, partner applications and partner content: workspace-aware query/cache scope and insert/update predicates have been added on the feature branch.
 - Affiliate performance analytics: clicks, conversions, commissions and tracking-link reads now include workspace scope in all paginated requests.
+- Commission and payout summary queries in `MonetizationWorkspace` now include workspace-aware cache keys and workspace predicates; a feature test asserts the query keys.
 - Cross-module analytics: leads, opportunities, conversions and commissions now include workspace scope in the query key and database predicates.
-- Remaining monetization work: audit any payout/expense views, exports and background jobs; then add tenant-aware relationship tests and finish the migration/RLS contract.
+- Remaining monetization work: add expense UI/repository only if required, map exports/background jobs, and add tenant-aware relationship tests before the migration/RLS contract.
 - The live Supabase schema has not been altered. No `workspace_id` columns exist on these production tables; do not enable `VITE_ENABLE_TENANT_DATA` or treat the feature branch as production-ready.
 
-## 7. Verification performed
+## 7. Live database verification — read-only snapshot
+
+Read-only `information_schema`, `pg_class`, `pg_policies` and FK catalog queries on the existing Supabase project confirmed:
+
+- No `workspace_id` column exists on any inspected public table, including all CRM, sales, operations, affiliate, payout and finance tables.
+- The affiliate event/ledger tables inspected (`affiliate_clicks`, `affiliate_conversions`, `affiliate_commissions`, `affiliate_expenses`, `affiliate_payouts`) have RLS enabled and four direction-based policies each (SELECT, INSERT, UPDATE, DELETE). These policies are not yet workspace isolation.
+- `touchpoints` has RLS enabled and four direction-based policies, currently based on `direction_id`.
+- `user_financial_profiles`, `user_financial_instruments`, `user_tax_scenarios` and `user_affiliate_payout_profiles` have RLS enabled and user-scoped policies based on `auth.uid()`. Keep these personal records user-private; workspace membership must not expose another member's legal, tax or payment instrument data.
+- `user_affiliate_payout_profiles` references network/program and a user-owned financial instrument. A future design should separate personal payment instrument data from workspace-level payout routing metadata; do not add `workspace_id` directly to personal instrument/tax tables.
+- Current foreign keys generally reference IDs alone (e.g. `affiliate_commissions.conversion_id`, `affiliate_clicks.campaign_id`, CRM account/contact relationships). They do not yet prove that parent and child rows belong to the same workspace. The migration must add validated composite unique keys/FKs, after checking and resolving legacy mismatches.
+
+This is a schema/catalog audit only; no row values or secrets were read and no database writes were made.
+
+## 8. Verification performed
 
 - Read the current React query/mutation implementations for CRM, sales, operations, analytics and affiliate monetization.
 - Read the current generated Supabase type definitions.
