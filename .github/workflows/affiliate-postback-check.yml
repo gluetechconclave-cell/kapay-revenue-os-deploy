@@ -6,14 +6,18 @@ on:
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
+      - 'supabase/functions/admitad-sync/**'
+      - 'cloudflare/admitad-sync-scheduler/**'
       - '.github/workflows/affiliate-postback-check.yml'
   push:
-    branches: [main]
+    branches: [main, feature/admitad-publisher-sync-v1, feature/admitad-sync-runtime-v1]
     paths:
       - 'supabase/functions/affiliate-postback/**'
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
+      - 'supabase/functions/admitad-sync/**'
+      - 'cloudflare/admitad-sync-scheduler/**'
       - '.github/workflows/affiliate-postback-check.yml'
 jobs:
   check:
@@ -24,6 +28,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type check
-        run: deno check supabase/functions/affiliate-postback/index.ts supabase/functions/_shared/affiliate-postback-verification.ts supabase/functions/_shared/admitad-action-mapper.ts supabase/functions/_shared/admitad-action-mapper.test.ts
+        run: deno check supabase/functions/affiliate-postback/index.ts supabase/functions/_shared/affiliate-postback-verification.ts supabase/functions/_shared/admitad-action-mapper.ts supabase/functions/_shared/admitad-action-mapper.test.ts supabase/functions/admitad-sync/index.ts cloudflare/admitad-sync-scheduler/src/index.ts cloudflare/admitad-sync-scheduler/src/index.test.ts
       - name: Verify provider signatures
-        run: deno test supabase/functions/affiliate-postback/affiliate-postback-verification.test.ts supabase/functions/_shared/admitad-action-mapper.test.ts
+        run: deno test supabase/functions/affiliate-postback/affiliate-postback-verification.test.ts supabase/functions/_shared/admitad-action-mapper.test.ts cloudflare/admitad-sync-scheduler/src/index.test.ts
