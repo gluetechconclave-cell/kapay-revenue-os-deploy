@@ -34,8 +34,8 @@ export function reconcileAffiliatePayouts(
   payouts: PayoutEntry[],
   commissions: PayoutCommissionEntry[]
 ): PayoutReconciliation[] {
-  return payouts.map(payout => {
-    const linked = commissions.filter(item => item.payout_id === payout.id);
+  return (payouts ?? []).map(payout => {
+    const linked = (commissions ?? []).filter(item => item.payout_id === payout.id);
     const payoutCurrency = normalizedCurrency(payout.currency);
     const currencies = [...new Set(linked.map(item => normalizedCurrency(item.currency)))];
     const linkedCommissionCurrency = currencies.length === 1 ? currencies[0] : currencies.length > 1 ? 'MIXED' : null;
