@@ -20,6 +20,32 @@ Deno.test("redirect uses only stored destination and appends opaque click ref", 
   assertEquals(target.searchParams.get("sub_id"), "click-ref-123");
 });
 
+Deno.test("Admitad SubID4 is added only to standard network tracking links", () => {
+  const url = buildSafeRedirectUrl(
+    "https://ad.admitad.com/g/abcdef0123456789/?subid=campaign&subid1=content",
+    "subid4",
+    "550e8400-e29b-41d4-a716-446655440000",
+  );
+  assertEquals(url.searchParams.get("subid"), "campaign");
+  assertEquals(url.searchParams.get("subid1"), "content");
+  assertEquals(url.searchParams.get("subid4"), "550e8400-e29b-41d4-a716-446655440000");
+  assertThrows(() => buildSafeRedirectUrl(
+    "https://merchant.example/product?admitad_uid=d__91201",
+    "subid4",
+    "550e8400-e29b-41d4-a716-446655440000",
+  ));
+  assertThrows(() => buildSafeRedirectUrl(
+    "https://ad.admitad.com/g/abcdef0123456789/",
+    "subid4",
+    "short",
+  ));
+  assertThrows(() => buildSafeRedirectUrl(
+    "https://merchant.example/product",
+    "admitad_uid",
+    "550e8400-e29b-41d4-a716-446655440000",
+  ));
+});
+
 Deno.test("redirect refuses non-http protocols and embedded credentials", () => {
   assertThrows(() => buildSafeRedirectUrl("javascript:alert(1)", null, "ref"));
   assertThrows(() => buildSafeRedirectUrl("http://merchant.example/", null, "ref"));
