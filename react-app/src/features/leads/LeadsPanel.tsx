@@ -44,7 +44,7 @@ export default function LeadsPanel() {
       {!directionsLoading && !directionsError && !directions?.length && <p>Нет доступных направлений.</p>}
       {!!directionId && isLoading && <p role="status">Загружаем лиды…</p>}
       {!!directionId && isError && <p role="alert">Нет доступа к лидам выбранного направления или данные временно недоступны.</p>}
-      {!!directionId && !isLoading && !isError && !leads?.length && <p>В выбранном направлении пока нет лидов.</p>}
+      {!!directionId && !isLoading && !isError && !leads?.length && <p>Нет доступных лидов для выбранного направления.</p>}
       {!!leads?.length && (
         <div className="leads-table-wrap">
           <table className="leads-table">
