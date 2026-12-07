@@ -117,7 +117,7 @@ begin
  if (select count(*) from public.affiliate_catalog_offers)<>1 then raise exception 'FAIL: unpublished catalogue row visible'; end if;
  if (select count(*) from public.affiliate_workspace_offers)<>2 then raise exception 'FAIL: cross-workspace enrollment visible or same offer cannot be enrolled in another direction'; end if;
  if (select count(*) from public.affiliate_campaigns)<>1 then raise exception 'FAIL: cross-workspace campaign visible'; end if;
- if (select affiliate_url from public.affiliate_workspace_offers limit 1)<>'https://affiliate.example/a' then raise exception 'FAIL: own enrollment URL unavailable'; end if;
+ if (select affiliate_url from public.affiliate_workspace_offers where direction_id='20000000-0000-4000-8000-000000000001')<>'https://affiliate.example/a' then raise exception 'FAIL: own enrollment URL unavailable'; end if;
  begin
   insert into public.affiliate_workspace_offers values
    ('40000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Injected cross-tenant','https://affiliate.example/x');
