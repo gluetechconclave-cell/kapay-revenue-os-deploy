@@ -50,6 +50,40 @@ body.direction-workspace-open .wrap{width:100%;max-width:none;padding:clamp(10px
 
 /* Single-page dynamic workspace: menu items open in-place overlays */
 .section-popup.hidden{display:none!important}.section-popup{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:clamp(8px,2vw,24px)}.section-popup-backdrop{position:absolute;inset:0;background:rgba(15,25,42,.58);backdrop-filter:blur(3px)}.section-popup-dialog{position:relative;display:flex;flex-direction:column;width:min(1180px,100%);max-height:min(92vh,1000px);background:#f7f9fc;border:1px solid #dce3ed;border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.24);overflow:hidden}.section-popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid #e5eaf1}.section-popup-head h2{font-size:17px;margin:0}.section-popup-body{padding:clamp(10px,1.8vw,20px);overflow:auto;overscroll-behavior:contain}.section-popup-body>.section{display:block!important}.section-popup-body>.section>.row:first-child{margin-top:0}body.popup-open{overflow:hidden}body.popup-open .wrap{filter:none}@media(max-width:620px){.section-popup{padding:0}.section-popup-dialog{width:100%;height:100%;max-height:100%;border-radius:0}.section-popup-head{padding:10px 12px}.section-popup-body{padding:10px}}
+
+/* Dashboard tiles: compact overview first, full content on demand */
+.section.dashboard-section{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;align-items:start}
+.section.dashboard-section>.grid{grid-column:1/-1}
+.section.dashboard-section>.panel{margin:0;min-width:0;padding:0;overflow:hidden;box-shadow:0 3px 14px #17223508;transition:box-shadow .18s,border-color .18s}
+.section.dashboard-section>.panel:hover{border-color:#cbd6e7;box-shadow:0 7px 20px #17223510}
+.dashboard-tile{height:100%;min-width:0}
+.dashboard-tile>summary{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:126px;padding:14px 15px;cursor:pointer;list-style:none}
+.dashboard-tile>summary::-webkit-details-marker{display:none}
+.dashboard-tile>summary:after{content:'Открыть →';margin-top:auto;padding-top:5px;color:#4568c9;font-size:11px;font-weight:650}
+.dashboard-tile-title{font-size:13px;line-height:1.35;font-weight:650;color:#26364d}
+.dashboard-tile-preview{display:-webkit-box;max-width:100%;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:3;color:#77849a;font-size:11px;font-weight:400;line-height:1.45}
+.dashboard-tile-meta{display:flex;gap:6px;flex-wrap:wrap}
+.dashboard-tile-meta .badge,.dashboard-tile-meta .pill{font-size:10px;padding:3px 7px}
+.dashboard-tile[open]{grid-column:1/-1}
+.dashboard-tile[open]>summary{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:#f8faff;border-bottom:1px solid #e8edf4}
+.dashboard-tile[open]>summary:after{content:'Свернуть ↑';margin:0;padding:0;white-space:nowrap}
+.dashboard-tile[open] .dashboard-tile-preview{display:none}
+.dashboard-tile-content{padding:14px;min-width:0}
+.dashboard-tile-content>.row:first-child{margin-top:0}
+.dashboard-tile-content>.panel{margin:8px 0}
+.dashboard-tile-content .h{font-size:19px;font-weight:650}
+.dashboard-tile-content h2,.dashboard-tile-content h3{font-weight:650}
+.dashboard-tile-content .stat{font-weight:650}
+.section.dashboard-section>.panel:has(.dashboard-tile[open]){border-color:#cbd7ee;box-shadow:0 8px 24px #17223512}
+@media(min-width:1250px){.section.dashboard-section{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1550px){.section.dashboard-section{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){.section.dashboard-section{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dashboard-tile>summary{min-height:118px;padding:12px}.dashboard-tile-content{padding:10px}}
+@media(max-width:420px){.section.dashboard-section{grid-template-columns:1fr}.dashboard-tile>summary{min-height:96px}}
+/* Softer typography across the application */
+.section h2,.section h3,.workspace-section-title h2{font-weight:650;letter-spacing:-.015em}
+.section .h,.section h2.h{font-weight:650}
+.section .stat{font-weight:650}
+.section .panel{box-shadow:0 3px 14px #17223508}
 </style></head><body><div class="wrap">
 <header class="top"><div class="brand">KAPAY MARKETING<small>ОПЕРАЦИОННАЯ СИСТЕМА ВЫРУЧКИ</small></div><div class="row"><span id="connection" class="pill">Supabase · ожидание</span><button id="logout" class="secondary hidden">Выйти</button></div></header>
 <section id="auth" class="panel auth"><h2 class="h">Вход в Revenue OS</h2><p class="muted small">Единая система управления клиентами, заявками, продажами и исполнением по шести направлениям</p><div id="authMsg" class="notice hidden"></div><form id="authForm"><div class="field"><label>Электронная почта</label><input id="email" type="email" required autocomplete="email"></div><div class="field"><label>Пароль</label><input id="password" type="password" required minlength="8" autocomplete="current-password"></div><div class="row"><button type="submit" id="signIn">Войти</button><button type="button" id="signUp" class="secondary">Создать аккаунт</button></div></form><p class="muted small">Регистрация может потребовать подтверждения email. После регистрации администратор назначает роль и доступ к направлениям. Самостоятельное получение прав администратора отключено.</p><details class="auth-disclaimer"><summary>Условия использования и дисклеймер</summary><p>Система и её материалы предоставляются в информационных и ознакомительных целях. Сайт и демонстрационные предложения не являются публичной офертой по статье 437 ГК РФ, приглашением к сделке или обязательством оказать услуги. Условия сотрудничества, стоимость, сроки и объём работ согласуются отдельно в письменном соглашении.</p><p>Проект может работать в тестовом, экспериментальном или демонстрационном режиме. Возможны ошибки, перерывы, изменения функциональности и некорректное отображение или потеря данных. Результаты не гарантируются и зависят от исходных данных, внешних сервисов, рынка и действий пользователя.</p><p>Пользователь самостоятельно проверяет информацию, оценивает рекомендации, принимает решения и отвечает за свои действия, настройки, публикации, передаваемые данные и последствия их использования. Рекомендуется регулярно создавать резервные копии. Функции предоставляются «как есть» в пределах, допустимых законом; обязательные права пользователей и неотчуждаемая законом ответственность не ограничиваются.</p></details></section>
@@ -274,4 +308,35 @@ document.addEventListener('click',e=>{const add=e.target.closest('[data-add]'),e
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ai-task]');if(b)createAiLeadTask(b.dataset.aiTask,b);});$('#aiRefresh').addEventListener('click',renderAssistant);
 document.querySelectorAll('[data-search]').forEach(x=>x.addEventListener('input',()=>renderTable(x.dataset.search)));$('#accountStatus').addEventListener('change',()=>renderTable('accounts'));document.addEventListener('input',e=>{if(e.target.name==='phone'){let v=e.target.value.replace(/[^0-9+]/g,'');if(v.indexOf('+')>0)v=v.replace(/\+/g,'');if(v.length>1)v='+'+v.replace(/\+/g,'');e.target.value=v.slice(0,16);}});
 const affSearch=$('#affiliateGlobalSearch'),affFilter=$('#affiliateEntityFilter');function applyAffiliateFilters(){const q=(affSearch?.value||'').trim().toLocaleLowerCase('ru-RU'),group=affFilter?.value||'all';document.querySelectorAll('.affiliate-entity').forEach(box=>{const matchGroup=group==='all'||box.dataset.entity===group;let rowMatch=false;box.querySelectorAll('tbody tr').forEach(tr=>{const match=!q||tr.textContent.toLocaleLowerCase('ru-RU').includes(q);tr.hidden=!match; if(match)rowMatch=true;});const hasRows=box.querySelector('tbody tr');const textMatch=!q||!hasRows||rowMatch||box.textContent.toLocaleLowerCase('ru-RU').includes(q);box.hidden=!(matchGroup&&textMatch);});document.querySelectorAll('.affiliate-group').forEach(g=>{const visible=[...g.querySelectorAll('.affiliate-entity')].some(x=>!x.hidden);g.hidden=!visible;});}affSearch?.addEventListener('input',applyAffiliateFilters);affFilter?.addEventListener('change',applyAffiliateFilters);$('#affiliateExpandAll')?.addEventListener('click',()=>document.querySelectorAll('.affiliate-group').forEach(x=>x.open=true));$('#affiliateCollapseAll')?.addEventListener('click',()=>document.querySelectorAll('.affiliate-group').forEach(x=>x.open=false));$('#calcAffiliateModel').addEventListener('click',()=>{document.querySelectorAll('.aff-scenario').forEach(card=>{const val=k=>Number(card.querySelector('[data-field="'+k+'"]').value||0),vis=val('visitors'),ctr=val('ctr')/100,cr=val('cr')/100,commission=val('commission'),spend=val('spend');if(ctr<0||ctr>1||cr<0||cr>1||[vis,commission,spend].some(x=>x<0)){card.querySelector('[data-result]').textContent='Проверьте входные данные: проценты должны быть от 0 до 100, суммы — неотрицательными.';return;}const clicks=vis*ctr,conversions=clicks*cr,gross=conversions*commission,net=gross-spend,roi=spend>0?(net/spend*100).toFixed(1)+'%':'н/д';card.querySelector('[data-result]').innerHTML='<b>Клики:</b> '+clicks.toFixed(0)+' · <b>Конверсии:</b> '+conversions.toFixed(2)+'<br><b>Комиссия:</b> '+gross.toLocaleString('ru-RU',{maximumFractionDigits:2})+' USD<br><b>Расходы:</b> '+spend.toLocaleString('ru-RU')+' USD<br><b>Чистый результат:</b> '+net.toLocaleString('ru-RU',{maximumFractionDigits:2})+' USD · <b>ROI:</b> '+roi;});});const {data:{session}}=await sb.auth.getSession();await sessionView(session);sb.auth.onAuthStateChange((_event,s)=>{sessionView(s);});
+
+/* Turn large section panels into responsive dashboard tiles without cloning app nodes */
+function enhanceDashboardTiles(){
+ const sections=document.querySelectorAll('#app > .section');
+ sections.forEach(section=>{
+  if(section.dataset.dashboardReady==='1')return;
+  const panels=[...section.querySelectorAll(':scope > .panel, :scope > .grid > .panel')];
+  if(!panels.length)return;
+  section.classList.add('dashboard-section');
+  panels.forEach((panel,index)=>{
+   if(panel.querySelector(':scope > .dashboard-tile'))return;
+   const heading=panel.querySelector(':scope > h1,:scope > h2,:scope > h3,:scope > .row h1,:scope > .row h2,:scope > .row h3');
+   const title=(heading?.textContent||panel.querySelector('label')?.textContent||'Рабочий блок').replace(/\\s+/g,' ').trim();
+   const description=panel.querySelector(':scope > p,:scope > .row p,:scope > .muted:not(.stat),:scope > .small');
+   let preview=(description?.textContent||'').replace(/\\s+/g,' ').trim();
+   if(!preview){const label=panel.querySelector('.muted.small');preview=(label?.textContent||'Основная информация и доступные действия').trim();}
+   const details=document.createElement('details');details.className='dashboard-tile';
+   const summary=document.createElement('summary');
+   const name=document.createElement('span');name.className='dashboard-tile-title';name.textContent=title;
+   const excerpt=document.createElement('span');excerpt.className='dashboard-tile-preview';excerpt.textContent=preview.slice(0,190);
+   summary.append(name,excerpt);
+   const content=document.createElement('div');content.className='dashboard-tile-content';
+   while(panel.firstChild)content.append(panel.firstChild);
+   if(heading&&content.contains(heading))heading.remove();
+   details.append(summary,content);panel.append(details);
+   panel.dataset.dashboardTile=String(index+1);
+  });
+  section.dataset.dashboardReady='1';
+ });
+}
+enhanceDashboardTiles();
 </script></body></html>
