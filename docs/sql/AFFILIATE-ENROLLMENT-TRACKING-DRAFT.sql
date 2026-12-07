@@ -112,9 +112,7 @@ begin
   if v_enrollment_status <> 'approved' then
     raise exception 'affiliate_tracking_link_enrollment_not_approved';
   end if;
-  if new.direction_id is distinct from v_direction_id then
-    raise exception 'affiliate_tracking_link_direction_mismatch';
-  end if;
+  -- Ignore caller-supplied tenant/direction values; campaign is authoritative.
   new.workspace_id := v_workspace_id;
   new.direction_id := v_direction_id;
   new.workspace_offer_id := v_workspace_offer_id;
