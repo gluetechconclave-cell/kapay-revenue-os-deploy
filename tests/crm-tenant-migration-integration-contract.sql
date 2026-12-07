@@ -139,12 +139,12 @@ insert into public.workspaces(id,name,kind,owner_user_id)
 values
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Tenant A','organization','11111111-1111-4111-8111-111111111111'),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Tenant B','organization','22222222-2222-4222-8222-222222222222');
+-- Add the analyst Auth user first so the membership FK is valid.
+insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333');
 insert into private.workspace_memberships(workspace_id,user_id,role,status) values
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','owner','active'),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','owner','active'),
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','33333333-3333-4333-8333-333333333333','analyst','active');
--- Add a third Auth user for analyst membership, after the trigger is installed.
-insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333');
 insert into private.direction_memberships values
  ('11111111-1111-4111-8111-111111111111','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('22222222-2222-4222-8222-222222222222','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true);
