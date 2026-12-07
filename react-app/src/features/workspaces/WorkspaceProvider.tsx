@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -65,7 +66,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     ?? memberships[0]
     ?? null;
 
-  const setActiveWorkspaceId = (workspaceId: string) => {
+  const setActiveWorkspaceId = useCallback((workspaceId: string) => {
     if (workspaceId === activeWorkspace?.workspace_id) return;
     void queryClient.cancelQueries().then(() => {
       queryClient.removeQueries({
@@ -73,7 +74,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
       });
       setSelectedWorkspaceId(workspaceId);
     });
-  };
+  }, [activeWorkspace?.workspace_id, queryClient]);
 
   const value = useMemo<WorkspaceContextValue>(() => ({
     enabled,
@@ -81,7 +82,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     memberships,
     activeWorkspace,
     setActiveWorkspaceId
-  }), [enabled, tenantDataReady, memberships, activeWorkspace]);
+  }), [enabled, tenantDataReady, memberships, activeWorkspace, setActiveWorkspaceId]);
 
   if (enabled && user && membershipsQuery.isLoading) {
     return <main className="workspace-gate"><p role="status">Загружаем доступные рабочие области…</p></main>;
