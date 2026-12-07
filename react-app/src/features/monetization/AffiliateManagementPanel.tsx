@@ -112,7 +112,8 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: OfferInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
         let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_offers').update(payload).eq('id', editing.id).eq('direction_id', directionId);
