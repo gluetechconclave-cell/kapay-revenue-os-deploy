@@ -38,11 +38,11 @@ create unique index if not exists affiliate_tracking_links_workspace_id_id_uidx
 create unique index if not exists affiliate_clicks_workspace_id_id_uidx
   on public.affiliate_clicks(workspace_id,id);
 
--- Replace global event identifiers with tenant-scoped uniqueness. There are no
--- legacy click/conversion rows in the audited project; staging preflight remains mandatory.
-alter table public.affiliate_clicks drop constraint if exists affiliate_clicks_click_ref_key;
-create unique index if not exists affiliate_clicks_workspace_click_ref_uidx
-  on public.affiliate_clicks(workspace_id,click_ref) where workspace_id is not null;
+-- click_ref is the opaque provider callback locator. It must remain globally
+-- unique because provider postbacks do not carry trusted workspace context.
+-- Never replace this with workspace-scoped uniqueness alone.
+create unique index if not exists affiliate_clicks_click_ref_global_uidx
+  on public.affiliate_clicks(click_ref);
 
 alter table public.affiliate_conversions
   drop constraint if exists affiliate_conversions_offer_id_external_conversion_id_key;
