@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement, type PropsWithChildren } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAccounts, useSaveAccount } from './useAccounts';
+import { useAccounts, useSaveAccount } from '../accounts/useAccounts';
 import { useContacts, useSaveContact } from '../contacts/useContacts';
 
 const mocks = vi.hoisted(() => ({
