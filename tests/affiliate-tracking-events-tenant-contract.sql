@@ -148,6 +148,7 @@ begin
    and workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
    and direction_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
    and campaign_id='10000000-0000-4000-8000-000000000001'
+   and offer_id='60000000-0000-4000-8000-000000000001'
    and source='newsletter' and medium='email' and campaign='spring-launch'
    and content='hero' and term='brand' and is_test=false;
  if n<>1 then raise exception 'FAIL: click ownership/UTM derivation'; end if;
@@ -158,7 +159,8 @@ begin
  where id='50000000-0000-4000-8000-000000000001'
    and workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
    and direction_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
-   and campaign_id='10000000-0000-4000-8000-000000000001';
+   and campaign_id='10000000-0000-4000-8000-000000000001'
+   and offer_id='60000000-0000-4000-8000-000000000001';
  if n<>1 then raise exception 'FAIL: conversion ownership derivation'; end if;
 
  begin
