@@ -16,7 +16,7 @@ export default function LeadsPanel({ directionId }: { directionId: string }) {
   const [formOpen, setFormOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const openCreate = () => { setEditing(null); setForm(emptyLead(directionId)); setErrorMessage(''); setFormOpen(true); };
-  const openEdit = (lead: LeadSummary) => { setEditing(lead); setForm({ ...emptyLead(directionId), title: lead.title, status: lead.status, source: lead.source, score: lead.score, account_id: lead.account_id, contact_id: lead.contact_id, notes: lead.notes }); setErrorMessage(''); setFormOpen(true); };
+  const openEdit = (lead: LeadSummary) => { setEditing(lead); setForm({ ...emptyLead(directionId), title: lead.title, status: lead.status, source: lead.source, score: lead.score, account_id: lead.account_id, contact_id: lead.contact_id, owner_id: lead.owner_id, notes: lead.notes }); setErrorMessage(''); setFormOpen(true); };
   const close = () => { setFormOpen(false); setEditing(null); setErrorMessage(''); };
   const field = (key: keyof LeadInput, value: string | number | null) => setForm((current) => ({ ...current, [key]: value }));
   async function submit(event: FormEvent<HTMLFormElement>) {
