@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
 import AffiliateManagementPanel from './AffiliateManagementPanel';
 import AffiliateCampaignsManagement from './AffiliateCampaignsManagement';
@@ -14,15 +16,19 @@ type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id
 
 function useDirectionRows<T>(table: 'affiliate_offers' | 'affiliate_campaigns' | 'affiliate_commissions' | 'affiliate_payouts', directionId: string, select: string, orderColumn: string, ascending = false) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   return useQuery({
-    queryKey: [table, user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: [table, user?.id, directionId, workspaceId],
+    enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      const { data, error } = await getSupabaseClient()
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      let query = (getSupabaseClient() as unknown as SupabaseClient)
         .from(table)
         .select(select)
-        .eq('direction_id', directionId)
-        .order(orderColumn, { ascending });
+        .eq('direction_id', directionId);
+      if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
+      const { data, error } = await query.order(orderColumn, { ascending });
       if (error) throw error;
       return (data ?? []) as T[];
     }
