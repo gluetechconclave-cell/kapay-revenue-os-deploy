@@ -95,7 +95,7 @@ insert into public.workspace_audit_events(
  ('10000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','66666666-6666-4666-8666-666666666666','operations','task.updated','tasks','20000000-0000-4000-8000-000000000004','open','done',null,null,null);
 
 -- Closed event taxonomy: reject unreviewed event types at the database boundary.
-do $
+do $$
 begin
   begin
     insert into public.workspace_audit_events(
@@ -109,7 +109,7 @@ begin
   exception
     when check_violation then null;
   end;
-end $;
+end $$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
