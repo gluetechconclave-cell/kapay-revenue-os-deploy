@@ -39,7 +39,7 @@ Use a server-side endpoint (Cloudflare Worker or Supabase Edge Function) with a 
 - Use service credentials only in the server runtime; rotate if exposed.
 - Log redacted operational outcomes, never secrets or raw personal data.
 
-The draft Supabase Edge Function now exists at `supabase/functions/affiliate-click/index.ts`, with pure click-payload construction in `supabase/functions/_shared/affiliate-click-core.ts` and Deno unit tests in `supabase/functions/affiliate-click/affiliate-click-core.test.ts`. The function is not deployed, and no secrets or runtime bindings have been created. The current implementation still requires a deployment-time review of secret availability, rate limiting, abuse controls and live-schema compatibility before activation. The click payload explicitly supplies `tracking_link_id`; workspace/direction/campaign/offer attribution is re-derived by the database trigger.
+The draft Supabase Edge Function now exists at `supabase/functions/affiliate-click/index.ts`, with pure click-payload construction in `supabase/functions/_shared/affiliate-click-core.ts` and Deno unit tests in `supabase/functions/affiliate-click/affiliate-click-core.test.ts`. `supabase/config.toml` sets `verify_jwt = false` for this intentionally public click-through endpoint; the handler resolves only active tracking IDs and uses the server-injected `SUPABASE_SECRET_KEYS['default']` for its database calls. The browser never receives that key. The click payload explicitly supplies `tracking_link_id`; workspace/direction/campaign/offer attribution is re-derived by the database trigger. The Deno type-check and unit tests passed in GitHub Actions. The function is not deployed, and no secrets or runtime bindings have been changed. The endpoint remains vulnerable to traffic abuse until enforceable rate limits, bot controls and operational monitoring are added; the Origin header is not an authentication mechanism.
 
 ## Cutover gates
 
@@ -49,7 +49,8 @@ The draft Supabase Edge Function now exists at `supabase/functions/affiliate-cli
 - [ ] Make workspace-mode tracking links campaign-required in UI and API.
 - [ ] Validate composite constraints, backfill explicit records, then set required workspace/event columns NOT NULL where appropriate.
 - [x] Implement a review-only click endpoint and unit-test its click-link identity and metadata normalization.
-- [ ] Configure a verified server secret and deploy the endpoint only after approval.
+- [x] Set the public-function gateway policy in repository config; no hosted function settings were changed.
+- [ ] Confirm the deployed runtime's injected default secret key and live schema compatibility in an isolated environment before deployment.
 - [ ] Add enforceable rate limits, abuse controls and operational observability.
 - [ ] Implement partner-specific signed conversion callbacks and replay protection.
 - [ ] Test retries, duplicate callbacks, paused links, cross-tenant IDs, malformed payloads and replay attempts.
