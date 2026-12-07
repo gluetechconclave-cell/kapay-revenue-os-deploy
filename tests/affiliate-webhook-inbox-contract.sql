@@ -7,7 +7,8 @@ CREATE TABLE webhook_contract.clicks(
   id uuid primary key,
   workspace_id uuid not null references webhook_contract.workspaces(id),
   click_ref text not null,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  unique(workspace_id,id)
 );
 CREATE UNIQUE INDEX clicks_click_ref_unique ON webhook_contract.clicks(click_ref);
 CREATE TABLE webhook_contract.inbox(
