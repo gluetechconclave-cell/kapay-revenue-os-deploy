@@ -67,6 +67,7 @@ on:
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
       - 'tests/affiliate-webhook-inbox-contract.sql'
       - 'tests/affiliate-webhook-processor-g6-contract.sql'
+      - 'tests/affiliate-commission-calculation-g7-contract.sql'
       - 'tests/affiliate-webhook-concurrency-g8.sh'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-WEBHOOK-INBOX-DRAFT.sql'
