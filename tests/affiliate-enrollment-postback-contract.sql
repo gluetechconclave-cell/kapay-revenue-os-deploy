@@ -36,7 +36,7 @@ create table public.affiliate_conversions(
  id uuid primary key default gen_random_uuid(),workspace_id uuid not null,direction_id uuid not null,
  campaign_id uuid not null,offer_id uuid,workspace_offer_id uuid,click_id uuid not null,
  source text not null,external_conversion_id text not null,conversion_type text not null,status text not null,
- amount numeric(14,2) not null,currency text not null,occurred_at timestamptz not null,
+ amount numeric(14,2),currency text not null,occurred_at timestamptz not null,
  created_at timestamptz not null default now(),unique(source,external_conversion_id),
  check(status in ('pending','approved','rejected','refunded')),
  check(conversion_type in ('lead','sale','trial','subscription','other')),check(amount>=0)
@@ -120,8 +120,20 @@ begin
  end if;
 end $$;
 
+-- Admitad lead events may legitimately omit order/cart value; no fake zero is stored.
+do $ declare v record; begin
+ select * into v from private.ingest_affiliate_conversion_v2(
+ 'admitad','action-101-rev1',decode(repeat('19',32),'hex'),'click-a','101',
+ 'lead','pending',null,'RUB',null,null,'2026-12-08T10:00:00Z');
+ if v.outcome<>'accepted'
+ or (select amount from public.affiliate_conversions where id=v.conversion_id) is not null
+ or exists(select 1 from public.affiliate_commissions where conversion_id=v.conversion_id) then
+  raise exception 'FAIL: lead without cart value was not stored safely';
+ end if;
+end $;
+
 -- Duplicate delivery is idempotent; a changed digest conflicts.
-do $$ declare v record; begin
+do $ declare v record; begin
  select * into v from private.ingest_affiliate_conversion_v2(
  'rewardful','evt-a1',decode(repeat('11',32),'hex'),'click-a','conv-a1',
  'sale','pending',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
@@ -228,6 +240,14 @@ do $body$ begin
   raise exception 'FAIL: partial financial transaction survived';
  end if;
 end $body$;
+
+-- Admitad is registered in the allowlist but remains disabled until OAuth and sandbox verification.
+reset role;
+do $ begin
+ if (select enabled from private.affiliate_provider_ingress_allowlist where provider_id='admitad') is distinct from false then
+  raise exception 'FAIL: Admitad must remain disabled by default';
+ end if;
+end $;
 
 -- Browser roles cannot invoke the ingestion RPC or read provider receipts.
 reset role;
