@@ -30,7 +30,11 @@ as $fn$ select exists(select 1 from private.direction_memberships m where m.user
 create function private.can_edit_direction(p_direction_id uuid) returns boolean language sql stable security definer set search_path=''
 as $fn$ select exists(select 1 from private.direction_memberships m where m.user_id=(select auth.uid()) and m.direction_id=p_direction_id and m.can_edit) $fn$;
 
-create table public.affiliate_campaigns(id uuid primary key,direction_id uuid not null references public.directions(id),offer_id uuid,name text not null,channel text not null,budget numeric not null default 0,budget_currency char(3) not null default 'USD',status text not null default 'draft',workspace_id uuid);
+create table public.affiliate_offers(id uuid primary key,direction_id uuid not null references public.directions(id));
+insert into public.affiliate_offers values
+ ('60000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
+ ('60000000-0000-4000-8000-000000000002','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
+create table public.affiliate_campaigns(id uuid primary key,direction_id uuid not null references public.directions(id),offer_id uuid references public.affiliate_offers(id),name text not null,channel text not null,budget numeric not null default 0,budget_currency char(3) not null default 'USD',status text not null default 'draft',workspace_id uuid);
 create unique index affiliate_campaigns_workspace_id_id_uidx on public.affiliate_campaigns(workspace_id,id);
 create table public.affiliate_tracking_links(
  id uuid primary key,direction_id uuid not null references public.directions(id),campaign_id uuid references public.affiliate_campaigns(id),
@@ -98,19 +102,27 @@ insert into private.direction_memberships values
  ('22222222-2222-4222-8222-222222222222','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('33333333-3333-4333-8333-333333333333','dddddddd-dddd-4ddd-8ddd-dddddddddddd',false);
 insert into public.affiliate_campaigns(id,direction_id,name,channel,workspace_id)
-values('10000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','A campaign','social','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
-      ('10000000-0000-4000-8000-000000000002','dddddddd-dddd-4ddd-8ddd-dddddddddddd','B campaign','social','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+values('10000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','60000000-0000-4000-8000-000000000001','A campaign','social',0,'USD','draft','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+      ('10000000-0000-4000-8000-000000000002','dddddddd-dddd-4ddd-8ddd-dddddddddddd','60000000-0000-4000-8000-000000000001','B campaign','social',0,'USD','draft','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 
 -- Owner creates a link; forged workspace_id is replaced from campaign.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-insert into public.affiliate_tracking_links(id,direction_id,campaign_id,label,tracking_id,destination_url,status,workspace_id,source,medium,campaign,content,term)
-values('30000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','A link','track-a','https://example.test/a','active','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','newsletter','email','spring-launch','hero','brand');
+insert into public.affiliate_tracking_links(id,direction_id,campaign_id,offer_id,label,tracking_id,destination_url,status,workspace_id,source,medium,campaign,content,term)
+values('30000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001',null,'A link','track-a','https://example.test/a','active','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','newsletter','email','spring-launch','hero','brand');
 do $owner$
 declare n integer;
 begin
- select count(*) into n from public.affiliate_tracking_links where id='30000000-0000-4000-8000-000000000001' and workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
- if n<>1 then raise exception 'FAIL: link workspace derivation'; end if;
+ select count(*) into n from public.affiliate_tracking_links where id='30000000-0000-4000-8000-000000000001' and workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+   and offer_id='60000000-0000-4000-8000-000000000001';
+ if n<>1 then raise exception 'FAIL: link workspace/offer derivation'; end if;
+ begin
+   insert into public.affiliate_tracking_links(id,direction_id,campaign_id,offer_id,label,tracking_id,destination_url)
+   values('30000000-0000-4000-8000-000000000004','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000002','Wrong offer','track-wrong','https://example.test');
+   raise exception 'FAIL: cross-direction offer accepted';
+ exception when raise_exception then
+   if sqlerrm='FAIL: cross-direction offer accepted' then raise; end if;
+ end;
  begin
    insert into public.affiliate_tracking_links(id,direction_id,label,tracking_id,destination_url,workspace_id)
    values('30000000-0000-4000-8000-000000000002','dddddddd-dddd-4ddd-8ddd-dddddddddddd','No campaign','track-null','https://example.test','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
