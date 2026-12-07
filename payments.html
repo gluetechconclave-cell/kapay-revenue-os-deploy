@@ -7,8 +7,72 @@
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#182438;background:#f4f6fa;--line:#e4e9f0;--muted:#718096;--blue:#426cf5;--green:#16744f;--amber:#93651c}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:1320px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:850;letter-spacing:.8px}.brand small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--muted);margin-top:4px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:12px 0;box-shadow:0 5px 20px #17223508}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.muted,.hint{color:var(--muted)}.small{font-size:12px;line-height:1.5}.h{font-size:25px;margin:0 0 6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfe}.stat b{font-size:24px;display:block;margin-top:4px}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#edf1f7;color:#4b5c73}.badge.good{background:#e8f7ef;color:var(--green)}.badge.warn{background:#fff5e6;color:var(--amber)}.notice{padding:12px 14px;border-radius:10px;background:#fff5e6;color:#76541c;font-size:13px;line-height:1.5;margin:12px 0}.notice.ok{background:#e8f7ef;color:var(--green)}.notice.error{background:#fff0f0;color:#a33}.field{display:grid;gap:5px;margin:9px 0}.field input,.field select,.field textarea,.search{width:100%;padding:10px;border:1px solid #dce3ed;border-radius:8px;background:#fff;font:inherit}.field textarea{min-height:70px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.wide{grid-column:1/-1}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#edf1f7;color:#34445e}button.danger{background:#fff0f0;color:#a33}button:disabled{opacity:.5;cursor:wait}a{color:#345fd5}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.partner{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff;min-width:0}.partner h3{margin:0 0 6px;font-size:16px}.partner .meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.partner .detail{font-size:12px;line-height:1.5;color:#5e6b7e;margin:7px 0}.partner form{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.partner .formgrid{grid-template-columns:1fr 1fr}.partner .field{margin:6px 0}.section-title{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.section-title p{margin:4px 0}.instrument{border:1px solid var(--line);border-radius:11px;padding:13px;margin:8px 0}.instrument.primary{border-color:#91c9a9;background:#f5fcf7}.instrument h4{margin:0 0 5px}.hidden{display:none!important}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.toolbar .search{flex:1;min-width:220px}.empty{padding:18px;text-align:center;color:var(--muted)}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}details>summary{cursor:pointer;font-weight:700;padding:5px 0}.small-link{font-size:12px}@media(max-width:650px){.wrap{padding:12px}.panel{padding:13px}.formgrid,.partner .formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.h{font-size:21px}.cards{grid-template-columns:1fr}.top{align-items:flex-start}}
+
+/* Payment workspace: compact three-column tiles, maximum 3x3 */
+#app{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;max-width:none;width:100%}
+#app>.section-title,#app>.notice,#app>#summary,#app>.toolbar,#app>#partnerCards,#app>#readiness,#app>.dashboard-overflow{grid-column:1/-1}
+#app>.panel{margin:0;padding:0;overflow:hidden;min-width:0}
+#app>.panel>.payment-tile{height:100%}
+.payment-tile>summary{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:124px;padding:14px;cursor:pointer;list-style:none}
+.payment-tile>summary::-webkit-details-marker{display:none}
+.payment-tile>summary:after{content:'Открыть →';margin-top:auto;color:#426cf5;font-size:11px;font-weight:650}
+.payment-tile-title{font-size:13px;font-weight:650;line-height:1.35;color:#26364d}
+.payment-tile-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:#718096;font-size:11px;line-height:1.45}
+.payment-tile[open]>summary{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;background:#f8faff;border-bottom:1px solid #e4e9f0}
+.payment-tile[open]>summary:after{content:'Свернуть ↑';margin:0;white-space:nowrap}
+.payment-tile[open] .payment-tile-preview{display:none}
+.payment-tile-content{padding:clamp(12px,1.5vw,18px)}
+.payment-tile-content h2,.payment-tile-content h3{font-weight:650}
+#summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#summary .stat{margin:0}
+#app>.panel:has(>.payment-tile[open]){grid-column:1/-1}
+#app>.dashboard-overflow{margin-top:2px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+#app>.dashboard-overflow>summary{padding:12px 15px;cursor:pointer;list-style:none;font-size:12px;font-weight:650}
+#app>.dashboard-overflow>summary::-webkit-details-marker{display:none}
+#app>.dashboard-overflow>summary:after{content:'＋';float:right;color:var(--blue)}
+#app>.dashboard-overflow[open]>summary:after{content:'−'}
+#app>.dashboard-overflow-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 10px 10px}
+#app>.dashboard-overflow-grid>.panel{margin:0;padding:0;overflow:hidden;min-width:0}
+#app>.dashboard-overflow-grid>.panel:has(>.payment-tile[open]){grid-column:1/-1}
+@media(max-width:900px){#app,#summary,#app>.dashboard-overflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#app,#summary,#app>.dashboard-overflow-grid{grid-template-columns:1fr;gap:8px}.payment-tile>summary{min-height:100px;padding:12px}}
+
+/* Unified compact controls and configurable data tables inside every popup */
+.section-popup-body{font-size:13px}
+.section-popup-body .row{gap:7px;align-items:center}
+.section-popup-body .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 9px}
+.section-popup-body button,.section-popup-body select,.section-popup-body input:not([type=checkbox]),.section-popup-body textarea{font-size:12px}
+.section-popup-body button{min-height:30px;padding:6px 10px;border-radius:7px}
+.section-popup-body .nav,.section-popup-body .workspace-nav,.section-popup-body .workspace-tabs{gap:5px;margin:7px 0}
+.section-popup-body .nav button,.section-popup-body .workspace-nav button,.section-popup-body .workspace-tabs button{min-height:28px;padding:5px 8px;font-size:11px}
+.section-popup-body .panel{padding:12px;margin:0 0 9px}
+.section-popup-body h2{font-size:17px}.section-popup-body h3{font-size:14px}.section-popup-body h4{font-size:12px}
+.tablewrap{position:relative;width:100%;max-width:100%;overflow:auto;overscroll-behavior:contain}
+.table-config-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 7px;position:relative}
+.table-config-trigger{display:inline-flex;align-items:center;gap:5px;min-height:27px!important;padding:4px 8px!important;font-size:11px!important;font-weight:600}
+.table-config-panel{display:none;position:relative;margin:0 0 9px;padding:10px;border:1px solid #e1e7f0;border-radius:9px;background:#f8faff}
+.table-config-panel[data-open="true"]{display:block}
+.table-config-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;font-size:11px;font-weight:700;color:#40516b}
+.table-config-options{display:flex;flex-wrap:wrap;gap:6px 12px}
+.table-config-options label{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11px;font-weight:450;color:#526176;cursor:pointer}
+.table-config-options input{width:13px;height:13px;margin:0}
+.table-config-reset{border:0;background:transparent;color:#4568c9;font-size:10px;cursor:pointer;padding:2px 4px}
+table.customizable-table{min-width:0;width:100%;font-size:11px;line-height:1.35}
+table.customizable-table th{font-size:10px;font-weight:650;white-space:normal;padding:7px 8px}
+table.customizable-table td{padding:7px 8px;vertical-align:top}
+table.customizable-table th[hidden],table.customizable-table td[hidden]{display:none!important}
+table.customizable-table tbody tr:nth-child(even){background:#fafbfd}
+table.customizable-table .actions{white-space:nowrap}
+table.customizable-table .actions button{min-height:25px;padding:4px 7px;font-size:10px}
+@media(max-width:680px){
+ .section-popup-body .toolbar>*{max-width:100%;flex:1 1 130px}
+ .table-config-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ table.customizable-table{font-size:10px}
+ table.customizable-table th,table.customizable-table td{padding:6px}
+}
+
 </style>
-</head>
+<link rel="stylesheet" href="/styles/design-system.css">\n</head>
 <body><div class="wrap">
 <header class="top"><div class="brand">KAPAY MARKETING<small>ЦЕНТР ПЛАТЁЖНЫХ РЕКВИЗИТОВ И ВЫПЛАТ</small></div><div class="row"><span class="badge" id="connection">Проверка входа…</span><button id="back" class="secondary" type="button">К основной системе</button><button id="logout" class="secondary hidden" type="button">Выйти</button></div></header>
 <section class="panel" id="login"><h1 class="h">Войдите в Revenue OS</h1><p class="small muted">Используется та же учётная запись Supabase, что и в основной системе.</p><form id="loginForm" class="formgrid"><label class="field">Email<input name="email" type="email" required autocomplete="email"></label><label class="field">Пароль<input name="password" type="password" required autocomplete="current-password"></label><div class="wide"><button type="submit">Войти</button></div></form><div id="loginMsg" class="notice hidden"></div></section>
@@ -117,4 +181,117 @@ async function showSession(session){user=session?.user||null;$('#login').classLi
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)msg($('#loginMsg'),error.message,'error')});
 $('#logout').onclick=async()=>sb.auth.signOut();$('#back').onclick=()=>location.href='/';
 const {data:{session}}=await sb.auth.getSession();await showSession(session);sb.auth.onAuthStateChange((_e,s)=>{showSession(s)});
+
+function enhancePaymentTiles(){
+ const main=document.querySelector('#app');if(!main||main.dataset.tilesReady==='1')return;
+ const panels=[...main.querySelectorAll(':scope > .panel')];
+ const overflow=panels.length>9?document.createElement('details'):null;
+ let overflowGrid=null;
+ if(overflow){
+  overflow.className='dashboard-overflow';
+  const summary=document.createElement('summary');summary.textContent='Ещё блоки ('+(panels.length-9)+')';
+  overflowGrid=document.createElement('div');overflowGrid.className='dashboard-overflow-grid';overflow.append(summary,overflowGrid);
+ }
+ panels.forEach((panel,index)=>{
+  const heading=panel.querySelector(':scope > h1,:scope > h2,:scope > h3,.section-title h2,.section-title h1');
+  const label=panel.querySelector(':scope > .muted.small,:scope > label');
+  const title=(heading?.textContent||label?.textContent||'Раздел платежей').replace(/\s+/g,' ').trim();
+  const desc=panel.querySelector(':scope > p,.section-title p,.small.muted');
+  const details=document.createElement('details');details.className='payment-tile';
+  const summary=document.createElement('summary');
+  const name=document.createElement('span');name.className='payment-tile-title';name.textContent=title;
+  const preview=document.createElement('span');preview.className='payment-tile-preview';preview.textContent=(desc?.textContent||'Подробная информация и действия раздела').replace(/\s+/g,' ').trim().slice(0,190);
+  summary.append(name,preview);
+  const content=document.createElement('div');content.className='payment-tile-content';
+  while(panel.firstChild)content.append(panel.firstChild);
+  if(heading&&content.contains(heading))heading.remove();
+  details.append(summary,content);panel.append(details);
+  (index<9?main:overflowGrid||main).append(panel);
+ });
+ if(overflow&&overflowGrid?.children.length)main.append(overflow);
+ main.dataset.tilesReady='1';
+}
+enhancePaymentTiles();
+
+/* Column visibility controls: data is never removed; user choices persist per table */
+(function installTablePreferences(){
+ const priority=/^(статус|действия|приоритет|следующий шаг|конверсия|выручка|сумма|взвешенная воронка|открытые задачи|оценка|сделки|клиенты|заявки)$/i;
+ const secondary=/^(описание|примечание|примечания|комментарий|комментарии|источник|основание|страна|валюта|способы|роль в процессе|следующее действие|ограничения \/ статус)$/i;
+ function tableKey(table,wrap){
+  const section=table.closest('.section')?.id||table.closest('#app')?.id||'popup';
+  const host=wrap.id||table.closest('[data-entity]')?.dataset.entity||'table';
+  const index=[...wrap.querySelectorAll('table')].indexOf(table);
+  return 'kapay-table:'+section+':'+host+':'+index;
+ }
+ function configure(table){
+  if(table.dataset.preferencesReady==='1')return;
+  const head=table.querySelector('thead tr');if(!head)return;
+  const headers=[...head.children];if(headers.length<2)return;
+  const wrap=table.closest('.tablewrap')||table.parentElement;
+  if(!wrap)return;
+  const key=tableKey(table,wrap);
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(_){}
+  const names=headers.map((th,i)=>(th.textContent||'').replace(/\s+/g,' ').trim()||('Действия '+(i+1)));
+  const defaults=headers.map((th,i)=>{
+   const name=names[i];
+   if(/^(действия|редактировать|удалить)$/i.test(name)||(!name.trim()&&table.querySelector('tbody tr:nth-child(1)')?.children[i]?.querySelector('button,a,[role=button]')))return true;
+   if(i<3)return true;
+   if(priority.test(name))return true;
+   if(secondary.test(name))return false;
+   return false;
+  });
+  const visible=defaults.map((v,i)=>typeof saved[i]==='boolean'?saved[i]:v);
+  const apply=()=>{
+   const rows=[...table.querySelectorAll('tr')];
+   rows.forEach(row=>[...row.children].forEach((cell,i)=>{cell.hidden=visible[i]===false;}));
+   table.dataset.visibleColumns=String(visible.filter(Boolean).length);
+  };
+  const bar=document.createElement('div');bar.className='table-config-toolbar';
+  const button=document.createElement('button');button.type='button';button.className='secondary table-config-trigger';button.textContent='⚙ Настроить таблицу';
+  button.setAttribute('aria-expanded','false');
+  const panel=document.createElement('div');panel.className='table-config-panel';panel.dataset.open='false';
+  const heading=document.createElement('div');heading.className='table-config-heading';
+  const title=document.createElement('span');title.textContent='Отображаемые столбцы';
+  const reset=document.createElement('button');reset.type='button';reset.className='table-config-reset';reset.textContent='Сбросить';
+  heading.append(title,reset);
+  const options=document.createElement('div');options.className='table-config-options';
+  names.forEach((name,i)=>{
+   const label=document.createElement('label'),check=document.createElement('input');
+   check.type='checkbox';check.checked=visible[i]!==false;
+   check.addEventListener('change',()=>{
+    visible[i]=check.checked;
+    try{localStorage.setItem(key,JSON.stringify(Object.fromEntries(visible.map((v,n)=>[n,v]))))}catch(_){}
+    apply();
+   });
+   label.append(check,document.createTextNode(name));options.append(label);
+  });
+  reset.addEventListener('click',()=>{
+   defaults.forEach((v,i)=>visible[i]=v);
+   [...options.querySelectorAll('input')].forEach((x,i)=>x.checked=visible[i]);
+   try{localStorage.removeItem(key)}catch(_){}
+   apply();
+  });
+  button.addEventListener('click',()=>{
+   const open=panel.dataset.open!=='true';panel.dataset.open=String(open);
+   button.setAttribute('aria-expanded',String(open));
+  });
+  panel.append(heading,options);bar.append(button);
+  wrap.insertBefore(panel,table);wrap.insertBefore(bar,panel);
+  table.classList.add('customizable-table');table.dataset.preferencesReady='1';
+  apply();
+ }
+ function scan(root){
+  if(root?.matches?.('table'))configure(root);
+  root?.querySelectorAll?.('table').forEach(configure);
+ }
+ scan(document);
+ const observer=new MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+   if(node.nodeType===1)scan(node);
+  }));
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+})();
+
 </script></body></html>
