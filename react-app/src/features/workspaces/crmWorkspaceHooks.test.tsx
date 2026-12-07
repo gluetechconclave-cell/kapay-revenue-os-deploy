@@ -22,20 +22,29 @@ vi.mock('../../integrations/supabase/client', () => ({
   getSupabaseClient: () => mocks.client
 }));
 
-function makeBuilder(table: string) {
-  const builder: Record<string, any> = {};
+type QueryBuilder = {
+  select: (...args: unknown[]) => QueryBuilder;
+  eq: (...args: unknown[]) => QueryBuilder;
+  order: (...args: unknown[]) => Promise<{ data: never[]; error: null }>;
+  update: (...args: unknown[]) => QueryBuilder;
+  insert: (...args: unknown[]) => QueryBuilder;
+  single: () => Promise<{ data: { id: string }; error: null }>;
+};
+
+function makeBuilder(table: string): QueryBuilder {
+  const builder = {} as QueryBuilder;
   const record = (operation: string, ...args: unknown[]) => {
     mocks.calls.push({ table, operation, args });
     return builder;
   };
-  builder.select = (...args: unknown[]) => record('select', ...args);
-  builder.eq = (...args: unknown[]) => record('eq', ...args);
-  builder.order = async (...args: unknown[]) => {
+  builder.select = (...args) => record('select', ...args);
+  builder.eq = (...args) => record('eq', ...args);
+  builder.order = async (...args) => {
     record('order', ...args);
     return { data: [], error: null };
   };
-  builder.update = (...args: unknown[]) => record('update', ...args);
-  builder.insert = (...args: unknown[]) => record('insert', ...args);
+  builder.update = (...args) => record('update', ...args);
+  builder.insert = (...args) => record('insert', ...args);
   builder.single = async () => ({ data: { id: 'created-row' }, error: null });
   return builder;
 }
