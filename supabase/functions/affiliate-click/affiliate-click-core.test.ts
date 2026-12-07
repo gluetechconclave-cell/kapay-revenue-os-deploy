@@ -57,13 +57,13 @@ Deno.test("Admitad SubID4 roundtrips from click redirect into the provider actio
   const action = await mapAdmitadAction({
     action_id: "987654321",
     status: "approved",
-    status_updated: "08.12.2026 10:00:00",
+    status_updated: "2026-12-08 10:00:00",
     subid4: redirect.searchParams.get("subid4"),
     action_type: "sale",
     cart: "100.00",
     payment: "10.00",
     currency: "USD",
-    action_date: "08.12.2026 09:00:00",
+    action_date: "2026-12-08 09:00:00",
   }, "UTC");
   if (!action.ok) throw new Error(action.reason);
   assertEquals(action.value.click_ref, clickRef);
