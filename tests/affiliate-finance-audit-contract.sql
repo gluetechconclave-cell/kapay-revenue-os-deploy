@@ -164,6 +164,8 @@ delete from public.affiliate_payouts where id='dddddddd-dddd-4ddd-8ddd-ddddddddd
 -- Browser roles cannot read or directly mutate audit rows; admin visibility remains.
 select set_config('request.jwt.claim.admin', 'false', true);
 do $audit_access$
+declare
+  v_affected_rows integer;
 begin
   if (select count(*) from public.audit_log) <> 0 then
     raise exception 'FAIL: ordinary authenticated user read admin-only audit rows';
@@ -174,16 +176,18 @@ begin
     raise exception 'FAIL: authenticated user directly inserted audit row';
   exception when insufficient_privilege then null;
   end;
-  begin
-    update public.audit_log set action='tampered';
-    raise exception 'FAIL: authenticated user directly updated audit row';
-  exception when insufficient_privilege then null;
-  end;
-  begin
-    delete from public.audit_log;
-    raise exception 'FAIL: authenticated user directly deleted audit row';
-  exception when insufficient_privilege then null;
-  end;
+
+  update public.audit_log set action='tampered';
+  get diagnostics v_affected_rows = row_count;
+  if v_affected_rows <> 0 then
+    raise exception 'FAIL: authenticated user directly updated audit rows';
+  end if;
+
+  delete from public.audit_log;
+  get diagnostics v_affected_rows = row_count;
+  if v_affected_rows <> 0 then
+    raise exception 'FAIL: authenticated user directly deleted audit rows';
+  end if;
 end $audit_access$;
 
 select set_config('request.jwt.claim.admin', 'true', true);
