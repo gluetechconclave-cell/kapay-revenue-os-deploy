@@ -119,10 +119,10 @@ The current user has the global admin role, so the existing one-user test enviro
 ## 4. Direction membership is not tenant membership
 
 Current direction usage:
-- DIR-01: 1 membership; 1 lead, 1 opportunity, 1 task? (actual per-table counts are in the read-only audit notes)
-- DIR-02: 1 membership; CRM/operations rows exist
+- DIR-01: 1 membership; 1 lead, 1 opportunity, 4 tasks, 1 activity and 1 project
+- DIR-02: 1 membership; 1 lead, 1 opportunity, 2 tasks, 1 activity and 1 project
 - DIR-03: 1 membership; no CRM/operations rows observed
-- DIR-04: 1 membership; CRM/operations rows exist
+- DIR-04: 1 membership; 1 lead, 1 opportunity, 2 tasks, 1 activity and 1 project
 - DIR-05: 1 membership; no CRM/operations rows observed
 - DIR-06: 0 ordinary memberships; 88 affiliate records
 
