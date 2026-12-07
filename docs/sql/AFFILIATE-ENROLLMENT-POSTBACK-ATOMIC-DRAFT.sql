@@ -317,7 +317,39 @@ alter function private.ingest_affiliate_conversion_v2(
 
 revoke all on function private.ingest_affiliate_conversion_v2(
   text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
+) from public,anon,authenticated,service_role;
+
+-- PostgREST exposes the public schema by default; this narrow wrapper lets the
+-- server role call the private transaction without exposing private schema RPCs.
+create or replace function public.ingest_affiliate_conversion_v2(
+  p_provider_id text,
+  p_provider_event_id text,
+  p_payload_sha256 bytea,
+  p_click_ref text,
+  p_external_conversion_id text,
+  p_conversion_type text,
+  p_conversion_status text,
+  p_amount numeric,
+  p_currency text,
+  p_commission_amount numeric,
+  p_commission_currency text,
+  p_occurred_at timestamptz
+)
+returns table(outcome text, conversion_id uuid)
+language sql
+security definer
+set search_path = pg_catalog, private
+as $wrapper$
+  select * from private.ingest_affiliate_conversion_v2(
+    $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12
+  );
+$wrapper$;
+alter function public.ingest_affiliate_conversion_v2(
+  text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
+) owner to postgres;
+revoke all on function public.ingest_affiliate_conversion_v2(
+  text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
 ) from public,anon,authenticated;
-grant execute on function private.ingest_affiliate_conversion_v2(
+grant execute on function public.ingest_affiliate_conversion_v2(
   text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamptz
 ) to service_role;
