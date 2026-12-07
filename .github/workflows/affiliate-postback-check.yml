@@ -10,13 +10,14 @@ on:
       - 'cloudflare/admitad-sync-scheduler/**'
       - '.github/workflows/affiliate-postback-check.yml'
   push:
-    branches: [main, feature/admitad-sync-runtime-v1]
+    branches: [main, feature/admitad-publisher-sync-v1, feature/admitad-sync-runtime-v1]
     paths:
       - 'supabase/functions/affiliate-postback/**'
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
       - 'supabase/functions/admitad-sync/**'
+      - 'cloudflare/admitad-sync-scheduler/**'
       - '.github/workflows/affiliate-postback-check.yml'
 jobs:
   check:
