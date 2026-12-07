@@ -69,7 +69,11 @@ create unique index if not exists accounts_workspace_id_id_uidx on public.accoun
 create unique index if not exists contacts_workspace_id_id_uidx on public.contacts(workspace_id,id);
 create unique index if not exists opportunities_workspace_id_id_uidx on public.opportunities(workspace_id,id);
 
--- Composite references preserve same-workspace integrity during and after backfill.
+-- Composite references preserve same-workspace integrity for fully non-NULL keys.
+-- IMPORTANT: while workspace_id is nullable, MATCH SIMPLE allows rows with
+-- workspace_id=NULL to bypass these composite FKs. They are NOT tenant isolation.
+-- Before exposing tenant data: backfill every in-scope row, set workspace_id
+-- NOT NULL, validate all constraints, and enable independent membership-based RLS.
 do $relational$
 begin
   if not exists (select 1 from pg_constraint where conname='contacts_account_same_workspace_fk' and conrelid='public.contacts'::regclass) then
