@@ -1,4 +1,5 @@
 import { buildAffiliateClickRow } from "../_shared/affiliate-click-core.ts";
+import { verifyAffiliateGatewayRequest } from "../_shared/affiliate-gateway-auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://kapay-revenue-os.pages.dev",
@@ -35,6 +36,18 @@ Deno.serve(async (req: Request) => {
   const trackingId = url.pathname.split("/").filter(Boolean).at(-1) || "";
   if (!/^[A-Za-z0-9_-]{8,80}$/.test(trackingId)) {
     return json({ error: "invalid_tracking_id" }, 400);
+  }
+
+  const gatewaySecret = Deno.env.get("AFFILIATE_GATEWAY_HMAC_SECRET");
+  const gatewayTimestamp = req.headers.get("x-kapay-timestamp");
+  const gatewaySignature = req.headers.get("x-kapay-signature");
+  if (!gatewaySecret || !await verifyAffiliateGatewayRequest(
+    gatewaySecret,
+    gatewayTimestamp,
+    trackingId,
+    gatewaySignature,
+  )) {
+    return json({ error: "gateway_signature_invalid" }, 401);
   }
 
   const projectUrl = Deno.env.get("SUPABASE_URL");
