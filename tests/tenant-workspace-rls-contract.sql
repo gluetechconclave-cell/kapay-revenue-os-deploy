@@ -211,7 +211,7 @@ INSERT INTO private.workspace_memberships(workspace_id,user_id,role,status) VALU
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','99999999-9999-4999-8999-999999999999','owner','suspended');
 
 SET LOCAL ROLE authenticated;
-DO $
+DO $$
 DECLARE
   v_user uuid;
   v_index integer := 10;
@@ -228,7 +228,7 @@ BEGIN
             'Role writer ' || v_index);
     v_index := v_index + 1;
   END LOOP;
-END $;
+END $$;
 RESET ROLE;
 
 CREATE TABLE public.tenant_personal_finance_profiles (
@@ -245,7 +245,7 @@ VALUES ('11111111-1111-4111-8111-111111111111','private-test-value');
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM public.tenant_accounts) <> 4 THEN
     RAISE EXCEPTION 'FAIL: finance_viewer cannot read workspace summaries';
@@ -266,32 +266,32 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
-END $;
+END $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','88888888-8888-4888-8888-888888888888',true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM public.tenant_accounts) <> 0 THEN
     RAISE EXCEPTION 'FAIL: invited but unaccepted user can read workspace';
   END IF;
-END $;
+END $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','99999999-9999-4999-8999-999999999999',true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM public.tenant_accounts) <> 0 THEN
     RAISE EXCEPTION 'FAIL: suspended member can read workspace';
   END IF;
-END $;
+END $$;
 RESET ROLE;
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
-DO $
+DO $$
 BEGIN
   IF (SELECT count(*) FROM public.tenant_accounts) <> 1 THEN
     RAISE EXCEPTION 'FAIL: user B cannot see only workspace B';
@@ -299,7 +299,7 @@ BEGIN
   IF (SELECT count(*) FROM public.tenant_personal_finance_profiles) <> 0 THEN
     RAISE EXCEPTION 'FAIL: user B can read user A personal finance profile';
   END IF;
-END $;
+END $$;
 RESET ROLE;
 
 -- User A loses access immediately after membership removal.
