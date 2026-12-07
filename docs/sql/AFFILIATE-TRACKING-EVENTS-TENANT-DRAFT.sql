@@ -24,6 +24,19 @@ begin
      or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_conversions' and column_name='click_id') then
     raise exception 'affiliate_tracking_event_columns_missing';
   end if;
+  if not exists (
+    select 1 from pg_constraint pc
+    where pc.conrelid='public.affiliate_clicks'::regclass
+      and pc.contype='u' and pg_get_constraintdef(pc.oid)='UNIQUE (click_ref)'
+  ) and not exists (
+    select 1 from pg_index i
+    join pg_attribute a on a.attrelid=i.indrelid and a.attname='click_ref'
+    where i.indrelid='public.affiliate_clicks'::regclass
+      and i.indisunique and i.indpred is null and i.indnkeyatts=1
+      and i.indkey[0]=a.attnum
+  ) then
+    raise exception 'affiliate_tracking_click_ref_must_be_globally_unique';
+  end if;
 end
 $preflight$;
 
@@ -38,11 +51,8 @@ create unique index if not exists affiliate_tracking_links_workspace_id_id_uidx
 create unique index if not exists affiliate_clicks_workspace_id_id_uidx
   on public.affiliate_clicks(workspace_id,id);
 
--- click_ref is the opaque provider callback locator. It must remain globally
--- unique because provider postbacks do not carry trusted workspace context.
--- Never replace this with workspace-scoped uniqueness alone.
-create unique index if not exists affiliate_clicks_click_ref_global_uidx
-  on public.affiliate_clicks(click_ref);
+-- click_ref remains globally unique (verified by the preflight above); it is
+-- the opaque provider callback locator when no trusted workspace is in payload.
 
 alter table public.affiliate_conversions
   drop constraint if exists affiliate_conversions_offer_id_external_conversion_id_key;
