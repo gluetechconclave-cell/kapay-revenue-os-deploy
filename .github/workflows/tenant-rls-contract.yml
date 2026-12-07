@@ -20,11 +20,15 @@ on:
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
       - 'tests/affiliate-webhook-inbox-contract.sql'
       - 'tests/affiliate-webhook-processor-g6-contract.sql'
+      - 'tests/affiliate-commission-calculation-g7-contract.sql'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-WEBHOOK-INBOX-DRAFT.sql'
       - 'docs/AFFILIATE-WEBHOOK-PROCESSOR-G6-DRAFT.sql'
       - 'docs/AFFILIATE-WEBHOOK-PROCESSOR-G6.md'
       - 'docs/AFFILIATE-WEBHOOK-INBOX-G5.md'
+      - 'docs/WORKSPACE-AFFILIATE-COMMISSION-TERMS-G7.md'
+      - 'docs/sql/AFFILIATE-COMMISSION-TERMS-G7-DRAFT.sql'
+      - 'docs/G7-ATOMIC-CONVERSION-FINALIZATION.md'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-PREFLIGHT-READONLY.sql'
       - 'docs/AFFILIATE-TRACKING-EVENTS-TENANT.md'
       - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql'
@@ -136,3 +140,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-webhook-inbox-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-webhook-processor-g6-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-commission-calculation-g7-contract.sql
