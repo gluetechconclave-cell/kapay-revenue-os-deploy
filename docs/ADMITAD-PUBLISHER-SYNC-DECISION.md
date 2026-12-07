@@ -94,3 +94,13 @@ The API examples document `action_date` and `status_updated` as wall-clock strin
 ## Why not Rewardful as the first network adapter?
 
 Rewardful documents signed HMAC-SHA256 webhooks, but it is a merchant-side SaaS referral platform. Its webhook event payload identifies Rewardful sales/referrals, not KAPAY's internal click_ref by default. It is useful later for KAPAY's own SaaS referral channel, after an explicit referral-ID mapping is designed. Admitad's Publisher API exposes a direct SubID4-to-action-report mapping that fits the current publisher attribution model more naturally.
+
+## Scheduler runtime
+
+The repository now includes a Cloudflare Workers Cron scheduler at `cloudflare/admitad-sync-scheduler/`. It has no public route, returns 404 for HTTP fetches, sends the sync token only in a header, and defaults to `SYNC_ENABLED=false`. It is prepared for a 15-minute Cron Trigger but is not deployed.
+
+Cloudflare's published Workers Free limits list up to five Cron Triggers per account, 100,000 requests/day, 10 ms CPU per Cron invocation and a 15-minute wall-time limit. This scheduler makes one outbound request per run and is a suitable low-volume free-tier candidate; before deployment, verify the account's existing Cron Trigger usage and current plan limits:
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/
+
+The sync Edge Function is separately disabled unless `ADMITAD_SYNC_ENABLED=true`; the Worker also remains inert unless `SYNC_ENABLED=true`. Both gates must be deliberately configured after staging validation.
