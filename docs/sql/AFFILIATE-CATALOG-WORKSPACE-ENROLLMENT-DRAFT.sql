@@ -62,7 +62,7 @@ create table if not exists public.affiliate_workspace_offers (
   updated_at timestamptz not null default now(),
   constraint affiliate_workspace_offers_workspace_id_id_uidx unique(workspace_id,id),
   constraint affiliate_workspace_offers_workspace_direction_id_id_uidx unique(workspace_id,direction_id,id),
-  constraint affiliate_workspace_offers_catalog_once_uidx unique(workspace_id,catalog_offer_id),
+  constraint affiliate_workspace_offers_catalog_once_uidx unique(workspace_id,direction_id,catalog_offer_id),
   constraint affiliate_workspace_offers_snapshot_nonblank check (length(btrim(offer_name_snapshot)) between 1 and 240),
   constraint affiliate_workspace_offers_approved_consistency check (
     enrollment_status <> 'approved' or (approved_at is not null and terms_accepted_at is not null)
