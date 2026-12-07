@@ -95,3 +95,15 @@ The fixture is rolled back and contains no production data.
 - Preserve workspace mapping data and audit evidence.
 - Any policy rollback must be reviewed against current live policies; do not disable RLS or remove legacy direction controls.
 - Production migration, backfill, RLS activation, and deploy remain approval-gated.
+
+
+## Integration contract
+
+`tests/crm-tenant-migration-integration-contract.sql` now applies the actual review drafts in dependency order inside an ephemeral PostgreSQL 17 transaction:
+
+1. Creates minimal Supabase-compatible `auth.users`, `auth.uid()`, directions and verified legacy policy shapes.
+2. Applies Workspace Identity Core, CRM additive constraints, CRM restrictive RLS, and touchpoints ownership draft.
+3. Verifies signup provisioning, workspace A/B isolation while legacy direction policies remain permissive, composite FK denial, role access, trigger-derived touchpoint ownership, mixed-parent rejection, and membership suspension.
+4. Rolls back all fixture objects and rows.
+
+This is a schema-integration contract, not a full Supabase clone. Production remains untouched. The first run exposed and fixed a PL/pgSQL conditional syntax error; the corrected end-to-end run is pending.
