@@ -8,7 +8,7 @@ on:
       - 'tests/affiliate-enrollment-postback-contract.sql'
       - '.github/workflows/affiliate-enrollment-postback-contract.yml'
   push:
-    branches: [main]
+    branches: [main, feature/affiliate-enrollment-attribution-v1]
     paths:
       - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql'
