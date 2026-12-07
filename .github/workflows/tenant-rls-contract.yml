@@ -1,5 +1,5 @@
 name: Tenant RLS contract tests
-# Integration gate: applies workspace, CRM, touchpoints and affiliate tracking/event review drafts in ephemeral PostgreSQL 17 (including append-only server-ingested events).
+# Integration gate: applies workspace, CRM, touchpoints and affiliate tracking/event review drafts in ephemeral PostgreSQL 17 (including append-only server-ingested events and direction-validated offer attribution).
 
 on:
   pull_request:
