@@ -1,26 +1,10 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 
-export type DeliveryProjectSummary = Pick<
-  Database['public']['Tables']['delivery_projects']['Row'],
-  'id' | 'name' | 'status' | 'start_date' | 'end_date' | 'account_id'
->;
-
-export function useDeliveryProjects(directionId: string) {
-  const { user } = useAuth();
-  return useQuery({
-    queryKey: ['delivery-projects', user?.id, directionId],
-    enabled: Boolean(user && directionId),
-    queryFn: async (): Promise<DeliveryProjectSummary[]> => {
-      const { data, error } = await getSupabaseClient()
-        .from('delivery_projects')
-        .select('id,name,status,start_date,end_date,account_id')
-        .eq('direction_id', directionId)
-        .order('start_date', { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    }
-  });
-}
+type ProjectRow=Database['public']['Tables']['delivery_projects']['Row'];
+export type DeliveryProjectSummary=Pick<ProjectRow,'id'|'name'|'status'|'start_date'|'end_date'|'account_id'|'opportunity_id'|'notes'|'owner_id'>;
+export type DeliveryProjectInput=Pick<Database['public']['Tables']['delivery_projects']['Insert'],'direction_id'|'account_id'|'opportunity_id'|'name'|'status'|'start_date'|'end_date'|'owner_id'|'notes'>;
+export function useDeliveryProjects(directionId:string){const {user}=useAuth();return useQuery({queryKey:['delivery-projects',user?.id,directionId],enabled:Boolean(user&&directionId),queryFn:async():Promise<DeliveryProjectSummary[]>=>{const {data,error}=await getSupabaseClient().from('delivery_projects').select('id,name,status,start_date,end_date,account_id,opportunity_id,notes,owner_id').eq('direction_id',directionId).order('start_date',{ascending:false});if(error)throw error;return data??[];}});}
+export function useSaveDeliveryProject(){const {user}=useAuth();const qc=useQueryClient();return useMutation({mutationFn:async({id,values}:{id?:string;values:DeliveryProjectInput})=>{if(!user)throw new Error('Необходима авторизация.');const client=getSupabaseClient();if(id){const {data,error}=await client.from('delivery_projects').update(values).eq('id',id).select('id').single();if(error)throw error;return data;}const {data,error}=await client.from('delivery_projects').insert({...values,owner_id:values.owner_id??user.id}).select('id').single();if(error)throw error;return data;},onSuccess:async(_d,v)=>{await qc.invalidateQueries({queryKey:['delivery-projects',user?.id,v.values.direction_id]});await qc.invalidateQueries({queryKey:['tasks',user?.id,v.values.direction_id]});}});}
