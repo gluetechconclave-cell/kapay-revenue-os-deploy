@@ -5,15 +5,21 @@ on:
     paths:
       - "supabase/config.toml"
       - "supabase/functions/_shared/affiliate-click-core.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.test.ts"
       - "supabase/functions/affiliate-click/**"
-      - "supabase/config.toml"
+      - "cloudflare/workers/affiliate-gateway/**"
       - ".github/workflows/affiliate-click-function-check.yml"
   push:
     branches:
       - feature/tenant-data-mapping
     paths:
+      - "supabase/config.toml"
       - "supabase/functions/_shared/affiliate-click-core.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.test.ts"
       - "supabase/functions/affiliate-click/**"
+      - "cloudflare/workers/affiliate-gateway/**"
       - ".github/workflows/affiliate-click-function-check.yml"
 
 permissions:
@@ -25,13 +31,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Deno
-        if: hashFiles('supabase/functions/_shared/affiliate-click-core.ts') != ''
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check affiliate click function
-        if: hashFiles('supabase/functions/_shared/affiliate-click-core.ts') != ''
+      - name: Type-check Supabase affiliate click function
         run: deno check supabase/functions/affiliate-click/index.ts
-      - name: Test affiliate click core
-        if: hashFiles('supabase/functions/affiliate-click/affiliate-click-core.test.ts') != ''
+      - name: Type-check Cloudflare affiliate gateway
+        run: deno check cloudflare/workers/affiliate-gateway/src/index.ts
+      - name: Test affiliate click payload
         run: deno test supabase/functions/affiliate-click/affiliate-click-core.test.ts
+      - name: Test signed gateway authentication
+        run: deno test supabase/functions/_shared/affiliate-gateway-auth.test.ts
