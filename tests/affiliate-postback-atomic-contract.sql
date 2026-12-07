@@ -51,7 +51,7 @@ insert into public.affiliate_clicks(id,workspace_id,direction_id,campaign_id,off
 update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id='rewardful';
 -- Trigger is installed as the database owner, before switching to service_role.
 create function public.fail_test_commission_insert() returns trigger language plpgsql as $$
-begin if new.amount=13.37 then raise exception 'simulated_commission_insert_failure'; end if; return new; end $;
+begin if new.amount=13.37 then raise exception 'simulated_commission_insert_failure'; end if; return new; end $$;
 create trigger fail_test_commission_insert before insert on public.affiliate_commissions
 for each row execute function public.fail_test_commission_insert();
 
