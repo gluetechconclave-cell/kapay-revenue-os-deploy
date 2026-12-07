@@ -155,6 +155,7 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!form.label.trim()) { setErrorText('Укажите название ссылки.'); return; }
+    if (workspaceMode && !form.campaign_id) { setErrorText('В режиме рабочих пространств выберите кампанию для tracking-ссылки.'); return; }
     try {
       const url = new URL(form.destination_url);
       if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Допускаются только HTTP и HTTPS URL.');
@@ -176,7 +177,7 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
       <label>Название *<input required value={form.label} onChange={e => setForm(v => ({ ...v, label: e.target.value }))}/></label>
       <label>Tracking ID<input value={form.tracking_id} onChange={e => setForm(v => ({ ...v, tracking_id: e.target.value }))}/></label>
       <label>URL назначения *<input required type="url" placeholder="https://example.com/page" value={form.destination_url} onChange={e => setForm(v => ({ ...v, destination_url: e.target.value }))}/></label>
-      <label>Кампания<select value={form.campaign_id ?? ''} onChange={e => { const selected = campaigns.find(c => c.id === e.target.value); setForm(v => ({ ...v, campaign_id: e.target.value || null, campaign: selected?.campaign_code || selected?.name || v.campaign })); }}><option value="">Не выбрана</option>{campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+      <label>Кампания {workspaceMode ? '*' : ''}<select required={workspaceMode} value={form.campaign_id ?? ''} onChange={e => { const selected = campaigns.find(c => c.id === e.target.value); setForm(v => ({ ...v, campaign_id: e.target.value || null, campaign: selected?.campaign_code || selected?.name || v.campaign })); }}><option value="">Не выбрана</option>{campaigns.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
       <label>Оффер<select value={form.offer_id ?? ''} onChange={e => setForm(v => ({ ...v, offer_id: e.target.value || null }))}><option value="">Не выбран</option>{offers.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
       <label>Канал<input value={form.channel ?? ''} onChange={e => setForm(v => ({ ...v, channel: nullable(e.target.value) }))}/></label>
       <label>UTM source<input value={form.source ?? ''} onChange={e => setForm(v => ({ ...v, source: nullable(e.target.value) }))}/></label>
