@@ -118,8 +118,10 @@ Rollback:
 
 ## Current gate
 
-**Blocked by two independent requirements:**
-1. The disposable PostgreSQL CI contract must pass against the current draft. The most recent run is being corrected after it exposed a mistaken test expectation: a newly invited analyst also receives their own personal workspace on signup.
-2. The existing Supabase development branch is failed and a replacement branch has a metered hourly cost. No paid branch or other paid resource will be created under the current free-only instruction.
+**Current status:**
+- The disposable PostgreSQL identity/RLS contract now passes on the current implementation commit. The test explicitly verifies that a newly registered analyst receives a personal workspace and can also see a workspace where they have been invited.
+- JavaScript validation and browser/endpoint smoke tests also pass on the same commit.
+- React quality gates are running for the latest signup-safety change.
+- The existing Supabase development branch remains failed. A replacement branch has a metered hourly cost, so no paid branch or other paid resource will be created under the current free-only instruction.
 
-Until both gates are resolved, the next safe engineering work is limited to schema review, CI contracts, application-side workspace-context design and read-only preflight. No Production migration or deployment is planned.
+**Remaining blocker:** a full migration rehearsal against a real, isolated Supabase non-production project. Until a free isolated database is available, proceed only with code review, React-side preparation, disposable PostgreSQL tests and read-only preflight. No Production migration, RLS cutover or deployment is planned.
