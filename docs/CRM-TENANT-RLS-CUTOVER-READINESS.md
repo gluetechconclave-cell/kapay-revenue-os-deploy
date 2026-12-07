@@ -106,4 +106,4 @@ The fixture is rolled back and contains no production data.
 3. Verifies signup provisioning, workspace A/B isolation while legacy direction policies remain permissive, composite FK denial, role access, trigger-derived touchpoint ownership, mixed-parent rejection, and membership suspension.
 4. Rolls back all fixture objects and rows.
 
-This is a schema-integration contract, not a full Supabase clone. Production remains untouched. The first run exposed and fixed a PL/pgSQL conditional syntax error; the corrected end-to-end run is pending.
+This is a schema-integration contract, not a full Supabase clone. Production remains untouched. The first run exposed and fixed a PL/pgSQL conditional syntax error. The corrected end-to-end contract passed in PostgreSQL 17 CI (push run 47829561565 and PR run 47829572443).
