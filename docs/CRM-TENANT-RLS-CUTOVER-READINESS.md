@@ -19,10 +19,12 @@ For CRM tables, the proposed matrix is:
 |---|---:|---:|---:|---:|
 | owner | yes | yes | yes | yes |
 | admin | yes | yes | yes | yes |
-| manager | yes | yes | yes | yes |
-| operator | yes | yes | yes | yes |
+| manager | yes | yes | yes | subject to existing legacy policy |
+| operator | yes | yes | yes | subject to existing legacy policy |
 | analyst | yes | no | no | no |
 | finance_viewer | yes | no | no | no |
+
+**Important exception from the live policy audit:** `accounts` and `contacts` currently have a separate permissive DELETE policy using `private.is_admin()`. The restrictive workspace policy cannot grant DELETE to a workspace manager/operator if that legacy policy rejects it. Until the legacy admin policy is deliberately redesigned and tested, deletion of these two tables remains platform-admin-gated. The other five tables retain direction-based DELETE policies. This is intentional least-privilege behavior, not a missing workspace check.
 
 This follows the existing `can_write_workspace` helper exactly. It does not infer role permissions beyond that helper. Product-owner review is still required before production activation.
 
@@ -36,6 +38,21 @@ Before applying:
 3. Confirm SQL table privileges separately from RLS. This draft intentionally grants no table privileges.
 4. Confirm helper functions exist with fixed empty search_path and execute grants only to authenticated.
 5. Verify no service-role/BYPASSRLS credentials are used by browser clients.
+
+## Live policy audit — read-only
+
+A fresh read-only query of `pg_policies` and `pg_class` on the existing Supabase project returned:
+
+- All seven tables already have RLS enabled, but `FORCE ROW LEVEL SECURITY = false`.
+- `accounts` and `contacts`: SELECT is available to every authenticated user; INSERT/UPDATE use `private.can_edit_any_direction()`; DELETE uses `private.is_admin()`. These policies have no workspace predicate.
+- `leads`, `opportunities`, `tasks`, `activities`, and `delivery_projects`: SELECT uses `private.has_direction_access(direction_id)`; INSERT/UPDATE/DELETE use `private.can_edit_direction(direction_id)`. These policies also have no workspace predicate.
+- Authenticated has SELECT/INSERT/UPDATE/DELETE table privileges on all seven tables; row authorization is currently left to RLS.
+
+Consequences:
+1. Workspace policies must be restrictive and remain intersected with the existing permissive direction/admin policies.
+2. A workspace role cannot broaden existing legacy direction rights. In particular, the accounts/contacts DELETE admin gate remains in force.
+3. Enabling FORCE RLS is a separate cutover decision; it affects table owners but does not override superuser or BYPASSRLS roles.
+4. No changes were made to live policies, grants or RLS flags during this audit.
 
 ## Files
 
