@@ -33,7 +33,7 @@
 
 - Tracking ID format and length.
 - No client-controlled redirect destination.
-- HTTP/HTTPS-only redirect targets; rejects invalid protocols and embedded credentials.
+- HTTPS-only redirect targets; rejects invalid protocols, private/local IPv4 hosts and embedded credentials.
 - Click ID parameter validation and append behavior.
 - Metadata minimization and query/fragment removal.
 - Constant-time comparison for equal-length ingress tokens.
