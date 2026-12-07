@@ -98,6 +98,11 @@ begin
 end $$;
 reset role;
 
+-- Test-only snapshot lets the second identity attempt a known cross-workspace write.
+create temporary table test_workspace_ids as
+select owner_user_id, id as workspace_id from public.workspaces;
+grant select on test_workspace_ids to authenticated;
+
 -- User B cannot see or change A's workspace/module settings.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
@@ -111,8 +116,9 @@ begin
   end if;
   begin
     insert into public.workspace_direction_access(workspace_id, direction_id, created_by)
-    select id, 'aaaaaaaa-0000-4000-8000-000000000001', auth.uid()
-    from public.workspaces where owner_user_id='11111111-1111-4111-8111-111111111111';
+    select workspace_id, 'aaaaaaaa-0000-4000-8000-000000000001', auth.uid()
+    from pg_temp.test_workspace_ids
+    where owner_user_id='11111111-1111-4111-8111-111111111111';
     raise exception 'FAIL: user B modified another workspace';
   exception when insufficient_privilege then null;
   end;
