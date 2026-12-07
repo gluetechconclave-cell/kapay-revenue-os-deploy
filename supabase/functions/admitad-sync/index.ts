@@ -185,9 +185,15 @@ async function fetchActionPage(
     results?: unknown;
     _meta?: { count?: number; total_count?: number; limit?: number; offset?: number };
   };
-  if (!Array.isArray(data.results)) throw new SyncError("provider_report_invalid");
-  const results = data.results.filter((item): item is JsonObject => !!item && typeof item === "object");
-  const total = Number(data._meta?.count ?? data._meta?.total_count ?? results.length);
+  if (!Array.isArray(data.results) || !data.results.every((item) => !!item && typeof item === "object")) {
+    throw new SyncError("provider_report_invalid");
+  }
+  const results = data.results as JsonObject[];
+  const reportedTotal = data._meta?.count ?? data._meta?.total_count;
+  if (reportedTotal === undefined && results.length === PAGE_SIZE) {
+    throw new SyncError("provider_report_pagination_metadata_missing");
+  }
+  const total = Number(reportedTotal ?? results.length);
   if (!Number.isFinite(total) || total < 0) throw new SyncError("provider_report_invalid");
   return { results, total };
 }
@@ -278,6 +284,7 @@ async function runSync(request: Request): Promise<Response> {
         });
       }
 
+      const mappingIssueCount = issues.length;
       if (validEvents.length > 0) {
         const results = await rpc<Array<{ outcome: string; conversion_id: string | null; error_code: string | null }>>(
           supabaseUrl,
@@ -314,7 +321,7 @@ async function runSync(request: Request): Promise<Response> {
           { p_issues: issues },
         );
         if (recorded !== issues.length) throw new SyncError("issue_ledger_write_failed");
-        quarantined += issues.length - resultsIssueCount(issues, validEvents);
+        quarantined += mappingIssueCount;
       }
 
       offset += page.results.length;
@@ -354,10 +361,6 @@ async function runSync(request: Request): Promise<Response> {
     }
     return json({ error: code, cursor_committed: false }, 503);
   }
-}
-
-function resultsIssueCount(issues: Array<{ reason_code: string }>, _validEvents: RpcEvent[]): number {
-  return issues.filter((issue) => issue.reason_code !== "event_digest_conflict" && issue.reason_code !== "provider_event_rejected").length;
 }
 
 Deno.serve(runSync);
