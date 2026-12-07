@@ -7,6 +7,29 @@
 <style>
 :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#182438;background:#f4f6fa;--line:#e4e9f0;--muted:#718096;--blue:#426cf5;--green:#16744f;--amber:#93651c}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:1320px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:850;letter-spacing:.8px}.brand small{display:block;font-size:10px;letter-spacing:1.8px;color:var(--muted);margin-top:4px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:12px 0;box-shadow:0 5px 20px #17223508}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.right{margin-left:auto}.muted,.hint{color:var(--muted)}.small{font-size:12px;line-height:1.5}.h{font-size:25px;margin:0 0 6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfcfe}.stat b{font-size:24px;display:block;margin-top:4px}.badge{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#edf1f7;color:#4b5c73}.badge.good{background:#e8f7ef;color:var(--green)}.badge.warn{background:#fff5e6;color:var(--amber)}.notice{padding:12px 14px;border-radius:10px;background:#fff5e6;color:#76541c;font-size:13px;line-height:1.5;margin:12px 0}.notice.ok{background:#e8f7ef;color:var(--green)}.notice.error{background:#fff0f0;color:#a33}.field{display:grid;gap:5px;margin:9px 0}.field input,.field select,.field textarea,.search{width:100%;padding:10px;border:1px solid #dce3ed;border-radius:8px;background:#fff;font:inherit}.field textarea{min-height:70px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.wide{grid-column:1/-1}button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:#edf1f7;color:#34445e}button.danger{background:#fff0f0;color:#a33}button:disabled{opacity:.5;cursor:wait}a{color:#345fd5}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}.partner{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff;min-width:0}.partner h3{margin:0 0 6px;font-size:16px}.partner .meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}.partner .detail{font-size:12px;line-height:1.5;color:#5e6b7e;margin:7px 0}.partner form{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.partner .formgrid{grid-template-columns:1fr 1fr}.partner .field{margin:6px 0}.section-title{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}.section-title p{margin:4px 0}.instrument{border:1px solid var(--line);border-radius:11px;padding:13px;margin:8px 0}.instrument.primary{border-color:#91c9a9;background:#f5fcf7}.instrument h4{margin:0 0 5px}.hidden{display:none!important}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}.toolbar .search{flex:1;min-width:220px}.empty{padding:18px;text-align:center;color:var(--muted)}.divider{border:0;border-top:1px solid var(--line);margin:16px 0}details>summary{cursor:pointer;font-weight:700;padding:5px 0}.small-link{font-size:12px}@media(max-width:650px){.wrap{padding:12px}.panel{padding:13px}.formgrid,.partner .formgrid{grid-template-columns:1fr}.wide{grid-column:auto}.h{font-size:21px}.cards{grid-template-columns:1fr}.top{align-items:flex-start}}
+
+/* Compact payment workspace dashboard tiles */
+#app{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px;align-items:start}
+#app>.section-title,#app>.notice,#app>#summary,#app>.toolbar,#app>#partnerCards,#app>#readiness{grid-column:1/-1}
+#app>.panel{margin:0;padding:0;overflow:hidden;min-width:0}
+#app>.panel>.payment-tile{height:100%}
+.payment-tile>summary{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:124px;padding:14px;cursor:pointer;list-style:none}
+.payment-tile>summary::-webkit-details-marker{display:none}
+.payment-tile>summary:after{content:'Открыть →';margin-top:auto;color:#426cf5;font-size:11px;font-weight:650}
+.payment-tile-title{font-size:13px;font-weight:650;line-height:1.35;color:#26364d}
+.payment-tile-preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;color:#718096;font-size:11px;line-height:1.45}
+.payment-tile[open]{grid-column:1/-1}
+.payment-tile[open]>summary{min-height:0;flex-direction:row;align-items:center;justify-content:space-between;background:#f8faff;border-bottom:1px solid #e4e9f0}
+.payment-tile[open]>summary:after{content:'Свернуть ↑';margin:0;white-space:nowrap}
+.payment-tile[open] .payment-tile-preview{display:none}
+.payment-tile-content{padding:clamp(12px,1.5vw,18px)}
+.payment-tile-content h2,.payment-tile-content h3{font-weight:650}
+#summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+#summary .stat{margin:0}
+@media(min-width:1200px){#app{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1550px){#app{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){#app{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(max-width:430px){#app{grid-template-columns:1fr}}
 </style>
 </head>
 <body><div class="wrap">
@@ -117,4 +140,24 @@ async function showSession(session){user=session?.user||null;$('#login').classLi
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.currentTarget);const {error}=await sb.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});if(error)msg($('#loginMsg'),error.message,'error')});
 $('#logout').onclick=async()=>sb.auth.signOut();$('#back').onclick=()=>location.href='/';
 const {data:{session}}=await sb.auth.getSession();await showSession(session);sb.auth.onAuthStateChange((_e,s)=>{showSession(s)});
+
+function enhancePaymentTiles(){
+ const main=document.querySelector('#app');if(!main||main.dataset.tilesReady==='1')return;
+ [...main.querySelectorAll(':scope > .panel')].forEach((panel,index)=>{
+  const heading=panel.querySelector(':scope > h1,:scope > h2,:scope > h3,.section-title h2,.section-title h1');
+  const title=(heading?.textContent||'Рабочий блок').replace(/\\s+/g,' ').trim();
+  const desc=panel.querySelector(':scope > p,.section-title p,.small.muted');
+  const details=document.createElement('details');details.className='payment-tile';
+  const summary=document.createElement('summary');
+  const name=document.createElement('span');name.className='payment-tile-title';name.textContent=title;
+  const preview=document.createElement('span');preview.className='payment-tile-preview';preview.textContent=(desc?.textContent||'Подробная информация и действия раздела').replace(/\\s+/g,' ').trim().slice(0,190);
+  summary.append(name,preview);
+  const content=document.createElement('div');content.className='payment-tile-content';
+  while(panel.firstChild)content.append(panel.firstChild);
+  if(heading&&content.contains(heading))heading.remove();
+  details.append(summary,content);panel.append(details);
+ });
+ main.dataset.tilesReady='1';
+}
+enhancePaymentTiles();
 </script></body></html>
