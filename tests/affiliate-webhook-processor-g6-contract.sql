@@ -58,7 +58,7 @@ insert into webhook_processor_contract.inbox(id,state) values
  ('00000000-0000-4000-8000-000000000003','retry_wait');
 update webhook_processor_contract.inbox set lease_owner='dead-worker',
  lease_token='10000000-0000-4000-8000-000000000001',
- lease_until=now()-interval '1 minute' where id='00000000-0000-4000-8000-000000000002';
+ lease_until=now()+interval '1 hour' where id='00000000-0000-4000-8000-000000000002';
 update webhook_processor_contract.inbox set available_at=now()+interval '1 hour'
  where id='00000000-0000-4000-8000-000000000003';
 
@@ -86,6 +86,8 @@ begin
  end if;
 
  -- Expired lease from a crashed worker can be reclaimed, with a new fencing token.
+ update webhook_processor_contract.inbox set lease_until=now()-interval '1 minute'
+ where id='00000000-0000-4000-8000-000000000002';
  select * into a from webhook_processor_contract.claim('recovery-worker',10,60,3);
  if a.id is null or a.attempts<>2 then
    raise exception 'expired lease was not recovered';
