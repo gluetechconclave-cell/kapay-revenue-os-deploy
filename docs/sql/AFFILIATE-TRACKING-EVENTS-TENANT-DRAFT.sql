@@ -285,7 +285,7 @@ create policy affiliate_tracking_links_workspace_writer_update on public.affilia
 drop policy if exists affiliate_tracking_links_workspace_writer_delete on public.affiliate_tracking_links;
 create policy affiliate_tracking_links_workspace_writer_delete on public.affiliate_tracking_links
   as restrictive for delete to authenticated
-  using (workspace_id is null or (select private.can_write_workspace(workspace_id)));
+  using ((select private.can_write_workspace(workspace_id)));
 
 drop policy if exists affiliate_clicks_workspace_member_select on public.affiliate_clicks;
 create policy affiliate_clicks_workspace_member_select on public.affiliate_clicks
