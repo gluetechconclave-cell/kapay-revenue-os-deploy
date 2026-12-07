@@ -1,0 +1,58 @@
+# Affiliate tracking links and event ingestion tenant contract
+
+**Status:** review-only. No Production schema, credentials, edge function or deployment changes.
+
+## Live read-only evidence
+
+- `affiliate_tracking_links`: 0 rows.
+- `affiliate_clicks`: 0 rows.
+- `affiliate_conversions`: 0 rows.
+- Tracking links already reference campaigns, but `campaign_id` is nullable and current RLS is direction-based.
+- Clicks and conversions also reference campaigns; conversions optionally reference clicks.
+- `click_ref` is unique. `(offer_id, external_conversion_id)` is unique, but NULL values do not provide reliable idempotency.
+- Clicks/conversions currently have permissive direction CRUD policies. Those are insufficient for trusted event ingestion.
+- Existing click schema stores normalized country/device/referrer host/landing path, not a raw IP field. Do not add raw IP or full user-agent storage.
+
+## Ownership contract
+
+1. A workspace-mode tracking link must reference a workspace-owned campaign.
+2. The tracking-link trigger derives `workspace_id`, `direction_id`, and campaign-bound offer from that campaign. Client-provided tenant/direction values are not authoritative.
+3. Legacy direction-only links with both `campaign_id` and `workspace_id` NULL remain compatible. They are not visible in workspace mode.
+4. A click must reference an active tracking link. Its workspace, direction, campaign and offer are derived server-side from the link.
+5. A conversion must reference an existing click and a nonblank server-generated idempotency key. Its workspace/direction/campaign/offer are derived from the click.
+6. Composite foreign keys prevent cross-workspace link/click/conversion chains.
+7. Clicks and conversions are append-only from the browser perspective. Authenticated browser INSERT/UPDATE/DELETE are explicitly denied by restrictive RLS policies.
+8. Existing direction policies remain an additional gate; workspace membership is not a replacement for direction permissions.
+9. Tracking-link CRUD remains role-gated by `private.can_write_workspace`; read is available to active workspace members.
+
+## Ingestion boundary — not yet deployed
+
+Use a server-side endpoint (Cloudflare Worker or Supabase Edge Function) with a server-only Supabase secret:
+- Never ship the service-role/secret key to React or any public environment variable.
+- Validate tracking_id against an active link; reject unknown/paused links.
+- Generate opaque `click_ref` server-side; accept only bounded metadata fields.
+- Normalize country code/device type/referrer host/landing path; discard raw IP, full query strings, email, phone and other PII.
+- Apply rate limits, bot filtering, payload size limits and origin/referrer policy.
+- Use idempotency keys for conversion callbacks, scoped by provider/network and external conversion ID.
+- Verify partner callback signatures before creating conversions. Do not accept browser-supplied amount, currency, status, offer or campaign as trusted financial facts.
+- Use service credentials only in the server runtime; rotate if exposed.
+- Log redacted operational outcomes, never secrets or raw personal data.
+
+The Worker/Edge Function and secrets are intentionally not created in this stage: the current repository deployment is static Pages and no server runtime binding/secret configuration has been approved or verified.
+
+## Cutover gates
+
+- [ ] Apply identity, campaign/content, and tracking/event drafts in disposable staging.
+- [ ] Map any legacy links explicitly; currently no click or conversion rows exist.
+- [ ] Validate link→campaign, click→link, conversion→click ownership and direction consistency.
+- [ ] Make workspace-mode tracking links campaign-required in UI and API.
+- [ ] Validate composite constraints, backfill explicit records, then set required workspace/event columns NOT NULL where appropriate.
+- [ ] Implement server endpoint, rate limits, provider signature verification and observability.
+- [ ] Test retries, duplicate callbacks, paused links, cross-tenant IDs, malformed payloads and replay attempts.
+- [ ] Obtain explicit approval before Production migration, secret setup or deployment.
+
+## Files
+
+- `docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql`
+- `docs/sql/AFFILIATE-TRACKING-EVENTS-PREFLIGHT-READONLY.sql`
+- `tests/affiliate-tracking-events-tenant-contract.sql`
