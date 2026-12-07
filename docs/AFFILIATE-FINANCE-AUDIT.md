@@ -38,6 +38,15 @@ Each event records the entity, direction, authenticated actor when available, ac
 - The test is wired into the existing tenant RLS workflow for both pushes and pull requests. It does not connect to Supabase and the entire fixture rolls back.
 - Passing CI validates the draft against this isolated model only; it does not replace a disposable Supabase integration test or authorize a Production apply.
 
+## Workspace-facing audit boundary
+
+The platform ledger and workspace audit feed are separate security domains:
+
+- Existing public.audit_log remains admin-only and is not exposed to workspace members because historical rows have no verified workspace ownership.
+- Future workspace-facing events use the redacted public.workspace_audit_events design in WORKSPACE-AUDIT-ACCESS-CONTRACT.md and docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql.
+- Finance audit summaries are exposed only to active owner/admin/finance_viewer roles under the proposed matrix. Managers and analysts see operational events only; operators receive no audit feed.
+- No historical audit_log backfill or direct browser mutation is permitted by this design.
+
 ## Current status
 
 - SQL remains a review draft only; it is not in `supabase/migrations/` and has not been applied to Supabase.
