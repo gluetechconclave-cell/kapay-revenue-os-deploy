@@ -93,6 +93,8 @@ create policy workspace_offer_write on public.affiliate_workspace_offers
  with check(private.can_write_workspace(workspace_id));
 create policy campaign_read on public.affiliate_campaigns
  for select to authenticated using(private.is_active_workspace_member(workspace_id));
+create policy campaign_write on public.affiliate_campaigns
+ for insert to authenticated with check(private.can_write_workspace(workspace_id));
 grant select on public.affiliate_catalog_offers,public.affiliate_workspace_offers,public.affiliate_campaigns to authenticated;
 grant insert,update,delete on public.affiliate_workspace_offers to authenticated;
 grant insert,select on public.affiliate_campaigns to authenticated;
