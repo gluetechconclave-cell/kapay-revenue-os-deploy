@@ -52,7 +52,7 @@ describe('LeadsPanel', () => {
 
     render(<LeadsPanel />);
 
-    expect(screen.getByText('В выбранном направлении пока нет лидов.')).toBeInTheDocument();
+    expect(screen.getByText('Нет доступных лидов для выбранного направления.')).toBeInTheDocument();
   });
 
   it('shows a safe access error', () => {
