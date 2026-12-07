@@ -28,11 +28,26 @@ export function buildSafeRedirectUrl(
   } catch {
     throw new Error("affiliate_click_destination_invalid");
   }
+  const host = url.hostname.toLowerCase();
+  const ipv4 = host.split(".").map((part) => /^\\d+$/.test(part) ? Number(part) : NaN);
+  const isIpv4 = ipv4.length === 4 && ipv4.every((part) => Number.isInteger(part) && part >= 0 && part <= 255);
+  const isPrivateIpv4 = isIpv4 && (
+    ipv4[0] === 0 || ipv4[0] === 10 || ipv4[0] === 127 ||
+    (ipv4[0] === 169 && ipv4[1] === 254) ||
+    (ipv4[0] === 172 && ipv4[1] >= 16 && ipv4[1] <= 31) ||
+    (ipv4[0] === 192 && ipv4[1] === 168) ||
+    ipv4[0] >= 224
+  );
   if (
-    !["https:", "http:"].includes(url.protocol) ||
-    !url.hostname ||
+    url.protocol !== "https:" ||
+    !host ||
     url.username ||
-    url.password
+    url.password ||
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.startsWith("[") ||
+    isPrivateIpv4
   ) {
     throw new Error("affiliate_click_destination_unsafe");
   }
