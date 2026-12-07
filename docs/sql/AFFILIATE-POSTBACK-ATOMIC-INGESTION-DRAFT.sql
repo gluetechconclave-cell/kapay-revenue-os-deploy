@@ -42,6 +42,19 @@ begin
         v_required.table_name,v_required.column_name;
     end if;
   end loop;
+  if not exists (
+    select 1 from pg_constraint c
+    where c.conrelid='public.affiliate_clicks'::regclass
+      and c.contype='u' and pg_get_constraintdef(c.oid)='UNIQUE (click_ref)'
+  ) and not exists (
+    select 1 from pg_index i
+    join pg_attribute a on a.attrelid=i.indrelid and a.attname='click_ref'
+    where i.indrelid='public.affiliate_clicks'::regclass
+      and i.indisunique and i.indpred is null and i.indnkeyatts=1
+      and i.indkey[0]=a.attnum
+  ) then
+    raise exception 'affiliate_postback_click_ref_must_be_globally_unique';
+  end if;
 end
 $preflight$;
 
@@ -176,7 +189,7 @@ begin
     on o.id=cl.offer_id and o.workspace_id=cl.workspace_id
    and o.direction_id=cl.direction_id
   where cl.click_ref=p_click_ref and cl.is_test=false
-  for share of cl;
+  for share of cl, ca, o;
 
   if not found or v_workspace_id is null then
     raise exception 'affiliate_postback_click_unresolved_or_workspace_mismatch';
