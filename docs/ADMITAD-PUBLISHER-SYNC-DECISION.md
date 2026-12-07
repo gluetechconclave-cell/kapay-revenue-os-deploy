@@ -112,3 +112,7 @@ The official guide distinguishes two formats:
 - Direct advertiser links may encode SubIDs inside the provider tracking value (for example `admitad_uid`, `dp` or `click_id`) with double underscores, not as standalone query parameters. See https://support.admitad.ru/category/64?product=6hMRsL5sPqByqshc.
 
 Therefore the current runtime only consumes `subid4` returned by the API. It does not rewrite partner URLs. A future link-template adapter must require an explicit `standard_tracking` or `direct_advertiser` format selected and verified per program, preserve existing query parameters, reject duplicate SubID4 values, and pass a real staging click test before enabling attribution.
+
+### Current click-ingress behavior
+
+The shared click redirect helper now accepts `click_id_parameter=subid4` only when the stored destination is a standard HTTPS `ad.admitad.com/g/...` or `/goto/...` tracking URL. It appends the opaque click reference as `subid4`, preserves other SubIDs, and rejects direct advertiser URLs in this mode. The active Supabase click function remains disabled by its environment gate; this code change is not a live deployment.
