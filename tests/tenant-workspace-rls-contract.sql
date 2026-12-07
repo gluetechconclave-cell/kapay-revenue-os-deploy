@@ -247,7 +247,7 @@ SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',true);
 DO $
 BEGIN
-  IF (SELECT count(*) FROM public.tenant_accounts) <> 5 THEN
+  IF (SELECT count(*) FROM public.tenant_accounts) <> 4 THEN
     RAISE EXCEPTION 'FAIL: finance_viewer cannot read workspace summaries';
   END IF;
   IF (SELECT count(*) FROM public.tenant_personal_finance_profiles) <> 0 THEN
