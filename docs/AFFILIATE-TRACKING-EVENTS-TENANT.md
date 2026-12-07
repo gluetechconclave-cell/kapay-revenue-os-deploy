@@ -18,7 +18,7 @@
 1. A workspace-mode tracking link must reference a workspace-owned campaign.
 2. The tracking-link trigger derives `workspace_id`, `direction_id`, and campaign-bound offer from that campaign. Client-provided tenant/direction values are not authoritative.
 3. Every new tracking link requires a campaign. Existing unmapped rows, if any, must be explicitly mapped before cutover; the current live audit found zero tracking-link rows.
-4. A click must reference an active tracking link. Its workspace, direction, campaign and offer are derived server-side from the link.
+4. A click must reference an active tracking link. Its workspace, direction, campaign, offer and UTM attribution fields are derived server-side from the link.
 5. A conversion must reference an existing click and a nonblank server-generated idempotency key. Its workspace/direction/campaign/offer are derived from the click.
 6. Composite foreign keys prevent cross-workspace link/click/conversion chains.
 7. Clicks and conversions are append-only from the browser perspective. Authenticated browser INSERT/UPDATE/DELETE are explicitly denied by restrictive RLS policies.
@@ -33,12 +33,12 @@ Use a server-side endpoint (Cloudflare Worker or Supabase Edge Function) with a 
 - Generate opaque `click_ref` server-side; accept only bounded metadata fields.
 - Normalize country code/device type/referrer host/landing path; discard raw IP, full query strings, email, phone and other PII.
 - Apply rate limits, bot filtering, payload size limits and origin/referrer policy.
-- Use idempotency keys for conversion callbacks, scoped by provider/network and external conversion ID.
+- Use idempotency keys for conversion callbacks, scoped by provider/network and external conversion ID; the database unique key is scoped to workspace.
 - Verify partner callback signatures before creating conversions. Do not accept browser-supplied amount, currency, status, offer or campaign as trusted financial facts.
 - Use service credentials only in the server runtime; rotate if exposed.
 - Log redacted operational outcomes, never secrets or raw personal data.
 
-The Worker/Edge Function and secrets are intentionally not created in this stage: the current repository deployment is static Pages and no server runtime binding/secret configuration has been approved or verified.
+The Worker/Edge Function and secrets are intentionally not created in this stage: the tenant-mapping branch does not contain the existing lead-capture Edge Function, and no server runtime binding/secret configuration for event ingestion has been approved or verified. The existing lead-capture work is in a separate draft PR and has not been merged into this branch.
 
 ## Cutover gates
 
