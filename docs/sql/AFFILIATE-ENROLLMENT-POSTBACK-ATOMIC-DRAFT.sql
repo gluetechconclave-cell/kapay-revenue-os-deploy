@@ -127,6 +127,11 @@ alter table private.affiliate_provider_event_receipts force row level security;
 revoke all on table private.affiliate_provider_ingress_allowlist from public,anon,authenticated;
 revoke all on table private.affiliate_provider_event_receipts from public,anon,authenticated;
 grant usage on schema private to service_role;
+-- Server-side reporting may read financial outcomes and receipt metadata; only
+-- the postgres-owned RPC may mutate them.
+grant select on public.affiliate_conversions,public.affiliate_commissions to service_role;
+grant select on table private.affiliate_provider_ingress_allowlist,
+  private.affiliate_provider_event_receipts to service_role;
 create or replace function private.ingest_affiliate_conversion_v2(
   p_provider_id text,
   p_provider_event_id text,
