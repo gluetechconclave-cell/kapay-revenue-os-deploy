@@ -63,5 +63,5 @@ export async function verifyRewardfulSignature(
 /** Candidate key only; durable replay protection requires a database UNIQUE constraint. */
 export function buildProviderEventKey(provider: AffiliateProvider, eventId: string): string | null {
   if (!/^[A-Za-z0-9_-]{1,180}$/.test(eventId)) return null;
-  return \`\${provider}:\${eventId}\`;
+  return `${provider}:${eventId}`;
 }
