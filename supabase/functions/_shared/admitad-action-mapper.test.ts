@@ -59,9 +59,11 @@ Deno.test("Admitad status revisions have deterministic, distinct idempotency key
 Deno.test("Admitad holds stalled actions as pending and maps declined to rejected", async () => {
   const stalled = await mapAdmitadAction({ ...baseAction, status: "approved_but_stalled" }, "UTC");
   const declined = await mapAdmitadAction({ ...baseAction, status: "declined" }, "UTC");
-  if (!stalled.ok || !declined.ok) throw new Error("valid status mapping failed");
+  const delayed = await mapAdmitadAction({ ...baseAction, status: "confirmed_but_delayed" }, "UTC");
+  if (!stalled.ok || !declined.ok || !delayed.ok) throw new Error("valid status mapping failed");
   assertEquals(stalled.value.conversion_status, "pending");
   assertEquals(declined.value.conversion_status, "rejected");
+  assertEquals(delayed.value.conversion_status, "approved");
 });
 
 Deno.test("Admitad rejects unknown statuses, missing click IDs, and sales without cart", async () => {

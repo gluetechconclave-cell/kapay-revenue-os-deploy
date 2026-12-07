@@ -55,6 +55,20 @@ export function buildSafeRedirectUrl(
     if (!isValidClickIdParameter(clickIdParameter)) {
       throw new Error("affiliate_click_id_parameter_invalid");
     }
+    // Admitad standard network links support SubID4 as a query parameter.
+    // Direct advertiser URLs use a different embedded format and are rejected
+    // until a program-specific adapter is explicitly configured.
+    if (clickIdParameter === "subid4") {
+      if (host !== "ad.admitad.com" || !/^\/(?:g|goto)\//.test(url.pathname)) {
+        throw new Error("affiliate_admitad_standard_link_required");
+      }
+      if (!/^[A-Za-z0-9_-]{8,120}$/.test(clickRef)) {
+        throw new Error("affiliate_admitad_subid4_invalid");
+      }
+    }
+    if (["admitad_uid", "dp"].includes(clickIdParameter)) {
+      throw new Error("affiliate_admitad_direct_link_format_unsupported");
+    }
     url.searchParams.set(clickIdParameter, clickRef);
   }
   return url;

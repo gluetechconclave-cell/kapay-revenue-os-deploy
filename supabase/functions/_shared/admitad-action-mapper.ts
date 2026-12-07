@@ -114,6 +114,7 @@ function mapStatus(status: string): "pending" | "approved" | "rejected" | null {
       return "pending";
     case "approved":
     case "confirmed":
+    case "confirmed_but_delayed":
       return "approved";
     case "declined":
       return "rejected";

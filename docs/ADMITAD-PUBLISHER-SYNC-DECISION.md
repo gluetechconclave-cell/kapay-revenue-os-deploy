@@ -10,7 +10,7 @@ Reasons:
 - Admitad documents OAuth 2.0 client authorization with `client_credentials` and an access token.
 - The Publisher API exposes `GET /statistics/actions/` with action-level data including `action_id`, `status`, `status_updated`, `payment`, `cart`, `currency`, `action_type`, `order_id`, `subid4`, `paid`, and `processed`.
 - The report supports `status_updated_start` / `status_updated_end` filters and offset/limit pagination, which supports incremental polling and replay-safe reconciliation.
-- Admitad documents `subid4` as the field for passing a publisher's `click_id` or `transaction_id`; the same field is returned in the actions report. KAPAY can place its opaque `click_ref` there and join provider actions back to the click ledger.
+- Admitad returns `subid4` in the actions report. Its help center documents two distinct URL formats: standard Admitad tracking links can carry `subid` through `subid4` as query parameters; direct advertiser links encode SubIDs inside a program-specific tracking parameter (often `admitad_uid`, but sometimes `dp` or `click_id`) using double-underscore separators. The format must be selected explicitly per program; KAPAY must not treat the two formats as interchangeable.
 - A server-to-server pull avoids an unauthenticated inbound callback endpoint and avoids exposing provider secrets in query strings.
 
 ## Official documentation
@@ -33,7 +33,7 @@ Never store OAuth client secrets or bearer tokens in a database table, browser b
 ## Attribution contract
 
 1. Generate an opaque KAPAY `click_ref` at click time.
-2. For Admitad links, place that exact value in `subid4` (maximum documented length 120 characters). Do not use a user-supplied workspace ID or campaign ID as the SubID.
+2. For a standard Admitad tracking URL, set the `subid4` query parameter with a URL parser (maximum 120 characters). For a direct advertiser URL, embed the value in the program's configured tracking parameter using the documented double-underscore SubID format. Do not guess the format. Do not use a user-supplied workspace ID or campaign ID as the SubID.
 3. Admitad returns `subid4` in the action report. Resolve it only as a lookup key into the already-recorded click ledger.
 4. Resolve workspace, direction, campaign and workspace enrollment from the KAPAY click chain. Never trust provider-returned tenant identifiers.
 5. If `subid4` is missing, malformed, unknown, or belongs to a test click, quarantine/skip the action; never infer a workspace.
@@ -62,7 +62,7 @@ Never store OAuth client secrets or bearer tokens in a database table, browser b
 | Admitad status | KAPAY conversion status |
 |---|---|
 | `pending` | `pending` |
-| `approved`, `confirmed` | `approved` |
+| `approved`, `confirmed`, `confirmed_but_delayed` | `approved` |
 | `approved_but_stalled` | `pending` |
 | `declined` | `rejected` |
 | Unknown | Quarantine; no financial write |
@@ -94,3 +94,25 @@ The API examples document `action_date` and `status_updated` as wall-clock strin
 ## Why not Rewardful as the first network adapter?
 
 Rewardful documents signed HMAC-SHA256 webhooks, but it is a merchant-side SaaS referral platform. Its webhook event payload identifies Rewardful sales/referrals, not KAPAY's internal click_ref by default. It is useful later for KAPAY's own SaaS referral channel, after an explicit referral-ID mapping is designed. Admitad's Publisher API exposes a direct SubID4-to-action-report mapping that fits the current publisher attribution model more naturally.
+
+## Scheduler runtime
+
+The repository now includes a Cloudflare Workers Cron scheduler at `cloudflare/admitad-sync-scheduler/`. It has no public route, returns 404 for HTTP fetches, sends the sync token only in a header, and defaults to `SYNC_ENABLED=false`. It is prepared for a 15-minute Cron Trigger but is not deployed.
+
+Cloudflare's published Workers Free limits list up to five Cron Triggers per account, 100,000 requests/day, 10 ms CPU per Cron invocation and a 15-minute wall-time limit. This scheduler makes one outbound request per run and is a suitable low-volume free-tier candidate; before deployment, verify the account's existing Cron Trigger usage and current plan limits:
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/
+
+The sync Edge Function is separately disabled unless `ADMITAD_SYNC_ENABLED=true`; the Worker also remains inert unless `SYNC_ENABLED=true`. Both gates must be deliberately configured after staging validation.
+
+### SubID link-format safety
+
+The official guide distinguishes two formats:
+- Standard `ad.admitad.com/g/...` affiliate links support `subid`, `subid1`–`subid4` query parameters; SubID4 may be up to 120 characters, while the other SubIDs have a 50-character limit. See https://support.admitad.ru/article/ru/77.html.
+- Direct advertiser links may encode SubIDs inside the provider tracking value (for example `admitad_uid`, `dp` or `click_id`) with double underscores, not as standalone query parameters. See https://support.admitad.ru/category/64?product=6hMRsL5sPqByqshc.
+
+Therefore the current runtime only consumes `subid4` returned by the API. It does not rewrite partner URLs. A future link-template adapter must require an explicit `standard_tracking` or `direct_advertiser` format selected and verified per program, preserve existing query parameters, reject duplicate SubID4 values, and pass a real staging click test before enabling attribution.
+
+### Current click-ingress behavior
+
+The shared click redirect helper now accepts `click_id_parameter=subid4` only when the stored destination is a standard HTTPS `ad.admitad.com/g/...` or `/goto/...` tracking URL. It appends the opaque click reference as `subid4`, preserves other SubIDs, and rejects direct advertiser URLs in this mode. The active Supabase click function remains disabled by its environment gate; this code change is not a live deployment.

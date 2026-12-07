@@ -7,3 +7,10 @@ project_id = "oliyosohbvroweyywzhf"
 # This file is a repo draft; it has not been deployed to the linked Supabase project.
 [functions.affiliate-click]
 verify_jwt = false
+
+# This endpoint is invoked only by a trusted scheduler using the dedicated
+# x-kapay-sync-token header. The handler also requires ADMITAD_SYNC_ENABLED=true.
+# Do not enable the provider or deploy this function before server-side secrets
+# and the staging callback/polling test are configured.
+[functions.admitad-sync]
+verify_jwt = false
