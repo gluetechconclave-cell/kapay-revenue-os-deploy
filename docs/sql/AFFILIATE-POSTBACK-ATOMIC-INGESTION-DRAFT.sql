@@ -130,10 +130,10 @@ begin
      or p_conversion_type is null or p_conversion_type not in ('lead','sale','trial','subscription','other')
      or p_conversion_status is null or p_conversion_status not in ('pending','approved','rejected','refunded')
      or p_amount is null or p_amount < 0 or p_amount::text in ('NaN','Infinity','-Infinity')
-     or p_currency is null or p_currency !~ '^[A-Z]{3}
+     or p_currency is null or p_currency !~ '^[A-Z]{3}$'
      or p_occurred_at is null
      or (p_commission_amount is not null and (p_commission_amount < 0 or p_commission_amount::text in ('NaN','Infinity','-Infinity')))
-     or (p_commission_amount is not null and (p_commission_currency is null or p_commission_currency !~ '^[A-Z]{3}
+     or (p_commission_amount is not null and (p_commission_currency is null or p_commission_currency !~ '^[A-Z]{3}$')) then
     raise exception 'affiliate_postback_invalid_payload';
   end if;
 
