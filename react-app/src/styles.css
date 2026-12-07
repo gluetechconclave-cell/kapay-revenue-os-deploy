@@ -149,3 +149,13 @@
 .crm-form-actions button:disabled{opacity:.55;cursor:not-allowed}
 .crm-form-actions .secondary-button{border-color:#d0d7e2;background:#fff;color:#344054}
 @media(max-width:650px){.crm-form-card form{grid-template-columns:1fr}.crm-action-button{margin-left:0}.accounts-heading,.contacts-heading{flex-wrap:wrap}}
+
+/* Sales create/edit forms */
+.sales-workspace .crm-form-card form{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sales-workspace .crm-form-card h4{margin:0;font-size:16px}
+.sales-workspace .crm-form-card .form-full{grid-column:1/-1}
+.sales-workspace .crm-form-card label{display:grid;gap:6px;color:#46536a;font-size:12px;font-weight:600}
+.sales-workspace .crm-form-card input,.sales-workspace .crm-form-card select,.sales-workspace .crm-form-card textarea{width:100%;min-height:38px;padding:8px 10px;border:1px solid #cbd3df;border-radius:7px;background:#fff;color:#172033;font:inherit;font-weight:400}
+.sales-workspace .crm-form-card textarea{resize:vertical}
+.sales-workspace .crm-form-card input:focus-visible,.sales-workspace .crm-form-card select:focus-visible,.sales-workspace .crm-form-card textarea:focus-visible{outline:3px solid #9cc2ff;outline-offset:1px}
+@media(max-width:650px){.sales-workspace .crm-form-card form{grid-template-columns:1fr}.sales-workspace .crm-form-card .form-full{grid-column:auto}}
