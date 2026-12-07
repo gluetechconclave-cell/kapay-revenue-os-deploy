@@ -163,7 +163,7 @@ reset role;
 update private.affiliate_provider_ingress_allowlist set enabled=false where provider_id='rewardful';
 set role service_role;
 -- Disabled provider cannot write.
-do $ begin
+do $$ begin
  begin
   perform * from private.ingest_affiliate_conversion(
   'rewardful','evt-disabled',decode(repeat('88',32),'hex'),'click-workspace-a','conv-disabled',
