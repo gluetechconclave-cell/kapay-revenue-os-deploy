@@ -13,6 +13,8 @@ on:
       - 'tests/tenant-workspace-composite-fk-contract.sql'
       - 'tests/tenant-explicit-legacy-mapping-contract.sql'
       - 'tests/crm-tenant-relational-contract.sql'
+      - 'tests/crm-tenant-rls-contract.sql'
+      - 'docs/sql/CRM-TENANT-RLS-DRAFT.sql'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
       - 'docs/WORKSPACE-AUDIT-EVENT-CATALOG.md'
       - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
@@ -87,3 +89,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-composite-fk-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-explicit-legacy-mapping-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
