@@ -97,6 +97,8 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
 
 function OffersManagementPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const client = useQueryClient();
   const { data = [], isLoading, isError } = useRegistryRows<Offer>('affiliate_offers', directionId);
   const [editing, setEditing] = useState<Offer | null>(null);
