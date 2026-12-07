@@ -342,6 +342,15 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
       if (input.status === 'active' && !input.link.tracking_url) {
         throw new Error('Нельзя активировать ссылку без настроенного публичного ingress URL.');
       }
+      if (input.status === 'active') {
+        const enrollment = enrollmentById.get(input.link.workspace_offer_id);
+        if (!enrollment || enrollment.enrollment_status !== 'approved') {
+          throw new Error('Нельзя активировать ссылку без действующего подтверждённого подключения.');
+        }
+        if (!ingressBaseUrl) {
+          throw new Error('Cloudflare click ingress ещё не настроен.');
+        }
+      }
       const { error } = await client
         .from('affiliate_tracking_links')
         .update({ status: input.status })
@@ -441,7 +450,7 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
                 <input value={item.external_account_ref ?? ''} readOnly aria-label="Внешний ID аккаунта или заявки" />
               </label>
               {item.enrollment_status !== 'approved' && <label className="affiliate-terms-check">
-                <input type="checkbox" checked={Boolean(acceptedTerms[item.id])} onChange={(event) => setAcceptedTerms((current) => ({ ...current, [item.id]: event.target.checked }))} />
+                <input type="checkbox" checked={Boolean(acceptedTerms[item.id] || item.terms_accepted_at)} disabled={Boolean(item.terms_accepted_at)} onChange={(event) => setAcceptedTerms((current) => ({ ...current, [item.id]: event.target.checked }))} />
                 Я проверил(а) условия программы и принимаю их
               </label>}
               <div className="affiliate-workflow-actions">
