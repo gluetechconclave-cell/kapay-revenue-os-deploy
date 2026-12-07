@@ -307,7 +307,11 @@ async function runSync(request: Request): Promise<Response> {
               provider_id: "admitad",
               provider_event_id: source.provider_event_id,
               external_conversion_id: source.external_conversion_id,
-              reason_code: result.outcome === "conflict" ? "event_digest_conflict" : "provider_event_rejected",
+              reason_code: result.outcome === "conflict"
+                ? "event_digest_conflict"
+                : (result.error_code && /^[a-z0-9_]{1,64}$/.test(result.error_code)
+                  ? result.error_code
+                  : "provider_event_rejected"),
               payload_sha256: source.payload_sha256,
             });
           }
