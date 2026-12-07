@@ -57,14 +57,11 @@ alter table public.affiliate_clicks add column if not exists tracking_link_id uu
 
 -- These keys make tenant + direction + enrollment identity enforceable by FK.
 create unique index if not exists affiliate_campaigns_workspace_binding_uidx
-  on public.affiliate_campaigns(workspace_id,id,direction_id,workspace_offer_id)
-  where workspace_id is not null and workspace_offer_id is not null;
+  on public.affiliate_campaigns(workspace_id,id,direction_id,workspace_offer_id);
 create unique index if not exists affiliate_tracking_links_workspace_binding_uidx
-  on public.affiliate_tracking_links(workspace_id,id,direction_id,campaign_id,workspace_offer_id)
-  where workspace_id is not null and workspace_offer_id is not null;
+  on public.affiliate_tracking_links(workspace_id,id,direction_id,campaign_id,workspace_offer_id);
 create unique index if not exists affiliate_clicks_workspace_binding_uidx
-  on public.affiliate_clicks(workspace_id,id,direction_id,campaign_id,workspace_offer_id)
-  where workspace_id is not null and workspace_offer_id is not null;
+  on public.affiliate_clicks(workspace_id,id,direction_id,campaign_id,workspace_offer_id);
 
 do $constraints$
 begin
