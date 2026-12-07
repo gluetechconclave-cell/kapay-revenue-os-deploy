@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DeliveryProjectsPanel from './DeliveryProjectsPanel';
 
 const useDeliveryProjects = vi.hoisted(() => vi.fn());
-const useAccounts = vi.hoisted(() => vi.fn());
-vi.mock('./useDeliveryProjects', () => ({ useDeliveryProjects }));
-vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
+const useAccounts = vi.hoisted(() => vi.fn());\nconst useSaveDeliveryProject = vi.hoisted(() => vi.fn());\nconst useOpportunities = vi.hoisted(() => vi.fn());
+vi.mock('./useDeliveryProjects', () => ({ useDeliveryProjects, useSaveDeliveryProject }));
+vi.mock('../accounts/useAccounts', () => ({ useAccounts }));\nvi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
 
 describe('DeliveryProjectsPanel', () => {
-  beforeEach(() => { useDeliveryProjects.mockReset(); useAccounts.mockReset(); });
+  beforeEach(() => { useDeliveryProjects.mockReset(); useAccounts.mockReset(); useSaveDeliveryProject.mockReset(); useOpportunities.mockReset(); useSaveDeliveryProject.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useOpportunities.mockReturnValue({ data: [] }); });
 
   it('renders project and account information', () => {
     useDeliveryProjects.mockReturnValue({
