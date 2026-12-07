@@ -56,7 +56,7 @@ insert into webhook_processor_contract.inbox(id,state) values
  ('00000000-0000-4000-8000-000000000001','received'),
  ('00000000-0000-4000-8000-000000000002','processing'),
  ('00000000-0000-4000-8000-000000000003','retry_wait');
-update webhook_processor_contract.inbox set lease_owner='dead-worker',
+update webhook_processor_contract.inbox set attempt_count=1, lease_owner='dead-worker',
  lease_token='10000000-0000-4000-8000-000000000001',
  lease_until=now()+interval '1 hour' where id='00000000-0000-4000-8000-000000000002';
 update webhook_processor_contract.inbox set available_at=now()+interval '1 hour'
@@ -89,8 +89,9 @@ begin
  update webhook_processor_contract.inbox set lease_until=now()-interval '1 minute'
  where id='00000000-0000-4000-8000-000000000002';
  select * into a from webhook_processor_contract.claim('recovery-worker',1,60,3);
- if a.id is null or a.attempts<>2 then
-   raise exception 'expired lease was not recovered';
+ if a.id is null or a.attempts<>2
+    or a.token='10000000-0000-4000-8000-000000000001' then
+   raise exception 'expired lease was not recovered with a fresh fencing token';
  end if;
 
  -- A worker that exhausted the attempt budget is quarantined, not retried forever.
