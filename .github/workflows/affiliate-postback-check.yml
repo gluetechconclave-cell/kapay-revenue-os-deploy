@@ -9,12 +9,13 @@ on:
       - 'supabase/functions/admitad-sync/**'
       - '.github/workflows/affiliate-postback-check.yml'
   push:
-    branches: [main]
+    branches: [main, feature/admitad-sync-runtime-v1]
     paths:
       - 'supabase/functions/affiliate-postback/**'
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
+      - 'supabase/functions/admitad-sync/**'
       - '.github/workflows/affiliate-postback-check.yml'
 jobs:
   check:
