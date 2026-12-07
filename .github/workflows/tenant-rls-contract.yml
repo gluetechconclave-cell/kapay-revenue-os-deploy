@@ -11,6 +11,7 @@ on:
       - 'tests/affiliate-finance-audit-contract.sql'
       - 'tests/workspace-audit-access-contract.sql'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
+      - 'docs/WORKSPACE-AUDIT-EVENT-CATALOG.md'
       - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
