@@ -6,8 +6,8 @@ import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
-import AffiliateManagementPanel from './AffiliateManagementPanel';
-import AffiliateCampaignsManagement from './AffiliateCampaignsManagement';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import AffiliateEnrollmentWorkspace from './AffiliateEnrollmentWorkspace';
 import AffiliatePartnerContentManagement from './AffiliatePartnerContentManagement';
 import AffiliatePerformanceAnalytics from './AffiliatePerformanceAnalytics';
 
@@ -75,9 +75,21 @@ function AffiliatePayouts({ directionId }: { directionId: string }) {
 }
 
 export default function MonetizationWorkspace() {
+  const { enabled: workspaceMode, tenantDataReady, activeWorkspace } = useWorkspace();
   const { data: directions, isLoading, isError } = useDirections();
   const [chosenDirectionId, setChosenDirectionId] = useState('');
   const directionId = directions?.some((direction) => direction.id === chosenDirectionId) ? chosenDirectionId : directions?.[0]?.id ?? '';
+  if (!workspaceMode || !tenantDataReady || !activeWorkspace) {
+    return <section className="monetization-workspace" aria-labelledby="monetization-title">
+      <h2 id="monetization-title">Монетизация</h2>
+      <div className="monetization-panel" role="status">
+        <h3>Модуль временно закрыт</h3>
+        <p>Управление партнёрскими предложениями, кампаниями, комиссиями и выплатами откроется после применения и проверки workspace identity, tenant RLS и enrollment-схемы.</p>
+        <p>Исторические affiliate-записи не показываются и не переназначаются автоматически: это предотвращает смешивание данных разных рабочих областей.</p>
+      </div>
+    </section>;
+  }
+
   return <section className="monetization-workspace" aria-labelledby="monetization-title">
     <div className="monetization-workspace-heading"><h2 id="monetization-title">Монетизация</h2>
       {!isLoading && !isError && !!directions?.length && <label className="lead-filter" htmlFor="monetization-direction">Направление
@@ -89,8 +101,7 @@ export default function MonetizationWorkspace() {
     {isLoading && <p role="status">Загружаем направления…</p>}
     {isError && <p role="alert">Не удалось загрузить направления для фильтра.</p>}
     {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
-    {!!directionId && <AffiliateManagementPanel directionId={directionId}/>}
-    {!!directionId && <AffiliateCampaignsManagement directionId={directionId}/>}
+    {!!directionId && <AffiliateEnrollmentWorkspace directionId={directionId}/>}
     {!!directionId && <AffiliatePartnerContentManagement directionId={directionId}/>}
     {!!directionId && <AffiliatePerformanceAnalytics directionId={directionId}/>}
     {!!directionId && <AffiliateCommissions directionId={directionId}/>}
