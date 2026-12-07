@@ -4,6 +4,10 @@ on:
     paths:
       - 'supabase/functions/affiliate-postback/**'
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
       - '.github/workflows/affiliate-postback-check.yml'
   push:
     branches: [main]
@@ -20,6 +24,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type check
-        run: deno check supabase/functions/affiliate-postback/index.ts supabase/functions/_shared/affiliate-postback-verification.ts
+        run: deno check supabase/functions/affiliate-postback/index.ts supabase/functions/_shared/affiliate-postback-verification.ts supabase/functions/_shared/admitad-action-mapper.ts supabase/functions/_shared/admitad-action-mapper.test.ts
       - name: Verify provider signatures
-        run: deno test supabase/functions/affiliate-postback/affiliate-postback-verification.test.ts
+        run: deno test supabase/functions/affiliate-postback/affiliate-postback-verification.test.ts supabase/functions/_shared/admitad-action-mapper.test.ts
