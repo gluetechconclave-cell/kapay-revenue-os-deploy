@@ -120,7 +120,7 @@ begin
  if (select affiliate_url from public.affiliate_workspace_offers where direction_id='20000000-0000-4000-8000-000000000001')<>'https://affiliate.example/a' then raise exception 'FAIL: own enrollment URL unavailable'; end if;
  begin
   insert into public.affiliate_workspace_offers values
-   ('40000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Injected cross-tenant','https://affiliate.example/x');
+   ('40000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Injected cross-tenant','https://affiliate.example/x');
   raise exception 'FAIL: cross-tenant enrollment write succeeded';
  exception when insufficient_privilege then null;
  end;
