@@ -63,10 +63,10 @@ end;
 $cursor$;
 
 do $batch$
-declare v_count integer; v_rejected integer; v_accepted integer;
+declare v_count integer; v_rejected integer; v_accepted integer; v_error text;
 begin
- select count(*),count(*) filter(where outcome='rejected'),count(*) filter(where outcome='accepted')
- into v_count,v_rejected,v_accepted
+ select count(*),count(*) filter(where outcome='rejected'),count(*) filter(where outcome='accepted'),max(error_code) filter(where outcome='rejected')
+ into v_count,v_rejected,v_accepted,v_error
  from public.ingest_affiliate_conversion_batch_v2(jsonb_build_array(
   jsonb_build_object(
    'provider_id','admitad','provider_event_id','admitad-1-a1b2c3d4',
@@ -90,7 +90,7 @@ begin
    'occurred_at','2026-12-08T10:00:00Z'
   )
  ));
- if v_count<>3 or v_rejected<>1 or v_accepted<>1 then
+ if v_count<>3 or v_rejected<>1 or v_accepted<>1 or v_error<>'synthetic_invalid_event' then
   raise exception 'FAIL: batch outcomes mismatch (count %, rejected %, accepted %)',v_count,v_rejected,v_accepted;
  end if;
 end;
