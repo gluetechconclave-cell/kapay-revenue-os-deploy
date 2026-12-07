@@ -22,3 +22,5 @@
 /* Workspace identity preview — fail-closed rollout gate */
 .workspace-gate{width:min(680px,calc(100% - 32px));margin:10vh auto;padding:28px;border:1px solid var(--border,#d9e0e8);border-radius:16px;background:var(--surface,#fff);display:grid;gap:14px;box-shadow:0 14px 40px rgba(25,42,70,.08)}
 .workspace-gate h1{margin:0;font-size:25px;line-height:1.2}.workspace-gate p{margin:0;line-height:1.55}.workspace-gate label{font-size:13px;font-weight:600}.workspace-gate select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:#fff;color:inherit}.workspace-gate-note{padding:13px;border-left:3px solid #c28b2c;background:#fff8e9;color:#654d20;font-size:13px}
+
+.workspace-switcher{display:grid;gap:4px;min-width:190px;max-width:300px;color:var(--muted,#667085);font-size:11px}.workspace-switcher select{width:100%;min-height:36px;padding:6px 9px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:#fff;color:var(--text,#1f2937);font:inherit;font-size:12px}@media(max-width:700px){.workspace-switcher{min-width:130px;max-width:190px}.topbar{flex-wrap:wrap;gap:12px}}
