@@ -90,7 +90,7 @@ insert into public.workspace_audit_events(
  status_before,status_after,amount_before,amount_after,currency
 ) values
  ('10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','22222222-2222-4222-8222-222222222222','operations','task.updated','tasks','20000000-0000-4000-8000-000000000001','open','done',null,null,null),
- ('10000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','finance','commission.approved','affiliate_commissions','20000000-0000-4000-8000-000000000002','pending','approved',100,100,'USD'),
+ ('10000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','finance','commission.status_changed','affiliate_commissions','20000000-0000-4000-8000-000000000002','pending','approved',100,100,'USD'),
  ('10000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','security','member.suspended','workspace_memberships','20000000-0000-4000-8000-000000000003','active','suspended',null,null,null),
  ('10000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','66666666-6666-4666-8666-666666666666','operations','task.updated','tasks','20000000-0000-4000-8000-000000000004','open','done',null,null,null);
 
