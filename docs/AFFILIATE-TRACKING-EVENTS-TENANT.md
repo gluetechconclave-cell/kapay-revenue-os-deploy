@@ -16,7 +16,7 @@
 ## Ownership contract
 
 1. A workspace-mode tracking link must reference a workspace-owned campaign.
-2. The tracking-link trigger derives `workspace_id`, `direction_id`, and campaign-bound offer from that campaign. Client-provided tenant/direction values are not authoritative.
+2. The tracking-link trigger derives `workspace_id`, `direction_id`, and campaign-bound offer from that campaign. If an optional offer is supplied, its direction must match the campaign. Client-provided tenant/direction values are not authoritative.
 3. Every new tracking link requires a campaign. Existing unmapped rows, if any, must be explicitly mapped before cutover; the current live audit found zero tracking-link rows.
 4. A click must reference an active tracking link. Its workspace, direction, campaign, offer and UTM attribution fields are derived server-side from the link.
 5. A conversion must reference an existing click and a nonblank server-generated idempotency key. Its workspace/direction/campaign/offer are derived from the click.
