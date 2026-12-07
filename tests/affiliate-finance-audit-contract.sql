@@ -58,6 +58,7 @@ create table public.affiliate_payouts (
   payment_method_details text
 );
 grant insert, update, delete on public.affiliate_commissions, public.affiliate_payouts to authenticated;
+grant select (id) on public.affiliate_commissions, public.affiliate_payouts to authenticated;
 
 \ir ../docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql
 
