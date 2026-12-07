@@ -145,12 +145,25 @@ The demo trigger is best-effort and must not block Auth signup. Workspace provis
 
 ## Current blockers and safety boundary
 
-The previous metadata audit found 28 public base tables with RLS enabled, a direction-membership authorization model, no general workspace membership layer, and globally readable CRM accounts/contacts under existing policies. A full relationship inventory must be refreshed before changing these rules.
+**T0 metadata inventory refreshed: 2026-12-07.** The live project is reachable for read-only inspection. The concise snapshot is recorded in `docs/SCHEMA-INVENTORY-2026-12-07.md`.
 
-During this implementation session, the Supabase connection returned ECONNREFUSED for read-only SQL and advisor requests. Therefore:
-- no live migration was applied;
-- no live policies were altered;
-- no assumptions were made about the current state after the last successful audit;
-- T0 must be rerun when the Supabase connection is restored.
+Confirmed baseline:
+- 30 public base tables; RLS enabled on all 30; no table has FORCE ROW LEVEL SECURITY.
+- 101 public RLS policies, 87 public foreign keys, 123 public indexes, 9 public triggers, and 0 public views.
+- Two private tables (`direction_memberships`, `user_roles`) have RLS enabled and no direct policies; current authorization helpers are SECURITY DEFINER functions in the private schema.
+- Existing model is direction membership + global roles; there is no workspace membership layer and no demo snapshot tables in the live schema.
+- `accounts` and `contacts` SELECT policies allow every authenticated user to read all rows. Current row counts are 3 each. This is a confirmed privacy/tenant-isolation risk, but do not change it until record ownership and intended collaboration semantics are mapped.
+- Existing `auth.users` trigger `on_auth_user_created` calls `public.handle_new_user()`, which only creates a profile row. Workspace provisioning must be designed to coexist with this trigger rather than replacing it.
+- Current row counts: 5 direction memberships, 1 profile, 1 global role; affiliate clicks, conversions, commissions and payouts are empty; personal financial profile/instrument/tax tables are empty.
+- Supabase security advisor: leaked-password protection is disabled (WARN); private RLS tables without direct policies are informational findings. Performance advisor: two unindexed foreign keys on `user_affiliate_payout_profiles`, one multiple-permissive-policy warning on `affiliate_payout_routes`, and 84 unused-index notices. Do not drop indexes based only on unused notices in a low-traffic environment.
 
-Production main and existing operational data remain untouched.
+**Do not perform automatic hardening on Production yet.** In particular, do not narrow CRM reads by guessing `created_by` ownership: rows may be shared business records and existing collaboration semantics are not established. Do not enable FORCE RLS or alter helper grants without reviewing owner/bypass paths and tests.
+
+Next safe steps:
+1. Map actual row ownership and direction memberships for all 30 public tables without exporting personal content.
+2. Resolve intended visibility of `accounts` and `contacts` and define a safe transition for existing rows.
+3. Review trigger/function ownership, schema USAGE, helper grants and all 87 foreign-key relationships.
+4. Prepare an additive migration and two-account negative tests in a non-production database.
+5. Re-run advisors after any approved changes.
+
+No live migration, policy, trigger, grant, or configuration was changed during this audit. Production data remains untouched.
