@@ -5,6 +5,7 @@ import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
 type Application = Database['public']['Tables']['affiliate_applications']['Row'];
 type ContentItem = Database['public']['Tables']['affiliate_content']['Row'];
@@ -42,7 +43,7 @@ function useRows<T>(table: 'affiliate_applications' | 'affiliate_content' | 'aff
     queryKey: [table, user?.id, directionId, workspaceId],
     enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope(table, workspaceMode, workspaceId);
       let query = (getSupabaseClient() as unknown as SupabaseClient).from(table).select('*').eq('direction_id', directionId);
       if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
       const { data, error } = await query.order('updated_at', { ascending: false });
@@ -68,7 +69,7 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ApplicationInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope('affiliate_applications', workspaceMode, workspaceId);
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
@@ -146,7 +147,7 @@ function ContentPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ContentInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope('affiliate_content', workspaceMode, workspaceId);
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
