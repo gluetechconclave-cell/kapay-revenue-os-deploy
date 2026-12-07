@@ -22,7 +22,10 @@ Deno.test("redirect uses only stored destination and appends opaque click ref", 
 
 Deno.test("redirect refuses non-http protocols and embedded credentials", () => {
   assertThrows(() => buildSafeRedirectUrl("javascript:alert(1)", null, "ref"));
+  assertThrows(() => buildSafeRedirectUrl("http://merchant.example/", null, "ref"));
   assertThrows(() => buildSafeRedirectUrl("https://user:pass@merchant.example/", null, "ref"));
+  assertThrows(() => buildSafeRedirectUrl("https://localhost/", null, "ref"));
+  assertThrows(() => buildSafeRedirectUrl("https://192.168.1.10/", null, "ref"));
   assertThrows(() => buildSafeRedirectUrl("not a url", null, "ref"));
 });
 
