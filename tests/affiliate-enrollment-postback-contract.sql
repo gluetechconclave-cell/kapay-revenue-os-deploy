@@ -195,7 +195,7 @@ do $body$ begin
  exception when raise_exception then
   if sqlerrm<>'affiliate_postback_click_unresolved_or_workspace_mismatch' then raise; end if;
  end;
-end $$;
+end $body$;
 reset role;
 update private.affiliate_provider_ingress_allowlist set enabled=false where provider_id='rewardful';
 set role service_role;
