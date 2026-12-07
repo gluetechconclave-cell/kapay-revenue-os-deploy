@@ -81,3 +81,23 @@ KAPAY should not try to win by cloning a single affiliate tracker. Its defensibl
 - PartnerLoop, updated 26 Nov 2026, SaaS affiliate software comparison and the distinction between tracking and partner recruitment: https://partnerloop.io/blog/best-affiliate-software-saas
 
 These are secondary market sources; pricing and feature claims must be verified against each vendor's current official documentation before any purchase or integration decision.
+
+## Additional live release findings — read-only audit, 8 Dec 2026
+
+The connected Supabase project is currently `ACTIVE_HEALTHY` on PostgreSQL 17.12.0.002. The following findings were observed through read-only project inspection; none was changed:
+
+- Supabase Auth reports **Leaked Password Protection disabled**. Recommended remediation is to enable it after checking sign-in compatibility and user messaging. This is an Auth configuration change and remains pending owner approval.
+- `public.affiliate_payout_routes` has overlapping permissive SELECT policies: `DIR06 editors manage payout routes` is `FOR ALL`, while `DIR06 members read payout routes` is `FOR SELECT`. The advisor flags a performance/policy-composition issue. It is not by itself proof of unauthorized disclosure. A future draft should split INSERT/UPDATE/DELETE editor policies from one SELECT policy preserving the union of intended access.
+- `private.direction_memberships` and `private.user_roles` have RLS enabled with no policies. Keep these default-deny; do not add browser policies just to silence the advisor. Their access should remain through narrowly scoped private helpers.
+- `user_affiliate_payout_profiles` has unindexed foreign keys on `direction_id` and `network_id`. Add indexes only in a reviewed migration after checking the intended query patterns. The project has little production traffic, so unused-index findings are not a reason to drop indexes now.
+- Live Edge Functions `affiliate-click` v1 and `affiliate-postback` v2 are active with `verify_jwt=false`. The click handler accepts GET, resolves a tracking ID from the URL path and writes directly to the live clicks table. The postback handler accepts GET and a bearer token or URL query token, has no provider-specific HMAC verification, and writes conversion and commission in separate requests. Do not treat either as production-hardened for real financial events.
+
+### Remediation sequence
+
+1. Keep current handlers in place only while the product remains in controlled test mode; do not connect real provider callbacks or advertise financial-grade attribution.
+2. Build replacement handlers on a staging-only path: POST for partner callbacks, provider-specific HMAC/signature validation, timestamp/replay window, unique provider event receipts, bounded payloads, no URL secrets, no raw PII, and one atomic database transaction.
+3. For click ingestion, derive tenant, direction, campaign and workspace enrollment from an active tracking link; never accept those identifiers as trusted request fields.
+4. Consolidate payout-route policies and add the two missing FK indexes in separate review-only SQL drafts, with regression tests.
+5. Request owner approval before changing Auth settings, applying SQL, rotating secrets, or deploying replacements.
+
+The Supabase changelog reviewed for this stage lists the 2026-10-30 change that new public tables are no longer automatically exposed through the Data API. New catalogue tables therefore use explicit grants and RLS rather than relying on implicit exposure. No change to the project's Data API settings was made.
