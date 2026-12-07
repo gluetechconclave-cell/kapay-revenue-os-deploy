@@ -88,6 +88,13 @@ begin
 end
 $enrollment_constraints$;
 
+-- The SECURITY INVOKER RPC uses the server role; grant only the minimum
+-- table privileges needed for tenant derivation and atomic financial writes.
+grant select on public.affiliate_clicks,public.affiliate_campaigns,
+  public.affiliate_workspace_offers to service_role;
+grant select,insert,update on public.affiliate_conversions,
+  public.affiliate_commissions to service_role;
+
 create table if not exists private.affiliate_provider_ingress_allowlist (
   provider_id text primary key check (provider_id ~ '^[a-z][a-z0-9_]{1,63}$'),
   enabled boolean not null default false,
