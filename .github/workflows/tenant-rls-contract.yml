@@ -18,7 +18,10 @@ on:
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
+      - 'tests/affiliate-webhook-inbox-contract.sql'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-WEBHOOK-INBOX-DRAFT.sql'
+      - 'docs/AFFILIATE-WEBHOOK-INBOX-G5.md'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-PREFLIGHT-READONLY.sql'
       - 'docs/AFFILIATE-TRACKING-EVENTS-TENANT.md'
       - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql'
@@ -122,3 +125,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-webhook-inbox-contract.sql
