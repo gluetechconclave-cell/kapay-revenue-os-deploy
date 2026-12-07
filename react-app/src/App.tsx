@@ -4,10 +4,12 @@ import AccountsPanel from './features/accounts/AccountsPanel';
 import ContactsPanel from './features/contacts/ContactsPanel';
 import SalesWorkspace from './features/sales/SalesWorkspace';
 import OperationsWorkspace from './features/operations/OperationsWorkspace';
+import MonetizationWorkspace from './features/monetization/MonetizationWorkspace';
 const categories=[{path:'overview',label:'Обзор'},{path:'crm',label:'CRM'},{path:'sales',label:'Продажи'},{path:'operations',label:'Операции'},{path:'monetization',label:'Монетизация'},{path:'analytics',label:'Аналитика'}] as const;
 function CategoryPage(){const {category}=useParams();const selected=categories.find(item=>item.path===category);if(!selected)return <Navigate to="/overview" replace/>;return <section className="workspace" aria-labelledby="workspace-title"><p className="eyebrow">Рабочая область</p><h1 id="workspace-title">{selected.label}</h1><p>Изолированная React-основа. Функциональные модули будут переноситься поэтапно после проверки совместимости с действующей версией.</p>{category === 'overview' && <DirectionsPanel />}
       {category === 'crm' && <><AccountsPanel /><ContactsPanel /></>}
     {category === 'sales' && <SalesWorkspace />}
       {category === 'operations' && <OperationsWorkspace />}
+      {category === 'monetization' && <MonetizationWorkspace />}
     </section>;}
 export default function App(){return <div className="app-shell"><header className="topbar"><div><p className="brand">KAPAY Revenue OS</p><p className="environment">React foundation · Preview only</p></div><span className="status">Изолированная среда</span></header><div className="layout"><aside className="sidebar" aria-label="Основные категории"><p className="sidebar-title">РАЗДЕЛЫ</p><nav>{categories.map(category=><NavLink key={category.path} to={`/${category.path}`} className={({isActive})=>isActive?'nav-link active':'nav-link'}>{category.label}</NavLink>)}</nav></aside><main className="main-content"><Routes><Route path="/" element={<Navigate to="/overview" replace/>}/><Route path="/:category" element={<CategoryPage/>}/><Route path="*" element={<Navigate to="/overview" replace/>}/></Routes><footer>React опубликован только в изолированном Preview. Production-версия не изменена.</footer></main></div></div>;}

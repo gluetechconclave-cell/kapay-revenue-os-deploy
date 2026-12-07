@@ -92,3 +92,18 @@
 .operations-table tr:last-child td{border-bottom:0}
 .operations-title{font-weight:650;color:#172033}
 .operations-status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;color:#46536a;font-size:11px;white-space:nowrap}
+
+.monetization-workspace{display:grid;gap:12px}
+.monetization-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.monetization-workspace-heading h2{margin:0;font-size:19px}
+.monetization-panel{margin-top:18px;padding:18px 20px;border:1px solid #e1e6ee;border-radius:12px;background:#fbfcfe}
+.monetization-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.monetization-heading h3{margin:0;font-size:16px}
+.monetization-heading>span{color:#758197;font-size:12px}
+.monetization-table-wrap{overflow-x:auto}
+.monetization-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.monetization-table th{padding:10px 12px;border-bottom:1px solid #dfe5ee;color:#758197;font-size:11px;font-weight:650}
+.monetization-table td{padding:12px;border-bottom:1px solid #e8edf4;color:#344054}
+.monetization-table tr:last-child td{border-bottom:0}
+.monetization-title{font-weight:650;color:#172033}
+.monetization-status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;color:#46536a;font-size:11px;white-space:nowrap}
