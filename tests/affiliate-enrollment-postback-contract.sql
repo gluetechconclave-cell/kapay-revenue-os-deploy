@@ -238,9 +238,13 @@ begin
   raise exception 'FAIL: browser role can invoke provider ingestion';
  end if;
  if has_table_privilege('authenticated','private.affiliate_provider_event_receipts','SELECT')
- or has_table_privilege('anon','private.affiliate_provider_event_receipts','SELECT')
- or has_table_privilege('service_role','private.affiliate_provider_event_receipts','SELECT') then
-  raise exception 'FAIL: caller role can directly read provider receipts';
+ or has_table_privilege('anon','private.affiliate_provider_event_receipts','SELECT') then
+  raise exception 'FAIL: browser role can directly read provider receipts';
+ end if;
+ if not has_table_privilege('service_role','private.affiliate_provider_event_receipts','SELECT')
+ or has_table_privilege('service_role','private.affiliate_provider_event_receipts','INSERT')
+ or has_table_privilege('service_role','private.affiliate_provider_event_receipts','UPDATE') then
+  raise exception 'FAIL: service role receipt privileges are not read-only';
  end if;
  if not has_function_privilege('service_role','private.ingest_affiliate_conversion_v2(text,text,bytea,text,text,text,text,numeric,text,numeric,text,timestamp with time zone)','EXECUTE') then
   raise exception 'FAIL: service role cannot invoke secured ingestion RPC';
