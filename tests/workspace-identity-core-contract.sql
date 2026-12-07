@@ -76,8 +76,14 @@ select w.id, d.id, auth.uid()
 from public.workspaces w cross join public.directions d
 where w.owner_user_id = auth.uid() and w.kind = 'personal';
 
-do $$
+do $
 begin
+  if (select count(*) from public.get_my_workspace_memberships()) <> 1 then
+    raise exception 'FAIL: owner membership discovery did not return exactly one workspace';
+  end if;
+  if (select role from public.get_my_workspace_memberships() limit 1) <> 'owner' then
+    raise exception 'FAIL: owner membership role was not returned';
+  end if;
   if (select count(*) from public.workspaces) <> 1 then
     raise exception 'FAIL: owner can see another workspace';
   end if;
@@ -120,8 +126,17 @@ grant select on test_workspace_ids to authenticated;
 -- User B cannot see or change A's workspace/module settings.
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
-do $$
+do $
 begin
+  if (select count(*) from public.get_my_workspace_memberships()) <> 1 then
+    raise exception 'FAIL: user B membership discovery leaked or omitted workspace membership';
+  end if;
+  if exists (
+    select 1 from public.get_my_workspace_memberships()
+    where owner_user_id='11111111-1111-4111-8111-111111111111'
+  ) then
+    raise exception 'FAIL: user B discovered user A workspace through membership API';
+  end if;
   if (select count(*) from public.workspaces) <> 1 then
     raise exception 'FAIL: user B can see another workspace';
   end if;
@@ -148,8 +163,14 @@ from public.workspaces where owner_user_id='11111111-1111-4111-8111-111111111111
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
-do $$
+do $
 begin
+  if (select count(*) from public.get_my_workspace_memberships()) <> 2 then
+    raise exception 'FAIL: analyst cannot discover personal and invited workspace memberships';
+  end if;
+  if (select count(*) from public.get_my_workspace_memberships() where role='analyst') <> 1 then
+    raise exception 'FAIL: analyst membership role was not returned';
+  end if;
   if (select count(*) from public.workspaces) <> 2 then
     raise exception 'FAIL: analyst cannot read personal and assigned workspaces';
   end if;
