@@ -6,7 +6,6 @@ import { useAuth } from '../auth/AuthProvider';
 import { useDirections } from '../directions/useDirections';
 import AffiliateManagementPanel from './AffiliateManagementPanel';
 
-type Offer = Pick<Database['public']['Tables']['affiliate_offers']['Row'], 'id' | 'name' | 'category' | 'commission_type' | 'commission_value' | 'commission_currency' | 'score_total' | 'status'>;
 type Campaign = Pick<Database['public']['Tables']['affiliate_campaigns']['Row'], 'id' | 'name' | 'channel' | 'status' | 'budget' | 'budget_currency' | 'start_date' | 'end_date'>;
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
@@ -33,11 +32,9 @@ function money(amount: number | string | null, currency: string | null) {
   return [new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(amount)), currency].filter(Boolean).join(' ');
 }
 
-const offerStatuses: Record<string, string> = { research: 'Исследование', approved: 'Одобрено', active: 'Активно', paused: 'Приостановлено', rejected: 'Отклонено', archived: 'В архиве' };
 const campaignStatuses: Record<string, string> = { draft: 'Черновик', planned: 'Запланирована', active: 'Активна', paused: 'Приостановлена', completed: 'Завершена', cancelled: 'Отменена' };
 const commissionStatuses: Record<string, string> = { pending: 'Ожидает', approved: 'Подтверждена', rejected: 'Отклонена', paid: 'Выплачена', reversed: 'Отменена' };
 const payoutStatuses: Record<string, string> = { pending: 'Ожидает', processing: 'Обрабатывается', paid: 'Выплачена', failed: 'Ошибка', cancelled: 'Отменена' };
-const commissionTypes: Record<string, string> = { cpa: 'CPA', cpl: 'CPL', revshare: 'RevShare', recurring: 'Регулярная', hybrid: 'Гибридная', flat: 'Фиксированная', unknown: 'Неизвестно' };
 
 function PanelHeading({ title, count, loading }: { title: string; count: number; loading: boolean }) {
   return <div className="monetization-heading"><h3>{title}</h3><span>{loading ? 'Загрузка…' : String(count) + ' записей'}</span></div>;
