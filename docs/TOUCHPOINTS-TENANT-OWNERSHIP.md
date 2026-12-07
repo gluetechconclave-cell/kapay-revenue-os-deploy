@@ -34,7 +34,7 @@ The trigger reads only parent IDs and workspace IDs, exposes no parent data, and
 
 - `docs/sql/TOUCHPOINTS-TENANT-ADDITIVE-DRAFT.sql`
 - `docs/sql/TOUCHPOINTS-TENANT-POST-MIGRATION-PREFLIGHT-READONLY.sql`
-- Integration contract will exercise trigger derivation, mixed-parent rejection, workspace visibility and membership revocation.
+- The end-to-end integration contract applies this draft and passes checks for trigger-derived ownership, forged workspace_id override, mixed-parent rejection, workspace visibility, legacy direction-policy intersection and membership suspension. CI: runs 47829561565 (push) and 47829572443 (PR).
 
 ## Cutover gates
 
