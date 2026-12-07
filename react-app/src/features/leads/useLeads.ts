@@ -4,17 +4,16 @@ import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 
 type LeadRow = Database['public']['Tables']['leads']['Row'];
-export type LeadSummary = Pick<LeadRow, 'id' | 'title' | 'status' | 'source' | 'score' | 'created_at' | 'account_id' | 'contact_id' | 'notes'>;
+export type LeadSummary = Pick<LeadRow, 'id' | 'title' | 'status' | 'source' | 'score' | 'created_at' | 'account_id' | 'contact_id' | 'owner_id' | 'notes'>;
 export type LeadInput = Pick<Database['public']['Tables']['leads']['Insert'], 'direction_id' | 'title' | 'account_id' | 'contact_id' | 'source' | 'status' | 'score' | 'owner_id' | 'notes'>;
 
 export function useLeads(directionId: string) {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ['leads', user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: ['leads', user?.id, directionId], enabled: Boolean(user && directionId),
     queryFn: async (): Promise<LeadSummary[]> => {
       const { data, error } = await getSupabaseClient().from('leads')
-        .select('id,title,status,source,score,created_at,account_id,contact_id,notes')
+        .select('id,title,status,source,score,created_at,account_id,contact_id,owner_id,notes')
         .eq('direction_id', directionId).order('created_at', { ascending: false });
       if (error) throw error;
       return data ?? [];
