@@ -18,7 +18,17 @@ Updated: 2026-12-07
 | Sales | Leads and opportunities: create/edit, status and pipeline-stage updates, account/contact association, shared direction selector | Authenticated writes through existing direction-scoped RLS |
 | Operations | Tasks and delivery projects create/edit; task status/priority updates; activity create/edit; company/deal associations | Authenticated writes through existing direction-scoped RLS |
 | Monetization | Advertisers, affiliate offers, campaigns, UTM tracking links, partner applications and affiliate content: create/edit; commissions and payouts remain read-only | Authenticated writes through existing direction-scoped RLS; no payout or payment actions |
-| Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast | Read-only, direction-scoped RLS |
+| Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast; affiliate clicks, conversions, approved conversion value, commission totals, source mix and link-level clicks | Read-only, direction-scoped RLS; refreshes on focus and on a 60-second stale interval |
+
+## Affiliate analytics implementation boundary
+
+- Reads `affiliate_clicks`, `affiliate_conversions`, `affiliate_commissions`, and `affiliate_tracking_links` using the authenticated Supabase browser client, with the selected `direction_id` filter and existing RLS.
+- Excludes `is_test=true` click events from click totals, source mix, and conversion-rate denominator.
+- Conversion rate is explicitly calculated as approved conversions divided by non-test clicks. Approved conversion amounts and commission amounts are displayed grouped by currency, never summed across different currencies.
+- A conversion is considered attributed only when `click_id` is populated. Link-level clicks use the existing `click_ref = tracking_id` convention; unmatched events remain in overall click totals.
+- Commission data is read-only. No conversion, commission, payout, payment, or financial record is created or changed by analytics.
+- Current database audit found zero rows in clicks, conversions, commissions, and tracking links. The UI therefore displays real empty states / zero counts; no sample revenue or synthetic commercial metrics are inserted.
+- This is a reporting surface, not a tracking redirect or event-ingestion service. Tracking links currently store UTM URLs; click capture from external traffic and conversion imports/webhooks are not enabled by this stage.
 
 ## Legacy functionality still requiring migration
 
@@ -60,6 +70,10 @@ The legacy `payments.html` contains a separate payment-center workflow that is n
 - Do not change the existing Production Pages project or `main` as part of this migration.
 - Test with fixtures and a dedicated non-production user before claiming end-to-end authenticated parity.
 
-Partner applications enforce the existing database rule that exactly one target (network or program) is selected, and use the existing application-status and next-action-owner constraints. Affiliate content follows the existing content-status constraint and includes disclosure-required / disclosure-checked fields; publishing status is a workflow record only and does not publish to external platforms.\n\nTracking-link records store the destination URL and a generated UTM-decorated URL. This is not a redirect service, URL shortener, or click-event collector; those require a separately reviewed server-side tracking implementation.\n\n## Current validation boundary
+Partner applications enforce the existing database rule that exactly one target (network or program) is selected, and use the existing application-status and next-action-owner constraints. Affiliate content follows the existing content-status constraint and includes disclosure-required / disclosure-checked fields; publishing status is a workflow record only and does not publish to external platforms.
+
+Tracking-link records store the destination URL and a generated UTM-decorated URL. This is not a redirect service, URL shortener, or click-event collector; those require a separately reviewed server-side tracking implementation.
+
+## Current validation boundary
 
 GitHub Actions currently validates TypeScript, ESLint, unit tests, production build, and the browser authentication gate. Cloudflare Preview builds and deploys the isolated React app. A real authenticated user session has not yet been exercised, so live Supabase data rendering remains pending user-session verification.
