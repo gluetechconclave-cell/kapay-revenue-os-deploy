@@ -201,6 +201,107 @@ BEGIN
 END $$;
 RESET ROLE;
 
+-- Role matrix, status revocation and separation of personal finance details.
+INSERT INTO private.workspace_memberships(workspace_id,user_id,role,status) VALUES
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','admin','active'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','manager','active'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','66666666-6666-4666-8666-666666666666','operator','active'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','77777777-7777-4777-8777-777777777777','finance_viewer','active'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','88888888-8888-4888-8888-888888888888','operator','invited'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','99999999-9999-4999-8999-999999999999','owner','suspended');
+
+SET LOCAL ROLE authenticated;
+DO $
+DECLARE
+  v_user uuid;
+  v_index integer := 10;
+BEGIN
+  FOREACH v_user IN ARRAY ARRAY[
+    '44444444-4444-4444-8444-444444444444'::uuid,
+    '55555555-5555-4555-8555-555555555555'::uuid,
+    '66666666-6666-4666-8666-666666666666'::uuid
+  ] LOOP
+    PERFORM set_config('request.jwt.claim.sub',v_user::text,true);
+    INSERT INTO public.tenant_accounts(workspace_id,id,name)
+    VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+            ('aaaa0000-0000-4000-8000-' || lpad(v_index::text,12,'0'))::uuid,
+            'Role writer ' || v_index);
+    v_index := v_index + 1;
+  END LOOP;
+END $;
+RESET ROLE;
+
+CREATE TABLE public.tenant_personal_finance_profiles (
+  user_id uuid PRIMARY KEY,
+  tax_residence text NOT NULL
+);
+ALTER TABLE public.tenant_personal_finance_profiles ENABLE ROW LEVEL SECURITY;
+CREATE POLICY tenant_personal_finance_owner_only
+ON public.tenant_personal_finance_profiles FOR SELECT TO authenticated
+USING ((SELECT auth.uid()) = user_id);
+GRANT SELECT ON public.tenant_personal_finance_profiles TO authenticated;
+INSERT INTO public.tenant_personal_finance_profiles(user_id,tax_residence)
+VALUES ('11111111-1111-4111-8111-111111111111','private-test-value');
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','77777777-7777-4777-8777-777777777777',true);
+DO $
+BEGIN
+  IF (SELECT count(*) FROM public.tenant_accounts) <> 5 THEN
+    RAISE EXCEPTION 'FAIL: finance_viewer cannot read workspace summaries';
+  END IF;
+  IF (SELECT count(*) FROM public.tenant_personal_finance_profiles) <> 0 THEN
+    RAISE EXCEPTION 'FAIL: finance_viewer can read another member personal finance profile';
+  END IF;
+  BEGIN
+    INSERT INTO public.tenant_accounts(workspace_id,id,name)
+    VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaa0000-0000-4000-8000-000000000020','Finance viewer write');
+    RAISE EXCEPTION 'FAIL: finance_viewer unexpectedly wrote a tenant row';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  BEGIN
+    PERFORM count(*) FROM private.workspace_memberships;
+    RAISE EXCEPTION 'FAIL: authenticated can directly read private membership table';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END $;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','88888888-8888-4888-8888-888888888888',true);
+DO $
+BEGIN
+  IF (SELECT count(*) FROM public.tenant_accounts) <> 0 THEN
+    RAISE EXCEPTION 'FAIL: invited but unaccepted user can read workspace';
+  END IF;
+END $;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','99999999-9999-4999-8999-999999999999',true);
+DO $
+BEGIN
+  IF (SELECT count(*) FROM public.tenant_accounts) <> 0 THEN
+    RAISE EXCEPTION 'FAIL: suspended member can read workspace';
+  END IF;
+END $;
+RESET ROLE;
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+DO $
+BEGIN
+  IF (SELECT count(*) FROM public.tenant_accounts) <> 1 THEN
+    RAISE EXCEPTION 'FAIL: user B cannot see only workspace B';
+  END IF;
+  IF (SELECT count(*) FROM public.tenant_personal_finance_profiles) <> 0 THEN
+    RAISE EXCEPTION 'FAIL: user B can read user A personal finance profile';
+  END IF;
+END $;
+RESET ROLE;
+
 -- User A loses access immediately after membership removal.
 DELETE FROM private.workspace_memberships
 WHERE workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
