@@ -66,10 +66,10 @@ begin
   if p_provider_id<>'admitad' or p_cursor_at is null or p_cursor_at>now()+interval '2 minutes' then
     raise exception 'admitad_sync_cursor_invalid';
   end if;
-  insert into private.affiliate_provider_sync_state(provider_id,cursor_at,last_success_at,last_error_code,updated_at)
+  insert into private.affiliate_provider_sync_state as current_state(provider_id,cursor_at,last_success_at,last_error_code,updated_at)
   values(p_provider_id,p_cursor_at,now(),null,now())
   on conflict(provider_id) do update set
-    cursor_at=greatest(coalesce(private.affiliate_provider_sync_state.cursor_at,excluded.cursor_at),excluded.cursor_at),
+    cursor_at=greatest(coalesce(current_state.cursor_at,excluded.cursor_at),excluded.cursor_at),
     last_success_at=now(),last_error_code=null,updated_at=now()
   returning cursor_at into v_cursor;
   return v_cursor;
@@ -156,7 +156,7 @@ as $batch$
 declare
   v_item jsonb; v_index bigint; v_outcome text; v_conversion_id uuid; v_sqlstate text;
 begin
-  if jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
+  if p_events is null or jsonb_typeof(p_events)<>'array' or jsonb_array_length(p_events)>100 then
     raise exception 'admitad_sync_batch_size_invalid';
   end if;
   for v_item,v_index in
