@@ -30,5 +30,13 @@ Each event records the entity, direction, authenticated actor when available, ac
 6. Run Supabase security advisors and the full tenant/RLS contract suite.
 7. Production migration, tenant-facing audit UI and any status editing remain separately gated by explicit approval.
 
+## Automated isolated contract
+
+- `tests/affiliate-finance-audit-contract.sql` executes the review-draft trigger SQL against ephemeral PostgreSQL 17 in GitHub Actions.
+- It covers commission and payout INSERT/UPDATE/DELETE, status and amount deltas, no-op UPDATE suppression, transaction rollback, authenticated actor capture, and exclusion of notes/payment-method details.
+- It also verifies ordinary authenticated users cannot read or directly mutate audit rows while the simulated admin policy can read them.
+- The test is wired into the existing tenant RLS workflow for both pushes and pull requests. It does not connect to Supabase and the entire fixture rolls back.
+- Passing CI validates the draft against this isolated model only; it does not replace a disposable Supabase integration test or authorize a Production apply.
+
 ## Current status
 Design and SQL review draft only. No Production schema, trigger, policy, grant or data was changed.
