@@ -133,14 +133,33 @@ create policy workspace_direction_access_insert_manager on public.workspace_dire
     and created_by = (select auth.uid())
   );
 
+-- Preserve the original creator while allowing another workspace admin to update
+-- module settings. The trigger below makes created_by immutable.
+create or replace function private.prevent_workspace_direction_creator_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if new.created_by is distinct from old.created_by then
+    raise exception 'workspace_direction_creator_is_immutable';
+  end if;
+  return new;
+end;
+$function$;
+
+revoke all on function private.prevent_workspace_direction_creator_change() from public, anon, authenticated;
+drop trigger if exists workspace_direction_creator_immutable on public.workspace_direction_access;
+create trigger workspace_direction_creator_immutable
+  before update on public.workspace_direction_access
+  for each row execute function private.prevent_workspace_direction_creator_change();
+
 drop policy if exists workspace_direction_access_update_manager on public.workspace_direction_access;
 create policy workspace_direction_access_update_manager on public.workspace_direction_access
   for update to authenticated
   using ((select private.can_manage_workspace(workspace_id)))
-  with check (
-    (select private.can_manage_workspace(workspace_id))
-    and created_by = (select auth.uid())
-  );
+  with check ((select private.can_manage_workspace(workspace_id)));
 
 drop policy if exists workspace_direction_access_delete_manager on public.workspace_direction_access;
 create policy workspace_direction_access_delete_manager on public.workspace_direction_access
