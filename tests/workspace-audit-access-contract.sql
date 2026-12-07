@@ -54,7 +54,7 @@ create table public.workspace_audit_events (
   actor_user_id uuid,
   subject_user_id uuid,
   event_domain text not null check (event_domain in ('operations','finance','security')),
-  event_type text not null,
+  event_type text not null check (event_type in ('account.created', 'account.updated', 'contact.created', 'contact.updated', 'lead.created', 'lead.updated', 'opportunity.created', 'opportunity.updated', 'task.created', 'task.updated', 'activity.created', 'activity.updated', 'delivery_project.created', 'delivery_project.updated', 'touchpoint.created', 'affiliate_campaign.created', 'affiliate_campaign.updated', 'affiliate_conversion.recorded', 'commission.status_changed', 'payout.status_changed', 'expense.status_changed', 'member.invited', 'member.activated', 'member.role_changed', 'member.suspended', 'member.reactivated', 'data.exported')),
   entity_table text not null,
   entity_id uuid,
   status_before text,
