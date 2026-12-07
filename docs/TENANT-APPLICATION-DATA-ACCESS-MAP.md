@@ -87,8 +87,8 @@ These remain user-scoped by default. Mixed references from payout profiles to af
 1. CRM `accounts` and `contacts` hooks are now workspace-aware on this feature branch: reads include `workspace_id`, cache keys include user and workspace, inserts attach the active workspace, and ID-based updates add a workspace predicate. Four hook-level tests cover these boundaries. The live Supabase tables still have no `workspace_id`, so this code must remain gated until the additive migration and RLS policies are validated.
 2. Sales `leads` and `opportunities` hooks are workspace-aware on this feature branch while retaining their `direction_id` filters.\n3. Operations `tasks`, `activities`, and `delivery_projects` hooks are also workspace-aware on this feature branch. Reads retain direction filters, inserts attach workspace scope, and updates add workspace predicates. Fourteen hook-level tests cover reads and inserts across the CRM, sales, and operations repositories.
 4. The advertiser/offer registry, campaign/tracking-link management, and affiliate application/content panels now include active workspace in their query keys and filter reads by `workspace_id` when workspace mode is enabled. Inserts attach the active workspace ID; ID-based updates add a workspace predicate. These changes remain behind the tenant-data release gate.
-5. Affiliate performance analytics and general analytics still need workspace scope, including every page of click/conversion reads.
-6. Current query keys in the remaining legacy modules generally contain user ID and direction ID, but not workspace ID. Cache identity must change before tenant data is enabled.
+5. Affiliate performance analytics now scopes clicks, conversions, commissions and tracking links by active workspace on every paginated fetch. Cross-module analytics now scopes leads, opportunities, conversions and commissions by workspace as well as direction.
+6. Remaining audit items: any payout/expense UI or export/background jobs not covered by these panels must be mapped and scoped before tenant data is enabled.
 5. The directions hook currently returns every active direction, not the current workspace's enabled modules.
 6. The demo UI references `demo_workspaces`; the live schema inventory did not include that table. Verify its migration state and keep demo assignment separate from operational data.
 7. Generated Supabase types describe the current live schema and do not contain workspace columns. Update types only alongside a reviewed migration contract; do not hand-edit them as if the live schema already changed.
@@ -132,7 +132,9 @@ These remain user-scoped by default. Mixed references from payout profiles to af
 
 - CRM, sales and core operations repositories: workspace-aware on the feature branch.
 - Affiliate advertiser registry, offers, campaigns, tracking links, partner applications and partner content: workspace-aware query/cache scope and insert/update predicates have been added on the feature branch.
-- Remaining monetization work: affiliate performance analytics (clicks, conversions, commissions, tracking links), payout/expense views and analytics aggregation still require workspace scoping and cross-table integrity review.
+- Affiliate performance analytics: clicks, conversions, commissions and tracking-link reads now include workspace scope in all paginated requests.
+- Cross-module analytics: leads, opportunities, conversions and commissions now include workspace scope in the query key and database predicates.
+- Remaining monetization work: audit any payout/expense views, exports and background jobs; then add tenant-aware relationship tests and finish the migration/RLS contract.
 - The live Supabase schema has not been altered. No `workspace_id` columns exist on these production tables; do not enable `VITE_ENABLE_TENANT_DATA` or treat the feature branch as production-ready.
 
 ## 7. Verification performed
