@@ -193,3 +193,93 @@ create policy affiliate_clicks_enrollment_deny_browser_update on public.affiliat
 drop policy if exists affiliate_clicks_enrollment_deny_browser_delete on public.affiliate_clicks;
 create policy affiliate_clicks_enrollment_deny_browser_delete on public.affiliate_clicks
   as restrictive for delete to authenticated using(false);
+
+
+-- Replace legacy triggers from AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.
+-- The previous functions required affiliate_offers to be workspace-owned and
+-- rejected every conversion UPDATE, which is incompatible with the enrollment
+-- model and status lifecycle.
+drop trigger if exists affiliate_tracking_link_derive_workspace on public.affiliate_tracking_links;
+drop trigger if exists affiliate_click_derive_context on public.affiliate_clicks;
+drop trigger if exists affiliate_conversion_derive_context on public.affiliate_conversions;
+
+alter table public.affiliate_conversions add column if not exists workspace_offer_id uuid;
+create unique index if not exists affiliate_conversions_workspace_binding_uidx
+  on public.affiliate_conversions(workspace_id,id,direction_id,workspace_offer_id);
+
+do $conversion_constraints$
+begin
+  if not exists(select 1 from pg_constraint where conname='affiliate_conversions_enrollment_fk' and conrelid='public.affiliate_conversions'::regclass) then
+    alter table public.affiliate_conversions add constraint affiliate_conversions_enrollment_fk
+      foreign key(workspace_id,direction_id,workspace_offer_id)
+      references public.affiliate_workspace_offers(workspace_id,direction_id,id) not valid;
+  end if;
+  if not exists(select 1 from pg_constraint where conname='affiliate_conversions_click_enrollment_fk' and conrelid='public.affiliate_conversions'::regclass) then
+    alter table public.affiliate_conversions add constraint affiliate_conversions_click_enrollment_fk
+      foreign key(workspace_id,click_id,direction_id,campaign_id,workspace_offer_id)
+      references public.affiliate_clicks(workspace_id,id,direction_id,campaign_id,workspace_offer_id) not valid;
+  end if;
+end
+$conversion_constraints$;
+
+-- Conversion identity is immutable; only the documented lifecycle status may
+-- advance. The privileged atomic RPC performs these updates; browser writes stay
+-- denied by the restrictive policies from the base tracking draft.
+create or replace function private.derive_enrollment_conversion_context()
+returns trigger language plpgsql security definer set search_path=''
+as $function$
+declare
+  v_workspace_id uuid; v_direction_id uuid; v_campaign_id uuid;
+  v_offer_id uuid; v_workspace_offer_id uuid;
+begin
+  if tg_op='DELETE' then raise exception 'affiliate_conversion_events_are_immutable'; end if;
+  if tg_op='INSERT' then
+    if new.click_id is null then raise exception 'affiliate_conversion_click_required'; end if;
+    select cl.workspace_id,cl.direction_id,cl.campaign_id,cl.offer_id,cl.workspace_offer_id
+      into v_workspace_id,v_direction_id,v_campaign_id,v_offer_id,v_workspace_offer_id
+    from public.affiliate_clicks cl
+    join public.affiliate_campaigns ca
+      on ca.id=cl.campaign_id and ca.workspace_id=cl.workspace_id
+     and ca.direction_id=cl.direction_id and ca.workspace_offer_id=cl.workspace_offer_id
+    join public.affiliate_workspace_offers wo
+      on wo.id=cl.workspace_offer_id and wo.workspace_id=cl.workspace_id
+     and wo.direction_id=cl.direction_id and wo.enrollment_status='approved'
+    where cl.id=new.click_id and cl.is_test=false
+    for share of cl,ca,wo;
+    if not found then raise exception 'affiliate_conversion_click_enrollment_unresolved'; end if;
+    new.workspace_id:=v_workspace_id;
+    new.direction_id:=v_direction_id;
+    new.campaign_id:=v_campaign_id;
+    new.offer_id:=v_offer_id;
+    new.workspace_offer_id:=v_workspace_offer_id;
+    new.created_at:=pg_catalog.now();
+    return new;
+  end if;
+
+  if new.workspace_id is distinct from old.workspace_id
+     or new.direction_id is distinct from old.direction_id
+     or new.campaign_id is distinct from old.campaign_id
+     or new.offer_id is distinct from old.offer_id
+     or new.workspace_offer_id is distinct from old.workspace_offer_id
+     or new.click_id is distinct from old.click_id
+     or new.source is distinct from old.source
+     or new.external_conversion_id is distinct from old.external_conversion_id
+     or new.conversion_type is distinct from old.conversion_type
+     or new.amount is distinct from old.amount
+     or new.currency is distinct from old.currency
+     or new.occurred_at is distinct from old.occurred_at then
+    raise exception 'affiliate_conversion_identity_immutable';
+  end if;
+  if new.status is distinct from old.status and not (
+    (old.status='pending' and new.status in ('approved','rejected','refunded'))
+    or (old.status='approved' and new.status='refunded')
+  ) then
+    raise exception 'affiliate_conversion_status_transition_invalid';
+  end if;
+  return new;
+end;
+$function$;
+revoke all on function private.derive_enrollment_conversion_context() from public,anon,authenticated;
+create trigger affiliate_conversion_derive_enrollment
+  before insert or update or delete on public.affiliate_conversions
+  for each row execute function private.derive_enrollment_conversion_context();
