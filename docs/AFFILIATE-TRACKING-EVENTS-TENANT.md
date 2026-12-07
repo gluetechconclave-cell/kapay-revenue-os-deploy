@@ -39,7 +39,9 @@ Use a server-side endpoint (Cloudflare Worker or Supabase Edge Function) with a 
 - Use service credentials only in the server runtime; rotate if exposed.
 - Log redacted operational outcomes, never secrets or raw personal data.
 
-The draft Supabase Edge Function now exists at `supabase/functions/affiliate-click/index.ts`, with pure click-payload construction in `supabase/functions/_shared/affiliate-click-core.ts` and Deno unit tests in `supabase/functions/affiliate-click/affiliate-click-core.test.ts`. `supabase/config.toml` sets `verify_jwt = false` for this intentionally public click-through endpoint; the handler resolves only active tracking IDs and uses the server-injected `SUPABASE_SECRET_KEYS['default']` for its database calls. The browser never receives that key. The click payload explicitly supplies `tracking_link_id`; workspace/direction/campaign/offer attribution is re-derived by the database trigger. The Deno type-check and unit tests passed in GitHub Actions. The function is not deployed, and no secrets or runtime bindings have been changed. The endpoint remains vulnerable to traffic abuse until enforceable rate limits, bot controls and operational monitoring are added; the Origin header is not an authentication mechanism.
+The draft Supabase Edge Function now exists at `supabase/functions/affiliate-click/index.ts`. It requires a timestamped HMAC-SHA256 signature from the gateway (`x-kapay-timestamp`, `x-kapay-signature`) with a 60-second acceptance window, in addition to validating active tracking links. The shared implementation is `supabase/functions/_shared/affiliate-gateway-auth.ts`; tests cover valid signatures, altered IDs, wrong secrets, malformed signatures and stale timestamps. The database key remains server-side in `SUPABASE_SECRET_KEYS['default']`; the HMAC secret is a separate server-only secret named `AFFILIATE_GATEWAY_HMAC_SECRET`. Neither is present in the browser bundle.
+
+A Cloudflare Worker draft now exists at `cloudflare/workers/affiliate-gateway/src/index.ts`, with `wrangler.toml` and an `AFFILIATE_RATE_LIMITER` binding (30 requests per 60 seconds per client address). It applies the rate limit before signing and forwarding the request to the Supabase function, strips the incoming Origin header, and does not persist the client IP. Cloudflare's rate-limit binding is approximate and location-scoped, not a strict global quota. The namespace ID in the Wrangler file must be confirmed unused in the target account before any deployment. The Worker and Edge Function are not deployed; no hosted secrets, bindings, routes, or settings have been changed. No rate limiting is effective until the Worker is deployed and the direct Supabase endpoint is protected by the HMAC check.
 
 ## Cutover gates
 
@@ -51,8 +53,11 @@ The draft Supabase Edge Function now exists at `supabase/functions/affiliate-cli
 - [x] Implement a review-only click endpoint and unit-test its click-link identity and metadata normalization.
 - [x] Set the public-function gateway policy in repository config; no hosted function settings were changed.
 - [ ] Confirm the deployed runtime's injected default secret key and live schema compatibility in an isolated environment before deployment.
-- [ ] Add enforceable rate limits, abuse controls and operational observability.
-- [ ] Implement partner-specific signed conversion callbacks and replay protection.
+- [x] Add a Cloudflare Worker draft with a rate-limit binding and fail-closed behavior when the binding is unavailable.
+- [x] Require timestamped HMAC-SHA256 gateway authentication at the Supabase Edge Function.
+- [ ] Confirm the rate-limit namespace ID is unused and configure both server-only secrets in isolated staging.
+- [ ] Add operational monitoring and test rate-limit behavior under concurrent traffic.
+- [ ] Implement partner-specific signed conversion callbacks, provider-specific replay protection and idempotent financial-event ingestion.
 - [ ] Test retries, duplicate callbacks, paused links, cross-tenant IDs, malformed payloads and replay attempts.
 - [ ] Obtain explicit approval before Production migration, secret setup or deployment.
 
