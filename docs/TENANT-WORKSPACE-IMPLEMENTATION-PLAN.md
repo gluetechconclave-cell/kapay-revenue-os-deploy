@@ -148,6 +148,8 @@ The demo trigger is best-effort and must not block Auth signup. Workspace provis
 **T0 + ownership mapping refreshed: 2026-12-07.** See also `docs/WORKSPACE-IDENTITY-ARCHITECTURE.md` for the target identity, signup and demo alignment contract. Read-only inventory and aggregate data checks are documented in:
 - `docs/SCHEMA-INVENTORY-2026-12-07.md`
 - `docs/TENANT-DATA-OWNERSHIP-MAP.md`
+- `docs/TENANT-FOREIGN-KEY-MAP.md` (all 87 public FK edges)
+- `docs/WORKSPACE-IDENTITY-ARCHITECTURE.md`
 
 Confirmed baseline:
 - 30 public base tables; RLS enabled on all 30; no FORCE RLS.
@@ -179,7 +181,7 @@ Confirmed baseline:
 1. Run and pass the isolated PostgreSQL contract workflow.
 2. Extend the test harness to cover signup provisioning idempotency and all six workspace roles.
 3. Draft additive identity schema for `workspaces`, `workspace_memberships`, `workspace_direction_access` and append-only audit events; preserve the current profile trigger.
-4. Add a full relationship matrix for the 87 FKs and plan composite tenant-safe constraints for all tenant-owned references.
+4. Complete: generated the full 87-FK relationship matrix. Next, classify each FK as same-workspace composite, shared catalogue, Auth identity or user-owned finance, then turn that map into migration SQL and backfill validation queries.
 5. Only after a non-production Supabase environment is available, validate actual migrations and two-user RLS behavior.
 6. Request explicit approval before Production migration or policy cutover.
 
