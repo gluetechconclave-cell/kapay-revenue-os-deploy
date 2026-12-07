@@ -6,11 +6,12 @@ import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { calculateAffiliateFinanceSummary } from './affiliateFinanceSummary';
 import { reconcileAffiliatePayouts } from './affiliatePayoutReconciliation';
+import { classifyAffiliateFinanceAging } from './affiliateFinanceAging';
 
 type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
 type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
-type CommissionRow = { id: string; conversion_id: string | null; payout_id: string | null; amount: number; currency: string; status: 'pending' | 'approved' | 'rejected' | 'paid' | 'reversed'; created_at: string };
-type PayoutRow = { id: string; amount: number; currency: string; status: string; paid_at: string | null; requested_at: string | null };
+type CommissionRow = { id: string; conversion_id: string | null; payout_id: string | null; amount: number; currency: string; status: 'pending' | 'approved' | 'rejected' | 'paid' | 'reversed'; expected_payout_at: string | null; created_at: string };
+type PayoutRow = { id: string; amount: number; currency: string; status: string; paid_at: string | null; requested_at: string | null; created_at: string };
 type LinkRow = { id: string; label: string; tracking_id: string; status: string; campaign_id: string | null; offer_id: string | null };
 type ExpenseRow = { id: string; amount: number; currency: string; status: 'planned' | 'incurred' | 'refunded'; occurred_on: string; expense_type: string; campaign_id: string | null };
 
@@ -50,7 +51,7 @@ function useAffiliatePerformance(directionId: string) {
           return query.order('occurred_at', { ascending: false }).range(from, to);
         }),
         fetchAllPages<CommissionRow>((from, to) => {
-          let query = client.from('affiliate_commissions').select('id,conversion_id,payout_id,amount,currency,status,created_at').eq('direction_id', directionId);
+          let query = client.from('affiliate_commissions').select('id,conversion_id,payout_id,amount,currency,status,expected_payout_at,created_at').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
           return query.order('created_at', { ascending: false }).range(from, to);
         }),
@@ -65,7 +66,7 @@ function useAffiliatePerformance(directionId: string) {
           return query.order('occurred_on', { ascending: false }).range(from, to);
         }),
         fetchAllPages<PayoutRow>((from, to) => {
-          let query = client.from('affiliate_payouts').select('id,amount,currency,status,paid_at,requested_at').eq('direction_id', directionId);
+          let query = client.from('affiliate_payouts').select('id,amount,currency,status,paid_at,requested_at,created_at').eq('direction_id', directionId);
           if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
           return query.order('created_at', { ascending: false }).range(from, to);
         })
@@ -96,6 +97,7 @@ export default function AffiliatePerformanceAnalytics({ directionId }: { directi
   const { data, isLoading, isError, error, dataUpdatedAt } = useAffiliatePerformance(directionId);
   const financeSummary = useMemo(() => data ? calculateAffiliateFinanceSummary(data.commissions, data.expenses) : [], [data]);
   const payoutReconciliation = useMemo(() => data ? reconcileAffiliatePayouts(data.payouts, data.commissions) : [], [data]);
+  const financeAging = useMemo(() => data ? classifyAffiliateFinanceAging(data.commissions, data.payouts, new Date().toISOString().slice(0, 10)) : null, [data]);
   const metrics = useMemo(() => {
     if (!data) return null;
     const realClicks = data.clicks.filter(item => !item.is_test);
@@ -143,6 +145,22 @@ export default function AffiliatePerformanceAnalytics({ directionId }: { directi
         {payoutReconciliation.map(item => <tr key={item.payoutId}><td>{item.payoutId.slice(0, 8)}</td><td>{data.payouts.find(payout => payout.id === item.payoutId)?.status ?? '—'}</td><td>{formatMoneyByCurrency([{ amount: item.payoutAmount, currency: item.payoutCurrency }])}</td><td>{item.linkedCommissionCount} · {item.linkedCommissionCurrency ? formatMoneyByCurrency([{ amount: item.linkedCommissionAmount, currency: item.linkedCommissionCurrency }]) : '—'}</td><td>{item.difference === null ? '—' : formatMoneyByCurrency([{ amount: item.difference, currency: item.payoutCurrency }])}</td><td>{({ matched: 'Совпадает', amount_mismatch: 'Расхождение суммы', currency_mismatch: 'Несовпадение валюты', unlinked: 'Нет связанных комиссий' } as const)[item.status]}</td></tr>)}
       </tbody></table></div> : <p>Записей выплат для сверки пока нет.</p>}
       <p className="affiliate-analytics-footnote">Сверка использует только явную связь affiliate_commissions.payout_id. Совпадение суммы или даты не считается доказательством связи. Статус «выплачена» сам по себе не подтверждает поступление денег на счёт.</p>
+      <h4>Контроль сроков и просрочек</h4>
+      {financeAging && <>
+        <div className="monetization-metrics-grid">
+          <Metric label="Просроченные комиссии" value={formatNumber(financeAging.commissions.filter(row => row.agingStatus === 'overdue').length)} hint="Pending; дата выплаты прошла"/>
+          <Metric label="К выплате за 7 дней" value={formatNumber(financeAging.commissions.filter(row => row.agingStatus === 'due_soon').length)} hint="Pending; ближайшие 7 дней"/>
+          <Metric label="Без срока выплаты" value={formatNumber(financeAging.commissions.filter(row => row.agingStatus === 'unscheduled').length)} hint="Требуется уточнить дату"/>
+          <Metric label="Задержанные выплаты" value={formatNumber(financeAging.payouts.filter(row => row.agingStatus === 'overdue').length)} hint="Pending/processing от 7 дней"/>
+        </div>
+        {financeAging.commissions.some(row => ['overdue', 'due_soon', 'unscheduled'].includes(row.agingStatus)) ? <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Комиссия</th><th>Сумма</th><th>Ожидаемая дата</th><th>Контроль</th></tr></thead><tbody>
+          {financeAging.commissions.filter(row => ['overdue', 'due_soon', 'unscheduled'].includes(row.agingStatus)).map(row => <tr key={row.id}><td>{row.id.slice(0, 8)}</td><td>{formatMoneyByCurrency([{ amount: row.amount, currency: row.currency }])}</td><td>{row.expected_payout_at ?? 'Не задана'}</td><td>{row.agingStatus === 'overdue' ? `Просрочена на ${Math.abs(row.daysUntilDue ?? 0)} дн.` : row.agingStatus === 'due_soon' ? `Осталось ${row.daysUntilDue} дн.` : 'Уточнить срок'}</td></tr>)}
+        </tbody></table></div> : <p>Нет pending-комиссий с проблемными или близкими сроками.</p>}
+        {financeAging.payouts.some(row => row.agingStatus === 'overdue') && <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Выплата</th><th>Сумма</th><th>Запрошена</th><th>Возраст</th><th>Статус</th></tr></thead><tbody>
+          {financeAging.payouts.filter(row => row.agingStatus === 'overdue').map(row => <tr key={row.id}><td>{row.id.slice(0, 8)}</td><td>{formatMoneyByCurrency([{ amount: row.amount, currency: row.currency }])}</td><td>{row.requested_at ? new Date(row.requested_at).toLocaleDateString('ru-RU') : new Date(row.created_at).toLocaleDateString('ru-RU')}</td><td>{row.ageDays} дн.</td><td>{row.status}</td></tr>)}
+        </tbody></table></div>}
+      </>}
+      <p className="affiliate-analytics-footnote">Пороговые значения: комиссии — дата выплаты раньше текущей UTC-даты или в ближайшие 7 дней; выплаты pending/processing — от 7 календарных дней с даты запроса (или создания). Это сигналы для ручной проверки, а не автоматическое изменение статуса или подтверждение поступления средств.</p>
       <div className="affiliate-analytics-columns">
         <div><h4>Источники кликов</h4>
           {metrics.bySource.length ? <ul className="affiliate-analytics-list">{metrics.bySource.map(([source, count]) => <li key={source}><span>{source}</span><strong>{formatNumber(count)}</strong></li>)}</ul> : <p>Событий клика пока нет.</p>}
