@@ -1,6 +1,7 @@
 const workspaceScopedAffiliateTables = new Set([
   'affiliate_campaigns',
-  'affiliate_content'
+  'affiliate_content',
+  'affiliate_tracking_links'
 ]);
 
 /**
