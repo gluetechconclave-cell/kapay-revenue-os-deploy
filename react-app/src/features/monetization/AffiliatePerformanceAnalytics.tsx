@@ -1,0 +1,109 @@
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getSupabaseClient } from '../../integrations/supabase/client';
+import { useAuth } from '../auth/AuthProvider';
+
+type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
+type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
+type CommissionRow = { id: string; conversion_id: string | null; amount: number; currency: string; status: string; created_at: string };
+type LinkRow = { id: string; label: string; tracking_id: string; status: string; campaign_id: string | null; offer_id: string | null };
+
+function useAffiliatePerformance(directionId: string) {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['affiliate-performance', user?.id, directionId],
+    enabled: Boolean(user && directionId),
+    staleTime: 60_000,
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const client = getSupabaseClient();
+      const [clicks, conversions, commissions, links] = await Promise.all([
+        client.from('affiliate_clicks').select('id,click_ref,clicked_at,source,medium,campaign,is_test').eq('direction_id', directionId).order('clicked_at', { ascending: false }),
+        client.from('affiliate_conversions').select('id,click_id,conversion_type,occurred_at,amount,currency,status,source').eq('direction_id', directionId).order('occurred_at', { ascending: false }),
+        client.from('affiliate_commissions').select('id,conversion_id,amount,currency,status,created_at').eq('direction_id', directionId).order('created_at', { ascending: false }),
+        client.from('affiliate_tracking_links').select('id,label,tracking_id,status,campaign_id,offer_id').eq('direction_id', directionId).order('created_at', { ascending: false })
+      ]);
+      for (const result of [clicks, conversions, commissions, links]) if (result.error) throw result.error;
+      return {
+        clicks: (clicks.data ?? []) as ClickRow[],
+        conversions: (conversions.data ?? []) as ConversionRow[],
+        commissions: (commissions.data ?? []) as CommissionRow[],
+        links: (links.data ?? []) as LinkRow[]
+      };
+    }
+  });
+}
+
+function formatNumber(value: number, maximumFractionDigits = 0) {
+  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits }).format(value);
+}
+function formatMoneyByCurrency(rows: Array<{ amount: number | null; currency: string | null }>) {
+  const totals = new Map<string, number>();
+  rows.forEach(row => {
+    if (row.amount === null || !Number.isFinite(Number(row.amount))) return;
+    const currency = row.currency?.trim() || 'Валюта не указана';
+    totals.set(currency, (totals.get(currency) ?? 0) + Number(row.amount));
+  });
+  if (!totals.size) return '—';
+  return [...totals.entries()].map(([currency, amount]) => `${formatNumber(amount, 2)} ${currency}`).join(' · ');
+}
+function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return <article className="monetization-metric"><span>{label}</span><strong>{value}</strong>{hint && <small>{hint}</small>}</article>;
+}
+
+export default function AffiliatePerformanceAnalytics({ directionId }: { directionId: string }) {
+  const { data, isLoading, isError, error, dataUpdatedAt } = useAffiliatePerformance(directionId);
+  const metrics = useMemo(() => {
+    if (!data) return null;
+    const realClicks = data.clicks.filter(item => !item.is_test);
+    const approvedConversions = data.conversions.filter(item => item.status === 'approved');
+    const attributedConversions = data.conversions.filter(item => item.click_id !== null);
+    const rate = realClicks.length ? approvedConversions.length / realClicks.length * 100 : 0;
+    const bySource = new Map<string, number>();
+    realClicks.forEach(item => {
+      const source = item.source?.trim() || item.medium?.trim() || 'Источник не указан';
+      bySource.set(source, (bySource.get(source) ?? 0) + 1);
+    });
+    return {
+      realClicks,
+      approvedConversions,
+      attributedConversions,
+      rate,
+      bySource: [...bySource.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
+      linkClicks: data.links.map(link => ({
+        ...link,
+        clicks: realClicks.filter(click => click.click_ref === link.tracking_id).length
+      }))
+    };
+  }, [data]);
+
+  return <section className="monetization-panel" aria-labelledby="affiliate-performance-title">
+    <div className="monetization-heading"><h3 id="affiliate-performance-title">Аналитика эффективности</h3><span>{isLoading ? 'Обновление…' : data ? 'Данные Supabase' : '—'}</span></div>
+    {isLoading && <p role="status">Загружаем клики, конверсии и комиссии…</p>}
+    {isError && <p role="alert">Не удалось загрузить аналитику. Проверьте доступ к данным выбранного направления. {error instanceof Error ? error.message : ''}</p>}
+    {data && metrics && <>
+      <div className="monetization-metrics-grid">
+        <Metric label="Клики без тестовых" value={formatNumber(metrics.realClicks.length)} hint={`${formatNumber(data.clicks.length - metrics.realClicks.length)} тестовых исключено`}/>
+        <Metric label="Конверсии" value={formatNumber(data.conversions.length)} hint={`${formatNumber(metrics.approvedConversions.length)} подтверждено`}/>
+        <Metric label="Атрибутировано к клику" value={formatNumber(metrics.attributedConversions.length)} hint="Есть click_id в записи конверсии"/>
+        <Metric label="CR подтверждённых" value={`${formatNumber(metrics.rate, 2)}%`} hint="Подтверждённые конверсии / реальные клики"/>
+        <Metric label="Сумма конверсий" value={formatMoneyByCurrency(data.conversions.filter(row => row.status === 'approved'))} hint="Только статус approved; по валютам отдельно"/>
+        <Metric label="Комиссии" value={formatMoneyByCurrency(data.commissions.filter(row => ['pending', 'approved', 'paid'].includes(row.status)))} hint="Учётная сумма, не выплата"/>
+      </div>
+      <div className="affiliate-analytics-columns">
+        <div><h4>Источники кликов</h4>
+          {metrics.bySource.length ? <ul className="affiliate-analytics-list">{metrics.bySource.map(([source, count]) => <li key={source}><span>{source}</span><strong>{formatNumber(count)}</strong></li>)}</ul> : <p>Событий клика пока нет.</p>}
+        </div>
+        <div><h4>Tracking-ссылки</h4>
+          {metrics.linkClicks.length ? <ul className="affiliate-analytics-list">{metrics.linkClicks.slice(0, 6).map(link => <li key={link.id}><span>{link.label} <small>· {link.status}</small></span><strong>{formatNumber(link.clicks)}</strong></li>)}</ul> : <p>Tracking-ссылок пока нет.</p>}
+          <small>Связь клика со ссылкой определяется точным совпадением click_ref и tracking_id. Несовпадающие события остаются в общей статистике кликов.</small>
+        </div>
+      </div>
+      <h4>Последние конверсии</h4>
+      {data.conversions.length ? <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Дата</th><th>Тип</th><th>Статус</th><th>Атрибуция</th><th>Сумма</th></tr></thead><tbody>
+        {data.conversions.slice(0, 10).map(row => <tr key={row.id}><td>{new Date(row.occurred_at).toLocaleString('ru-RU')}</td><td>{row.conversion_type}</td><td><span className="monetization-status">{row.status}</span></td><td>{row.click_id ? 'По click_id' : 'Не привязана'}</td><td>{row.amount === null ? '—' : formatMoneyByCurrency([{ amount: row.amount, currency: row.currency }])}</td></tr>)}
+      </tbody></table></div> : <p>Конверсий пока нет.</p>}
+      <p className="affiliate-analytics-footnote">Показатели обновляются при открытии и возвращении во вкладку. Последнее обновление: {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleString('ru-RU') : '—'}. Исторические записи не изменяются; тестовые клики исключены из CR и источников.</p>
+    </>}
+  </section>;
+}
