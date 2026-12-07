@@ -14,6 +14,7 @@ on:
       - 'tests/tenant-explicit-legacy-mapping-contract.sql'
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
+      - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'docs/sql/CRM-TENANT-RLS-DRAFT.sql'
       - 'docs/sql/CRM-TENANT-POST-MIGRATION-PREFLIGHT-READONLY.sql'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
@@ -94,3 +95,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/tenant-explicit-legacy-mapping-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
