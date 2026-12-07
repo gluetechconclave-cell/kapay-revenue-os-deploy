@@ -159,8 +159,9 @@ begin
   order by published_at desc
   limit 1;
 
+  -- Demo provisioning is non-critical: never block account registration if no snapshot is published.
   if v_template_id is null then
-    raise exception 'no_published_demo_template';
+    return null;
   end if;
 
   insert into public.demo_workspaces (owner_id, template_id, template_version, registered_at)
@@ -195,7 +196,11 @@ begin
   end if;
 
   select created_at into v_registered_at from auth.users where id = v_owner_id;
-  return private.assign_demo_template(v_owner_id, v_registered_at);
+  v_workspace_id := private.assign_demo_template(v_owner_id, v_registered_at);
+  if v_workspace_id is null then
+    raise exception 'no_published_demo_template';
+  end if;
+  return v_workspace_id;
 end;
 $function$;
 
@@ -253,7 +258,12 @@ security definer
 set search_path = ''
 as $function$
 begin
-  perform private.assign_demo_template(new.id, new.created_at);
+  begin
+    perform private.assign_demo_template(new.id, new.created_at);
+  exception when others then
+    -- Demo onboarding is best-effort and must never block the primary Auth signup transaction.
+    raise warning 'KAPAY demo assignment skipped (SQLSTATE %)', SQLSTATE;
+  end;
   return new;
 end;
 $function$;
