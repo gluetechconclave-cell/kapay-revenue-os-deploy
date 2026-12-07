@@ -5,6 +5,7 @@ import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
 type Campaign = Database['public']['Tables']['affiliate_campaigns']['Row'];
 type TrackingLink = Database['public']['Tables']['affiliate_tracking_links']['Row'];
@@ -38,7 +39,7 @@ function useRows<T>(table: 'affiliate_campaigns' | 'affiliate_tracking_links' | 
     queryKey: [table, user?.id, directionId, workspaceId],
     enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope(table, workspaceMode, workspaceId);
       let query = (getSupabaseClient() as unknown as SupabaseClient).from(table).select('*').eq('direction_id', directionId);
       if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
       const { data, error } = await query.order('updated_at', { ascending: false });
@@ -61,7 +62,7 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: CampaignInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope('affiliate_campaigns', workspaceMode, workspaceId);
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
@@ -130,7 +131,7 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: LinkInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope('affiliate_tracking_links', workspaceMode, workspaceId);
       const trackingUrl = makeTrackingUrl(values);
       const payload = { ...values, tracking_url: trackingUrl, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
