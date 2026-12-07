@@ -7,7 +7,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import AffiliateEnrollmentWorkspace from './AffiliateEnrollmentWorkspace';
-import AffiliatePerformanceAnalytics from './AffiliatePerformanceAnalytics';
 
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
@@ -46,7 +45,7 @@ function PanelHeading({ title, count, loading }: { title: string; count: number;
   return <div className="monetization-heading"><h3>{title}</h3><span>{loading ? 'Загрузка…' : String(count) + ' записей'}</span></div>;
 }
 
-function AffiliateCommissions({ directionId }: { directionId: string }) {
+export function AffiliateCommissions({ directionId }: { directionId: string }) {
   const { data, isLoading, isError } = useDirectionRows<Commission>('affiliate_commissions', directionId, 'id,amount,currency,status,expected_payout_at,paid_at,created_at', 'created_at');
   return <section className="monetization-panel" aria-labelledby="commissions-title">
     <div id="commissions-title"><PanelHeading title="Комиссии" count={data?.length ?? 0} loading={isLoading}/></div>
@@ -59,7 +58,7 @@ function AffiliateCommissions({ directionId }: { directionId: string }) {
   </section>;
 }
 
-function AffiliatePayouts({ directionId }: { directionId: string }) {
+export function AffiliatePayouts({ directionId }: { directionId: string }) {
   const { data, isLoading, isError } = useDirectionRows<Payout>('affiliate_payouts', directionId, 'id,amount,currency,status,requested_at,paid_at,created_at', 'created_at');
   return <section className="monetization-panel" aria-labelledby="payouts-title">
     <div id="payouts-title"><PanelHeading title="Выплаты" count={data?.length ?? 0} loading={isLoading}/></div>
