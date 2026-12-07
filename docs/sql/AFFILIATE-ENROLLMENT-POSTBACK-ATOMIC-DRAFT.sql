@@ -98,7 +98,7 @@ create table if not exists private.affiliate_provider_ingress_allowlist (
 
 -- All providers start disabled; no network is activated by this draft.
 insert into private.affiliate_provider_ingress_allowlist(provider_id,enabled)
-values ('rewardful',false),('awin',false),('cj_affiliate',false),
+values ('rewardful',false),('admitad',false),('awin',false),('cj_affiliate',false),
        ('firstpromoter',false),('impact',false),('partnerstack',false),
        ('rakuten_advertising',false)
 on conflict (provider_id) do nothing;
@@ -177,7 +177,8 @@ begin
      or p_external_conversion_id !~ '^[A-Za-z0-9_-]+$'
      or p_conversion_type is null or p_conversion_type not in ('lead','sale','trial','subscription','other')
      or p_conversion_status is null or p_conversion_status not in ('pending','approved','rejected','refunded')
-     or p_amount is null or p_amount < 0 or p_amount::text in ('NaN','Infinity','-Infinity')
+     or (p_amount is null and p_conversion_type <> 'lead')
+     or (p_amount is not null and (p_amount < 0 or p_amount::text in ('NaN','Infinity','-Infinity')))
      or p_currency is null or p_currency !~ '^[A-Z]{3}$'
      or p_occurred_at is null
      or (p_commission_amount is not null and (p_commission_amount < 0 or p_commission_amount::text in ('NaN','Infinity','-Infinity')))
