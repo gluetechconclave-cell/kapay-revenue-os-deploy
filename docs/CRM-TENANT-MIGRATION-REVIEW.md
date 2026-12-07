@@ -7,7 +7,7 @@
 
 `accounts`, `contacts`, `leads`, `opportunities`, `tasks`, `activities`, `delivery_projects`.
 
-The draft adds nullable `workspace_id`, a workspace FK, and composite same-workspace FKs for confirmed CRM edges. Existing single-column FKs remain in place during transition. Composite FKs are declared `NOT VALID`: PostgreSQL checks new writes while legacy rows are not yet certified. Validation is a later gated step.
+The draft adds nullable `workspace_id`, a workspace FK, and composite same-workspace FKs for confirmed CRM edges. Existing single-column FKs remain in place during transition. Composite FKs are declared `NOT VALID`: PostgreSQL checks new writes only when the referencing key is fully non-NULL. Because `workspace_id` remains nullable during transition, a row with NULL `workspace_id` can bypass a composite FK under the default `MATCH SIMPLE` behavior. Therefore these constraints are not tenant isolation by themselves. Before any tenant data is exposed, every in-scope row must receive an approved workspace, the columns must be made `NOT NULL`, the constraints must be validated, and RLS must independently enforce membership. Validation is a later gated step.
 
 ## Confirmed relationship graph
 
