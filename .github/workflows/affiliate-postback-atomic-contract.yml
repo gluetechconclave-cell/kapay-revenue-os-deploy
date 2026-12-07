@@ -1,0 +1,51 @@
+name: Affiliate postback atomic contract
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
+      - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
+      - '.github/workflows/affiliate-postback-atomic-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
+      - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
+      - '.github/workflows/affiliate-postback-atomic-contract.yml'
+permissions:
+  contents: read
+concurrency:
+  group: affiliate-postback-atomic-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  postgres-contract:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kapay_affiliate_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kapay_affiliate_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: kapay_affiliate_contract
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated atomic ingestion contract
+        run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql

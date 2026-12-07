@@ -10,7 +10,7 @@
 - The 5 existing campaign→offer references all resolve; the read-only audit found 0 orphan offers and 0 direction mismatches.
 - Tracking links already reference campaigns, but `campaign_id` is nullable and current RLS is direction-based.
 - Clicks and conversions also reference campaigns; conversions optionally reference clicks.
-- `click_ref` is unique. `(offer_id, external_conversion_id)` is unique, but NULL values do not provide reliable idempotency.
+- `click_ref` must remain globally unique across workspaces because provider callbacks carry no trusted workspace context. `(source, external_conversion_id)` is the provider-scoped global conversion key; nullable legacy identifiers alone are not reliable idempotency.
 - Clicks/conversions currently have permissive direction CRUD policies. Those are insufficient for trusted event ingestion.
 - Existing click schema stores normalized country/device/referrer host/landing path, not a raw IP field. Do not add raw IP or full user-agent storage.
 
@@ -34,7 +34,7 @@ Use a server-side endpoint (Cloudflare Worker or Supabase Edge Function) with a 
 - Generate opaque `click_ref` server-side; accept only bounded metadata fields.
 - Normalize country code/device type/referrer host/landing path; discard raw IP, full query strings, email, phone and other PII.
 - Apply rate limits, bot filtering, payload size limits and origin/referrer policy.
-- Use idempotency keys for conversion callbacks, scoped by provider/network and external conversion ID; the database unique key is scoped to workspace.
+- Persist a provider-scoped receipt keyed by `(provider_id, provider_event_id)` plus a SHA-256 digest. Do not scope callback identity only by workspace: the provider callback has no trusted workspace context.
 - Verify partner callback signatures before creating conversions. Do not accept browser-supplied amount, currency, status, offer or campaign as trusted financial facts.
 - Use service credentials only in the server runtime; rotate if exposed.
 - Log redacted operational outcomes, never secrets or raw personal data.
