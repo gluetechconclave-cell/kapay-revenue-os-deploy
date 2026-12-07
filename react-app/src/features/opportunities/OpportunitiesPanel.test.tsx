@@ -4,13 +4,20 @@ import OpportunitiesPanel from './OpportunitiesPanel';
 
 const useOpportunities = vi.hoisted(() => vi.fn());
 const useAccounts = vi.hoisted(() => vi.fn());
+const useContacts = vi.hoisted(() => vi.fn());
+const useSaveOpportunity = vi.hoisted(() => vi.fn());
 vi.mock('./useOpportunities', () => ({ useOpportunities, useSaveOpportunity }));
 vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
+vi.mock('../contacts/useContacts', () => ({ useContacts }));
 
 describe('OpportunitiesPanel', () => {
   beforeEach(() => {
     useOpportunities.mockReset();
     useAccounts.mockReset();
+    useContacts.mockReset();
+    useSaveOpportunity.mockReset();
+    useContacts.mockReturnValue({ data: [] });
+    useSaveOpportunity.mockReturnValue({ mutateAsync: vi.fn(), isPending: false });
   });
 
   it('renders opportunity values and account association', () => {
