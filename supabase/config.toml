@@ -1,0 +1,9 @@
+project_id = "oliyosohbvroweyywzhf"
+
+# This function is called only through the Cloudflare Worker ingress.
+# Supabase gateway JWT validation is disabled so the handler can validate
+# its dedicated x-kapay-ingress-token before performing server-side work.
+# Do not enable public routing until both ingress secrets are configured.
+# This file is a repo draft; it has not been deployed to the linked Supabase project.
+[functions.affiliate-click]
+verify_jwt = false

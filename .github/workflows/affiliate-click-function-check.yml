@@ -3,15 +3,19 @@ name: Affiliate click function check
 on:
   pull_request:
     paths:
+      - "supabase/config.toml"
       - "supabase/functions/_shared/affiliate-click-core.ts"
       - "supabase/functions/affiliate-click/**"
+      - "cloudflare/affiliate-click-ingress/**"
       - ".github/workflows/affiliate-click-function-check.yml"
   push:
     branches:
       - feature/tenant-data-mapping
     paths:
+      - "supabase/config.toml"
       - "supabase/functions/_shared/affiliate-click-core.ts"
       - "supabase/functions/affiliate-click/**"
+      - "cloudflare/affiliate-click-ingress/**"
       - ".github/workflows/affiliate-click-function-check.yml"
 
 permissions:
@@ -23,13 +27,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Set up Deno
-        if: hashFiles('supabase/functions/_shared/affiliate-click-core.ts') != ''
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
-      - name: Type-check affiliate click function
-        if: hashFiles('supabase/functions/_shared/affiliate-click-core.ts') != ''
+      - name: Type-check Supabase affiliate click function
         run: deno check supabase/functions/affiliate-click/index.ts
-      - name: Test affiliate click core
-        if: hashFiles('supabase/functions/affiliate-click/affiliate-click-core.test.ts') != ''
+      - name: Test Supabase affiliate click core
         run: deno test supabase/functions/affiliate-click/affiliate-click-core.test.ts
+      - name: Type-check Cloudflare ingress Worker
+        run: deno check cloudflare/affiliate-click-ingress/worker.ts
+      - name: Test Cloudflare ingress Worker
+        run: deno test cloudflare/affiliate-click-ingress/worker.test.ts
