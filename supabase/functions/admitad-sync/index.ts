@@ -142,7 +142,8 @@ async function rpc<T>(baseUrl: string, serviceKey: string, name: string, body: J
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new SyncError("database_rpc_failed");
-  return await response.json() as T;
+  const responseText = await response.text();
+  return (responseText ? JSON.parse(responseText) : undefined) as T;
 }
 
 async function getAccessToken(clientId: string, clientSecret: string): Promise<string> {
