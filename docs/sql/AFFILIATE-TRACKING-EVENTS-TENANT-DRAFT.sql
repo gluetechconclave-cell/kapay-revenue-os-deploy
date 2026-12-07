@@ -12,12 +12,14 @@ begin
   if to_regclass('public.workspaces') is null
      or to_regclass('public.affiliate_campaigns') is null
      or to_regclass('public.affiliate_tracking_links') is null
+     or to_regclass('public.affiliate_offers') is null
      or to_regclass('public.affiliate_clicks') is null
      or to_regclass('public.affiliate_conversions') is null then
     raise exception 'affiliate_tracking_event_prerequisites_missing';
   end if;
   if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_campaigns' and column_name='workspace_id')
      or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_tracking_links' and column_name='campaign_id')
+     or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_offers' and column_name='direction_id')
      or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_clicks' and column_name='click_ref')
      or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_conversions' and column_name='click_id') then
     raise exception 'affiliate_tracking_event_columns_missing';
