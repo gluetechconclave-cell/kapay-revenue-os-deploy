@@ -6,6 +6,9 @@ import { useAccounts, useSaveAccount } from '../accounts/useAccounts';
 import { useContacts, useSaveContact } from '../contacts/useContacts';
 import { useLeads, useSaveLead } from '../leads/useLeads';
 import { useOpportunities, useSaveOpportunity } from '../opportunities/useOpportunities';
+import { useTasks, useSaveTask } from '../tasks/useTasks';
+import { useActivities, useSaveActivity } from '../activities/useActivities';
+import { useDeliveryProjects, useSaveDeliveryProject } from '../delivery-projects/useDeliveryProjects';
 
 const mocks = vi.hoisted(() => ({
   user: { id: 'user-a' },
@@ -59,7 +62,7 @@ function createWrapper() {
     createElement(QueryClientProvider, { client: queryClient }, children);
 }
 
-describe('CRM hooks workspace scope', () => {
+describe('tenant-owned data hooks workspace scope', () => {
   beforeEach(() => {
     mocks.calls.length = 0;
     mocks.client.from.mockReset();
@@ -172,6 +175,54 @@ describe('CRM hooks workspace scope', () => {
         owner_id: 'user-a',
         workspace_id: 'workspace-a'
       })]
+    });
+  });
+
+  it('scopes task reads by direction and active workspace', async () => {
+    const { result } = renderHook(() => useTasks('direction-1'), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({ table: 'tasks', operation: 'eq', args: ['workspace_id', 'workspace-a'] });
+    expect(mocks.calls).toContainEqual({ table: 'tasks', operation: 'eq', args: ['direction_id', 'direction-1'] });
+  });
+
+  it('attaches the active workspace to new task records', async () => {
+    const { result } = renderHook(() => useSaveTask(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { direction_id: 'direction-1', title: 'Prepare proposal' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'tasks', operation: 'insert',
+      args: [expect.objectContaining({ direction_id: 'direction-1', title: 'Prepare proposal', created_by: 'user-a', workspace_id: 'workspace-a' })]
+    });
+  });
+
+  it('scopes activity reads by direction and active workspace', async () => {
+    const { result } = renderHook(() => useActivities('direction-1'), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({ table: 'activities', operation: 'eq', args: ['workspace_id', 'workspace-a'] });
+    expect(mocks.calls).toContainEqual({ table: 'activities', operation: 'eq', args: ['direction_id', 'direction-1'] });
+  });
+
+  it('attaches the active workspace to new activity records', async () => {
+    const { result } = renderHook(() => useSaveActivity(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { direction_id: 'direction-1', subject: 'Client call' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'activities', operation: 'insert',
+      args: [expect.objectContaining({ direction_id: 'direction-1', subject: 'Client call', created_by: 'user-a', workspace_id: 'workspace-a' })]
+    });
+  });
+
+  it('scopes delivery project reads by direction and active workspace', async () => {
+    const { result } = renderHook(() => useDeliveryProjects('direction-1'), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mocks.calls).toContainEqual({ table: 'delivery_projects', operation: 'eq', args: ['workspace_id', 'workspace-a'] });
+    expect(mocks.calls).toContainEqual({ table: 'delivery_projects', operation: 'eq', args: ['direction_id', 'direction-1'] });
+  });
+
+  it('attaches the active workspace to new delivery project records', async () => {
+    const { result } = renderHook(() => useSaveDeliveryProject(), { wrapper: createWrapper() });
+    await result.current.mutateAsync({ values: { direction_id: 'direction-1', name: 'Client onboarding' } as never });
+    expect(mocks.calls).toContainEqual({
+      table: 'delivery_projects', operation: 'insert',
+      args: [expect.objectContaining({ direction_id: 'direction-1', name: 'Client onboarding', owner_id: 'user-a', workspace_id: 'workspace-a' })]
     });
   });
 });
