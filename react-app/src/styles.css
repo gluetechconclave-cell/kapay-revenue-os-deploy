@@ -36,3 +36,14 @@
 .account-name{font-weight:650;color:#172033}
 .account-location{color:#758197;font-size:12px}
 .account-status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;color:#46536a;font-size:11px;white-space:nowrap}
+
+.contacts-panel{margin-top:18px;padding:18px 20px;border:1px solid #e1e6ee;border-radius:12px;background:#fbfcfe}
+.contacts-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.contacts-heading h2{margin:0;font-size:17px}
+.contacts-heading>span{color:#758197;font-size:12px}
+.contacts-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.contacts-list li{display:grid;grid-template-columns:minmax(160px,1.2fr) minmax(140px,1fr) minmax(120px,1fr);gap:12px;padding:12px;border:1px solid #e8edf4;border-radius:8px;background:#fff}
+.contact-name{font-weight:650;color:#172033}
+.contact-role,.contact-company,.contact-details{color:#758197;font-size:12px}
+.contact-details{display:grid;gap:3px}
+@media(max-width:650px){.contacts-list li{grid-template-columns:1fr;gap:5px}}
