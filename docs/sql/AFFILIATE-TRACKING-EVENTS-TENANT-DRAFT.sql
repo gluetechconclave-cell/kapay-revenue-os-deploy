@@ -127,6 +127,7 @@ declare
   v_workspace_id uuid;
   v_direction_id uuid;
   v_campaign_offer_id uuid;
+  v_offer_direction_id uuid;
 begin
   if new.campaign_id is null then
     raise exception 'affiliate_tracking_link_campaign_required';
@@ -151,6 +152,17 @@ begin
   new.workspace_id := v_workspace_id;
   if v_campaign_offer_id is not null then
     new.offer_id := v_campaign_offer_id;
+  end if;
+  if new.offer_id is not null then
+    select o.direction_id into v_offer_direction_id
+    from public.affiliate_offers o
+    where o.id=new.offer_id;
+    if not found then
+      raise exception 'affiliate_tracking_link_offer_unresolved';
+    end if;
+    if v_offer_direction_id is distinct from v_direction_id then
+      raise exception 'affiliate_tracking_link_offer_direction_mismatch';
+    end if;
   end if;
   return new;
 end;
