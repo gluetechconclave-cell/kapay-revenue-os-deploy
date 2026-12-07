@@ -20,7 +20,7 @@ A read-only check of the connected Supabase project found an already active `aff
 - accepts UTM values from the incoming request and trusts the `cf-ipcountry` request header;
 - is directly callable without a user JWT.
 
-This is not the hardened handler in this branch. The proposed Cloudflare Worker intentionally calls the hardened query-string contract and will not work correctly with the currently deployed version. No deployed function was replaced or disabled during this stage because that would change live behavior. Before any Worker route is enabled, the owner must approve replacement of the existing `affiliate-click` function with the reviewed branch version, then run staging and negative security tests. Do not point public traffic at the current handler as if it were protected by the Worker.
+A read-only catalog query also confirmed that the live `affiliate_clicks` table does not yet contain `tracking_link_id`; the review-only SQL draft adds it. Therefore the proposed branch handler would fail its event insert until that schema draft is safely applied and verified in staging. This is not the hardened handler in this branch. The proposed Cloudflare Worker intentionally calls the hardened query-string contract and will not work correctly with the currently deployed version. No deployed function was replaced or disabled during this stage because that would change live behavior. Before any Worker route is enabled, the owner must approve replacement of the existing `affiliate-click` function with the reviewed branch version, then run staging and negative security tests. Do not point public traffic at the current handler as if it were protected by the Worker.
 
 ## Request flow
 
