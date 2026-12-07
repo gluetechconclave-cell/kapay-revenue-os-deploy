@@ -6,14 +6,14 @@ on:
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.ts'
       - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
-      - 'supabase/functions/_shared/admitad-action-mapper.ts'
-      - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
       - '.github/workflows/affiliate-postback-check.yml'
   push:
     branches: [main]
     paths:
       - 'supabase/functions/affiliate-postback/**'
       - 'supabase/functions/_shared/affiliate-postback-verification.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.ts'
+      - 'supabase/functions/_shared/admitad-action-mapper.test.ts'
       - '.github/workflows/affiliate-postback-check.yml'
 jobs:
   check:
