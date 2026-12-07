@@ -62,7 +62,7 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: CampaignInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      assertAffiliateWorkspaceScope('affiliate_campaigns', workspaceMode, workspaceId);
+      assertAffiliateWorkspaceScope('affiliate_campaigns', workspaceMode, workspaceId, 'write');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
       if (editing) {
@@ -131,7 +131,7 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: LinkInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      assertAffiliateWorkspaceScope('affiliate_tracking_links', workspaceMode, workspaceId);
+      assertAffiliateWorkspaceScope('affiliate_tracking_links', workspaceMode, workspaceId, 'write');
       const trackingUrl = makeTrackingUrl(values);
       const payload = { ...values, tracking_url: trackingUrl, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
