@@ -163,7 +163,7 @@ begin
         'accounts','contacts','leads','opportunities','tasks','projects','activities',
         'offers','advertisers','campaigns','tracking','applications','content',
         'clicks','conversions','commissions','payouts'
-      ]) as category_name where category_name < c.category) * 5) + i.ordinality)::integer
+      ]) as category_name) categories where categories.category_name < c.category) * 5 + i.ordinality)::integer
     from (
       values
         ('accounts','CRM · Компании',array['ООО Северный Маяк','Вектор Плюс','Орбита Диджитал','Мастерская Потока','Альфа Контент']),
