@@ -11,6 +11,7 @@ on:
       - feature/tenant-data-mapping
     paths:
       - 'tests/tenant-workspace-rls-contract.sql'
+      - 'tests/tenant-signup-provisioning-contract.sql'
       - '.github/workflows/tenant-rls-contract.yml'
 
 permissions:
