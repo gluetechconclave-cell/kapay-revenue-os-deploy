@@ -140,7 +140,7 @@ begin
   end if;
   for v_item in select value from jsonb_array_elements(p_issues)
   loop
-    if v_item->>'provider_id'<>'admitad'
+    if coalesce(v_item->>'provider_id','')<>'admitad'
        or coalesce(v_item->>'provider_event_id','') !~ '^[A-Za-z0-9_-]{1,180}(p_limit integer default 50)
 returns table(provider_event_id text,external_conversion_id text,reason_code text,
   first_seen_at timestamptz,last_seen_at timestamptz,resolved_at timestamptz)
