@@ -41,7 +41,7 @@ export function useWorkspace(): WorkspaceContextValue {
   return useContext(WorkspaceContext);
 }
 
-export function WorkspaceProvider({ children }: PropsWithChildren) {
+export default function WorkspaceProvider({ children }: PropsWithChildren) {
   const { user } = useAuth();
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACES === 'true';
   const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
