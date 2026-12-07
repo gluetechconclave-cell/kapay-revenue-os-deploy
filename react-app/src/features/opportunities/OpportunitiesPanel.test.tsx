@@ -4,7 +4,7 @@ import OpportunitiesPanel from './OpportunitiesPanel';
 
 const useOpportunities = vi.hoisted(() => vi.fn());
 const useAccounts = vi.hoisted(() => vi.fn());
-vi.mock('./useOpportunities', () => ({ useOpportunities }));
+vi.mock('./useOpportunities', () => ({ useOpportunities, useSaveOpportunity }));
 vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
 
 describe('OpportunitiesPanel', () => {
