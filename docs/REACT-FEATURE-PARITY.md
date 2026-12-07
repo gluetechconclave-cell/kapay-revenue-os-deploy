@@ -15,7 +15,7 @@ Updated: 2026-12-07
 |---|---|---|
 | Overview | Active directions list | Read-only, authenticated |
 | CRM | Accounts and contacts, company association | Read-only, existing authenticated RLS |
-| Sales | Leads and opportunities, shared direction selector | Read-only, direction-scoped RLS |
+| Sales | Leads and opportunities: create/edit, status and pipeline-stage updates, account/contact association, shared direction selector | Authenticated writes through existing direction-scoped RLS |
 | Operations | Tasks, delivery projects, activity timeline | Read-only, direction-scoped RLS |
 | Monetization | Affiliate offers, campaigns, commissions, payouts | Read-only, direction-scoped RLS |
 | Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast | Read-only, direction-scoped RLS |
@@ -53,9 +53,9 @@ The legacy `payments.html` contains a separate payment-center workflow that is n
 
 - Do not change Supabase schema or RLS policies merely to simplify the frontend.
 - Never expose a Supabase service-role/secret key in browser code.
-- CRM company/contact create and edit are enabled in Preview through the user's authenticated Supabase session and existing RLS policies. The app never bypasses RLS.
+- CRM company/contact and Sales lead/opportunity create/edit are enabled in Preview through the user's authenticated Supabase session and existing RLS policies. The app never bypasses RLS.
 - CRM delete remains unavailable in the UI; existing delete policies are admin-only.
-- Keep other write actions disabled until their payloads, authorization checks, and rollback behavior have been reviewed.
+- Keep Operations and Monetization write actions disabled until their payloads, authorization checks, and rollback behavior have been reviewed.
 - Do not trigger real payment or payout actions from Preview.
 - Do not change the existing Production Pages project or `main` as part of this migration.
 - Test with fixtures and a dedicated non-production user before claiming end-to-end authenticated parity.
