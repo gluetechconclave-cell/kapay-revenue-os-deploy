@@ -4,17 +4,16 @@ import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 
 type OpportunityRow = Database['public']['Tables']['opportunities']['Row'];
-export type OpportunitySummary = Pick<OpportunityRow, 'id' | 'title' | 'stage' | 'amount' | 'currency' | 'probability' | 'expected_close_date' | 'account_id' | 'contact_id' | 'notes'>;
+export type OpportunitySummary = Pick<OpportunityRow, 'id' | 'title' | 'stage' | 'amount' | 'currency' | 'probability' | 'expected_close_date' | 'account_id' | 'contact_id' | 'owner_id' | 'notes'>;
 export type OpportunityInput = Pick<Database['public']['Tables']['opportunities']['Insert'], 'direction_id' | 'account_id' | 'contact_id' | 'title' | 'stage' | 'amount' | 'currency' | 'probability' | 'expected_close_date' | 'owner_id' | 'notes'>;
 
 export function useOpportunities(directionId: string) {
   const { user } = useAuth();
   return useQuery({
-    queryKey: ['opportunities', user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: ['opportunities', user?.id, directionId], enabled: Boolean(user && directionId),
     queryFn: async (): Promise<OpportunitySummary[]> => {
       const { data, error } = await getSupabaseClient().from('opportunities')
-        .select('id,title,stage,amount,currency,probability,expected_close_date,account_id,contact_id,notes')
+        .select('id,title,stage,amount,currency,probability,expected_close_date,account_id,contact_id,owner_id,notes')
         .eq('direction_id', directionId).order('expected_close_date', { ascending: true });
       if (error) throw error;
       return data ?? [];
