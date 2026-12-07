@@ -42,7 +42,7 @@ The legacy `payments.html` contains a separate payment-center workflow that is n
 ## Recommended migration sequence
 
 1. **Parity audit:** map every legacy form, table action, filter, status transition, and Supabase payload to a React feature contract.
-2. **CRM writes:** migrate account/contact create, edit, and delete flows behind the existing RLS policies.
+2. **CRM delete and role-aware controls:** delete policies are admin-only; add explicit role-aware affordances only after a trusted role lookup. Do not weaken RLS.
 3. **Sales writes:** migrate lead/opportunity creation and status transitions, preserving direction membership checks.
 4. **Operations writes:** migrate task/project/activity creation and updates; keep destructive actions behind explicit confirmation.
 5. **Monetization workflows:** migrate affiliate filters and task-generation flows; separately verify commission and payout lifecycle semantics.
@@ -53,7 +53,9 @@ The legacy `payments.html` contains a separate payment-center workflow that is n
 
 - Do not change Supabase schema or RLS policies merely to simplify the frontend.
 - Never expose a Supabase service-role/secret key in browser code.
-- Keep all write actions disabled until their payloads, authorization checks, and rollback behavior have been reviewed.
+- CRM company/contact create and edit are enabled in Preview through the user's authenticated Supabase session and existing RLS policies. The app never bypasses RLS.
+- CRM delete remains unavailable in the UI; existing delete policies are admin-only.
+- Keep other write actions disabled until their payloads, authorization checks, and rollback behavior have been reviewed.
 - Do not trigger real payment or payout actions from Preview.
 - Do not change the existing Production Pages project or `main` as part of this migration.
 - Test with fixtures and a dedicated non-production user before claiming end-to-end authenticated parity.
