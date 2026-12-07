@@ -3,7 +3,10 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 
-export type Account = Database['public']['Tables']['accounts']['Row'];
+export type AccountSummary = Pick<
+  Database['public']['Tables']['accounts']['Row'],
+  'id' | 'name' | 'industry' | 'company_size' | 'country' | 'city' | 'status'
+>;
 
 export function useAccounts() {
   const { user } = useAuth();
@@ -11,7 +14,7 @@ export function useAccounts() {
   return useQuery({
     queryKey: ['accounts', user?.id],
     enabled: Boolean(user),
-    queryFn: async (): Promise<Account[]> => {
+    queryFn: async (): Promise<AccountSummary[]> => {
       const { data, error } = await getSupabaseClient()
         .from('accounts')
         .select('id,name,industry,company_size,country,city,status')
