@@ -16,7 +16,7 @@ Updated: 2026-12-07
 | Overview | Active directions list | Read-only, authenticated |
 | CRM | Accounts and contacts, company association | Read-only, existing authenticated RLS |
 | Sales | Leads and opportunities: create/edit, status and pipeline-stage updates, account/contact association, shared direction selector | Authenticated writes through existing direction-scoped RLS |
-| Operations | Tasks, delivery projects, activity timeline | Read-only, direction-scoped RLS |
+| Operations | Tasks and delivery projects create/edit; task status/priority updates; activity create/edit; company/deal associations | Authenticated writes through existing direction-scoped RLS |
 | Monetization | Affiliate offers, campaigns, commissions, payouts | Read-only, direction-scoped RLS |
 | Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast | Read-only, direction-scoped RLS |
 
@@ -44,7 +44,7 @@ The legacy `payments.html` contains a separate payment-center workflow that is n
 1. **Parity audit:** map every legacy form, table action, filter, status transition, and Supabase payload to a React feature contract.
 2. **CRM delete and role-aware controls:** delete policies are admin-only; add explicit role-aware affordances only after a trusted role lookup. Do not weaken RLS.
 3. **Sales writes:** migrate lead/opportunity creation and status transitions, preserving direction membership checks.
-4. **Operations writes:** migrate task/project/activity creation and updates; keep destructive actions behind explicit confirmation.
+4. **Operations writes:** task/project/activity create/edit and status/priority changes are implemented in React Preview; destructive actions remain unavailable.
 5. **Monetization workflows:** migrate affiliate filters and task-generation flows; separately verify commission and payout lifecycle semantics.
 6. **Financial profile and payment center:** isolate this as a high-risk migration. No real transfer, payout, payment-method change, or financial setting mutation during Preview.
 7. **Regression and release gate:** compare legacy and React behavior, test authorization boundaries, and request separate approval before any Production switch.
@@ -53,9 +53,9 @@ The legacy `payments.html` contains a separate payment-center workflow that is n
 
 - Do not change Supabase schema or RLS policies merely to simplify the frontend.
 - Never expose a Supabase service-role/secret key in browser code.
-- CRM company/contact and Sales lead/opportunity create/edit are enabled in Preview through the user's authenticated Supabase session and existing RLS policies. The app never bypasses RLS.
+- CRM company/contact, Sales lead/opportunity, and Operations task/project/activity create/edit are enabled in Preview through the user's authenticated Supabase session and existing RLS policies. The app never bypasses RLS.
 - CRM delete remains unavailable in the UI; existing delete policies are admin-only.
-- Keep Operations and Monetization write actions disabled until their payloads, authorization checks, and rollback behavior have been reviewed.
+- Operations task/project/activity create/edit are enabled in Preview through authenticated Supabase client and existing direction-scoped RLS. Monetization write actions remain disabled until their payloads and financial lifecycle semantics have been reviewed.
 - Do not trigger real payment or payout actions from Preview.
 - Do not change the existing Production Pages project or `main` as part of this migration.
 - Test with fixtures and a dedicated non-production user before claiming end-to-end authenticated parity.
