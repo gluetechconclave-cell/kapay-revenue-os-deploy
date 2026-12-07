@@ -1,0 +1,83 @@
+/* KAPAY Revenue OS — React-inspired component design system
+   Shared visual tokens and component primitives for the existing static frontend.
+   No framework/runtime migration; existing DOM, APIs and Supabase flows are preserved. */
+:root{
+  color-scheme:light;
+  --ui-bg:#f5f7fb;--ui-surface:#fff;--ui-surface-soft:#f8faff;
+  --ui-text:#182438;--ui-muted:#718096;--ui-line:#e5eaf2;
+  --ui-primary:#426cf5;--ui-primary-hover:#3158dc;--ui-primary-soft:#edf2ff;
+  --ui-success:#16845b;--ui-warning:#a56b16;--ui-danger:#c04444;
+  --ui-radius-sm:9px;--ui-radius-md:13px;--ui-radius-lg:17px;
+  --ui-shadow-sm:0 2px 8px rgba(23,34,53,.04);
+  --ui-shadow-md:0 10px 28px rgba(23,34,53,.07);
+  --ui-focus:0 0 0 3px rgba(66,108,245,.18);
+  --ui-space:clamp(12px,1.6vw,20px);
+}
+html{scroll-behavior:smooth}
+body{background:var(--ui-bg);color:var(--ui-text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit}
+button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:0;box-shadow:var(--ui-focus)}
+.wrap{max-width:1560px}
+.top{gap:16px}
+.brand{letter-spacing:.04em}
+.brand small{letter-spacing:.13em;font-weight:650}
+.panel,.dir,.category-landing-intro,.category-landing-card,.category-sidebar,.category-workspace-main{
+  border-color:var(--ui-line);border-radius:var(--ui-radius-md);box-shadow:var(--ui-shadow-sm)
+}
+.panel{background:var(--ui-surface)}
+.h{letter-spacing:-.035em;font-weight:760}
+.muted,.small{line-height:1.55}
+button{border-radius:var(--ui-radius-sm)}
+button:not(.secondary):not(.danger){background:var(--ui-primary)}
+button:not(.secondary):not(.danger):hover{background:var(--ui-primary-hover)}
+button.secondary{background:#eef2f8;color:#34445e}
+button.secondary:hover{background:#e3e9f3}
+.field input,.field select,.field textarea,.toolbar input,.toolbar select{
+  min-height:40px;border-color:#dfe5ee;border-radius:var(--ui-radius-sm);transition:border-color .15s,box-shadow .15s
+}
+.field input:focus,.field select:focus,.field textarea:focus,.toolbar input:focus,.toolbar select:focus{
+  outline:0;border-color:#91a8fa;box-shadow:var(--ui-focus)
+}
+.grid{gap:var(--ui-space)}
+.stat,.affiliate-kpi-grid .panel{border:1px solid var(--ui-line);border-radius:var(--ui-radius-md);background:linear-gradient(180deg,#fff,#fbfcff)}
+.stat{padding:16px}
+.stat-label,.muted-label{color:var(--ui-muted);font-size:11px;font-weight:600;letter-spacing:.02em}
+.stat-value{font-size:clamp(22px,2vw,30px);font-weight:780;letter-spacing:-.04em}
+.nav{padding:9px;border-radius:var(--ui-radius-md);box-shadow:var(--ui-shadow-sm)}
+.nav-dropdown-toggle{border-radius:10px;min-height:42px}
+.category-workspace{gap:16px}
+.category-sidebar{background:#fff;padding:12px}
+.category-sidebar-item{border-radius:9px;transition:background .15s,color .15s}
+.category-sidebar-item.active{background:var(--ui-primary-soft);color:#254fc4;font-weight:700}
+.category-workspace-main{background:transparent;box-shadow:none;border:0}
+.category-landing-intro{padding:clamp(18px,2.4vw,30px);background:linear-gradient(135deg,#fff 0%,#f8faff 100%)}
+.category-landing-description{font-size:14px;line-height:1.75}
+.category-landing-grid{gap:14px}
+.category-landing-card{min-height:132px;padding:19px;background:#fff;box-shadow:var(--ui-shadow-sm)}
+.category-landing-card:hover{border-color:#b4c5fa;box-shadow:var(--ui-shadow-md);transform:translateY(-2px)}
+.category-landing-card strong{font-size:14px;letter-spacing:-.01em}
+.category-landing-card span:not(.category-landing-arrow){font-size:12px;line-height:1.5}
+.dashboard-tile,.payment-tile{border-color:var(--ui-line);border-radius:var(--ui-radius-md)}
+.dashboard-tile>summary,.payment-tile>summary{transition:background .15s}
+.dashboard-tile>summary:hover,.payment-tile>summary:hover{background:#f7f9fd}
+.tablewrap{border:1px solid var(--ui-line);border-radius:11px;background:#fff}
+table{border-collapse:separate;border-spacing:0}
+th{background:#f8faff;color:#69788e}
+th:first-child{border-top-left-radius:8px}th:last-child{border-top-right-radius:8px}
+tbody tr:hover{background:#f8faff}
+.badge,.pill{font-weight:650;letter-spacing:.01em}
+dialog{border-radius:18px;box-shadow:0 24px 80px rgba(15,27,48,.22)}
+.modalhead,.modalfoot{background:#fff}
+.modalhead{border-radius:18px 18px 0 0}
+.footer{color:#8a96a8}
+@media(max-width:760px){
+  .wrap{padding:12px}
+  .category-workspace{gap:10px}
+  .category-sidebar{border-radius:12px}
+  .category-landing-card{min-height:112px;padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
