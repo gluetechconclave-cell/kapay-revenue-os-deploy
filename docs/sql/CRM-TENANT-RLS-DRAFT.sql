@@ -12,6 +12,11 @@
 --   INSERT/UPDATE/DELETE: owner, admin, manager, operator (per can_write_workspace()).
 --   analyst and finance_viewer: read-only for CRM tables.
 --   invited/suspended/revoked membership: no access.
+-- IMPORTANT: the live accounts/contacts DELETE policies additionally require
+-- private.is_admin(). The restrictive policy below cannot grant a broader
+-- delete permission; workspace managers/operators remain blocked unless they
+-- also satisfy that legacy admin predicate. Other five tables retain their
+-- direction-based DELETE predicate.
 --
 -- Restrictive policies are intentional: existing permissive direction policies
 -- remain a required additional gate (PostgreSQL combines permissive policies with
