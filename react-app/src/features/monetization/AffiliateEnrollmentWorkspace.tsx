@@ -80,6 +80,11 @@ const linkLabels: Record<TrackingLink['status'], string> = {
   expired: 'Истекла',
 };
 
+const EMPTY_CATALOG: CatalogOffer[] = [];
+const EMPTY_ENROLLMENTS: WorkspaceOffer[] = [];
+const EMPTY_CAMPAIGNS: Campaign[] = [];
+const EMPTY_LINKS: TrackingLink[] = [];
+
 function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message) return error.message;
   return fallback;
@@ -177,10 +182,10 @@ export default function AffiliateEnrollmentWorkspace({ directionId }: { directio
     staleTime: 30_000,
   });
 
-  const catalog = catalogQuery.data ?? [];
-  const enrollments = enrollmentsQuery.data ?? [];
-  const campaigns = campaignsQuery.data ?? [];
-  const links = linksQuery.data ?? [];
+  const catalog = catalogQuery.data ?? EMPTY_CATALOG;
+  const enrollments = enrollmentsQuery.data ?? EMPTY_ENROLLMENTS;
+  const campaigns = campaignsQuery.data ?? EMPTY_CAMPAIGNS;
+  const links = linksQuery.data ?? EMPTY_LINKS;
   const catalogById = useMemo(() => new Map(catalog.map((item) => [item.id, item])), [catalog]);
   const enrollmentById = useMemo(() => new Map(enrollments.map((item) => [item.id, item])), [enrollments]);
   const approvedEnrollments = enrollments.filter((item) => item.enrollment_status === 'approved');
