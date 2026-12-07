@@ -145,25 +145,40 @@ The demo trigger is best-effort and must not block Auth signup. Workspace provis
 
 ## Current blockers and safety boundary
 
-**T0 metadata inventory refreshed: 2026-12-07.** The live project is reachable for read-only inspection. The concise snapshot is recorded in `docs/SCHEMA-INVENTORY-2026-12-07.md`.
+**T0 + ownership mapping refreshed: 2026-12-07.** Read-only inventory and aggregate data checks are documented in:
+- `docs/SCHEMA-INVENTORY-2026-12-07.md`
+- `docs/TENANT-DATA-OWNERSHIP-MAP.md`
 
 Confirmed baseline:
-- 30 public base tables; RLS enabled on all 30; no table has FORCE ROW LEVEL SECURITY.
-- 101 public RLS policies, 87 public foreign keys, 123 public indexes, 9 public triggers, and 0 public views.
-- Two private tables (`direction_memberships`, `user_roles`) have RLS enabled and no direct policies; current authorization helpers are SECURITY DEFINER functions in the private schema.
-- Existing model is direction membership + global roles; there is no workspace membership layer and no demo snapshot tables in the live schema.
-- `accounts` and `contacts` SELECT policies allow every authenticated user to read all rows. Current row counts are 3 each. This is a confirmed privacy/tenant-isolation risk, but do not change it until record ownership and intended collaboration semantics are mapped.
-- Existing `auth.users` trigger `on_auth_user_created` calls `public.handle_new_user()`, which only creates a profile row. Workspace provisioning must be designed to coexist with this trigger rather than replacing it.
-- Current row counts: 5 direction memberships, 1 profile, 1 global role; affiliate clicks, conversions, commissions and payouts are empty; personal financial profile/instrument/tax tables are empty.
-- Supabase security advisor: leaked-password protection is disabled (WARN); private RLS tables without direct policies are informational findings. Performance advisor: two unindexed foreign keys on `user_affiliate_payout_profiles`, one multiple-permissive-policy warning on `affiliate_payout_routes`, and 84 unused-index notices. Do not drop indexes based only on unused notices in a low-traffic environment.
+- 30 public base tables; RLS enabled on all 30; no FORCE RLS.
+- 101 public RLS policies, 87 public foreign keys, 123 public indexes, 9 public triggers, 0 public views.
+- 1 Auth user, 1 profile, 1 global admin role, 5 direction memberships across 5 of 6 active directions.
+- All 3 CRM accounts and all 3 contacts have the same single creator; all contact→account references resolve; creator mismatches = 0.
+- Leads (3), opportunities (3), tasks (8), activities (3) and projects (3) have one distinct owner/creator where applicable. Their operational rows use DIR-01, DIR-02 and DIR-04.
+- DIR-06 has 88 affiliate records, 0 ordinary direction memberships, and null creator/owner fields where present. Affiliate applications include business/contact/audience data. Treat the whole legacy set as restricted until provenance and publication rights are reviewed; do not make it a global catalogue.
+- Existing profile signup trigger `on_auth_user_created` calls `public.handle_new_user()`; it only creates the profile. Do not replace it casually.
+- Current private helpers are SECURITY DEFINER, owned by postgres, use an empty search_path, and check auth.uid(). `is_admin()` is a global bypass; `can_edit_any_direction()` allows any direction_manager/specialist to edit CRM rows without a row-level direction boundary.
+- `accounts` and `contacts` are readable by all authenticated users. Their INSERT/UPDATE policies also use `can_edit_any_direction()`. This is a confirmed cross-tenant and cross-direction risk before unrelated customer registration.
+- User financial profile/instrument/tax and payout-profile tables are currently empty; keep their future visibility user-scoped and confidential by default.
+- Security advisor: leaked-password protection disabled (WARN). Performance: two unindexed FKs on payout profiles, multiple permissive SELECT policies on payout routes, 84 unused-index notices. Do not drop indexes based only on unused notices.
 
-**Do not perform automatic hardening on Production yet.** In particular, do not narrow CRM reads by guessing `created_by` ownership: rows may be shared business records and existing collaboration semantics are not established. Do not enable FORCE RLS or alter helper grants without reviewing owner/bypass paths and tests.
+**Migration decision:** prepare one restricted legacy workspace for the sole existing Auth user. CRM and direction-owned operational records can be mapped to that workspace after the owner ID is verified in the isolated migration test. Assign unowned DIR-06 rows to the same restricted legacy workspace, not a public/shared catalogue. Keep direction definitions as shared module references. Do not infer that all six directions should be enabled merely because the current global admin can see them.
 
-Next safe steps:
-1. Map actual row ownership and direction memberships for all 30 public tables without exporting personal content.
-2. Resolve intended visibility of `accounts` and `contacts` and define a safe transition for existing rows.
-3. Review trigger/function ownership, schema USAGE, helper grants and all 87 foreign-key relationships.
-4. Prepare an additive migration and two-account negative tests in a non-production database.
-5. Re-run advisors after any approved changes.
+**Do not perform automatic hardening on Production.** Keep existing policies until a tested additive workspace layer is ready. No `FORCE ROW LEVEL SECURITY`, policy replacement, global-role conversion, or trigger replacement without non-production validation and explicit production approval.
 
-No live migration, policy, trigger, grant, or configuration was changed during this audit. Production data remains untouched.
+### G1 — ownership map and isolated RLS contract (prepared)
+- Verified row counts and owner/creator aggregates without exporting personal content.
+- Classified all 30 public tables into CRM/sales/operations, shared directions, affiliate legacy data, personal finance, profile and audit.
+- Documented the DIR-06 quarantine and cross-tenant FK requirements.
+- Added a disposable PostgreSQL 17 CI contract test for workspace membership RLS, analyst read-only, membership revocation, workspace reassignment denial and composite-FK tenant integrity. This is a minimal contract harness, not a substitute for testing the complete live schema.
+- Workflow: `.github/workflows/tenant-rls-contract.yml`; SQL: `tests/tenant-workspace-rls-contract.sql`.
+
+### Next implementation steps
+1. Run and pass the isolated PostgreSQL contract workflow.
+2. Extend the test harness to cover signup provisioning idempotency and all six workspace roles.
+3. Draft additive identity schema for `workspaces`, `workspace_memberships`, `workspace_direction_access` and append-only audit events; preserve the current profile trigger.
+4. Add a full relationship matrix for the 87 FKs and plan composite tenant-safe constraints for all tenant-owned references.
+5. Only after a non-production Supabase environment is available, validate actual migrations and two-user RLS behavior.
+6. Request explicit approval before Production migration or policy cutover.
+
+No live migration, policy, trigger, grant, Auth setting, secret or Production deployment was changed.
