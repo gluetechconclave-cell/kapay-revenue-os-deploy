@@ -17,7 +17,7 @@ export default function OpportunitiesPanel({ directionId }: { directionId: strin
   const [errorMessage, setErrorMessage] = useState('');
   const accountNames = new Map((accounts ?? []).map((account) => [account.id, account.name]));
   const openCreate = () => { setEditing(null); setForm(emptyOpportunity(directionId)); setErrorMessage(''); setFormOpen(true); };
-  const openEdit = (item: OpportunitySummary) => { setEditing(item); setForm({ ...emptyOpportunity(directionId), account_id: item.account_id, contact_id: item.contact_id, title: item.title, stage: item.stage, amount: Number(item.amount), currency: item.currency, probability: item.probability, expected_close_date: item.expected_close_date, notes: item.notes }); setErrorMessage(''); setFormOpen(true); };
+  const openEdit = (item: OpportunitySummary) => { setEditing(item); setForm({ ...emptyOpportunity(directionId), account_id: item.account_id, contact_id: item.contact_id, owner_id: item.owner_id, title: item.title, stage: item.stage, amount: Number(item.amount), currency: item.currency, probability: item.probability, expected_close_date: item.expected_close_date, notes: item.notes }); setErrorMessage(''); setFormOpen(true); };
   const close = () => { setFormOpen(false); setEditing(null); setErrorMessage(''); };
   const field = (key: keyof OpportunityInput, value: string | number | null) => setForm((current) => ({ ...current, [key]: value }));
   async function submit(event: FormEvent<HTMLFormElement>) {
