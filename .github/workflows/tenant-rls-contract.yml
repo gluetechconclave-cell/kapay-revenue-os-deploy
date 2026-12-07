@@ -8,6 +8,8 @@ on:
       - 'tests/workspace-identity-core-contract.sql'
       - 'tests/workspace-tenant-relational-contract.sql'
       - 'tests/demo-workspace-snapshot-contract.sql'
+      - 'tests/affiliate-finance-audit-contract.sql'
+      - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
       - '.github/workflows/tenant-rls-contract.yml'
@@ -67,3 +69,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/workspace-identity-core-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/demo-workspace-snapshot-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-finance-audit-contract.sql
