@@ -6,6 +6,7 @@ const useDirections = vi.hoisted(() => vi.fn());
 const queryKeys = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'test-user' } }) }));
+vi.mock('../../integrations/supabase/client', () => ({ getSupabaseClient: () => ({}) }));
 vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, tenantDataReady: true, activeWorkspace: { workspace_id: 'workspace-1', workspace_name: 'Workspace One' } }) }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
