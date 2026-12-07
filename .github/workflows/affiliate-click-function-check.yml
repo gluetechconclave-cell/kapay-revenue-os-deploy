@@ -3,6 +3,7 @@ name: Affiliate click function check
 on:
   pull_request:
     paths:
+      - "supabase/config.toml"
       - "supabase/functions/_shared/affiliate-click-core.ts"
       - "supabase/functions/affiliate-click/**"
       - "supabase/config.toml"
