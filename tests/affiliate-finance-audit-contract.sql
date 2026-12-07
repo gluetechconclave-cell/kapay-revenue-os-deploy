@@ -163,7 +163,7 @@ delete from public.affiliate_payouts where id='dddddddd-dddd-4ddd-8ddd-ddddddddd
 
 -- Browser roles cannot read or directly mutate audit rows; admin visibility remains.
 select set_config('request.jwt.claim.admin', 'false', true);
-do $
+do $audit_access$
 begin
   if (select count(*) from public.audit_log) <> 0 then
     raise exception 'FAIL: ordinary authenticated user read admin-only audit rows';
@@ -184,7 +184,7 @@ begin
     raise exception 'FAIL: authenticated user directly deleted audit row';
   exception when insufficient_privilege then null;
   end;
-end $$;
+end $audit_access$;
 
 select set_config('request.jwt.claim.admin', 'true', true);
 do $$
