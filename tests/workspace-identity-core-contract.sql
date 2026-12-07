@@ -84,6 +84,20 @@ begin
   if (select count(*) from public.workspace_direction_access) <> 2 then
     raise exception 'FAIL: owner cannot manage own module access';
   end if;
+  update public.workspace_direction_access
+    set is_enabled = false
+    where direction_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  if (select count(*) from public.workspace_direction_access where is_enabled = false) <> 1 then
+    raise exception 'FAIL: workspace admin cannot update module settings';
+  end if;
+  begin
+    update public.workspace_direction_access
+      set created_by = '22222222-2222-4222-8222-222222222222'
+      where direction_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+    raise exception 'FAIL: module creator was mutable';
+  exception when raise_exception then
+    if sqlerrm = 'FAIL: module creator was mutable' then raise; end if;
+  end;
   begin
     insert into public.workspaces(name, kind, owner_user_id)
     values ('Forged', 'personal', auth.uid());
