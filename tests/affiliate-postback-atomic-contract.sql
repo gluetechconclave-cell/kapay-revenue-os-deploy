@@ -158,9 +158,12 @@ do $$ begin
  or exists(select 1 from public.affiliate_commissions where amount=13.37) then raise exception 'FAIL: partial write survived rollback'; end if;
 end $$;
 
--- Disabled provider cannot write.
+-- Only the database owner changes provider configuration; the runtime role cannot.
+reset role;
 update private.affiliate_provider_ingress_allowlist set enabled=false where provider_id='rewardful';
-do $$ begin
+set role service_role;
+-- Disabled provider cannot write.
+do $ begin
  begin
   perform * from private.ingest_affiliate_conversion(
   'rewardful','evt-disabled',decode(repeat('88',32),'hex'),'click-workspace-a','conv-disabled',
