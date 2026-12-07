@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
-import { AuthGate } from './features/auth/AuthGate';
+import AuthGate from './features/auth/AuthGate';
 import { AuthProvider } from './features/auth/AuthProvider';
 import './styles.css';
 
