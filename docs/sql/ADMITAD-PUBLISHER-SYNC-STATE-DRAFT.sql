@@ -232,16 +232,10 @@ begin
         raise;
       end if;
       event_index:=v_index::integer; outcome:='rejected'; conversion_id:=null;
-      error_code:=case when length(v_message)<=64 and v_message ~ '^[a-z0-9_]+
-      return next;
-    end;
-  end loop;
-end;
-$batch$;
-alter function public.ingest_affiliate_conversion_batch_v2(jsonb) owner to postgres;
-revoke all on function public.ingest_affiliate_conversion_batch_v2(jsonb) from public,anon,authenticated;
-grant execute on function public.ingest_affiliate_conversion_batch_v2(jsonb) to service_role;
- then v_message else 'provider_event_rejected' end;
+      error_code:=case
+        when length(v_message)<=64 and v_message ~ '^[a-z0-9_]+$' then v_message
+        else 'provider_event_rejected'
+      end;
       return next;
     end;
   end loop;
