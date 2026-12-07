@@ -15,7 +15,9 @@ grant usage on schema auth to authenticated;
 grant execute on function auth.uid() to authenticated;
 
 create table public.directions(id uuid primary key);
-insert into public.directions values('dddddddd-dddd-4ddd-8ddd-dddddddddddd');
+insert into public.directions values
+ ('dddddddd-dddd-4ddd-8ddd-dddddddddddd'),
+ ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee');
 create table public.workspaces(id uuid primary key,name text not null,kind text not null,owner_user_id uuid not null references auth.users(id));
 create table private.workspace_memberships(workspace_id uuid not null references public.workspaces(id),user_id uuid not null references auth.users(id),role text not null,status text not null,primary key(workspace_id,user_id));
 create function private.is_workspace_member(p_workspace_id uuid) returns boolean language sql stable security definer set search_path=''
@@ -101,7 +103,7 @@ insert into private.direction_memberships values
  ('11111111-1111-4111-8111-111111111111','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('22222222-2222-4222-8222-222222222222','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('33333333-3333-4333-8333-333333333333','dddddddd-dddd-4ddd-8ddd-dddddddddddd',false);
-insert into public.affiliate_campaigns(id,direction_id,name,channel,workspace_id)
+insert into public.affiliate_campaigns(id,direction_id,offer_id,name,channel,budget,budget_currency,status,workspace_id)
 values('10000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','60000000-0000-4000-8000-000000000001','A campaign','social',0,'USD','draft','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
       ('10000000-0000-4000-8000-000000000002','dddddddd-dddd-4ddd-8ddd-dddddddddddd','60000000-0000-4000-8000-000000000001','B campaign','social',0,'USD','draft','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 
