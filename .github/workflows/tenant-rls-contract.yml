@@ -17,6 +17,10 @@ on:
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
+      - 'tests/affiliate-tracking-events-tenant-contract.sql'
+      - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-TRACKING-EVENTS-PREFLIGHT-READONLY.sql'
+      - 'docs/AFFILIATE-TRACKING-EVENTS-TENANT.md'
       - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-PREFLIGHT-READONLY.sql'
       - 'docs/AFFILIATE-CAMPAIGN-CONTENT-TENANT.md'
@@ -48,6 +52,10 @@ on:
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
+      - 'tests/affiliate-tracking-events-tenant-contract.sql'
+      - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-TRACKING-EVENTS-PREFLIGHT-READONLY.sql'
+      - 'docs/AFFILIATE-TRACKING-EVENTS-TENANT.md'
       - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-TENANT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-CAMPAIGN-CONTENT-PREFLIGHT-READONLY.sql'
       - 'docs/AFFILIATE-CAMPAIGN-CONTENT-TENANT.md'
@@ -113,3 +121,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
