@@ -1,4 +1,5 @@
 name: React quality gates
+# Includes affiliate workspace read/write allowlist and campaign-required tracking-link UI.
 
 on:
   pull_request:
