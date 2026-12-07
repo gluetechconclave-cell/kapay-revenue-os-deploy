@@ -67,6 +67,7 @@ jobs:
         run: |
           node --check playwright.config.cjs
           node --check tests/release-smoke.spec.cjs
+          node tests/frontend-contract.spec.cjs
       - name: Check DIR-06 UI wiring
         run: |
           python3 - <<'PY'

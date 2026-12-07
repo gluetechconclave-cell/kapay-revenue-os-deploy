@@ -1,0 +1,10 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { getSupabaseClient } from '../../integrations/supabase/client';
+import type { Database } from '../../integrations/supabase/database.types';
+import { useAuth } from '../auth/AuthProvider';
+
+type ActivityRow=Database['public']['Tables']['activities']['Row'];
+export type ActivitySummary=Pick<ActivityRow,'id'|'activity_type'|'subject'|'details'|'occurred_at'|'account_id'|'contact_id'|'opportunity_id'>;
+export type ActivityInput=Pick<Database['public']['Tables']['activities']['Insert'],'direction_id'|'account_id'|'contact_id'|'opportunity_id'|'activity_type'|'subject'|'details'|'occurred_at'>;
+export function useActivities(directionId:string){const {user}=useAuth();return useQuery({queryKey:['activities',user?.id,directionId],enabled:Boolean(user&&directionId),queryFn:async():Promise<ActivitySummary[]>=>{const {data,error}=await getSupabaseClient().from('activities').select('id,activity_type,subject,details,occurred_at,account_id,contact_id,opportunity_id').eq('direction_id',directionId).order('occurred_at',{ascending:false});if(error)throw error;return data??[];}});}
+export function useSaveActivity(){const {user}=useAuth();const qc=useQueryClient();return useMutation({mutationFn:async({id,values}:{id?:string;values:ActivityInput})=>{if(!user)throw new Error('Необходима авторизация.');const client=getSupabaseClient();if(id){const {data,error}=await client.from('activities').update(values).eq('id',id).select('id').single();if(error)throw error;return data;}const {data,error}=await client.from('activities').insert({...values,created_by:user.id}).select('id').single();if(error)throw error;return data;},onSuccess:async(_d,v)=>{await qc.invalidateQueries({queryKey:['activities',user?.id,v.values.direction_id]});}});}
