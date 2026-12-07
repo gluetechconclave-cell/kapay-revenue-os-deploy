@@ -119,9 +119,15 @@ Rollback:
 ## Current gate
 
 **Current status:**
-- The disposable PostgreSQL identity/RLS contract now passes on the current implementation commit. The test explicitly verifies that a newly registered analyst receives a personal workspace and can also see a workspace where they have been invited.
+- The disposable PostgreSQL identity/RLS contract passes on the current implementation commit. It verifies that a newly registered analyst receives a personal workspace and can also see a workspace where they have been invited.
+- The new demo snapshot migration contract passes in disposable PostgreSQL: two users receive separate assignments to the same immutable 17-record template; RLS hides the other user's assignment; browser writes to shared template tables are denied; deleting an assignment can be recovered through the authenticated restore RPC; signup remains non-blocking when no current template is published; anonymous RPC calls are denied.
+- The composite foreign-key contract passes: cross-workspace CRM references, cross-workspace affiliate references and cross-direction affiliate references are rejected by database constraints.
 - JavaScript validation and browser/endpoint smoke tests also pass on the same commit.
-- React quality gates are running for the latest signup-safety change.
+- React TypeScript, ESLint, unit tests and production build pass on the latest implementation commit; Chromium/browser tests are still running.
 - The existing Supabase development branch remains failed. A replacement branch has a metered hourly cost, so no paid branch or other paid resource will be created under the current free-only instruction.
 
 **Remaining blocker:** a full migration rehearsal against a real, isolated Supabase non-production project. Until a free isolated database is available, proceed only with code review, React-side preparation, disposable PostgreSQL tests and read-only preflight. No Production migration, RLS cutover or deployment is planned.
+
+## Deployment hygiene finding
+
+Cloudflare Pages is currently configured with an empty build command and repository root (`/`) as the output directory. The repository is public and the Pages project is configured to build all paths. Cloudflare documents that Pages uploads the contents of the configured output directory as website content. Therefore repository-root deployment can expose non-application files (for example Markdown documentation, SQL drafts and test fixtures) as static assets. This audit did not independently verify each path over HTTP, so treat this as a configuration-based exposure risk rather than a confirmed successful download. Before a public release, isolate the website artifact in a dedicated output directory (for example `public-site/` or the React build output) and change Pages output configuration only after reviewing the intended site contents. No Cloudflare build settings were changed during this stage.
