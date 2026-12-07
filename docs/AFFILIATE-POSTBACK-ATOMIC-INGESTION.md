@@ -30,9 +30,10 @@ One trusted server-side call processes one verified provider event:
 2. Live affiliate_clicks still lacks tracking_link_id; click-ingestion schema and this contract must be reconciled in staging.
 3. The RPC assumes the Edge Function already verified the provider signature and normalized the event. It does not verify HMAC.
 4. Rewardful's reviewed signature contract does not include a signed timestamp; replay protection relies on stable provider event IDs and durable uniqueness.
-5. service_role is privileged and must never reach the browser.
-6. Provider identity must be selected by a server-side adapter, not caller-controlled source.
-7. Staging migration, tenant-safe constraints, database advisors, real provider test delivery and explicit owner approval remain mandatory.
+5. click_ref must remain globally unique: partner callbacks do not carry trusted workspace context. The tracking-event draft now preflights this invariant and must not replace it with workspace-only uniqueness.
+6. service_role is privileged and must never reach the browser.
+7. Provider identity must be selected by a server-side adapter, not caller-controlled source.
+8. Staging migration, tenant-safe constraints, database advisors, real provider test delivery and explicit owner approval remain mandatory.
 
 ## Isolated tests
 
