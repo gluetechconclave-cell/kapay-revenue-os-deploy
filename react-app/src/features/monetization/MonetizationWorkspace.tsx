@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
-import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
@@ -15,7 +14,7 @@ type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Ro
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
 
 // Workspace predicates are a feature-branch safeguard; tenant-data flags stay off until the matching DB columns, RLS and composite FKs are validated.
-function useDirectionRows<T>(table: 'affiliate_offers' | 'affiliate_campaigns' | 'affiliate_commissions' | 'affiliate_payouts', directionId: string, select: string, orderColumn: string, ascending = false) {
+function useDirectionRows<T>(table: 'affiliate_commissions' | 'affiliate_payouts', directionId: string, select: string, orderColumn: string, ascending = false) {
   const { user } = useAuth();
   const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
   const workspaceId = activeWorkspace?.workspace_id ?? null;
