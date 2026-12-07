@@ -11,6 +11,9 @@ begin
      or to_regclass('public.affiliate_conversions') is null then
     raise exception 'affiliate_webhook_inbox_prerequisites_missing';
   end if;
+  if to_regnamespace('private') is null then
+    raise exception 'affiliate_webhook_private_schema_missing';
+  end if;
   if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_clicks' and column_name='workspace_id')
      or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_clicks' and column_name='click_ref')
      or not exists(select 1 from information_schema.columns where table_schema='public' and table_name='affiliate_conversions' and column_name='workspace_id') then
@@ -112,7 +115,235 @@ declare
   v_existing public.affiliate_webhook_inbox%rowtype;
   v_new_id uuid;
 begin
-  if p_provider_key !~ '^[a-z0-9][a-z0-9_-]{1,39}$'
+  if p_provider_key is null or p_provider_key !~ '^[a-z0-9][a-z0-9_-]{1,39} or length(btrim(p_external_event_id)) not between 1 and 200
+     or p_body_sha256 is null or p_body_sha256 !~ '^[a-f0-9]{64}
+     or p_event_type is null or length(btrim(p_event_type)) not between 1 and 80
+     or p_click_ref is null or length(btrim(p_click_ref)) not between 1 and 200 then
+    raise exception 'affiliate_webhook_payload_invalid';
+  end if;
+
+  select c.workspace_id,c.id into v_workspace_id,v_click_id
+  from public.affiliate_clicks c
+  where c.click_ref=p_click_ref
+  order by c.created_at desc
+  limit 2;
+
+  if not found or v_workspace_id is null then
+    return query select 'unmatched_click'::text,null::uuid,null::uuid;
+    return;
+  end if;
+
+  -- A click_ref must resolve uniquely; ambiguous legacy references fail closed.
+  if (select count(*) from public.affiliate_clicks c where c.click_ref=p_click_ref) <> 1 then
+    return query select 'ambiguous_click'::text,null::uuid,null::uuid;
+    return;
+  end if;
+
+  insert into public.affiliate_webhook_inbox(
+    workspace_id,click_id,provider_key,external_event_id,body_sha256,event_type,provider_occurred_at
+  ) values (
+    v_workspace_id,v_click_id,p_provider_key,p_external_event_id,p_body_sha256,p_event_type,p_provider_occurred_at
+  )
+  on conflict(provider_key,external_event_id) do nothing
+  returning id into v_new_id;
+
+  if v_new_id is not null then
+    return query select 'accepted'::text,v_new_id,v_workspace_id;
+    return;
+  end if;
+
+  select i.* into v_existing
+  from public.affiliate_webhook_inbox i
+  where i.provider_key=p_provider_key and i.external_event_id=p_external_event_id
+  for update;
+
+  if v_existing.body_sha256=p_body_sha256
+     and v_existing.workspace_id=v_workspace_id
+     and v_existing.click_id=v_click_id then
+    return query select 'duplicate'::text,v_existing.id,v_existing.workspace_id;
+    return;
+  end if;
+
+  insert into public.affiliate_webhook_conflicts(
+    provider_key,external_event_id,accepted_body_sha256,conflicting_body_sha256
+  ) values (
+    p_provider_key,p_external_event_id,v_existing.body_sha256,p_body_sha256
+  ) on conflict do nothing;
+
+  if v_existing.state in ('received','processing') then
+    update public.affiliate_webhook_inbox
+    set state='quarantined',failure_code='event_identity_payload_conflict'
+    where id=v_existing.id;
+  end if;
+
+  return query select 'conflict_quarantined'::text,v_existing.id,v_existing.workspace_id;
+end;
+$function$;
+
+revoke all on function private.receive_affiliate_webhook_event(text,text,text,text,text,timestamptz) from public,anon,authenticated;
+-- Grant only to service_role in the isolated deployment migration after confirming
+-- the Supabase role exists and reviewing the deployed Edge Function trust boundary.
+-- Do not grant to authenticated/anon or call this RPC from the browser.
+
+alter table public.affiliate_webhook_inbox enable row level security;
+alter table public.affiliate_webhook_inbox force row level security;
+alter table public.affiliate_webhook_conflicts enable row level security;
+alter table public.affiliate_webhook_conflicts force row level security;
+-- No browser policies or grants: default deny. Operator reporting should use a
+-- separately reviewed, redacted view/RPC after tenant rollout.
+
+     or p_external_event_id is null or length(btrim(p_external_event_id)) not between 1 and 200
+     or p_body_sha256 !~ '^[a-f0-9]{64}$'
+     or p_event_type is null or length(btrim(p_event_type)) not between 1 and 80
+     or p_click_ref is null or length(btrim(p_click_ref)) not between 1 and 200 then
+    raise exception 'affiliate_webhook_payload_invalid';
+  end if;
+
+  select c.workspace_id,c.id into v_workspace_id,v_click_id
+  from public.affiliate_clicks c
+  where c.click_ref=p_click_ref
+  order by c.created_at desc
+  limit 2;
+
+  if not found or v_workspace_id is null then
+    return query select 'unmatched_click'::text,null::uuid,null::uuid;
+    return;
+  end if;
+
+  -- A click_ref must resolve uniquely; ambiguous legacy references fail closed.
+  if (select count(*) from public.affiliate_clicks c where c.click_ref=p_click_ref) <> 1 then
+    return query select 'ambiguous_click'::text,null::uuid,null::uuid;
+    return;
+  end if;
+
+  insert into public.affiliate_webhook_inbox(
+    workspace_id,click_id,provider_key,external_event_id,body_sha256,event_type,provider_occurred_at
+  ) values (
+    v_workspace_id,v_click_id,p_provider_key,p_external_event_id,p_body_sha256,p_event_type,p_provider_occurred_at
+  )
+  on conflict(provider_key,external_event_id) do nothing
+  returning id into v_new_id;
+
+  if v_new_id is not null then
+    return query select 'accepted'::text,v_new_id,v_workspace_id;
+    return;
+  end if;
+
+  select i.* into v_existing
+  from public.affiliate_webhook_inbox i
+  where i.provider_key=p_provider_key and i.external_event_id=p_external_event_id
+  for update;
+
+  if v_existing.body_sha256=p_body_sha256
+     and v_existing.workspace_id=v_workspace_id
+     and v_existing.click_id=v_click_id then
+    return query select 'duplicate'::text,v_existing.id,v_existing.workspace_id;
+    return;
+  end if;
+
+  insert into public.affiliate_webhook_conflicts(
+    provider_key,external_event_id,accepted_body_sha256,conflicting_body_sha256
+  ) values (
+    p_provider_key,p_external_event_id,v_existing.body_sha256,p_body_sha256
+  ) on conflict do nothing;
+
+  if v_existing.state in ('received','processing') then
+    update public.affiliate_webhook_inbox
+    set state='quarantined',failure_code='event_identity_payload_conflict'
+    where id=v_existing.id;
+  end if;
+
+  return query select 'conflict_quarantined'::text,v_existing.id,v_existing.workspace_id;
+end;
+$function$;
+
+revoke all on function private.receive_affiliate_webhook_event(text,text,text,text,text,timestamptz) from public,anon,authenticated;
+-- Grant only to service_role in the isolated deployment migration after confirming
+-- the Supabase role exists and reviewing the deployed Edge Function trust boundary.
+-- Do not grant to authenticated/anon or call this RPC from the browser.
+
+alter table public.affiliate_webhook_inbox enable row level security;
+alter table public.affiliate_webhook_inbox force row level security;
+alter table public.affiliate_webhook_conflicts enable row level security;
+alter table public.affiliate_webhook_conflicts force row level security;
+-- No browser policies or grants: default deny. Operator reporting should use a
+-- separately reviewed, redacted view/RPC after tenant rollout.
+
+     or p_event_type is null or length(btrim(p_event_type)) not between 1 and 80
+     or p_click_ref is null or length(btrim(p_click_ref)) not between 1 and 200 then
+    raise exception 'affiliate_webhook_payload_invalid';
+  end if;
+
+  select c.workspace_id,c.id into v_workspace_id,v_click_id
+  from public.affiliate_clicks c
+  where c.click_ref=p_click_ref
+  order by c.created_at desc
+  limit 2;
+
+  if not found or v_workspace_id is null then
+    return query select 'unmatched_click'::text,null::uuid,null::uuid;
+    return;
+  end if;
+
+  -- A click_ref must resolve uniquely; ambiguous legacy references fail closed.
+  if (select count(*) from public.affiliate_clicks c where c.click_ref=p_click_ref) <> 1 then
+    return query select 'ambiguous_click'::text,null::uuid,null::uuid;
+    return;
+  end if;
+
+  insert into public.affiliate_webhook_inbox(
+    workspace_id,click_id,provider_key,external_event_id,body_sha256,event_type,provider_occurred_at
+  ) values (
+    v_workspace_id,v_click_id,p_provider_key,p_external_event_id,p_body_sha256,p_event_type,p_provider_occurred_at
+  )
+  on conflict(provider_key,external_event_id) do nothing
+  returning id into v_new_id;
+
+  if v_new_id is not null then
+    return query select 'accepted'::text,v_new_id,v_workspace_id;
+    return;
+  end if;
+
+  select i.* into v_existing
+  from public.affiliate_webhook_inbox i
+  where i.provider_key=p_provider_key and i.external_event_id=p_external_event_id
+  for update;
+
+  if v_existing.body_sha256=p_body_sha256
+     and v_existing.workspace_id=v_workspace_id
+     and v_existing.click_id=v_click_id then
+    return query select 'duplicate'::text,v_existing.id,v_existing.workspace_id;
+    return;
+  end if;
+
+  insert into public.affiliate_webhook_conflicts(
+    provider_key,external_event_id,accepted_body_sha256,conflicting_body_sha256
+  ) values (
+    p_provider_key,p_external_event_id,v_existing.body_sha256,p_body_sha256
+  ) on conflict do nothing;
+
+  if v_existing.state in ('received','processing') then
+    update public.affiliate_webhook_inbox
+    set state='quarantined',failure_code='event_identity_payload_conflict'
+    where id=v_existing.id;
+  end if;
+
+  return query select 'conflict_quarantined'::text,v_existing.id,v_existing.workspace_id;
+end;
+$function$;
+
+revoke all on function private.receive_affiliate_webhook_event(text,text,text,text,text,timestamptz) from public,anon,authenticated;
+-- Grant only to service_role in the isolated deployment migration after confirming
+-- the Supabase role exists and reviewing the deployed Edge Function trust boundary.
+-- Do not grant to authenticated/anon or call this RPC from the browser.
+
+alter table public.affiliate_webhook_inbox enable row level security;
+alter table public.affiliate_webhook_inbox force row level security;
+alter table public.affiliate_webhook_conflicts enable row level security;
+alter table public.affiliate_webhook_conflicts force row level security;
+-- No browser policies or grants: default deny. Operator reporting should use a
+-- separately reviewed, redacted view/RPC after tenant rollout.
+
      or p_external_event_id is null or length(btrim(p_external_event_id)) not between 1 and 200
      or p_body_sha256 !~ '^[a-f0-9]{64}$'
      or p_event_type is null or length(btrim(p_event_type)) not between 1 and 80
