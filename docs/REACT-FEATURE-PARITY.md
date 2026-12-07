@@ -18,17 +18,17 @@ Updated: 2026-12-07
 | Sales | Leads and opportunities: create/edit, status and pipeline-stage updates, account/contact association, shared direction selector | Authenticated writes through existing direction-scoped RLS |
 | Operations | Tasks and delivery projects create/edit; task status/priority updates; activity create/edit; company/deal associations | Authenticated writes through existing direction-scoped RLS |
 | Monetization | Advertisers, affiliate offers, campaigns, UTM tracking links, partner applications and affiliate content: create/edit; commissions and payouts remain read-only | Authenticated writes through existing direction-scoped RLS; no payout or payment actions |
-| Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast; affiliate clicks, conversions, approved conversion value, commission totals, source mix and link-level clicks | Read-only, direction-scoped RLS; refreshes on focus and on a 60-second stale interval |
+| Analytics | Lead/deal/conversion/commission KPIs; weighted pipeline forecast; affiliate clicks, conversions, approved conversion value, commission totals, source mix and link-level clicks | Read-only, direction-scoped RLS; refreshes on focus; cached data becomes stale after 60 seconds |
 
 ## Affiliate analytics implementation boundary
 
 - Reads `affiliate_clicks`, `affiliate_conversions`, `affiliate_commissions`, and `affiliate_tracking_links` using the authenticated Supabase browser client, with the selected `direction_id` filter and existing RLS.
 - Excludes `is_test=true` click events from click totals, source mix, and conversion-rate denominator.
 - Conversion rate is explicitly calculated as approved conversions divided by non-test clicks. Approved conversion amounts and commission amounts are displayed grouped by currency, never summed across different currencies.
-- A conversion is considered attributed only when `click_id` is populated. Link-level clicks use the existing `click_ref = tracking_id` convention; unmatched events remain in overall click totals.
+- A conversion is considered attributed only when `click_id` is populated. Link-level clicks are a best-effort exact match of `click_ref` to `tracking_id`; the schema does not enforce this relation, so unmatched events remain in overall click totals and matched counts must not be treated as guaranteed attribution.
 - Commission data is read-only. No conversion, commission, payout, payment, or financial record is created or changed by analytics.
 - Current database audit found zero rows in clicks, conversions, commissions, and tracking links. The UI therefore displays real empty states / zero counts; no sample revenue or synthetic commercial metrics are inserted.
-- This is a reporting surface, not a tracking redirect or event-ingestion service. Tracking links currently store UTM URLs; click capture from external traffic and conversion imports/webhooks are not enabled by this stage.
+- This is a reporting surface, not a tracking redirect or event-ingestion service. Tracking links currently store UTM URLs; click capture from external traffic and conversion imports/webhooks are not enabled by this stage. Data refreshes when the query becomes stale (60 seconds) and the user returns focus to the page; it is not a continuous polling feed.
 
 ## Legacy functionality still requiring migration
 
