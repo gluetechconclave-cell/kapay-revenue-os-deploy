@@ -65,7 +65,7 @@ update webhook_processor_contract.inbox set available_at=now()+interval '1 hour'
 do $$
 declare a record; old_token uuid;
 begin
- select * into a from webhook_processor_contract.claim('worker-A',10,60,3);
+ select * into a from webhook_processor_contract.claim('worker-A',1,60,3);
  if a.id is null or a.attempts<>1 then raise exception 'first delivery not claimed'; end if;
  old_token:=a.token;
 
@@ -75,7 +75,7 @@ begin
  if not webhook_processor_contract.retry(a.id,old_token,'temporary_failure',0+5,3) then
    raise exception 'current lease token failed to schedule retry';
  end if;
- if exists(select 1 from webhook_processor_contract.claim('worker-B',10,60,3)) then
+ if exists(select 1 from webhook_processor_contract.claim('worker-B',1,60,3)) then
    raise exception 'retry was claimed before available_at';
  end if;
  update webhook_processor_contract.inbox set available_at=now()-interval '1 second'
@@ -88,7 +88,7 @@ begin
  -- Expired lease from a crashed worker can be reclaimed, with a new fencing token.
  update webhook_processor_contract.inbox set lease_until=now()-interval '1 minute'
  where id='00000000-0000-4000-8000-000000000002';
- select * into a from webhook_processor_contract.claim('recovery-worker',10,60,3);
+ select * into a from webhook_processor_contract.claim('recovery-worker',1,60,3);
  if a.id is null or a.attempts<>2 then
    raise exception 'expired lease was not recovered';
  end if;
@@ -96,7 +96,7 @@ begin
  -- A worker that exhausted the attempt budget is quarantined, not retried forever.
  update webhook_processor_contract.inbox set attempt_count=3,lease_until=now()-interval '1 second'
  where id='00000000-0000-4000-8000-000000000002';
- perform * from webhook_processor_contract.claim('worker-C',10,60,3);
+ perform * from webhook_processor_contract.claim('worker-C',1,60,3);
  if (select state from webhook_processor_contract.inbox where id='00000000-0000-4000-8000-000000000002')<>'quarantined' then
    raise exception 'attempt limit did not quarantine expired work';
  end if;
