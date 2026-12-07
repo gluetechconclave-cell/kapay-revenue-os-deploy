@@ -61,3 +61,19 @@
 .lead-title{font-weight:650;color:#172033}
 .lead-status{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;color:#46536a;font-size:11px;white-space:nowrap}
 .lead-score{font-variant-numeric:tabular-nums;color:#596579}
+
+.sales-workspace{display:grid;gap:12px}
+.sales-workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.sales-workspace-heading h2{margin:0;font-size:19px}
+.opportunities-panel{margin-top:18px;padding:18px 20px;border:1px solid #e1e6ee;border-radius:12px;background:#fbfcfe}
+.opportunities-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.opportunities-heading h3{margin:0;font-size:16px}
+.opportunities-heading>span{color:#758197;font-size:12px}
+.opportunities-table-wrap{overflow-x:auto}
+.opportunities-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.opportunities-table th{padding:10px 12px;border-bottom:1px solid #dfe5ee;color:#758197;font-size:11px;font-weight:650}
+.opportunities-table td{padding:12px;border-bottom:1px solid #e8edf4;color:#344054}
+.opportunities-table tr:last-child td{border-bottom:0}
+.opportunity-title{font-weight:650;color:#172033}
+.opportunity-amount{font-variant-numeric:tabular-nums;white-space:nowrap}
+.opportunity-stage{display:inline-block;padding:4px 8px;border-radius:999px;background:#eef2f7;color:#46536a;font-size:11px;white-space:nowrap}
