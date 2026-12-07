@@ -125,7 +125,8 @@ begin
 end $$;
 reset role;
 
--- Analyst can read workspace state but cannot manage module settings.
+-- Analyst has their own personal workspace plus invited membership in A's workspace.
+-- Both are visible; module settings remain read-only.
 insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333');
 insert into private.workspace_memberships(workspace_id,user_id,role,status)
 select id, '33333333-3333-4333-8333-333333333333', 'analyst', 'active'
@@ -135,8 +136,8 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '33333333-3333-4333-8333-333333333333', true);
 do $$
 begin
-  if (select count(*) from public.workspaces) <> 1 then
-    raise exception 'FAIL: analyst cannot read assigned workspace';
+  if (select count(*) from public.workspaces) <> 2 then
+    raise exception 'FAIL: analyst cannot read personal and assigned workspaces';
   end if;
   begin
     insert into public.workspace_direction_access(workspace_id, direction_id, created_by)
