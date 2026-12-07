@@ -29,7 +29,7 @@ export function buildSafeRedirectUrl(
     throw new Error("affiliate_click_destination_invalid");
   }
   const host = url.hostname.toLowerCase();
-  const ipv4 = host.split(".").map((part) => /^\\d+$/.test(part) ? Number(part) : NaN);
+  const ipv4 = host.split(".").map((part) => /^\d+$/.test(part) ? Number(part) : NaN);
   const isIpv4 = ipv4.length === 4 && ipv4.every((part) => Number.isInteger(part) && part >= 0 && part <= 255);
   const isPrivateIpv4 = isIpv4 && (
     ipv4[0] === 0 || ipv4[0] === 10 || ipv4[0] === 127 ||
