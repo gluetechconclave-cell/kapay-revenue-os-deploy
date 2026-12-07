@@ -27,7 +27,7 @@ Deno.test("click payload carries the tracking link identity required by the DB t
     throw new Error("tracking_link_id must match the resolved active link");
   }
   if (row.click_ref !== "opaque-click-ref") throw new Error("click_ref missing");
-  if (row.workspace_id !== undefined) throw new Error("workspace_id must be derived by the database");
+  if ("workspace_id" in row) throw new Error("workspace_id must be derived by the database");
   if (row.device_type !== "tablet") throw new Error("tablet detection failed");
   if (row.country_code !== "ID") throw new Error("country code normalization failed");
   if (row.referrer_host !== "publisher.example") throw new Error("referrer host was not normalized");
