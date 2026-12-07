@@ -1,0 +1,53 @@
+name: Affiliate enrollment postback contract
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-ENROLLMENT-POSTBACK-ATOMIC-DRAFT.sql'
+      - 'tests/affiliate-enrollment-postback-contract.sql'
+      - '.github/workflows/affiliate-enrollment-postback-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-ENROLLMENT-TRACKING-DRAFT.sql'
+      - 'docs/sql/AFFILIATE-ENROLLMENT-POSTBACK-ATOMIC-DRAFT.sql'
+      - 'tests/affiliate-enrollment-postback-contract.sql'
+      - '.github/workflows/affiliate-enrollment-postback-contract.yml'
+permissions:
+  contents: read
+concurrency:
+  group: affiliate-enrollment-postback-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  postgres-contract:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kapay_enrollment_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kapay_enrollment_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: kapay_enrollment_contract
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run enrollment attribution + atomic postback contract
+        run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-enrollment-postback-contract.sql
