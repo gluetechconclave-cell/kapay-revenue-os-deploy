@@ -39,4 +39,8 @@ Each event records the entity, direction, authenticated actor when available, ac
 - Passing CI validates the draft against this isolated model only; it does not replace a disposable Supabase integration test or authorize a Production apply.
 
 ## Current status
-Design and SQL review draft only. No Production schema, trigger, policy, grant or data was changed.
+
+- SQL remains a review draft only; it is not in `supabase/migrations/` and has not been applied to Supabase.
+- The isolated PostgreSQL 17 audit contract passed in GitHub Actions: push run `47821394868` and pull-request run `47821404737`.
+- No Production schema, trigger, policy, grant or data was changed.
+- The isolated contract does not replace an integration test on a disposable Supabase project; that remains a rollout gate.
