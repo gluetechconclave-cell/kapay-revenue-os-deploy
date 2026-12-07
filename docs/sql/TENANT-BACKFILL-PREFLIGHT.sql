@@ -113,6 +113,7 @@ JOIN (
   UNION ALL SELECT direction_id, created_by FROM public.affiliate_networks
   UNION ALL SELECT direction_id, created_by FROM public.affiliate_offers
   UNION ALL SELECT direction_id, created_by FROM public.affiliate_programs
+  UNION ALL SELECT direction_id, NULL::uuid FROM public.affiliate_payout_routes
 ) x ON x.direction_id=d.id
 GROUP BY d.code
 ORDER BY d.code;
