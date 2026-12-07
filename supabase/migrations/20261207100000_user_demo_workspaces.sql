@@ -103,8 +103,12 @@ on conflict (version) do nothing;
 
 -- Ensure the newest baseline is current without rewriting its contents.
 update public.demo_templates
-set is_current = (version = '2026.12.07.1')
-where is_current is distinct from (version = '2026.12.07.1');
+set is_current = false
+where is_current and version <> '2026.12.07.1';
+
+update public.demo_templates
+set is_current = true
+where version = '2026.12.07.1' and not is_current;
 
 insert into public.demo_template_records
   (template_id, category, record_key, title, status, description, payload, relationships, sort_order)
