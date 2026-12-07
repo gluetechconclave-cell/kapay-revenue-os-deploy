@@ -98,7 +98,12 @@ begin
  end if;
 end $$;
 
-update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id='rewardful';
+do $ begin
+ if (select enabled from private.affiliate_provider_ingress_allowlist where provider_id='admitad') is distinct from false then
+  raise exception 'FAIL: Admitad must be disabled by default';
+ end if;
+end $;
+update private.affiliate_provider_ingress_allowlist set enabled=true where provider_id in ('rewardful','admitad');
 create function public.fail_test_commission_insert() returns trigger language plpgsql as $$
 begin if new.amount=13.37 then raise exception 'simulated_commission_insert_failure'; end if; return new; end $$;
 create trigger fail_test_commission_insert before insert on public.affiliate_commissions
@@ -121,7 +126,7 @@ begin
 end $$;
 
 -- Admitad lead events may legitimately omit order/cart value; no fake zero is stored.
-do $ declare v record; begin
+do $lead$ declare v record; begin
  select * into v from private.ingest_affiliate_conversion_v2(
  'admitad','action-101-rev1',decode(repeat('19',32),'hex'),'click-a','101',
  'lead','pending',null,'RUB',null,null,'2026-12-08T10:00:00Z');
@@ -130,10 +135,10 @@ do $ declare v record; begin
  or exists(select 1 from public.affiliate_commissions where conversion_id=v.conversion_id) then
   raise exception 'FAIL: lead without cart value was not stored safely';
  end if;
-end $;
+end $lead$;
 
 -- Duplicate delivery is idempotent; a changed digest conflicts.
-do $ declare v record; begin
+do $dup$ declare v record; begin
  select * into v from private.ingest_affiliate_conversion_v2(
  'rewardful','evt-a1',decode(repeat('11',32),'hex'),'click-a','conv-a1',
  'sale','pending',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
@@ -142,7 +147,7 @@ do $ declare v record; begin
  'rewardful','evt-a1',decode(repeat('22',32),'hex'),'click-a','conv-a1',
  'sale','approved',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
  if v.outcome<>'conflict' then raise exception 'FAIL: digest conflict not detected'; end if;
-end $$;
+end $dup$;
 
 -- Lifecycle status-only event updates conversion and commission without changing financial identity.
 do $$ declare v record; begin
