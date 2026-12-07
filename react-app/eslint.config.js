@@ -1,4 +1,3 @@
-import js from 'eslint/config';
 import jsRecommended from '@eslint/js';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
