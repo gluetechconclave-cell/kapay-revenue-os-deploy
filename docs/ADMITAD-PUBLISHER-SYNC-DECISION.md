@@ -10,7 +10,7 @@ Reasons:
 - Admitad documents OAuth 2.0 client authorization with `client_credentials` and an access token.
 - The Publisher API exposes `GET /statistics/actions/` with action-level data including `action_id`, `status`, `status_updated`, `payment`, `cart`, `currency`, `action_type`, `order_id`, `subid4`, `paid`, and `processed`.
 - The report supports `status_updated_start` / `status_updated_end` filters and offset/limit pagination, which supports incremental polling and replay-safe reconciliation.
-- Admitad returns `subid4` in the actions report. The help center documents SubID values as embedded in the program-specific Admitad tracking parameter (often `admitad_uid`, but some programs use `dp` or `click_id`) and separated by double underscores; SubID must **not** be appended as a standalone query parameter. KAPAY can place its opaque `click_ref` in SubID4 only after the exact advertiser/program link format is verified and dynamic SubID support is confirmed with the program or Admitad support.
+- Admitad returns `subid4` in the actions report. Its help center documents two distinct URL formats: standard Admitad tracking links can carry `subid` through `subid4` as query parameters; direct advertiser links encode SubIDs inside a program-specific tracking parameter (often `admitad_uid`, but sometimes `dp` or `click_id`) using double-underscore separators. The format must be selected explicitly per program; KAPAY must not treat the two formats as interchangeable.
 - A server-to-server pull avoids an unauthenticated inbound callback endpoint and avoids exposing provider secrets in query strings.
 
 ## Official documentation
@@ -33,7 +33,7 @@ Never store OAuth client secrets or bearer tokens in a database table, browser b
 ## Attribution contract
 
 1. Generate an opaque KAPAY `click_ref` at click time.
-2. For a verified program-specific tracking URL, encode that exact value in the fourth SubID position using the program's documented Admitad parameter format (SubID values are separated by double underscores). Do not append a standalone `subid4` query parameter. Do not use a user-supplied workspace ID or campaign ID as the SubID.
+2. For a standard Admitad tracking URL, set the `subid4` query parameter with a URL parser (maximum 120 characters). For a direct advertiser URL, embed the value in the program's configured tracking parameter using the documented double-underscore SubID format. Do not guess the format. Do not use a user-supplied workspace ID or campaign ID as the SubID.
 3. Admitad returns `subid4` in the action report. Resolve it only as a lookup key into the already-recorded click ledger.
 4. Resolve workspace, direction, campaign and workspace enrollment from the KAPAY click chain. Never trust provider-returned tenant identifiers.
 5. If `subid4` is missing, malformed, unknown, or belongs to a test click, quarantine/skip the action; never infer a workspace.
@@ -107,8 +107,8 @@ The sync Edge Function is separately disabled unless `ADMITAD_SYNC_ENABLED=true`
 
 ### SubID link-format safety
 
-The help center's current SubID guide shows that SubIDs are appended to the program-specific Admitad tracking identifier using double-underscore separators; examples use `admitad_uid`, while other programs may use `dp` or `click_id`. It explicitly warns against adding SubID as standalone parameters and recommends confirming dynamic SubID placement with support:
-- https://support.admitad.ru/category/64?product=6hMRsL5sPqByqshc
-- https://support.admitad.ru/article/ru/6.html
+The official guide distinguishes two formats:
+- Standard `ad.admitad.com/g/...` affiliate links support `subid`, `subid1`–`subid4` query parameters; SubID4 may be up to 120 characters, while the other SubIDs have a 50-character limit. See https://support.admitad.ru/article/ru/77.html.
+- Direct advertiser links may encode SubIDs inside the provider tracking value (for example `admitad_uid`, `dp` or `click_id`) with double underscores, not as standalone query parameters. See https://support.admitad.ru/category/64?product=6hMRsL5sPqByqshc.
 
-Therefore the current runtime only consumes `subid4` returned by the API. It does not rewrite partner URLs. A separate program-specific link-template adapter and staging click verification are mandatory before enabling attribution for any program.
+Therefore the current runtime only consumes `subid4` returned by the API. It does not rewrite partner URLs. A future link-template adapter must require an explicit `standard_tracking` or `direct_advertiser` format selected and verified per program, preserve existing query parameters, reject duplicate SubID4 values, and pass a real staging click test before enabling attribution.
