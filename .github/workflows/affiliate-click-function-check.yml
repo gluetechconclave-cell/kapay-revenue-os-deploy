@@ -5,6 +5,7 @@ on:
     paths:
       - "supabase/functions/_shared/affiliate-click-core.ts"
       - "supabase/functions/affiliate-click/**"
+      - "supabase/config.toml"
       - ".github/workflows/affiliate-click-function-check.yml"
   push:
     branches:
