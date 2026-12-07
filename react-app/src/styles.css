@@ -159,3 +159,15 @@
 .sales-workspace .crm-form-card textarea{resize:vertical}
 .sales-workspace .crm-form-card input:focus-visible,.sales-workspace .crm-form-card select:focus-visible,.sales-workspace .crm-form-card textarea:focus-visible{outline:3px solid #9cc2ff;outline-offset:1px}
 @media(max-width:650px){.sales-workspace .crm-form-card form{grid-template-columns:1fr}.sales-workspace .crm-form-card .form-full{grid-column:auto}}
+
+/* Operations create/edit controls */
+.operations-panel-heading{flex-wrap:wrap}
+.operations-panel-heading .crm-action-button{margin-left:auto}
+.operations-workspace .crm-form-card form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.operations-workspace .crm-form-card h4{margin:0;font-size:16px}
+.operations-workspace .crm-form-card .form-full{grid-column:1/-1}
+.operations-workspace .crm-form-card label{display:grid;gap:6px;color:#46536a;font-size:12px;font-weight:600}
+.operations-workspace .crm-form-card input,.operations-workspace .crm-form-card select,.operations-workspace .crm-form-card textarea{width:100%;min-height:38px;padding:8px 10px;border:1px solid #cbd3df;border-radius:7px;background:#fff;color:#172033;font:inherit;font-weight:400}
+.operations-workspace .crm-form-card input:focus-visible,.operations-workspace .crm-form-card select:focus-visible,.operations-workspace .crm-form-card textarea:focus-visible{outline:3px solid #9cc2ff;outline-offset:1px}
+.activities-list .crm-text-button{justify-self:start}
+@media(max-width:650px){.operations-workspace .crm-form-card form{grid-template-columns:1fr}.operations-workspace .crm-form-card .form-full{grid-column:auto}.operations-panel-heading .crm-action-button{margin-left:0}}
