@@ -104,8 +104,8 @@ values('10000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-ddddddddd
 -- Owner creates a link; forged workspace_id is replaced from campaign.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
-insert into public.affiliate_tracking_links(id,direction_id,campaign_id,label,tracking_id,destination_url,status,workspace_id)
-values('30000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','A link','track-a','https://example.test/a','active','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+insert into public.affiliate_tracking_links(id,direction_id,campaign_id,label,tracking_id,destination_url,status,workspace_id,source,medium,campaign,content,term)
+values('30000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','10000000-0000-4000-8000-000000000001','A link','track-a','https://example.test/a','active','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','newsletter','email','spring-launch','hero','brand');
 do $owner$
 declare n integer;
 begin
@@ -124,8 +124,8 @@ reset role;
 
 -- Server runtime inserts click. Trigger derives all ownership and campaign fields.
 set local role service_role;
-insert into public.affiliate_clicks(id,direction_id,tracking_link_id,click_ref,campaign_id,offer_id)
-values('40000000-0000-4000-8000-000000000001','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','30000000-0000-4000-8000-000000000001','server-click-a','10000000-0000-4000-8000-000000000002',null);
+insert into public.affiliate_clicks(id,direction_id,tracking_link_id,click_ref,campaign_id,offer_id,source,medium,campaign,content,term,is_test)
+values('40000000-0000-4000-8000-000000000001','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','30000000-0000-4000-8000-000000000001','server-click-a','10000000-0000-4000-8000-000000000002',null,'forged-source','forged-medium','forged-campaign','forged-content','forged-term',true);
 do $server$
 declare n integer;
 begin
@@ -133,8 +133,10 @@ begin
  where id='40000000-0000-4000-8000-000000000001'
    and workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
    and direction_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
-   and campaign_id='10000000-0000-4000-8000-000000000001';
- if n<>1 then raise exception 'FAIL: click ownership derivation'; end if;
+   and campaign_id='10000000-0000-4000-8000-000000000001'
+   and source='newsletter' and medium='email' and campaign='spring-launch'
+   and content='hero' and term='brand' and is_test=false;
+ if n<>1 then raise exception 'FAIL: click ownership/UTM derivation'; end if;
 
  insert into public.affiliate_conversions(id,direction_id,click_id,conversion_type,idempotency_key,amount,currency)
  values('50000000-0000-4000-8000-000000000001','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','40000000-0000-4000-8000-000000000001','sale','network-a:conversion-1',25,'USD');
@@ -144,6 +146,20 @@ begin
    and direction_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd'
    and campaign_id='10000000-0000-4000-8000-000000000001';
  if n<>1 then raise exception 'FAIL: conversion ownership derivation'; end if;
+
+ begin
+   update public.affiliate_clicks set source='tampered'
+   where id='40000000-0000-4000-8000-000000000001';
+   raise exception 'FAIL: click event update accepted';
+ exception when raise_exception then
+   if sqlerrm='FAIL: click event update accepted' then raise; end if;
+ end;
+ begin
+   delete from public.affiliate_clicks where id='40000000-0000-4000-8000-000000000001';
+   raise exception 'FAIL: click event delete accepted';
+ exception when raise_exception then
+   if sqlerrm='FAIL: click event delete accepted' then raise; end if;
+ end;
 
  begin
    insert into public.affiliate_conversions(id,direction_id,click_id,conversion_type,idempotency_key)
