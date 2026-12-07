@@ -390,8 +390,7 @@ function ensureCategoryWorkspace(){
  const main=document.createElement('div');main.className='category-workspace-main';
  const head=document.createElement('div');head.className='category-workspace-head';
  const title=document.createElement('h2');title.id='categoryWorkspaceTitle';
- const back=document.createElement('button');back.type='button';back.className='secondary';back.textContent='← Обзор';back.addEventListener('click',closeCategoryWorkspace);
- head.append(title,back);
+  head.append(title);
  const content=document.createElement('div');content.className='category-workspace-content';content.id='categoryWorkspaceContent';
  main.append(head,content);root.append(sidebar,main);nav.insertAdjacentElement('afterend',root);
  return root;
