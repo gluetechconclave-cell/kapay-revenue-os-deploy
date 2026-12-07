@@ -138,14 +138,14 @@ The demo trigger is best-effort and must not block Auth signup. Workspace provis
 - Avoid N+1 calls; fetch related module summaries via bounded RPCs or joins.
 - Use keyset pagination for large event tables and never load all events into a dashboard.
 - Partition only after measured volume justifies operational complexity.
-- Keep demo templates shared and versioned; one assignment row per account.
+- Keep demo templates shared and versioned; target one assignment row per workspace, shared by all its members.
 - Cache immutable reference/demo snapshots where useful; do not cache across authorization boundaries without a workspace-aware cache key.
 - Use EXPLAIN (ANALYZE, BUFFERS) on representative queries after the live schema is reachable.
 - Set retention/archival rules for raw click telemetry and audit logs before event volume grows.
 
 ## Current blockers and safety boundary
 
-**T0 + ownership mapping refreshed: 2026-12-07.** Read-only inventory and aggregate data checks are documented in:
+**T0 + ownership mapping refreshed: 2026-12-07.** See also `docs/WORKSPACE-IDENTITY-ARCHITECTURE.md` for the target identity, signup and demo alignment contract. Read-only inventory and aggregate data checks are documented in:
 - `docs/SCHEMA-INVENTORY-2026-12-07.md`
 - `docs/TENANT-DATA-OWNERSHIP-MAP.md`
 
