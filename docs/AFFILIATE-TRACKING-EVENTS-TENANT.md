@@ -39,7 +39,7 @@ Use a server-side endpoint (Cloudflare Worker or Supabase Edge Function) with a 
 - Use service credentials only in the server runtime; rotate if exposed.
 - Log redacted operational outcomes, never secrets or raw personal data.
 
-The Worker/Edge Function and secrets are intentionally not created in this stage: the tenant-mapping branch does not contain the existing lead-capture Edge Function, and no server runtime binding/secret configuration for event ingestion has been approved or verified. The existing lead-capture work is in a separate draft PR and has not been merged into this branch.
+The draft Supabase Edge Function now exists at `supabase/functions/affiliate-click/index.ts`, with pure click-payload construction in `supabase/functions/_shared/affiliate-click-core.ts` and Deno unit tests in `supabase/functions/affiliate-click/affiliate-click-core.test.ts`. The function is not deployed, and no secrets or runtime bindings have been created. The current implementation still requires a deployment-time review of secret availability, rate limiting, abuse controls and live-schema compatibility before activation. The click payload explicitly supplies `tracking_link_id`; workspace/direction/campaign/offer attribution is re-derived by the database trigger.
 
 ## Cutover gates
 
@@ -48,7 +48,10 @@ The Worker/Edge Function and secrets are intentionally not created in this stage
 - [ ] Validate link→campaign, click→link, conversion→click ownership and direction consistency.
 - [ ] Make workspace-mode tracking links campaign-required in UI and API.
 - [ ] Validate composite constraints, backfill explicit records, then set required workspace/event columns NOT NULL where appropriate.
-- [ ] Implement server endpoint, rate limits, provider signature verification and observability.
+- [x] Implement a review-only click endpoint and unit-test its click-link identity and metadata normalization.
+- [ ] Configure a verified server secret and deploy the endpoint only after approval.
+- [ ] Add enforceable rate limits, abuse controls and operational observability.
+- [ ] Implement partner-specific signed conversion callbacks and replay protection.
 - [ ] Test retries, duplicate callbacks, paused links, cross-tenant IDs, malformed payloads and replay attempts.
 - [ ] Obtain explicit approval before Production migration, secret setup or deployment.
 
