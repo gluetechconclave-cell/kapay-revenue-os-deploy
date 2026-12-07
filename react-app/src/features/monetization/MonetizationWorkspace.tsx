@@ -32,7 +32,6 @@ function money(amount: number | string | null, currency: string | null) {
   return [new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(amount)), currency].filter(Boolean).join(' ');
 }
 
-const campaignStatuses: Record<string, string> = { draft: 'Черновик', planned: 'Запланирована', active: 'Активна', paused: 'Приостановлена', completed: 'Завершена', cancelled: 'Отменена' };
 const commissionStatuses: Record<string, string> = { pending: 'Ожидает', approved: 'Подтверждена', rejected: 'Отклонена', paid: 'Выплачена', reversed: 'Отменена' };
 const payoutStatuses: Record<string, string> = { pending: 'Ожидает', processing: 'Обрабатывается', paid: 'Выплачена', failed: 'Ошибка', cancelled: 'Отменена' };
 
