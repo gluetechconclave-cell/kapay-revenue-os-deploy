@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { demoCategories, demoRecordCount } from './demoData';
+import { demoCategoryKeys, demoSnapshotRecordCount } from './demoSnapshot';
 
-describe('isolated demo data', () => {
-  it('provides five deterministic synthetic records in every category', () => {
-    expect(demoCategories.length).toBeGreaterThanOrEqual(10);
-    for (const category of demoCategories) {
-      expect(category.records).toHaveLength(5);
-      expect(new Set(category.records.map((record) => record.id)).size).toBe(5);
-      expect(category.records.every((record) => record.id.startsWith('DEMO-'))).toBe(true);
-    }
-    expect(demoRecordCount).toBe(85);
+describe('versioned account demo snapshot contract', () => {
+  it('keeps the starter journey compact with one entity per product category', () => {
+    expect(demoCategoryKeys).toHaveLength(17);
+    expect(new Set(demoCategoryKeys).size).toBe(17);
+    expect(demoSnapshotRecordCount).toBe(17);
+  });
+
+  it('covers the complete lead-to-profit journey', () => {
+    expect(demoCategoryKeys).toContain('accounts');
+    expect(demoCategoryKeys).toContain('leads');
+    expect(demoCategoryKeys).toContain('opportunities');
+    expect(demoCategoryKeys).toContain('campaigns');
+    expect(demoCategoryKeys).toContain('tracking');
+    expect(demoCategoryKeys).toContain('clicks');
+    expect(demoCategoryKeys).toContain('conversions');
+    expect(demoCategoryKeys).toContain('commissions');
+    expect(demoCategoryKeys).toContain('payouts');
   });
 });
