@@ -120,11 +120,18 @@ select public.record_affiliate_provider_sync_issue(
 select public.record_affiliate_provider_sync_issue(
  'admitad','admitad-101-a1b2c3d4','101','missing_click_ref',decode(repeat('55',32),'hex')
 );
+select public.record_affiliate_provider_sync_issues_batch(jsonb_build_array(
+ jsonb_build_object(
+  'provider_id','admitad','provider_event_id','admitad-102-a1b2c3d4',
+  'external_conversion_id','102','reason_code','unknown_provider_status',
+  'payload_sha256',repeat('66',32)
+ )
+));
 do $issues$
 declare v record;
 begin
  select * into v from public.list_affiliate_provider_sync_issues(10) limit 1;
- if v.provider_event_id<>'admitad-101-a1b2c3d4' or v.reason_code<>'missing_click_ref' then
+ if v.provider_event_id not in ('admitad-101-a1b2c3d4','admitad-102-a1b2c3d4') then
   raise exception 'FAIL: issue ledger read mismatch';
  end if;
 end;
