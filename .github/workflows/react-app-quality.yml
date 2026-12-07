@@ -1,0 +1,37 @@
+name: React app quality gate
+on:
+  pull_request:
+    paths:
+      - 'react-app/**'
+      - '.github/workflows/react-app-quality.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'react-app/**'
+      - '.github/workflows/react-app-quality.yml'
+permissions:
+  contents: read
+concurrency:
+  group: react-app-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: react-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: react-app/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test:run
+      - name: Typecheck and production build
+        run: npm run build
