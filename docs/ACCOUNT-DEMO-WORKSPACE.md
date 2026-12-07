@@ -14,7 +14,7 @@ A partial unique index guarantees at most one current template. A unique owner c
 
 An AFTER INSERT trigger on auth.users selects the current published template and inserts only a demo_workspaces reference. It does not clone 17 entities or create 85 rows for every signup.
 
-The assignment is idempotent: owner_id conflicts do nothing. The signup timestamp is copied from the auth.users registration timestamp, not generated from a later page visit.
+The assignment is idempotent: owner_id conflicts do nothing. The signup timestamp is copied from the auth.users registration timestamp, not generated from a later page visit. Provisioning is best-effort: a missing or temporarily failing demo snapshot does not block the primary account signup; the user can attach the current snapshot later through the authenticated restore action.
 
 ## Cross-account and version semantics
 
