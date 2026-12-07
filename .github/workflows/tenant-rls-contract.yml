@@ -1,6 +1,5 @@
 name: Tenant RLS contract tests
 # Integration gate: applies workspace, CRM, touchpoints and affiliate tracking/event review drafts in ephemeral PostgreSQL 17 (including append-only server-ingested events and direction-validated offer attribution).
-
 on:
   pull_request:
     paths:
@@ -18,6 +17,9 @@ on:
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
+      - 'tests/affiliate-catalog-workspace-contract.sql'
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
@@ -56,6 +58,9 @@ on:
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
+      - 'tests/affiliate-catalog-workspace-contract.sql'
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-TENANT-DRAFT.sql'
       - 'docs/sql/AFFILIATE-TRACKING-EVENTS-PREFLIGHT-READONLY.sql'
       - 'docs/AFFILIATE-TRACKING-EVENTS-TENANT.md'
@@ -72,14 +77,11 @@ on:
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
       - '.github/workflows/tenant-rls-contract.yml'
-
 permissions:
   contents: read
-
 concurrency:
   group: tenant-rls-contract-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   postgres-rls-contract:
     runs-on: ubuntu-24.04
@@ -126,3 +128,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-catalog-workspace-contract.sql

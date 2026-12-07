@@ -1,0 +1,51 @@
+name: Affiliate catalogue ownership contract
+on:
+  pull_request:
+    paths:
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'tests/affiliate-catalog-workspace-contract.sql'
+      - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
+      - '.github/workflows/affiliate-catalog-workspace-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
+      - 'tests/affiliate-catalog-workspace-contract.sql'
+      - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
+      - '.github/workflows/affiliate-catalog-workspace-contract.yml'
+permissions:
+  contents: read
+concurrency:
+  group: affiliate-catalog-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  postgres-contract:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kapay_catalog_contract
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kapay_catalog_contract"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: kapay_catalog_contract
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Run isolated catalogue ownership contract
+        run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-catalog-workspace-contract.sql
