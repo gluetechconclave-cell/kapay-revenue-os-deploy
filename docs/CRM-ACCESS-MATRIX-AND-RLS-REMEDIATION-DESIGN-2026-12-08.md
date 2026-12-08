@@ -37,7 +37,7 @@ Read-only inspection of the existing Supabase Production project found:
 | Data class | No active workspace membership | Active workspace member | Analyst / finance viewer | Owner/admin/manager/operator | Cross-workspace user |
 |---|---|---|---|---|---|
 | Company directory fields | Deny | Read within active workspace | Read | Read/write within role contract | Deny |
-| Account notes/status | Deny | Read within active workspace | Read only if approved by data-class policy | Read/write within role contract | Deny |
+| Account notes/status | Deny | Restricted relation; only explicitly authorized roles | Deny by default | Read/write for owner/admin/manager/operator with audit | Deny |
 | Contact name/email/phone/title/notes | Deny | Read within active workspace only if the workspace PII policy explicitly permits it | Default deny or field-minimized access until explicitly approved | Read/write within role contract; access audited | Deny |
 | CRM account/contact creation | Deny | Deny by default | Deny | Create only in an authorized workspace; server/database verifies actor | Deny |
 | Workspace reassignment / ownership transfer | Deny | Deny | Deny | Separate privileged, audited workflow | Deny |
