@@ -149,6 +149,25 @@ insert into public.affiliate_payout_routes values
  ('30000000-0000-4000-8000-000000000030','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','specialist-created');
 update public.affiliate_payout_routes set label='specialist-updated'
 where id='aaaaaaaa-0000-4000-8000-000000000001';
+do $specialist_cross_direction$
+begin
+  begin
+    update public.affiliate_payout_routes
+    set direction_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+    where id='aaaaaaaa-0000-4000-8000-000000000001';
+    raise exception 'FAIL: specialist moved a payout route outside assigned direction';
+  exception when insufficient_privilege then
+    null;
+  end;
+  if not exists (
+    select 1 from public.affiliate_payout_routes
+    where id='aaaaaaaa-0000-4000-8000-000000000001'
+      and direction_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  ) then
+    raise exception 'FAIL: cross-direction update changed the route direction';
+  end if;
+end
+$specialist_cross_direction$;
 do $specialist$
 declare n integer;
 begin
