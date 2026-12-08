@@ -304,10 +304,6 @@ comment on table private.workspace_invitations is
 comment on table private.workspace_membership_audit is
   'Append-only workspace membership and invitation audit; no browser table access.';
 
-     or v_email is null or length(v_email) not between 3 and 320
-     or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
-    raise exception 'workspace_invitation_invalid';
-  end if;
   if exists (
     select 1 from private.workspace_memberships wm
     join auth.users u on u.id=wm.user_id
