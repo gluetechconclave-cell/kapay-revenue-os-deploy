@@ -1,5 +1,5 @@
 name: React quality gates
-# Includes affiliate workspace read/write allowlist and campaign-required tracking-link UI.
+# Includes React data-access architecture checks, affiliate workspace allowlists and campaign-required tracking-link UI.
 
 on:
   pull_request:
