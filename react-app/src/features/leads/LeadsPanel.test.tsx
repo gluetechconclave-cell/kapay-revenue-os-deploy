@@ -44,6 +44,7 @@ describe('LeadsPanel', () => {
   it('keeps operators read-only in CRM sales until explicit assignment mapping is enabled', () => {
     workspaceState.enabled = true;
     workspaceState.tenantDataReady = true;
+    workspaceState.operatorAssignmentReady = true;
     workspaceState.operatorAssignmentReady = false;
     workspaceState.can.mockImplementation(permission => permission === 'sales.write.assigned');
     useLeads.mockReturnValue({ data: [{ id: 'lead-1', title: 'Owned lead', status: 'new', source: null, score: null, created_at: '2026-12-01T00:00:00Z', account_id: null, contact_id: null, owner_id: 'user-a', notes: null }], isLoading: false, isError: false });
