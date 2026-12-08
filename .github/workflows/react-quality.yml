@@ -1,9 +1,11 @@
 name: React quality gates
+# Includes React data-access architecture checks, affiliate workspace allowlists and campaign-required tracking-link UI.
 
 on:
   pull_request:
     paths:
       - 'react-app/**'
+      - 'tests/validate-react-query-scope-g64.mjs'
       - '.github/workflows/react-quality.yml'
   push:
     branches:
@@ -38,6 +40,8 @@ jobs:
         run: npm run typecheck
       - name: ESLint
         run: npm run lint
+      - name: React data-access architecture checks
+        run: npm run architecture:check
       - name: Unit tests
         run: npm run test:run
       - name: Production build

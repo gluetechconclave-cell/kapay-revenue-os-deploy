@@ -1,5 +1,8 @@
+import { safeErrorMessage } from '../../shared/safeErrorMessage';
 import { useState, type FormEvent } from 'react';
 import { useAccounts, useSaveAccount, type AccountInput, type AccountSummary } from './useAccounts';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
 
 const statusLabels: Record<string, string> = {
   prospect: 'Потенциальный', active: 'Активный', inactive: 'Неактивный', former: 'Бывший'
@@ -9,6 +12,8 @@ const emptyAccount: AccountInput = {
 };
 
 export default function AccountsPanel() {
+  const { enabled: workspaceMode, can } = useWorkspace();
+  const canWrite = canUseWorkspaceAction(workspaceMode, can, 'crm.write');
   const { data, isLoading, isError } = useAccounts();
   const saveAccount = useSaveAccount();
   const [editing, setEditing] = useState<AccountSummary | null>(null);
@@ -28,6 +33,7 @@ export default function AccountsPanel() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canWrite) return;
     setErrorMessage('');
     try {
       await saveAccount.mutateAsync({ id: editing?.id, values: {
@@ -41,8 +47,8 @@ export default function AccountsPanel() {
         notes: form.notes?.trim() || null
       } });
       closeForm();
-    } catch {
-      setErrorMessage('Не удалось сохранить компанию. Проверьте права доступа и корректность данных.');
+    } catch (error) {
+      setErrorMessage(safeErrorMessage(error, 'Не удалось сохранить компанию. Проверьте права доступа и корректность данных.'));
     }
   }
 
@@ -51,7 +57,7 @@ export default function AccountsPanel() {
       <div className="accounts-heading">
         <h2 id="accounts-title">Компании CRM</h2>
         <span>{isLoading ? 'Загрузка…' : String(data?.length ?? 0) + ' записей'}</span>
-        <button type="button" className="crm-action-button" onClick={openCreate}>Добавить компанию</button>
+        {canWrite && <button type="button" className="crm-action-button" onClick={openCreate}>Добавить компанию</button>}
       </div>
       {isLoading && <p role="status">Загружаем компании из Supabase…</p>}
       {isError && <p role="alert">Не удалось загрузить компании. Проверьте доступ и повторите попытку.</p>}
@@ -65,13 +71,13 @@ export default function AccountsPanel() {
                 <td><div className="account-name">{account.name}</div>{(account.city || account.country) && <div className="account-location">{[account.city, account.country].filter(Boolean).join(', ')}</div>}</td>
                 <td>{account.industry || '—'}</td><td>{account.company_size || '—'}</td>
                 <td><span className="account-status">{statusLabels[account.status] ?? account.status}</span></td>
-                <td><button type="button" className="crm-text-button" onClick={() => openEdit(account)} aria-label={`Редактировать ${account.name}`}>Изменить</button></td>
+                <td>{canWrite && <button type="button" className="crm-text-button" onClick={() => openEdit(account)} aria-label={`Редактировать ${account.name}`}>Изменить</button>}</td>
               </tr>
             ))}</tbody>
           </table>
         </div>
       )}
-      {formOpen && (
+      {canWrite && formOpen && (
         <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="account-form-title">
           <h3 id="account-form-title">{editing ? 'Редактировать компанию' : 'Новая компания'}</h3>
           <form onSubmit={submit}>

@@ -1,4 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+const workspaceState = vi.hoisted(() => ({ enabled: false, operatorAssignmentReady: false, can: vi.fn((permission: string) => permission === '__none__') }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => workspaceState }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import AccountsPanel from './AccountsPanel';
 
@@ -8,7 +11,7 @@ const useSaveAccount = vi.hoisted(() => vi.fn());
 vi.mock('./useAccounts', () => ({ useAccounts, useSaveAccount }));
 
 describe('AccountsPanel', () => {
-  beforeEach(() => { useAccounts.mockReset(); useSaveAccount.mockReset(); mutateAsync.mockReset(); useSaveAccount.mockReturnValue({ mutateAsync, isPending: false }); });
+  beforeEach(() => { workspaceState.enabled = false; workspaceState.operatorAssignmentReady = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false); useAccounts.mockReset(); useSaveAccount.mockReset(); mutateAsync.mockReset(); useSaveAccount.mockReturnValue({ mutateAsync, isPending: false }); });
   it('renders company records and readable statuses', () => {
     useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company', industry: 'Technology', company_size: '11-50', city: 'Jakarta', country: 'Indonesia', status: 'active', website: null, notes: null }], isLoading: false, isError: false });
     render(<AccountsPanel />);
@@ -41,5 +44,21 @@ describe('AccountsPanel', () => {
     useAccounts.mockReturnValue({ data: undefined, isLoading: false, isError: true });
     render(<AccountsPanel />);
     expect(screen.getByRole('alert')).toHaveTextContent('Не удалось загрузить компании');
+  });
+  it('hides create and edit controls from workspace members without crm.write', () => {
+    workspaceState.enabled = true;
+    workspaceState.can.mockReturnValue(false);
+    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company', industry: null, company_size: null, city: null, country: null, status: 'active', website: null, notes: null }], isLoading: false, isError: false });
+    render(<AccountsPanel />);
+    expect(screen.queryByRole('button', { name: 'Добавить компанию' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Редактировать Example Company' })).not.toBeInTheDocument();
+  });
+  it('does not treat created_by as an operator assignment for company edits', () => {
+    workspaceState.enabled = true;
+    workspaceState.operatorAssignmentReady = true;
+    workspaceState.can.mockImplementation(permission => permission === 'crm.write.assigned');
+    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company', industry: null, company_size: null, city: null, country: null, status: 'active', website: null, notes: null }], isLoading: false, isError: false });
+    render(<AccountsPanel />);
+    expect(screen.queryByRole('button', { name: 'Редактировать Example Company' })).not.toBeInTheDocument();
   });
 });

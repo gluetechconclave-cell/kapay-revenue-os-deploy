@@ -1,0 +1,54 @@
+-- G60 REVIEW-ONLY SQL DESIGN NOTES
+-- NOT A MIGRATION. NOT EXECUTABLE. DO NOT APPLY TO ANY DATABASE.
+-- This file intentionally contains no DDL/DML statements.
+--
+-- Confirmed current vulnerability:
+--   public.accounts.accounts_read_authenticated: auth.uid() IS NOT NULL
+--   public.contacts.contacts_read_authenticated: auth.uid() IS NOT NULL
+--
+-- Do not replace these predicates with created_by = auth.uid() until the owner
+-- chooses the product sharing model and nullable historical owners are handled.
+--
+-- MODEL A: OWNER-ONLY (conceptual predicates; not deployment SQL)
+--   accounts SELECT: auth.uid() IS NOT NULL AND created_by = auth.uid()
+--   contacts SELECT: auth.uid() IS NOT NULL AND created_by = auth.uid()
+--   additionally require visibility of contacts.account_id when non-null.
+--   Writes: owner predicate for UPDATE in both USING and WITH CHECK;
+--   INSERT requires created_by = auth.uid(); DELETE owner/admin policy.
+--   Blocker: null created_by rows and intentional shared account relationships.
+--
+-- MODEL B: DIRECTION-SHARED (conceptual predicates; not deployment SQL)
+--   Introduce explicit account<->direction and contact<->direction access mapping.
+--   SELECT: EXISTS mapping where private.has_direction_access(mapping.direction_id).
+--   INSERT/UPDATE: explicit direction mapping with private.can_edit_direction().
+--   UPDATE must validate both old and new mapping (USING + WITH CHECK).
+--   Child links must prove the child direction is present in the entity mapping.
+--   Blocker: mapping lifecycle, account/contact relationship consistency.
+--
+-- MODEL C: WORKSPACE-SHARED (conceptual predicates; not deployment SQL)
+--   Add workspace ownership only after workspace identity schema is verified.
+--   SELECT: workspace_id belongs to an active membership of auth.uid().
+--   INSERT: caller has create permission in target workspace.
+--   UPDATE: USING and WITH CHECK both enforce active workspace membership.
+--   contacts.account_id must reference an account with the same workspace_id.
+--   Child direction records must share the same workspace.
+--   Blocker: workspace schema is absent from current live public schema audit.
+--
+-- POTENTIAL COMPOSITE INTEGRITY TARGETS (design only):
+--   UNIQUE(accounts.id, accounts.workspace_id)
+--   UNIQUE(contacts.id, contacts.workspace_id)
+--   FK contacts(account_id, workspace_id) -> accounts(id, workspace_id)
+--   Equivalent child-to-parent workspace consistency for CRM records.
+--
+-- SECURITY CHECKLIST FOR THE FUTURE MIGRATION:
+--   * Enable and verify RLS on every exposed table.
+--   * Restrict grants separately from RLS.
+--   * Use TO authenticated plus a real row-level predicate.
+--   * UPDATE requires both USING and WITH CHECK.
+--   * Keep helper functions in private, SECURITY DEFINER only when necessary,
+--     SET search_path = '', schema-qualified references, auth.uid() identity.
+--   * Revoke EXECUTE from anon/PUBLIC; grant only to intended roles.
+--   * Test anon, two authenticated users, admin, null-owner and cross-linked rows.
+--   * Never infer authorization from frontend workspace filters.
+--
+-- Owner decision and staging verification are prerequisites.

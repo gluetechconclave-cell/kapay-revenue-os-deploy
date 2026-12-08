@@ -85,3 +85,6 @@ jobs:
               raise SystemExit("Missing DIR-06 wiring: " + ", ".join(missing))
           print("DIR-06 UI wiring checks passed")
           PY
+
+      - name: Verify allowlisted Cloudflare Pages artifact
+        run: bash scripts/build-pages-site.sh

@@ -3,6 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Advertiser = Database['public']['Tables']['affiliate_advertisers']['Row'];
 type Offer = Database['public']['Tables']['affiliate_offers']['Row'];
@@ -22,11 +25,16 @@ function safeError(error: unknown) {
 
 function useRegistryRows<T>(table: 'affiliate_advertisers' | 'affiliate_offers', directionId: string) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   return useQuery({
-    queryKey: [table, user?.id, directionId],
-    enabled: Boolean(user && directionId),
+    queryKey: [table, user?.id, directionId, workspaceId],
+    enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      const { data, error } = await getSupabaseClient().from(table).select('*').eq('direction_id', directionId).order('updated_at', { ascending: false });
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      let query = (getSupabaseClient() as unknown as SupabaseClient).from(table).select('*').eq('direction_id', directionId);
+      if (workspaceMode && workspaceId) query = query.eq('workspace_id', workspaceId);
+      const { data, error } = await query.order('updated_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as T[];
     }
@@ -35,6 +43,9 @@ function useRegistryRows<T>(table: 'affiliate_advertisers' | 'affiliate_offers',
 
 function AdvertisersPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace, can } = useWorkspace();
+  const canManage = canUseWorkspaceAction(workspaceMode, can, 'modules.configure');
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const client = useQueryClient();
   const { data = [], isLoading, isError } = useRegistryRows<Advertiser>('affiliate_advertisers', directionId);
   const [editing, setEditing] = useState<Advertiser | null>(null);
@@ -43,14 +54,21 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: AdvertiserInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_advertisers').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_advertisers').insert({ ...payload, created_by: user.id }).select('id').single();
+      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_advertisers').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_advertisers').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_advertisers', user?.id, directionId] }); setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_advertisers', user?.id, directionId, workspaceId] }); setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }
   });
   function startEdit(item: Advertiser) {
     setEditing(item);
@@ -63,13 +81,13 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
     mutation.mutate({ ...form, name: form.name.trim() }, { onError: (error) => setErrorText(safeError(error)) });
   }
   return <section className="monetization-panel" aria-labelledby="advertisers-title">
-    <div className="monetization-heading"><h3 id="advertisers-title">Рекламодатели</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span><button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }}>Добавить</button></div>
+    <div className="monetization-heading"><h3 id="advertisers-title">Рекламодатели</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }}>Добавить</button>}</div>
     {isError && <p role="alert">Нет доступа к рекламодателям или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Компания</th><th>Отрасль</th><th>Страна</th><th>Контакт</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
-      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.industry || '—'}</td><td>{item.country || '—'}</td><td>{item.contact_name || item.contact_email || '—'}</td><td>{item.status}</td><td><button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button></td></tr>)}
+      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.industry || '—'}</td><td>{item.country || '—'}</td><td>{item.contact_name || item.contact_email || '—'}</td><td>{item.status}</td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}</td></tr>)}
       {!isLoading && !isError && data.length === 0 && <tr><td colSpan={6}>Пока нет рекламодателей.</td></tr>}
     </tbody></table></div>
-    <div className="crm-form-card"><h4>{editing ? 'Редактирование рекламодателя' : 'Новый рекламодатель'}</h4><form onSubmit={submit}>
+    <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование рекламодателя' : 'Новый рекламодатель'}</h4><form onSubmit={submit}>
       <label>Название *<input required value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))}/></label>
       <label>Сайт<input type="url" value={form.website ?? ''} onChange={e => setForm(v => ({ ...v, website: e.target.value || null }))}/></label>
       <label>Отрасль<input value={form.industry ?? ''} onChange={e => setForm(v => ({ ...v, industry: e.target.value || null }))}/></label>
@@ -87,6 +105,9 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
 
 function OffersManagementPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
+  const { enabled: workspaceMode, activeWorkspace, can } = useWorkspace();
+  const canManage = canUseWorkspaceAction(workspaceMode, can, 'modules.configure');
+  const workspaceId = activeWorkspace?.workspace_id ?? null;
   const client = useQueryClient();
   const { data = [], isLoading, isError } = useRegistryRows<Offer>('affiliate_offers', directionId);
   const [editing, setEditing] = useState<Offer | null>(null);
@@ -95,14 +116,21 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: OfferInput) => {
       if (!user) throw new Error('Требуется авторизация.');
-      const payload = { ...values, direction_id: directionId, updated_at: new Date().toISOString() };
-      const result = editing
-        ? await getSupabaseClient().from('affiliate_offers').update(payload).eq('id', editing.id).eq('direction_id', directionId).select('id').single()
-        : await getSupabaseClient().from('affiliate_offers').insert({ ...payload, created_by: user.id }).select('id').single();
+      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
+      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
+      let result;
+      if (editing) {
+        let updateQuery = (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_offers').update(payload).eq('id', editing.id).eq('direction_id', directionId);
+        if (workspaceMode && workspaceId) updateQuery = updateQuery.eq('workspace_id', workspaceId);
+        result = await updateQuery.select('id').single();
+      } else {
+        result = await (getSupabaseClient() as unknown as SupabaseClient).from('affiliate_offers').insert({ ...payload, created_by: user.id }).select('id').single();
+      }
       if (result.error) throw result.error;
       return result.data;
     },
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_offers', user?.id, directionId] }); setEditing(null); setForm(emptyOffer); setErrorText(''); }
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ['affiliate_offers', user?.id, directionId, workspaceId] }); setEditing(null); setForm(emptyOffer); setErrorText(''); }
   });
   function startEdit(item: Offer) {
     setEditing(item);
@@ -117,13 +145,13 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
     mutation.mutate({ ...form, name: form.name.trim() }, { onError: error => setErrorText(safeError(error)) });
   }
   return <section className="monetization-panel" aria-labelledby="offers-manage-title">
-    <div className="monetization-heading"><h3 id="offers-manage-title">Управление офферами</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span><button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyOffer); setErrorText(''); }}>Добавить</button></div>
+    <div className="monetization-heading"><h3 id="offers-manage-title">Управление офферами</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyOffer); setErrorText(''); }}>Добавить</button>}</div>
     {isError && <p role="alert">Нет доступа к офферам или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Оффер</th><th>Категория</th><th>Модель</th><th>Комиссия</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
-      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.category || '—'}</td><td>{item.commission_type}</td><td>{item.commission_value === null ? '—' : String(item.commission_value) + ' ' + (item.commission_currency ?? '')}</td><td>{item.status}</td><td><button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button></td></tr>)}
+      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.category || '—'}</td><td>{item.commission_type}</td><td>{item.commission_value === null ? '—' : String(item.commission_value) + ' ' + (item.commission_currency ?? '')}</td><td>{item.status}</td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}</td></tr>)}
       {!isLoading && !isError && data.length === 0 && <tr><td colSpan={6}>Пока нет офферов.</td></tr>}
     </tbody></table></div>
-    <div className="crm-form-card"><h4>{editing ? 'Редактирование оффера' : 'Новый оффер'}</h4><form onSubmit={submit}>
+    <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование оффера' : 'Новый оффер'}</h4><form onSubmit={submit}>
       <label>Название *<input required value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))}/></label>
       <label>Категория<input value={form.category ?? ''} onChange={e => setForm(v => ({ ...v, category: e.target.value || null }))}/></label>
       <label>Модель комиссии<select value={form.commission_type ?? 'unknown'} onChange={e => setForm(v => ({ ...v, commission_type: e.target.value }))}>{commissionTypes.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
@@ -142,5 +170,12 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
 }
 
 export default function AffiliateManagementPanel({ directionId }: { directionId: string }) {
+  const { enabled: workspaceMode } = useWorkspace();
+  if (workspaceMode) {
+    return <section className="monetization-panel" aria-labelledby="affiliate-registry-locked">
+      <h3 id="affiliate-registry-locked">Рекламодатели и реестр офферов</h3>
+      <p role="status">Раздел временно закрыт в режиме рабочих пространств. Для рекламодателей и офферов ещё не завершены проверка прав на исторические данные, назначение владельца и tenant-RLS. Данные не переносятся и не показываются автоматически.</p>
+    </section>;
+  }
   return <><AdvertisersPanel directionId={directionId}/><OffersManagementPanel directionId={directionId}/></>;
 }

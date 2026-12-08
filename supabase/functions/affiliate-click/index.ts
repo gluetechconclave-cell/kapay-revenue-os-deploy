@@ -1,3 +1,6 @@
+import { buildAffiliateClickRow } from "../_shared/affiliate-click-core.ts";
+import { verifyAffiliateGatewayRequest } from "../_shared/affiliate-gateway-auth.ts";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://kapay-revenue-os.pages.dev",
   "Access-Control-Allow-Methods": "GET, OPTIONS",
@@ -12,9 +15,6 @@ const json = (body: unknown, status = 200) =>
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-
-const clip = (value: string | null, max = 180) =>
-  value ? value.trim().slice(0, max) : null;
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
@@ -36,6 +36,18 @@ Deno.serve(async (req: Request) => {
   const trackingId = url.pathname.split("/").filter(Boolean).at(-1) || "";
   if (!/^[A-Za-z0-9_-]{8,80}$/.test(trackingId)) {
     return json({ error: "invalid_tracking_id" }, 400);
+  }
+
+  const gatewaySecret = Deno.env.get("AFFILIATE_GATEWAY_HMAC_SECRET");
+  const gatewayTimestamp = req.headers.get("x-kapay-timestamp");
+  const gatewaySignature = req.headers.get("x-kapay-signature");
+  if (!gatewaySecret || !await verifyAffiliateGatewayRequest(
+    gatewaySecret,
+    gatewayTimestamp,
+    trackingId,
+    gatewaySignature,
+  )) {
+    return json({ error: "gateway_signature_invalid" }, 401);
   }
 
   const projectUrl = Deno.env.get("SUPABASE_URL");
@@ -93,41 +105,25 @@ Deno.serve(async (req: Request) => {
     destination.searchParams.set(clickParameter, clickRef);
   }
 
-  const referer = req.headers.get("referer");
-  let referrerHost: string | null = null;
-  let landingPath: string | null = null;
-  if (referer) {
-    try {
-      const ref = new URL(referer);
-      referrerHost = clip(ref.hostname, 120);
-      landingPath = clip(ref.pathname, 300);
-    } catch {
-      // Ignore malformed referrer values.
-    }
-  }
-
-  const userAgent = req.headers.get("user-agent") || "";
-  const deviceType = /mobile|android|iphone/i.test(userAgent)
-    ? "mobile"
-    : /tablet|ipad/i.test(userAgent) ? "tablet" : "desktop";
-  const country = req.headers.get("cf-ipcountry") || "";
-  const params = url.searchParams;
-  const clickRow = {
-    direction_id: link.direction_id,
-    campaign_id: link.campaign_id || null,
-    offer_id: link.offer_id || null,
-    click_ref: clickRef,
-    source: clip(params.get("utm_source"), 120) || clip(String(link.source || ""), 120),
-    medium: clip(params.get("utm_medium"), 120) || clip(String(link.medium || ""), 120),
-    campaign: clip(params.get("utm_campaign"), 160) || clip(String(link.campaign || ""), 160),
-    content: clip(params.get("utm_content"), 160) || clip(String(link.content || ""), 160),
-    term: clip(params.get("utm_term"), 160) || clip(String(link.term || ""), 160),
-    country_code: /^[A-Z]{2}$/.test(country) ? country : null,
-    device_type: deviceType,
-    landing_path: landingPath,
-    referrer_host: referrerHost,
-    is_test: false,
-  };
+  const clickRow = buildAffiliateClickRow(
+    {
+      id: String(link.id || ""),
+      direction_id: String(link.direction_id || ""),
+      campaign_id: typeof link.campaign_id === "string" ? link.campaign_id : null,
+      offer_id: typeof link.offer_id === "string" ? link.offer_id : null,
+      source: typeof link.source === "string" ? link.source : null,
+      medium: typeof link.medium === "string" ? link.medium : null,
+      campaign: typeof link.campaign === "string" ? link.campaign : null,
+      content: typeof link.content === "string" ? link.content : null,
+      term: typeof link.term === "string" ? link.term : null,
+    },
+    {
+      clickRef,
+      referer: req.headers.get("referer"),
+      userAgent: req.headers.get("user-agent"),
+      countryHeader: req.headers.get("cf-ipcountry"),
+    },
+  );
 
   try {
     const response = await fetch(`${projectUrl}/rest/v1/affiliate_clicks`, {

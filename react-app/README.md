@@ -25,6 +25,10 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
+## Registration safety
+
+Self-service account creation is disabled by default. Keep `VITE_ENABLE_SIGNUP=false` until the workspace identity migration and tenant RLS policies have been rehearsed in an isolated Supabase environment and approved for rollout. Do not enable public signup merely because Supabase Auth accepts registrations: every new account must receive a verified workspace and must not inherit broad legacy CRM/affiliate access.
+
 ## Migration safety
 - The legacy application remains the production source of truth.
 - React is not wired to Cloudflare Pages production.

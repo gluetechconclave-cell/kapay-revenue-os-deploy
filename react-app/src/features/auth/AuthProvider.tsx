@@ -7,6 +7,7 @@ import {
   type PropsWithChildren
 } from 'react';
 import type { AuthError, Session, User } from '@supabase/supabase-js';
+import { useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient, isSupabaseConfigured } from '../../integrations/supabase/client';
 
 type AuthContextValue = {
@@ -23,6 +24,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const configured = isSupabaseConfigured();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(configured);
   const [session, setSession] = useState<Session | null>(null);
 
@@ -30,16 +32,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!configured) return;
 
     let active = true;
+    let authEventReceived = false;
     const supabase = getSupabaseClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
+      authEventReceived = true;
       setSession(nextSession);
       setLoading(false);
     });
 
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      if (!error) setSession(data.session);
+      // Auth events can arrive before the initial getSession() promise resolves.
+      // Never let that older snapshot overwrite a newer SIGNED_IN/SIGNED_OUT event.
+      if (!authEventReceived && !error) setSession(data.session);
       setLoading(false);
     });
 
@@ -48,6 +54,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       subscription.unsubscribe();
     };
   }, [configured]);
+
+  // A cache entry created under one identity must never survive an account switch.
+  // Keying individual queries by user ID is useful defense-in-depth, not a substitute
+  // for clearing legacy or future queries that may not yet carry a complete scope.
+  useEffect(() => {
+    queryClient.clear();
+  }, [session?.user.id, queryClient]);
 
   const value = useMemo<AuthContextValue>(() => ({
     configured,

@@ -1,4 +1,7 @@
 import { render, screen } from '@testing-library/react';
+
+const workspaceState = vi.hoisted(() => ({ enabled: false, can: vi.fn((permission: string) => permission === '__none__') }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => workspaceState }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import TasksPanel from './TasksPanel';
 
@@ -11,7 +14,7 @@ vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
 vi.mock('../opportunities/useOpportunities', () => ({ useOpportunities }));
 
 describe('TasksPanel', () => {
-  beforeEach(() => { useTasks.mockReset(); useAccounts.mockReset(); useSaveTask.mockReset(); useOpportunities.mockReset(); useSaveTask.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useOpportunities.mockReturnValue({ data: [] }); });
+  beforeEach(() => { workspaceState.enabled = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false); useTasks.mockReset(); useAccounts.mockReset(); useSaveTask.mockReset(); useOpportunities.mockReset(); useSaveTask.mockReturnValue({ mutateAsync: vi.fn(), isPending: false }); useOpportunities.mockReturnValue({ data: [] }); });
 
   it('renders task details and status', () => {
     useTasks.mockReturnValue({
@@ -33,5 +36,14 @@ describe('TasksPanel', () => {
     useAccounts.mockReturnValue({ data: [] });
     render(<TasksPanel directionId="dir-1" />);
     expect(screen.getByText('Нет доступных задач для выбранного направления.')).toBeInTheDocument();
+  });
+  it('hides task mutation controls from workspace analysts', () => {
+    workspaceState.enabled = true;
+    workspaceState.can.mockReturnValue(false);
+    useTasks.mockReturnValue({ data: [{ id: 'task-1', title: 'Read-only task', status: 'todo', priority: 'normal', due_at: null, account_id: null, opportunity_id: null, assigned_to: 'user-a' }], isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [] });
+    render(<TasksPanel directionId="dir-1" />);
+    expect(screen.queryByRole('button', { name: 'Добавить задачу' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Изменить' })).not.toBeInTheDocument();
   });
 });

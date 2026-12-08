@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import AuthGate from './features/auth/AuthGate';
 import { AuthProvider } from './features/auth/AuthProvider';
+import WorkspaceProvider from './features/workspaces/WorkspaceProvider';
+import { WorkspaceInviteTokenProvider } from './features/workspaces/WorkspaceInviteTokenProvider';
+import LegalDisclaimer from './LegalDisclaimer';
 import './styles.css';
 
 const queryClient = new QueryClient({
@@ -22,9 +25,16 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <AuthGate>
-            <App />
-          </AuthGate>
+          <WorkspaceInviteTokenProvider>
+            <>
+              <AuthGate>
+                <WorkspaceProvider>
+                  <App />
+                </WorkspaceProvider>
+              </AuthGate>
+              <LegalDisclaimer placement="footer" />
+            </>
+          </WorkspaceInviteTokenProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

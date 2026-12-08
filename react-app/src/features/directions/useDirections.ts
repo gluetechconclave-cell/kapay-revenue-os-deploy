@@ -3,7 +3,8 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 
-export type Direction = Database['public']['Tables']['directions']['Row'];
+type DirectionRow = Database['public']['Tables']['directions']['Row'];
+export type Direction = Pick<DirectionRow, 'id' | 'code' | 'name'>;
 
 export function useDirections() {
   const { user } = useAuth();
@@ -14,7 +15,7 @@ export function useDirections() {
     queryFn: async (): Promise<Direction[]> => {
       const { data, error } = await getSupabaseClient()
         .from('directions')
-        .select('*')
+        .select('id,code,name')
         .eq('is_active', true)
         .order('sort_order', { ascending: true });
 

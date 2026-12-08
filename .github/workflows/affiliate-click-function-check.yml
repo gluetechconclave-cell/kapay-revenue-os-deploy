@@ -1,0 +1,65 @@
+name: Affiliate click function check
+run-name: Affiliate gateway and conversion contract validation — ${{ github.event_name }}
+
+on:
+  pull_request:
+    paths:
+      - "supabase/config.toml"
+      - "supabase/functions/_shared/affiliate-click-core.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.test.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts"
+      - "supabase/functions/affiliate-click/**"
+      - "supabase/functions/workspace-membership/**"
+      - "supabase/functions/_shared/workspace-membership-api.ts"
+      - "supabase/functions/_shared/workspace-membership-api.test.ts"
+      - "cloudflare/workers/affiliate-gateway/**"
+      - "docs/AFFILIATE-CONVERSION-WEBHOOK-CONTRACT.md"
+      - "docs/sql/AFFILIATE-CONVERSION-RECONCILIATION-READONLY.sql"
+      - ".github/workflows/affiliate-click-function-check.yml"
+  push:
+    branches:
+      - feature/tenant-data-mapping
+    paths:
+      - "supabase/config.toml"
+      - "supabase/functions/_shared/affiliate-click-core.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.ts"
+      - "supabase/functions/_shared/affiliate-gateway-auth.test.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.ts"
+      - "supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts"
+      - "supabase/functions/affiliate-click/**"
+      - "supabase/functions/workspace-membership/**"
+      - "supabase/functions/_shared/workspace-membership-api.ts"
+      - "supabase/functions/_shared/workspace-membership-api.test.ts"
+      - "cloudflare/workers/affiliate-gateway/**"
+      - "docs/AFFILIATE-CONVERSION-WEBHOOK-CONTRACT.md"
+      - "docs/sql/AFFILIATE-CONVERSION-RECONCILIATION-READONLY.sql"
+      - ".github/workflows/affiliate-click-function-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deno-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check Supabase affiliate click function
+        run: deno check supabase/functions/affiliate-click/index.ts
+      - name: Type-check authenticated workspace membership function
+        run: deno check supabase/functions/workspace-membership/index.ts
+      - name: Test workspace membership API validation and token helpers
+        run: deno test supabase/functions/_shared/workspace-membership-api.test.ts
+      - name: Type-check Cloudflare affiliate gateway
+        run: deno check cloudflare/workers/affiliate-gateway/src/index.ts
+      - name: Test affiliate click payload
+        run: deno test supabase/functions/affiliate-click/affiliate-click-core.test.ts
+      - name: Test signed gateway authentication
+        run: deno test supabase/functions/_shared/affiliate-gateway-auth.test.ts
+      - name: Test signed conversion envelope and idempotency contract
+        run: deno test supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts

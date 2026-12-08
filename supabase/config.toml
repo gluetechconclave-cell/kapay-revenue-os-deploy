@@ -1,0 +1,12 @@
+# KAPAY Revenue OS — Supabase CLI project configuration.
+# Public tracking redirects must pass their own validation in the handler.
+project_id = "oliyosohbvroweyywzhf"
+
+[functions.affiliate-click]
+# Click-through links are public. Do not require an end-user JWT at the gateway.
+# The handler validates tracking_id, active link state and server-side database writes.
+verify_jwt = false
+
+[functions.workspace-membership]
+# Authenticated membership management; keep JWT verification enabled.
+verify_jwt = true

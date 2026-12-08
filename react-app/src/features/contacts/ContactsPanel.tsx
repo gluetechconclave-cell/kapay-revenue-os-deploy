@@ -1,10 +1,15 @@
+import { safeErrorMessage } from '../../shared/safeErrorMessage';
 import { useState, type FormEvent } from 'react';
 import { useAccounts } from '../accounts/useAccounts';
 import { useContacts, useSaveContact, type ContactInput, type ContactSummary } from './useContacts';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
 
 const emptyContact: ContactInput = { full_name: '', email: '', phone: '', job_title: '', account_id: null, notes: '' };
 
 export default function ContactsPanel() {
+  const { enabled: workspaceMode, can } = useWorkspace();
+  const canWrite = canUseWorkspaceAction(workspaceMode, can, 'crm.write');
   const { data: contacts, isLoading, isError } = useContacts();
   const { data: accounts, isLoading: accountsLoading } = useAccounts();
   const saveContact = useSaveContact();
@@ -26,6 +31,7 @@ export default function ContactsPanel() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canWrite) return;
     setErrorMessage('');
     try {
       await saveContact.mutateAsync({ id: editing?.id, values: {
@@ -38,8 +44,8 @@ export default function ContactsPanel() {
         notes: form.notes?.trim() || null
       } });
       closeForm();
-    } catch {
-      setErrorMessage('Не удалось сохранить контакт. Проверьте права доступа и корректность данных.');
+    } catch (error) {
+      setErrorMessage(safeErrorMessage(error, 'Не удалось сохранить контакт. Проверьте права доступа и корректность данных.'));
     }
   }
 
@@ -48,7 +54,7 @@ export default function ContactsPanel() {
       <div className="contacts-heading">
         <h2 id="contacts-title">Контакты CRM</h2>
         <span>{isLoading ? 'Загрузка…' : String(contacts?.length ?? 0) + ' записей'}</span>
-        <button type="button" className="crm-action-button" onClick={openCreate}>Добавить контакт</button>
+        {canWrite && <button type="button" className="crm-action-button" onClick={openCreate}>Добавить контакт</button>}
       </div>
       {isLoading && <p role="status">Загружаем контакты из Supabase…</p>}
       {isError && <p role="alert">Не удалось загрузить контакты. Проверьте доступ и повторите попытку.</p>}
@@ -59,11 +65,11 @@ export default function ContactsPanel() {
             <div><div className="contact-name">{contact.full_name}</div>{contact.job_title && <div className="contact-role">{contact.job_title}</div>}</div>
             <div className="contact-details">{contact.email && <span>{contact.email}</span>}{contact.phone && <span>{contact.phone}</span>}</div>
             <div className="contact-company">{contact.account_id ? accountNames.get(contact.account_id) ?? (accountsLoading ? 'Загрузка компании…' : 'Компания недоступна') : 'Без компании'}</div>
-            <button type="button" className="crm-text-button" onClick={() => openEdit(contact)} aria-label={`Редактировать ${contact.full_name}`}>Изменить</button>
+            {canWrite && <button type="button" className="crm-text-button" onClick={() => openEdit(contact)} aria-label={`Редактировать ${contact.full_name}`}>Изменить</button>}
           </li>
         ))}</ul>
       )}
-      {formOpen && (
+      {canWrite && formOpen && (
         <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="contact-form-title">
           <h3 id="contact-form-title">{editing ? 'Редактировать контакт' : 'Новый контакт'}</h3>
           <form onSubmit={submit}>

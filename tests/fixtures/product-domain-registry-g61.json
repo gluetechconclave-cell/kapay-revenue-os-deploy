@@ -1,0 +1,338 @@
+{
+  "schema_version": "1.0",
+  "stage": "G61",
+  "source": "read-only Supabase public-schema catalog review",
+  "environment": "oliyosohbvroweyywzhf",
+  "classification": "SCHEMA_INVENTORY_NOT_AUTHORIZATION",
+  "warning": "Registry documents known table roles and observed scope columns. It is not an authorization policy, migration, production seed, or complete business specification.",
+  "tables": [
+    {
+      "table": "accounts",
+      "domain": "crm",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "created_by"
+      ],
+      "scope_model": "shared_entity_pending_workspace_and_direction_mapping",
+      "gate": "user_confirmed_sharing_model_required"
+    },
+    {
+      "table": "contacts",
+      "domain": "crm",
+      "sensitivity": "personal_data",
+      "observed_scope_columns": [
+        "account_id",
+        "created_by"
+      ],
+      "scope_model": "inherits_parent_scope_only_after_explicit_mapping",
+      "gate": "user_confirmed_sharing_model_required"
+    },
+    {
+      "table": "leads",
+      "domain": "crm_sales",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "account_id",
+        "contact_id",
+        "owner_id"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_parent_scope_consistency"
+    },
+    {
+      "table": "opportunities",
+      "domain": "crm_sales",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "account_id",
+        "contact_id",
+        "owner_id"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_parent_scope_consistency"
+    },
+    {
+      "table": "activities",
+      "domain": "operations",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "account_id",
+        "contact_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_parent_scope_consistency"
+    },
+    {
+      "table": "tasks",
+      "domain": "operations",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "account_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_parent_scope_consistency"
+    },
+    {
+      "table": "delivery_projects",
+      "domain": "operations",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "account_id",
+        "owner_id"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_parent_scope_consistency"
+    },
+    {
+      "table": "touchpoints",
+      "domain": "crm_operations",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "account_id",
+        "contact_id"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_parent_scope_consistency"
+    },
+    {
+      "table": "directions",
+      "domain": "configuration",
+      "sensitivity": "internal_catalog",
+      "observed_scope_columns": [
+        "none"
+      ],
+      "scope_model": "authenticated_catalog_read_current_policy",
+      "gate": "confirm_catalog_fields_remain_non_sensitive"
+    },
+    {
+      "table": "profiles",
+      "domain": "identity",
+      "sensitivity": "personal_data",
+      "observed_scope_columns": [
+        "auth_identity_relation"
+      ],
+      "scope_model": "user_owned",
+      "gate": "verify_auth_profile_trigger_and_policy"
+    },
+    {
+      "table": "audit_log",
+      "domain": "governance",
+      "sensitivity": "security_audit",
+      "observed_scope_columns": [
+        "direction_id"
+      ],
+      "scope_model": "append_only_server_owned",
+      "gate": "verify_producer_and_redaction"
+    },
+    {
+      "table": "offers",
+      "domain": "sales",
+      "sensitivity": "commercial_confidential",
+      "observed_scope_columns": [
+        "direction_id"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_current_rls_and_lifecycle"
+    },
+    {
+      "table": "affiliate_advertisers",
+      "domain": "monetization",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_current_rls_and_lifecycle"
+    },
+    {
+      "table": "affiliate_applications",
+      "domain": "monetization",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_sensitive_fields_and_access"
+    },
+    {
+      "table": "affiliate_campaigns",
+      "domain": "monetization",
+      "sensitivity": "commercial_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "owner_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_current_rls_and_lifecycle"
+    },
+    {
+      "table": "affiliate_clicks",
+      "domain": "attribution",
+      "sensitivity": "behavioral_event",
+      "observed_scope_columns": [
+        "direction_id"
+      ],
+      "scope_model": "append_only_server_ingested",
+      "gate": "verify_ingestion_auth_and_retention"
+    },
+    {
+      "table": "affiliate_commissions",
+      "domain": "finance_ledger",
+      "sensitivity": "financial_restricted",
+      "observed_scope_columns": [
+        "direction_id"
+      ],
+      "scope_model": "server_posted_immutable_ledger",
+      "gate": "maker_checker_and_terms_snapshot_required"
+    },
+    {
+      "table": "affiliate_content",
+      "domain": "monetization",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_current_rls_and_lifecycle"
+    },
+    {
+      "table": "affiliate_conversions",
+      "domain": "attribution",
+      "sensitivity": "behavioral_event",
+      "observed_scope_columns": [
+        "direction_id"
+      ],
+      "scope_model": "append_only_server_ingested",
+      "gate": "verify_deduplication_and_provenance"
+    },
+    {
+      "table": "affiliate_expenses",
+      "domain": "finance_operations",
+      "sensitivity": "financial_restricted",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "server_or_approved_finance_workflow",
+      "gate": "approval_and_audit_required"
+    },
+    {
+      "table": "affiliate_networks",
+      "domain": "monetization",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_credentials_are_not_stored_in_plaintext"
+    },
+    {
+      "table": "affiliate_offers",
+      "domain": "monetization",
+      "sensitivity": "commercial_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_current_rls_and_lifecycle"
+    },
+    {
+      "table": "affiliate_payout_routes",
+      "domain": "finance",
+      "sensitivity": "financial_restricted",
+      "observed_scope_columns": [
+        "direction_id"
+      ],
+      "scope_model": "server_managed_sensitive_route",
+      "gate": "never_expose_provider_secrets_or_full_account_data"
+    },
+    {
+      "table": "affiliate_payouts",
+      "domain": "finance_ledger",
+      "sensitivity": "financial_restricted",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "server_controlled_state_machine",
+      "gate": "human_approval_and_reconciliation_required"
+    },
+    {
+      "table": "affiliate_programs",
+      "domain": "monetization",
+      "sensitivity": "commercial_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "verify_current_rls_and_lifecycle"
+    },
+    {
+      "table": "affiliate_tracking_links",
+      "domain": "attribution",
+      "sensitivity": "business_confidential",
+      "observed_scope_columns": [
+        "direction_id",
+        "created_by"
+      ],
+      "scope_model": "direction_scoped",
+      "gate": "validate_redirect_and_destination_allowlist"
+    },
+    {
+      "table": "user_affiliate_payout_profiles",
+      "domain": "personal_finance",
+      "sensitivity": "highly_sensitive_personal_finance",
+      "observed_scope_columns": [
+        "user_id",
+        "direction_id"
+      ],
+      "scope_model": "user_owned",
+      "gate": "strict_owner_scope_and_field_minimization"
+    },
+    {
+      "table": "user_financial_instruments",
+      "domain": "personal_finance",
+      "sensitivity": "highly_sensitive_personal_finance",
+      "observed_scope_columns": [
+        "user_id"
+      ],
+      "scope_model": "user_owned",
+      "gate": "strict_owner_scope_and_masked_display"
+    },
+    {
+      "table": "user_financial_profiles",
+      "domain": "personal_finance",
+      "sensitivity": "highly_sensitive_personal_finance",
+      "observed_scope_columns": [
+        "user_id"
+      ],
+      "scope_model": "user_owned",
+      "gate": "strict_owner_scope_and_field_minimization"
+    },
+    {
+      "table": "user_tax_scenarios",
+      "domain": "personal_finance",
+      "sensitivity": "highly_sensitive_personal_finance",
+      "observed_scope_columns": [
+        "user_id"
+      ],
+      "scope_model": "user_owned",
+      "gate": "strict_owner_scope_and_no_cross_user_reporting"
+    }
+  ]
+}

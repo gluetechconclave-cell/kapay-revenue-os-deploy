@@ -2,11 +2,16 @@ import { useState, type FormEvent } from 'react';
 import { useAccounts } from '../accounts/useAccounts';
 import { useContacts } from '../contacts/useContacts';
 import { useLeads, useSaveLead, type LeadInput, type LeadSummary } from './useLeads';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
 
 const statusLabels: Record<string, string> = { new: 'Новая', qualified: 'Квалифицирована', in_progress: 'В работе', converted: 'Конвертирована', lost: 'Потеряна' };
 const emptyLead = (directionId: string): LeadInput => ({ direction_id: directionId, title: '', source: '', status: 'new', score: null, account_id: null, contact_id: null, owner_id: null, notes: null });
 
 export default function LeadsPanel({ directionId }: { directionId: string }) {
+  const { enabled: workspaceMode, operatorAssignmentReady, can } = useWorkspace();
+  const canWrite = canUseWorkspaceAction(workspaceMode, can, 'sales.write');
+  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'sales.write', 'sales.write.assigned', operatorAssignmentReady);
   const { data: leads, isLoading, isError } = useLeads(directionId);
   const { data: accounts } = useAccounts();
   const { data: contacts } = useContacts();
@@ -20,19 +25,19 @@ export default function LeadsPanel({ directionId }: { directionId: string }) {
   const close = () => { setFormOpen(false); setEditing(null); setErrorMessage(''); };
   const field = (key: keyof LeadInput, value: string | number | null) => setForm((current) => ({ ...current, [key]: value }));
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setErrorMessage('');
+    event.preventDefault(); if (editing ? !canEdit : !canWrite) return; setErrorMessage('');
     try {
       await saveLead.mutateAsync({ id: editing?.id, values: { ...form, direction_id: directionId, title: form.title.trim(), source: form.source?.trim() || null, notes: form.notes?.trim() || null, account_id: form.account_id || null, contact_id: form.contact_id || null } });
       close();
     } catch { setErrorMessage('Не удалось сохранить лид. Проверьте права доступа и корректность данных.'); }
   }
   return <section className="leads-panel" aria-labelledby="leads-title">
-    <div className="leads-heading"><h3 id="leads-title">Лиды</h3><span>{isLoading ? 'Загрузка…' : String(leads?.length ?? 0) + ' записей'}</span><button type="button" className="crm-action-button" onClick={openCreate}>Добавить лид</button></div>
+    <div className="leads-heading"><h3 id="leads-title">Лиды</h3><span>{isLoading ? 'Загрузка…' : String(leads?.length ?? 0) + ' записей'}</span>{canWrite && <button type="button" className="crm-action-button" onClick={openCreate}>Добавить лид</button>}</div>
     {isLoading && <p role="status">Загружаем лиды…</p>}
     {isError && <p role="alert">Нет доступа к лидам выбранного направления или данные временно недоступны.</p>}
     {!isLoading && !isError && !leads?.length && <p>Нет доступных лидов для выбранного направления.</p>}
-    {!!leads?.length && <div className="leads-table-wrap"><table className="leads-table"><thead><tr><th>Лид</th><th>Источник</th><th>Статус</th><th>Оценка</th><th>Действия</th></tr></thead><tbody>{leads.map((lead) => <tr key={lead.id}><td className="lead-title">{lead.title}</td><td>{lead.source || '—'}</td><td><span className="lead-status">{statusLabels[lead.status] ?? lead.status}</span></td><td className="lead-score">{lead.score ?? '—'}</td><td><button type="button" className="crm-text-button" onClick={() => openEdit(lead)}>Изменить</button></td></tr>)}</tbody></table></div>}
-    {formOpen && <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="lead-form-title"><h4 id="lead-form-title">{editing ? 'Редактировать лид' : 'Новый лид'}</h4><form onSubmit={submit}>
+    {!!leads?.length && <div className="leads-table-wrap"><table className="leads-table"><thead><tr><th>Лид</th><th>Источник</th><th>Статус</th><th>Оценка</th><th>Действия</th></tr></thead><tbody>{leads.map((lead) => <tr key={lead.id}><td className="lead-title">{lead.title}</td><td>{lead.source || '—'}</td><td><span className="lead-status">{statusLabels[lead.status] ?? lead.status}</span></td><td className="lead-score">{lead.score ?? '—'}</td><td>{canEdit && <button type="button" className="crm-text-button" onClick={() => openEdit(lead)}>Изменить</button>}</td></tr>)}</tbody></table></div>}
+    {canEdit && formOpen && <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="lead-form-title"><h4 id="lead-form-title">{editing ? 'Редактировать лид' : 'Новый лид'}</h4><form onSubmit={submit}>
       <label>Название *<input required maxLength={200} value={form.title} onChange={(e) => field('title', e.target.value)} /></label>
       <label>Источник<input maxLength={160} value={form.source ?? ''} onChange={(e) => field('source', e.target.value)} /></label>
       <label>Компания<select value={form.account_id ?? ''} onChange={(e) => { field('account_id', e.target.value || null); field('contact_id', null); }}><option value="">Не выбрана</option>{(accounts ?? []).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>

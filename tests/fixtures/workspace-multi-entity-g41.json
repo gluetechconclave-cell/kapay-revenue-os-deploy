@@ -1,0 +1,720 @@
+{
+  "schema_version": "1.0",
+  "classification": "SYNTHETIC_TEST_ONLY",
+  "warning": "Все записи вымышлены. Не являются реальными клиентами, трафиком, конверсиями, доходом, комиссией или выплатой. Не импортировать в Production.",
+  "workspaces": [
+    {
+      "key": "ws-alpha",
+      "name": "Demo Workspace Alpha",
+      "members": [
+        {
+          "key": "user-alpha-owner",
+          "role": "owner"
+        },
+        {
+          "key": "user-alpha-operator",
+          "role": "operator"
+        },
+        {
+          "key": "user-alpha-analyst",
+          "role": "analyst"
+        },
+        {
+          "key": "user-alpha-finance",
+          "role": "finance_viewer"
+        },
+        {
+          "key": "user-shared-analyst",
+          "role": "analyst"
+        }
+      ]
+    },
+    {
+      "key": "ws-beta",
+      "name": "Demo Workspace Beta",
+      "members": [
+        {
+          "key": "user-beta-owner",
+          "role": "owner"
+        },
+        {
+          "key": "user-beta-operator",
+          "role": "operator"
+        },
+        {
+          "key": "user-shared-analyst",
+          "role": "analyst"
+        }
+      ]
+    }
+  ],
+  "shared_memberships": [
+    {"user_key":"user-shared-analyst","workspace_keys":["ws-alpha","ws-beta"],"role":"analyst"}
+  ],
+  "records": [
+    {
+      "category": "accounts",
+      "key": "acc-a1",
+      "title": "ООО Полярная Линия",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {},
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "accounts",
+      "key": "acc-a2",
+      "title": "ООО Маяк Digital",
+      "status": "prospect",
+      "workspace": "ws-alpha",
+      "relationships": {},
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "accounts",
+      "key": "acc-b1",
+      "title": "ООО Тестовый Контур B",
+      "status": "active",
+      "workspace": "ws-beta",
+      "relationships": {},
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "contacts",
+      "key": "con-a1",
+      "title": "Мария Орлова · маркетинг",
+      "status": "qualified",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "contacts",
+      "key": "con-a2",
+      "title": "Илья Волков · директор",
+      "status": "new",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "contacts",
+      "key": "con-b1",
+      "title": "Елена Тестова · маркетинг",
+      "status": "qualified",
+      "workspace": "ws-beta",
+      "relationships": {
+        "account": "acc-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "leads",
+      "key": "lead-a1",
+      "title": "Performance аудит",
+      "status": "qualified",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a1",
+        "contact": "con-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "leads",
+      "key": "lead-a2",
+      "title": "Автоматизация продаж",
+      "status": "new",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a2",
+        "contact": "con-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "leads",
+      "key": "lead-b1",
+      "title": "CRM тестовый запрос",
+      "status": "qualified",
+      "workspace": "ws-beta",
+      "relationships": {
+        "account": "acc-b1",
+        "contact": "con-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "opportunities",
+      "key": "opp-a1",
+      "title": "Пилот маркетинга · 120000 RUB",
+      "status": "proposal",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a1",
+        "contact": "con-a1",
+        "lead": "lead-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "opportunities",
+      "key": "opp-a2",
+      "title": "Автоматизация · 65000 RUB",
+      "status": "discovery",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a2",
+        "contact": "con-a2",
+        "lead": "lead-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "opportunities",
+      "key": "opp-b1",
+      "title": "CRM пилот · 40000 RUB",
+      "status": "proposal",
+      "workspace": "ws-beta",
+      "relationships": {
+        "account": "acc-b1",
+        "contact": "con-b1",
+        "lead": "lead-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "projects",
+      "key": "proj-a1",
+      "title": "Запуск performance-пилота",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "opportunity": "opp-a1",
+        "account": "acc-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "projects",
+      "key": "proj-a2",
+      "title": "Внедрение автоматизации",
+      "status": "planned",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "opportunity": "opp-a2",
+        "account": "acc-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "projects",
+      "key": "proj-b1",
+      "title": "Тест CRM",
+      "status": "active",
+      "workspace": "ws-beta",
+      "relationships": {
+        "opportunity": "opp-b1",
+        "account": "acc-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "tasks",
+      "key": "task-a1",
+      "title": "Проверить события аналитики",
+      "status": "in_progress",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "project": "proj-a1",
+        "opportunity": "opp-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "tasks",
+      "key": "task-a2",
+      "title": "Согласовать карту процессов",
+      "status": "todo",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "project": "proj-a2",
+        "opportunity": "opp-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "tasks",
+      "key": "task-b1",
+      "title": "Проверить права доступа",
+      "status": "todo",
+      "workspace": "ws-beta",
+      "relationships": {
+        "project": "proj-b1",
+        "opportunity": "opp-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "activities",
+      "key": "act-a1",
+      "title": "Встреча по KPI",
+      "status": "completed",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a1",
+        "contact": "con-a1",
+        "opportunity": "opp-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "activities",
+      "key": "act-a2",
+      "title": "Демонстрация автоматизации",
+      "status": "scheduled",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "account": "acc-a2",
+        "contact": "con-a2",
+        "opportunity": "opp-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "activities",
+      "key": "act-b1",
+      "title": "Тестовый звонок",
+      "status": "completed",
+      "workspace": "ws-beta",
+      "relationships": {
+        "account": "acc-b1",
+        "contact": "con-b1",
+        "opportunity": "opp-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "advertisers",
+      "key": "adv-a1",
+      "title": "Northwind Demo Advertiser",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {},
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "advertisers",
+      "key": "adv-a2",
+      "title": "Aurora Demo Advertiser",
+      "status": "pending",
+      "workspace": "ws-alpha",
+      "relationships": {},
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "advertisers",
+      "key": "adv-b1",
+      "title": "Beta Demo Advertiser",
+      "status": "active",
+      "workspace": "ws-beta",
+      "relationships": {},
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "offers",
+      "key": "off-a1",
+      "title": "SaaS Trial CPA",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "advertiser": "adv-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "offers",
+      "key": "off-a2",
+      "title": "Marketing Audit CPL",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "advertiser": "adv-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "offers",
+      "key": "off-b1",
+      "title": "CRM Trial CPA",
+      "status": "active",
+      "workspace": "ws-beta",
+      "relationships": {
+        "advertiser": "adv-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "campaigns",
+      "key": "camp-a1",
+      "title": "Search Trial Alpha",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "advertiser": "adv-a1",
+        "offer": "off-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "campaigns",
+      "key": "camp-a2",
+      "title": "Content Audit Alpha",
+      "status": "paused",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "advertiser": "adv-a2",
+        "offer": "off-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "campaigns",
+      "key": "camp-b1",
+      "title": "Search Trial Beta",
+      "status": "active",
+      "workspace": "ws-beta",
+      "relationships": {
+        "advertiser": "adv-b1",
+        "offer": "off-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "tracking",
+      "key": "trk-a1",
+      "title": "UTM search alpha",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "campaign": "camp-a1",
+        "offer": "off-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "tracking",
+      "key": "trk-a2",
+      "title": "UTM content alpha",
+      "status": "active",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "campaign": "camp-a2",
+        "offer": "off-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "tracking",
+      "key": "trk-b1",
+      "title": "UTM search beta",
+      "status": "active",
+      "workspace": "ws-beta",
+      "relationships": {
+        "campaign": "camp-b1",
+        "offer": "off-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "applications",
+      "key": "app-a1",
+      "title": "Partner application Alpha",
+      "status": "pending",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "offer": "off-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "applications",
+      "key": "app-a2",
+      "title": "Partner application Audit",
+      "status": "approved_demo",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "offer": "off-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "applications",
+      "key": "app-b1",
+      "title": "Partner application Beta",
+      "status": "pending",
+      "workspace": "ws-beta",
+      "relationships": {
+        "offer": "off-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "content",
+      "key": "content-a1",
+      "title": "Обзор SaaS · Alpha",
+      "status": "draft",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "offer": "off-a1",
+        "campaign": "camp-a1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "content",
+      "key": "content-a2",
+      "title": "Чек-лист аудита · Alpha",
+      "status": "published_demo",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "offer": "off-a2",
+        "campaign": "camp-a2"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "content",
+      "key": "content-b1",
+      "title": "CRM обзор · Beta",
+      "status": "draft",
+      "workspace": "ws-beta",
+      "relationships": {
+        "offer": "off-b1",
+        "campaign": "camp-b1"
+      },
+      "is_demo": true,
+      "financial_state": "non_financial"
+    },
+    {
+      "category": "clicks",
+      "key": "click-a1",
+      "title": "Synthetic click batch Alpha 1",
+      "status": "synthetic",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "tracking": "trk-a1",
+        "campaign": "camp-a1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "clicks",
+      "key": "click-a2",
+      "title": "Synthetic click batch Alpha 2",
+      "status": "synthetic",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "tracking": "trk-a2",
+        "campaign": "camp-a2"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "clicks",
+      "key": "click-b1",
+      "title": "Synthetic click batch Beta 1",
+      "status": "synthetic",
+      "workspace": "ws-beta",
+      "relationships": {
+        "tracking": "trk-b1",
+        "campaign": "camp-b1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "conversions",
+      "key": "conv-a1",
+      "title": "Synthetic conversion Alpha 1",
+      "status": "approved_demo",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "click": "click-a1",
+        "tracking": "trk-a1",
+        "offer": "off-a1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "conversions",
+      "key": "conv-a2",
+      "title": "Synthetic conversion Alpha 2",
+      "status": "pending_demo",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "click": "click-a2",
+        "tracking": "trk-a2",
+        "offer": "off-a2"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "conversions",
+      "key": "conv-b1",
+      "title": "Synthetic conversion Beta 1",
+      "status": "approved_demo",
+      "workspace": "ws-beta",
+      "relationships": {
+        "click": "click-b1",
+        "tracking": "trk-b1",
+        "offer": "off-b1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "commissions",
+      "key": "comm-a1",
+      "title": "Forecast only Alpha",
+      "status": "forecast_only",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "conversion": "conv-a1",
+        "offer": "off-a1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "commissions",
+      "key": "comm-a2",
+      "title": "Manual review Alpha",
+      "status": "manual_review",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "conversion": "conv-a2",
+        "offer": "off-a2"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "commissions",
+      "key": "comm-b1",
+      "title": "Forecast only Beta",
+      "status": "forecast_only",
+      "workspace": "ws-beta",
+      "relationships": {
+        "conversion": "conv-b1",
+        "offer": "off-b1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "payouts",
+      "key": "pay-a1",
+      "title": "Non-payable forecast Alpha",
+      "status": "not_payable",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "commission": "comm-a1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "payouts",
+      "key": "pay-a2",
+      "title": "Non-payable forecast Alpha 2",
+      "status": "not_payable",
+      "workspace": "ws-alpha",
+      "relationships": {
+        "commission": "comm-a2"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    },
+    {
+      "category": "payouts",
+      "key": "pay-b1",
+      "title": "Non-payable forecast Beta",
+      "status": "not_payable",
+      "workspace": "ws-beta",
+      "relationships": {
+        "commission": "comm-b1"
+      },
+      "is_demo": true,
+      "financial_state": "synthetic_non_ledger"
+    }
+  ],
+  "scenarios": [
+    {
+      "workspace": "ws-alpha",
+      "currency": "RUB",
+      "synthetic_clicks": 240,
+      "synthetic_conversions": 18,
+      "modelled_conversion_value": 36000,
+      "commission_forecast": 7200,
+      "traffic_cost_assumption": 2400,
+      "payable": false
+    },
+    {
+      "workspace": "ws-beta",
+      "currency": "RUB",
+      "synthetic_clicks": 80,
+      "synthetic_conversions": 5,
+      "modelled_conversion_value": 8000,
+      "commission_forecast": 1600,
+      "traffic_cost_assumption": 600,
+      "payable": false
+    }
+  ]
+}

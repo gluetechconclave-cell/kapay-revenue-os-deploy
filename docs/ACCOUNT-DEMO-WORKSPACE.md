@@ -2,11 +2,22 @@
 
 ## Data model
 
+## Workspace architecture alignment
+
+**Important before first live application:** PR #9's current draft is user-scoped because the workspace identity layer did not yet exist. The target SaaS model is **one demo assignment per workspace**, not one per member.
+
+- A new personal workspace receives one assignment.
+- When more members join an organization workspace, they share that workspace's same 17-record demo snapshot.
+- Workspace conversion/ownership transfer does not duplicate the assignment.
+- Deleting an assignment removes only the workspace attachment; shared template versions remain immutable.
+- The signup workspace trigger must run before demo assignment provisioning. Core workspace provisioning is required for signup; demo assignment remains best-effort.
+- The current user-scoped migration and frontend RPC must be adapted to workspace_id before applying any demo migration to live Supabase. It is not yet applied.
+
 KAPAY uses a shared, versioned demo snapshot instead of copying the same demonstration entities into every new user's database rows.
 
 - `demo_templates`: one immutable published snapshot per version, including the scenario economics and version metadata.
 - `demo_template_records`: compact, read-only sample graph. The current baseline contains 17 records — one per product category — with stable relationship keys.
-- `demo_workspaces`: one small assignment row per registered user, containing owner_id, template_id, template_version, auth.users.created_at as registered_at, and assigned_at.
+- `demo_workspaces`: the current PR #9 draft has one small assignment row per registered user, containing owner_id, template_id, template_version, auth.users.created_at as registered_at, and assigned_at.
 
 A partial unique index guarantees at most one current template. A unique owner constraint guarantees at most one active demo assignment per account. Template/category uniqueness guarantees one seed entity per category in a given version.
 
@@ -20,11 +31,11 @@ The assignment is idempotent: owner_id conflicts do nothing. The signup timestam
 
 The template is shared and immutable/read-only; account data is not shared.
 
-- Every user sees only the template version referenced by their own assignment.
+- Every workspace member sees only the template version referenced by that workspace's assignment.
 - A new template release is added as a new version and promoted to is_current in a migration.
 - New signups receive the latest current version.
-- Existing users remain pinned to the version they received at registration; their experience does not silently change.
-- The account's registered_at, assigned_at and template_version make the assignment auditable.
+- Existing workspaces remain pinned to the version assigned at provisioning; their experience does not silently change.
+- The workspace's registered_at, assigned_at and template_version make the assignment auditable.
 - No profile, CRM, click, conversion, commission or payout data is copied from one user to another.
 
 This implements "latest committed demo result for the next user" as controlled snapshot versioning, not as transfer of prior users' private data.
@@ -38,7 +49,7 @@ This implements "latest committed demo result for the next user" as controlled s
 - The frontend uses one `get_demo_workspace_bundle()` RPC call to fetch the account assignment, snapshot metadata and its 17 records, avoiding a sequence of table requests.
 - The RPC runs as security invoker; RLS limits the assignment and its referenced snapshot to the authenticated owner.
 - The browser has SELECT on assigned demo snapshot rows and DELETE on its own assignment only. It cannot write or mutate shared templates.
-- Deleting a demo removes only the user's assignment. The shared snapshot is retained for other accounts.
+- Deleting a demo removes only the workspace's assignment. The shared snapshot is retained for other accounts.
 - Restoring an assignment attaches the latest current version; it does not copy sample rows.
 
 ## Illustrative scenario
