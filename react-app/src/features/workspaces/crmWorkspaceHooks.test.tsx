@@ -74,6 +74,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes account reads to the active workspace', async () => {
     const { result } = renderHook(() => useAccounts(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('accounts');
     expect(mocks.calls).toContainEqual({
       table: 'accounts',
       operation: 'eq',
@@ -99,6 +100,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes contact reads to the active workspace', async () => {
     const { result } = renderHook(() => useContacts(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('contacts');
     expect(mocks.calls).toContainEqual({
       table: 'contacts',
       operation: 'eq',
@@ -123,6 +125,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes lead reads by direction and active workspace', async () => {
     const { result } = renderHook(() => useLeads('direction-1'), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('leads');
     expect(mocks.calls).toContainEqual({
       table: 'leads',
       operation: 'eq',
@@ -153,6 +156,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes opportunity reads by direction and active workspace', async () => {
     const { result } = renderHook(() => useOpportunities('direction-1'), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('opportunities');
     expect(mocks.calls).toContainEqual({
       table: 'opportunities',
       operation: 'eq',
@@ -183,6 +187,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes task reads by direction and active workspace', async () => {
     const { result } = renderHook(() => useTasks('direction-1'), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('tasks');
     expect(mocks.calls).toContainEqual({ table: 'tasks', operation: 'eq', args: ['workspace_id', 'workspace-a'] });
     expect(mocks.calls).toContainEqual({ table: 'tasks', operation: 'eq', args: ['direction_id', 'direction-1'] });
   });
@@ -199,6 +204,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes activity reads by direction and active workspace', async () => {
     const { result } = renderHook(() => useActivities('direction-1'), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('activities');
     expect(mocks.calls).toContainEqual({ table: 'activities', operation: 'eq', args: ['workspace_id', 'workspace-a'] });
     expect(mocks.calls).toContainEqual({ table: 'activities', operation: 'eq', args: ['direction_id', 'direction-1'] });
   });
@@ -215,6 +221,7 @@ describe('tenant-owned data hooks workspace scope', () => {
   it('scopes delivery project reads by direction and active workspace', async () => {
     const { result } = renderHook(() => useDeliveryProjects('direction-1'), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expectReadUsesAbortSignal('delivery_projects');
     expect(mocks.calls).toContainEqual({ table: 'delivery_projects', operation: 'eq', args: ['workspace_id', 'workspace-a'] });
     expect(mocks.calls).toContainEqual({ table: 'delivery_projects', operation: 'eq', args: ['direction_id', 'direction-1'] });
   });
