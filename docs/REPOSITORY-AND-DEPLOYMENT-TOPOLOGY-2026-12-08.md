@@ -50,7 +50,7 @@ The branch allowlist is intentionally narrow. Intermediate branches such as `fea
 
 ### Separate Workers Builds pipeline
 
-The Cloudflare Workers Builds integration for Worker script `kapay-revenue-os-deploy` reports a failed check on the inspected React branches. This is separate from the Pages Preview build, which succeeded. Do not treat a successful Pages deployment as proof that the Worker ingress has been deployed. Do not repurpose the existing Pages Worker or change the Workers Builds trigger until its exact failure and intended runtime are reviewed.
+The Cloudflare Workers Builds integration for Worker script `kapay-revenue-os-deploy` reports a failed check on the inspected React branches. The retained build logs identify the exact command as `npx wrangler preview` and the error as a missing `previews` block in the Wrangler configuration. This is separate from the Pages Preview build, which succeeded. The repository's scheduler config currently has `workers_dev = false`, a 15-minute cron, and `SYNC_ENABLED = "false"`; do not assume this is the config selected by the Workers Builds project until its configured root/config path is verified. A fix requires confirming the intended Worker/config path, then adding the required Preview configuration and validating a disabled preview. Do not change the Workers Builds trigger, enable the scheduler, or deploy a Worker as part of this documentation-only step.
 
 The account also contains a separate `kapay-revenue-os` Worker that was previously identified as an inactive reuse candidate. No Worker resources, routes, bindings, triggers or secrets were changed in this audit.
 
