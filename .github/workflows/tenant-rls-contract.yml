@@ -187,3 +187,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-webhook-processor-g6-contract.sql
           bash tests/affiliate-webhook-concurrency-g8.sh
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-commission-calculation-g7-contract.sql
+          psql -v ON_ERROR_STOP=1 -f docs/sql/WORKSPACE-AUDIT-PRODUCER-PREFLIGHT-READONLY-G21.sql
