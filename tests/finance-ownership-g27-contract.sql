@@ -28,6 +28,22 @@ create table finance_ownership_decisions(
   (decision='approved' and target_workspace_id is not null and reviewer_id is not null and reviewed_at is not null and length(trim(coalesce(reason,'')))>0 and length(trim(coalesce(evidence_ref,'')))>0)
  )
 );
+create function enforce_approved_finance_mapping() returns trigger language plpgsql set search_path=''
+as $fn$
+declare v_target uuid;
+begin
+ select d.target_workspace_id into v_target
+ from finance_ownership_decisions d
+ where d.source_table=new.decision_source_table
+   and d.source_id=new.decision_source_id
+   and d.source_table=new.source_table
+   and d.source_id=new.source_id
+   and d.decision='approved';
+ if not found or v_target is distinct from new.workspace_id then
+  raise exception 'finance_mapping_not_approved_or_target_mismatch' using errcode='23514';
+ end if;
+ return new;
+end $fn$;
 create table finance_workspace_assignments(
  source_table text not null,
  source_id uuid not null,
@@ -39,6 +55,7 @@ create table finance_workspace_assignments(
  foreign key(source_table,source_id) references finance_source_rows(source_table,source_id),
  foreign key(decision_source_table,decision_source_id) references finance_ownership_decisions(source_table,source_id)
 );
+create trigger finance_assignment_requires_approval before insert or update on finance_workspace_assignments for each row execute function enforce_approved_finance_mapping();
 insert into workspaces values
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 insert into legacy_directions values
@@ -57,7 +74,7 @@ begin
   insert into finance_workspace_assignments(source_table,source_id,workspace_id,decision_source_table,decision_source_id)
   values('affiliate_commissions','10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','affiliate_commissions','10000000-0000-4000-8000-000000000001');
   raise exception 'FAIL: pending mapping was assigned';
- exception when foreign_key_violation then null;
+ exception when check_violation then null;
  end;
  if exists(select 1 from finance_workspace_assignments) then raise exception 'FAIL: pending source assigned'; end if;
 end $pending_guard$;
