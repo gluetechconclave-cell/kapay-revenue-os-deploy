@@ -61,11 +61,18 @@ update finance_g30.terms_versions set status='approved',approved_by='bbbbbbbb-bb
 insert into finance_g30.terms_versions(id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,created_by)
  values ('40000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',2,'draft','2026-02-01T00:00:00Z','percentage',15,'USD','sale_amount',2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 update finance_g30.terms_versions set status='approved',approved_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',approved_at=now() where id='40000000-0000-4000-8000-000000000002';
+insert into finance_g30.terms_versions(id,workspace_id,program_id,offer_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,created_by)
+ values ('40000000-0000-4000-8000-000000000004','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',1,'draft','2026-01-15T00:00:00Z','fixed',2,'USD','qualified_event',2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+update finance_g30.terms_versions set status='approved',approved_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',approved_at=now() where id='40000000-0000-4000-8000-000000000004';
 do $$ begin
  if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-01-31T23:59:59Z') IS DISTINCT FROM '40000000-0000-4000-8000-000000000001'::uuid then raise exception 'prior_version_resolution_failed'; end if;
  if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-02-01T00:00:00Z') IS DISTINCT FROM '40000000-0000-4000-8000-000000000002'::uuid then raise exception 'new_version_boundary_failed'; end if;
+ if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2026-01-20T00:00:00Z') IS DISTINCT FROM '40000000-0000-4000-8000-000000000004'::uuid then raise exception 'offer_scope_resolution_failed'; end if;
  begin update finance_g30.terms_versions set commission_value=99 where id='40000000-0000-4000-8000-000000000002'; raise exception 'approved_terms_mutation_not_rejected'; exception when check_violation then null; end;
  begin delete from finance_g30.terms_versions where id='40000000-0000-4000-8000-000000000002'; raise exception 'approved_terms_delete_not_rejected'; exception when check_violation then null; end;
+ begin insert into finance_g30.terms_versions(id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,created_by)
+ values ('40000000-0000-4000-8000-000000000005','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','20000000-0000-4000-8000-000000000001',1,'draft','2026-01-01T00:00:00Z','fixed',1,'USD','qualified_event',2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+ raise exception 'cross_workspace_program_reference_not_rejected'; exception when foreign_key_violation then null; end;
  begin insert into finance_g30.terms_versions(id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,created_by,approved_by,approved_at)
  values ('40000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',3,'approved','2026-02-01T00:00:00Z','fixed',1,'USD','qualified_event',2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now());
  raise exception 'duplicate_effective_start_not_rejected'; exception when unique_violation then null; end;
