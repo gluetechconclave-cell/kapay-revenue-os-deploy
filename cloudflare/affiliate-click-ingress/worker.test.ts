@@ -99,10 +99,45 @@ Deno.test("forwards only opaque tracking ID, ingress token and bounded metadata;
   const forwarded = new Headers(captured.init?.headers);
   assertEquals(forwarded.get("x-kapay-ingress-token"), "test-only-ingress-token");
   assertEquals(forwarded.get("user-agent"), "test-agent");
-  assertEquals(forwarded.get("referer"), "https://publisher.example/story?secret=discarded");
+  assertEquals(forwarded.get("referer"), "https://publisher.example/story");
   assertEquals(forwarded.get("authorization"), null);
   assertEquals(forwarded.get("x-forwarded-for"), null);
   assertEquals(captured.init?.redirect, "manual");
+});
+
+Deno.test("strips query, fragment and URL credentials from forwarded referrer", async () => {
+  const captured: { headers?: Headers } = {};
+  const response = await handleAffiliateClickIngress(
+    request("https://ingress.example/r?tid=0123456789abcdef"),
+    env(),
+    async (_input, init) => {
+      captured.headers = new Headers(init?.headers);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "https://merchant.example/" },
+      });
+    },
+  );
+  assertEquals(response.status, 302);
+  assertEquals(captured.headers?.get("referer"), "https://publisher.example/story");
+});
+
+Deno.test("omits malformed or non-HTTP referrers", async () => {
+  for (const referer of ["not a url", "javascript:alert(1)", "data:text/plain,secret"]) {
+    const req = new Request("https://ingress.example/r?tid=0123456789abcdef", {
+      headers: { "cf-connecting-ip": "203.0.113.10", referer },
+    });
+    let forwarded: Headers | undefined;
+    const response = await handleAffiliateClickIngress(req, env(), async (_input, init) => {
+      forwarded = new Headers(init?.headers);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "https://merchant.example/" },
+      });
+    });
+    assertEquals(response.status, 302);
+    assertEquals(forwarded?.get("referer"), null);
+  }
 });
 
 Deno.test("upstream errors are mapped to safe responses", async () => {
