@@ -17,9 +17,6 @@ on:
       - 'docs/sql/AFFILIATE-LEGACY-ROW-MANIFEST-G11-READONLY.sql'
       - 'docs/AFFILIATE-LEGACY-GOVERNANCE-G11.md'
       - 'tests/affiliate-legacy-mapping-g10-contract.sql'
-      - 'tests/affiliate-legacy-governance-g11-contract.sql'
-      - 'docs/sql/AFFILIATE-LEGACY-ROW-MANIFEST-G11-READONLY.sql'
-      - 'docs/AFFILIATE-LEGACY-GOVERNANCE-G11.md'
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
@@ -55,6 +52,10 @@ on:
       - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
+      - 'tests/workspace-migration-release-g12-contract.sql'
+      - 'docs/sql/WORKSPACE-IDENTITY-PREFLIGHT-READONLY-G12.sql'
+      - 'docs/sql/WORKSPACE-IDENTITY-ROLLBACK-DRAFT-G12.sql'
+      - 'docs/WORKSPACE-MIGRATION-PACKAGE-G12.md'
       - '.github/workflows/tenant-rls-contract.yml'
   push:
     branches:
@@ -153,6 +154,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/tenant-explicit-legacy-mapping-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-legacy-mapping-g10-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-legacy-governance-g11-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/workspace-migration-release-g12-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
