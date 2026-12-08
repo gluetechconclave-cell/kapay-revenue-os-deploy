@@ -1,5 +1,6 @@
 export type MembershipAction =
   | { action: "invite"; workspace_id: string; email: string; role: "admin" | "manager" | "operator" | "analyst" | "finance_viewer" }
+  | { action: "list"; workspace_id: string }
   | { action: "accept"; token: string }
   | { action: "revoke"; workspace_id: string; invitation_id: string; reason_code: string }
   | { action: "member_update"; workspace_id: string; target_user_id: string; new_role: "admin" | "manager" | "operator" | "analyst" | "finance_viewer"; new_status: "active" | "suspended"; reason_code: string };
@@ -33,6 +34,9 @@ export function parseMembershipAction(value: unknown): MembershipAction | null {
         role: value.role as "admin" | "manager" | "operator" | "analyst" | "finance_viewer",
       };
     }
+    case "list":
+      if (!isUuid(value.workspace_id)) return null;
+      return { action: "list", workspace_id: value.workspace_id };
     case "accept":
       if (typeof value.token !== "string" || value.token.length < 32 || value.token.length > 512) return null;
       return { action: "accept", token: value.token };
