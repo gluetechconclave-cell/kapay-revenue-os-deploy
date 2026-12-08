@@ -77,6 +77,9 @@ CREATE TABLE g11.tenant_records(
  FOREIGN KEY(source_table,source_id) REFERENCES g11.source_rows(source_table,source_id)
 );
 ALTER TABLE g11.tenant_records ENABLE ROW LEVEL SECURITY;
+ALTER TABLE g11.tenant_records FORCE ROW LEVEL SECURITY;
+CREATE ROLE g11_member NOLOGIN;
+GRANT SELECT ON g11.tenant_records TO g11_member;
 CREATE POLICY tenant_read ON g11.tenant_records
  FOR SELECT USING (workspace_id::text=current_setting('g11.workspace_id',true));
 INSERT INTO g11.mapping_decisions(source_table,source_id) VALUES
@@ -107,13 +110,41 @@ BEGIN
  EXCEPTION WHEN OTHERS THEN IF SQLERRM='terminal_decision_was_reversed' THEN RAISE; END IF; END;
 END $$;
 SELECT set_config('g11.workspace_id','10000000-0000-4000-8000-000000000001',true);
-DO $$ BEGIN
+SET LOCAL ROLE g11_member;
+DO $ BEGIN
  IF (SELECT count(*) FROM g11.tenant_records)<>1 THEN RAISE EXCEPTION 'workspace_a_cannot_read_own_record'; END IF;
-END $$;
+END $;
+RESET ROLE;
 SELECT set_config('g11.workspace_id','20000000-0000-4000-8000-000000000002',true);
-DO $$ BEGIN
+SET LOCAL ROLE g11_member;
+DO $ BEGIN
  IF (SELECT count(*) FROM g11.tenant_records)<>0 THEN RAISE EXCEPTION 'cross_workspace_read_leak'; END IF;
-END $$;
+END $;
+RESET ROLE;
+-- Composite workspace foreign keys reject a cross-tenant relationship.
+CREATE TABLE g11.tenant_programs(
+ workspace_id uuid NOT NULL REFERENCES g11.workspaces(id),
+ id uuid NOT NULL,
+ PRIMARY KEY(workspace_id,id)
+);
+CREATE TABLE g11.tenant_offers(
+ workspace_id uuid NOT NULL,
+ id uuid NOT NULL,
+ program_id uuid NOT NULL,
+ PRIMARY KEY(workspace_id,id),
+ FOREIGN KEY(workspace_id,program_id) REFERENCES g11.tenant_programs(workspace_id,id)
+);
+INSERT INTO g11.tenant_programs VALUES
+ ('10000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000008');
+DO $ BEGIN
+ BEGIN
+  INSERT INTO g11.tenant_offers VALUES
+   ('20000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000008',
+    '80000000-0000-4000-8000-000000000008');
+  RAISE EXCEPTION 'cross_workspace_fk_was_allowed';
+ EXCEPTION WHEN foreign_key_violation THEN NULL;
+ END;
+END $;
 -- Same-direction relationship edges pass; mismatched direction edges fail.
 CREATE TABLE g11.programs(id uuid PRIMARY KEY,direction_code text NOT NULL);
 CREATE TABLE g11.offers(id uuid PRIMARY KEY,direction_code text NOT NULL,program_id uuid NOT NULL REFERENCES g11.programs(id));
