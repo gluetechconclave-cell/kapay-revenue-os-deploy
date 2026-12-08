@@ -1,4 +1,7 @@
 import { render, screen } from '@testing-library/react';
+
+const workspaceState = vi.hoisted(() => ({ enabled: false, can: vi.fn(() => false) }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => workspaceState }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OpportunitiesPanel from './OpportunitiesPanel';
 
@@ -11,7 +14,7 @@ vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
 vi.mock('../contacts/useContacts', () => ({ useContacts }));
 
 describe('OpportunitiesPanel', () => {
-  beforeEach(() => {
+  beforeEach(() => { workspaceState.enabled = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false);
     useOpportunities.mockReset();
     useAccounts.mockReset();
     useContacts.mockReset();
@@ -45,5 +48,14 @@ describe('OpportunitiesPanel', () => {
     useAccounts.mockReturnValue({ data: [] });
     render(<OpportunitiesPanel directionId="dir-1" />);
     expect(screen.getByText('Нет доступных сделок для выбранного направления.')).toBeInTheDocument();
+  });
+  it('keeps operators read-only until opportunity assignment semantics are approved', () => {
+    workspaceState.enabled = true;
+    workspaceState.can.mockImplementation(permission => permission === 'sales.write.assigned');
+    useOpportunities.mockReturnValue({ data: [{ id: 'opp-1', title: 'Owned opportunity', stage: 'new', amount: 100, currency: 'USD', probability: 10, expected_close_date: null, account_id: 'account-1', contact_id: null, owner_id: 'user-a', notes: null }], isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company' }] });
+    render(<OpportunitiesPanel directionId="dir-1" />);
+    expect(screen.queryByRole('button', { name: 'Добавить сделку' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Изменить' })).not.toBeInTheDocument();
   });
 });
