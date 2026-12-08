@@ -13,6 +13,7 @@ on:
       - 'tests/workspace-audit-access-contract.sql'
       - 'tests/tenant-workspace-composite-fk-contract.sql'
       - 'tests/tenant-explicit-legacy-mapping-contract.sql'
+      - 'tests/affiliate-legacy-mapping-g10-contract.sql'
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
@@ -27,6 +28,7 @@ on:
       - 'docs/AFFILIATE-WEBHOOK-PROCESSOR-G6-DRAFT.sql'
       - 'docs/AFFILIATE-WEBHOOK-PROCESSOR-G6.md'
       - 'docs/AFFILIATE-LEGACY-OWNERSHIP-G9.md'
+      - 'docs/AFFILIATE-LEGACY-MAPPING-G10.md'
       - 'docs/sql/AFFILIATE-LEGACY-OWNERSHIP-PREFLIGHT-READONLY.sql'
       - 'docs/AFFILIATE-WEBHOOK-INBOX-G5.md'
       - 'docs/WORKSPACE-AFFILIATE-COMMISSION-TERMS-G7.md'
@@ -140,6 +142,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/workspace-audit-access-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-composite-fk-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-explicit-legacy-mapping-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-legacy-mapping-g10-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
