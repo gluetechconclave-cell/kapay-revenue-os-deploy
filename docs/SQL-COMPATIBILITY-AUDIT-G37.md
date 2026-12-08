@@ -114,3 +114,12 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - WITH CHECK prevents an operator from transferring a record to another assignee. Composite `(workspace_id, assignee_user_id)` FK prevents cross-workspace assignee references.
 - Manager remains able to assign to another active workspace member; analyst remains read-only; finance_viewer receives no operational detail.
 - This generic table contract is not sufficient for rollout. Apply and test the same semantics on each final CRM/sales relation, including assignment provenance, status changes, audit events and composite FKs, in hosted staging.
+
+
+## G46 review — UI permission parity and conservative operator behavior
+
+- Mutation controls are hidden/guarded in CRM, sales, operations and monetization panels according to the closed workspace permission map.
+- Operator is not granted CRM/sales UI writes merely because the role matrix contains assigned-only capabilities. Existing accounts/contacts use `created_by`; leads/opportunities expose `owner_id`, whose exact assignment semantics have not yet been approved. Therefore operator write controls stay hidden until explicit assignment mapping and RLS are complete.
+- Operator retains operations writes through `operations.write`; analyst and finance_viewer are read-only outside their defined summary/audit scopes. Monetization configuration is restricted to owner/admin.
+- Legacy mode bypasses workspace-only gates to preserve existing behavior.
+- These are UI hints and client-side guards. They cannot replace database policies; direct PostgREST calls remain a staging RLS test requirement.
