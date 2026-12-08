@@ -4,7 +4,7 @@
 
 Read-only comparison of:
 - Existing Supabase project `oliyosohbvroweyywzhf` migration history.
-- Git-tracked files under `supabase/migrations/` at canonical repository branch `feature/affiliate-workspace-ui-v1`, commit `0c309f9c1b3a8353656c61c913e0046a079e1d3d`.
+- Git-tracked files under `supabase/migrations/` at canonical repository branch `feature/affiliate-workspace-ui-v1`, commit `f5a2bd9b16158041838a2a0047fed4db0974bbe2`.
 - The parked starter repository default branch.
 
 No migration was applied, repaired, deleted, reordered, squashed, or marked as applied. No branch reset/rebase/merge was attempted.
@@ -36,7 +36,9 @@ One Git-tracked migration is not in the Production applied history:
 
 - `20261207100000_user_demo_workspaces`
 
-The parked starter repository has no tracked `supabase/migrations/` files on its default branch. GitHub commit-history queries for the eight missing paths in the canonical repository returned no commits. Therefore their original SQL bodies cannot be recovered from the currently inspected Git paths/history.
+The canonical branch's current tree at `f5a2bd9b16158041838a2a0047fed4db0974bbe2` still contains 13 migration files. The same core set was checked in `main`, `backup/pre-ux-2026-12-07`, `feature/affiliate-click-ingestion-v2`, `feature/admitad-publisher-sync-v1`, and `feature/affiliate-enrollment-attribution-v1`; none of those snapshots contains the eight missing versions. The parked starter repository's `audit/supabase-and-app-baseline` branch also contains no SQL migration files.
+
+A directory-level Git history query for `supabase/migrations` on `backup/pre-ux-2026-12-07` returns migration-file history beginning at 2026-12-06 14:02 UTC. It includes later migration add/rename/delete commits, but no tracked-file history for the eight missing version identifiers. This is stronger evidence than checking only the current branch/path. It indicates that these eight migration files were not committed in the inspected repository history; it does not prove whether they were executed through Supabase SQL Editor, another repository, or another deployment workspace. Their original SQL bodies are not currently recoverable from the inspected Git snapshots/history.
 
 ## Interpretation
 
