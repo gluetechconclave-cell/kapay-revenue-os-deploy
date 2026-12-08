@@ -50,6 +50,7 @@ begin
     if v_table = 'contacts' then
       -- Contact table includes email, phone, title and free-text notes.
       -- Do not grant analysts/finance viewers direct table-level PII access.
+      execute format('drop policy if exists %I on public.%I', v_table || '_workspace_pii_select', v_table);
       execute format(
         'create policy %I on public.%I as restrictive for select to authenticated using ((select private.can_view_contact_pii(workspace_id)))',
         v_table || '_workspace_pii_select', v_table
