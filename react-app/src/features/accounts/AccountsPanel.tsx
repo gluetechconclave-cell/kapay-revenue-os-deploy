@@ -13,6 +13,7 @@ const emptyAccount: AccountInput = {
 export default function AccountsPanel() {
   const { enabled: workspaceMode, can } = useWorkspace();
   const canWrite = canUseWorkspaceAction(workspaceMode, can, 'crm.write');
+  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'crm.write', 'crm.write.assigned');
   const { data, isLoading, isError } = useAccounts();
   const saveAccount = useSaveAccount();
   const [editing, setEditing] = useState<AccountSummary | null>(null);
@@ -32,7 +33,7 @@ export default function AccountsPanel() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canWrite) return;
+    if (editing ? !canEdit : !canWrite) return;
     setErrorMessage('');
     try {
       await saveAccount.mutateAsync({ id: editing?.id, values: {
@@ -70,13 +71,13 @@ export default function AccountsPanel() {
                 <td><div className="account-name">{account.name}</div>{(account.city || account.country) && <div className="account-location">{[account.city, account.country].filter(Boolean).join(', ')}</div>}</td>
                 <td>{account.industry || '—'}</td><td>{account.company_size || '—'}</td>
                 <td><span className="account-status">{statusLabels[account.status] ?? account.status}</span></td>
-                <td>{canWrite && <button type="button" className="crm-text-button" onClick={() => openEdit(account)} aria-label={`Редактировать ${account.name}`}>Изменить</button>}</td>
+                <td>{canEdit && <button type="button" className="crm-text-button" onClick={() => openEdit(account)} aria-label={`Редактировать ${account.name}`}>Изменить</button>}</td>
               </tr>
             ))}</tbody>
           </table>
         </div>
       )}
-      {canWrite && formOpen && (
+      {canEdit && formOpen && (
         <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="account-form-title">
           <h3 id="account-form-title">{editing ? 'Редактировать компанию' : 'Новая компания'}</h3>
           <form onSubmit={submit}>
