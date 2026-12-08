@@ -11,7 +11,7 @@ type LegalDisclaimerProps = {
 
 export default function LegalDisclaimer({ placement }: LegalDisclaimerProps) {
   const isRegistration = placement === 'registration';
-  return (
+  const notice = (
     <details
       className={isRegistration ? 'auth-disclaimer' : 'legal-disclaimer'}
       open={isRegistration}
@@ -23,5 +23,14 @@ export default function LegalDisclaimer({ placement }: LegalDisclaimerProps) {
       </summary>
       {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
     </details>
+  );
+
+  if (isRegistration) return notice;
+
+  return (
+    <footer className="legal-footer" aria-label="Правовая информация KAPAY Revenue OS">
+      <p className="legal-footer-brand">KAPAY Revenue OS · Информационная система тестового характера</p>
+      {notice}
+    </footer>
   );
 }
