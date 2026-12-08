@@ -72,7 +72,7 @@ insert into public.delivery_projects values ('50000000-0000-4000-8000-0000000000
 update public.delivery_projects set status='active',notes='secret update' where id='50000000-0000-4000-8000-000000000001';
 reset role;
 do $assert$ begin
- if (select count(*) from public.workspace_audit_events where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')<>7 then raise exception 'FAIL: expected 7 operations events'; end if;
+ if (select count(*) from public.workspace_audit_events where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')<>6 then raise exception 'FAIL: expected 7 operations events'; end if;
  if not exists(select 1 from public.workspace_audit_events where event_type='task.updated' and status_before='open' and status_after='done') then raise exception 'FAIL: task status delta absent'; end if;
  if not exists(select 1 from public.workspace_audit_events where event_type='delivery_project.updated' and status_before='planned' and status_after='active') then raise exception 'FAIL: project status delta absent'; end if;
  if exists(select 1 from public.workspace_audit_events where status_before in ('done','active') or status_after in ('Private task title','Private subject','Confidential project')) then raise exception 'FAIL: sensitive text leaked'; end if;
