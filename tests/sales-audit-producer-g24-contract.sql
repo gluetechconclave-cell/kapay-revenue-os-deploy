@@ -124,6 +124,9 @@ end $acl$;
 -- A deferred-style constraint failure on audit insert must roll back the source mutation.
 alter table public.workspace_audit_events
  add constraint injected_audit_failure check (event_type <> 'lead.updated') not valid;
+-- Restore the fixture member after the earlier revocation test so this update reaches the audit trigger.
+reset role;
+update private.workspace_memberships set status='active' where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' and user_id='11111111-1111-4111-8111-111111111111';
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 do $rollback$
