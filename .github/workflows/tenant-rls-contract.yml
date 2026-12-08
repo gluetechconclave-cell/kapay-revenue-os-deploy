@@ -73,6 +73,9 @@ on:
       - 'tests/finance-commission-adjustments-g34-contract.sql'
       - 'tests/finance-settlement-reconciliation-g35-contract.sql'
       - 'docs/FINANCE-SETTLEMENT-RECONCILIATION-G35.md'
+      - 'docs/sql/RELEASE-PREFLIGHT-G36-READONLY.sql'
+      - 'docs/RELEASE-DEPENDENCY-GRAPH-G36.md'
+      - 'docs/RELEASE-READINESS-G36.md'
       - 'tests/finance-commission-adjustments-concurrency-g34.sh'
       - 'docs/FINANCE-COMMISSION-ADJUSTMENTS-G34.md'
       - 'tests/finance-adjustments-concurrency-g33.sh'
@@ -236,6 +239,7 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Run isolated tenant RLS contract
         run: |
+          psql -v ON_ERROR_STOP=1 -f docs/sql/RELEASE-PREFLIGHT-G36-READONLY.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-signup-provisioning-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-identity-core-contract.sql
