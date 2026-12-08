@@ -1,0 +1,36 @@
+-- G28 REVIEW-ONLY SQL DESIGN SKETCH. NOT executable against current Supabase.
+-- Dependencies: approved workspace identity, explicit finance ownership, tenant-owned
+-- affiliate_conversions / affiliate_commissions / affiliate_campaigns, and G7 terms versions.
+-- Do not move into supabase/migrations/ until staging release gates are met.
+
+-- 1) Add UNIQUE(workspace_id,id) on all tenant-owned parents.
+-- 2) affiliate_commissions: add workspace_id, terms_version_id, basis snapshot,
+--    calculation_version, calculation_evidence_digest; enforce
+--    UNIQUE(workspace_id,conversion_id) if business confirms one base commission
+--    per conversion. Multiple commission components require a normalized
+--    commission_items model instead.
+-- 3) affiliate_commission_adjustments (append-only):
+--    id, workspace_id, commission_id, adjustment_type, amount_delta, currency,
+--    provider_key, provider_event_id, reason_code, evidence_digest, created_at;
+--    UNIQUE(workspace_id,provider_key,provider_event_id) where provider identity exists;
+--    composite FK (workspace_id,commission_id).
+-- 4) affiliate_payouts: id, workspace_id, currency, status, approved_by/at,
+--    settlement_reference, settled_at; UNIQUE(workspace_id,id).
+-- 5) affiliate_payout_allocations: id, workspace_id, payout_id, commission_id,
+--    amount, currency, created_at; composite FKs to payout and commission.
+--    Allocation is immutable; trigger locks commission row and rejects total
+--    allocations > original + signed adjustments. Ensure row locks serialize
+--    two concurrent allocations for same commission.
+-- 6) affiliate_expenses: workspace_id and composite campaign FK only after
+--    campaign ownership and source evidence are approved.
+-- 7) RLS FORCE + narrow policies. No direct browser financial writes.
+-- 8) A payout execution function is explicitly out of scope and must be separate,
+--    audited and require finance approval + explicit user approval.
+
+-- Currency v1: payout, allocation and commission currency must match. No implicit
+-- FX. If FX becomes necessary, add immutable settlement conversion evidence
+-- (source, quote timestamp, rate, base/quote currency, rounding and fees).
+
+-- Reversals: append signed adjustments. Never mutate/delete commission, allocation,
+-- payout settlement or adjustment history. Negative net payable after payout is
+-- carried as a receivable/offset requiring explicit policy, never auto-clawed back.
