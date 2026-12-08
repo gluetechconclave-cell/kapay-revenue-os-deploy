@@ -32,16 +32,20 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (!configured) return;
 
     let active = true;
+    let authEventReceived = false;
     const supabase = getSupabaseClient();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
+      authEventReceived = true;
       setSession(nextSession);
       setLoading(false);
     });
 
     void supabase.auth.getSession().then(({ data, error }) => {
       if (!active) return;
-      if (!error) setSession(data.session);
+      // Auth events can arrive before the initial getSession() promise resolves.
+      // Never let that older snapshot overwrite a newer SIGNED_IN/SIGNED_OUT event.
+      if (!authEventReceived && !error) setSession(data.session);
       setLoading(false);
     });
 
