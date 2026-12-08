@@ -4,6 +4,7 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
@@ -55,7 +56,8 @@ function useRows<T>(table: 'affiliate_applications' | 'affiliate_content' | 'aff
 
 function ApplicationsPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
-  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const { enabled: workspaceMode, activeWorkspace, can } = useWorkspace();
+  const canManage = canUseWorkspaceAction(workspaceMode, can, 'modules.configure');
   const workspaceId = activeWorkspace?.workspace_id ?? null;
   const qc = useQueryClient();
   const { data: rows = [], isLoading, isError } = useRows<Application>('affiliate_applications', directionId);
@@ -69,6 +71,7 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: ApplicationInput) => {
       if (!user) throw new Error('Требуется авторизация.');
+      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
       assertAffiliateWorkspaceScope('affiliate_applications', workspaceMode, workspaceId, 'write');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
@@ -94,18 +97,19 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canManage) return;
     if (!targetId) { setErrorText('Выберите партнёрскую сеть или программу.'); return; }
     const values: ApplicationInput = { ...form, network_id: targetType === 'network' ? targetId : null, program_id: targetType === 'program' ? targetId : null };
     mutation.mutate(values, { onError: error => setErrorText(message(error)) });
   }
   return <section className="monetization-panel" aria-labelledby="applications-title">
-    <div className="monetization-heading"><h3 id="applications-title">Партнёрские заявки</h3><span>{isLoading ? 'Загрузка…' : rows.length + ' записей'}</span><button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyApplication); setTargetId(''); setTargetType('network'); setErrorText(''); }}>Добавить заявку</button></div>
+    <div className="monetization-heading"><h3 id="applications-title">Партнёрские заявки</h3><span>{isLoading ? 'Загрузка…' : rows.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyApplication); setTargetId(''); setTargetType('network'); setErrorText(''); }}>Добавить заявку</button>}</div>
     {isError && <p role="alert">Не удалось загрузить заявки или отсутствует доступ к направлению.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Партнёр</th><th>Тип</th><th>Email</th><th>Статус</th><th>Следующее действие</th><th></th></tr></thead><tbody>
-      {rows.map(row => <tr key={row.id}><td className="monetization-title">{row.business_name || (row.network_id ? networks.find(n => n.id === row.network_id)?.name : programs.find(p => p.id === row.program_id)?.program_name) || 'Партнёр'}</td><td>{row.network_id ? 'Сеть' : 'Программа'}</td><td>{row.account_email || '—'}</td><td><span className="monetization-status">{row.status}</span></td><td>{row.next_action || '—'}</td><td><button className="crm-text-button" type="button" onClick={() => startEdit(row)}>Изменить</button></td></tr>)}
+      {rows.map(row => <tr key={row.id}><td className="monetization-title">{row.business_name || (row.network_id ? networks.find(n => n.id === row.network_id)?.name : programs.find(p => p.id === row.program_id)?.program_name) || 'Партнёр'}</td><td>{row.network_id ? 'Сеть' : 'Программа'}</td><td>{row.account_email || '—'}</td><td><span className="monetization-status">{row.status}</span></td><td>{row.next_action || '—'}</td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(row)}>Изменить</button>}</td></tr>)}
       {!isLoading && !isError && rows.length === 0 && <tr><td colSpan={6}>Пока нет партнёрских заявок.</td></tr>}
     </tbody></table></div>
-    <div className="crm-form-card"><h4>{editing ? 'Редактирование заявки' : 'Новая партнёрская заявка'}</h4><form onSubmit={submit}>
+    <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование заявки' : 'Новая партнёрская заявка'}</h4><form onSubmit={submit}>
       <label>Тип партнёра<select value={targetType} onChange={e => { setTargetType(e.target.value as 'network' | 'program'); setTargetId(''); }}><option value="network">Партнёрская сеть</option><option value="program">Партнёрская программа</option></select></label>
       <label>Сеть / программа *<select required value={targetId} onChange={e => setTargetId(e.target.value)}><option value="">Выберите…</option>{targetType === 'network' ? networks.map(n => <option key={n.id} value={n.id}>{n.name} · {n.status}</option>) : programs.map(p => <option key={p.id} value={p.id}>{p.program_name} · {p.advertiser_name}</option>)}</select></label>
       <label>Название компании<input value={form.business_name ?? ''} onChange={e => setForm(v => ({ ...v, business_name: nullable(e.target.value) }))}/></label>
@@ -135,7 +139,8 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
 
 function ContentPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
-  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const { enabled: workspaceMode, activeWorkspace, can } = useWorkspace();
+  const canManage = canUseWorkspaceAction(workspaceMode, can, 'modules.configure');
   const workspaceId = activeWorkspace?.workspace_id ?? null;
   const qc = useQueryClient();
   const { data: rows = [], isLoading, isError } = useRows<ContentItem>('affiliate_content', directionId);
@@ -169,13 +174,14 @@ function ContentPanel({ directionId }: { directionId: string }) {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canManage) return;
     if (!form.title.trim()) { setErrorText('Укажите название материала.'); return; }
     if (form.canonical_url) { try { const url = new URL(form.canonical_url); if (!['http:', 'https:'].includes(url.protocol)) throw new Error(); } catch { setErrorText('Укажите корректный HTTP/HTTPS URL.'); return; } }
     if (form.disclosure_required && !form.disclosure_checked && form.status === 'published') { setErrorText('Перед публикацией отметьте, что рекламное раскрытие проверено.'); return; }
     mutation.mutate({ ...form, title: form.title.trim() }, { onError: error => setErrorText(message(error)) });
   }
   return <section className="monetization-panel" aria-labelledby="affiliate-content-title">
-    <div className="monetization-heading"><h3 id="affiliate-content-title">Affiliate-контент</h3><span>{isLoading ? 'Загрузка…' : rows.length + ' материалов'}</span><button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyContent); setErrorText(''); }}>Добавить материал</button></div>
+    <div className="monetization-heading"><h3 id="affiliate-content-title">Affiliate-контент</h3><span>{isLoading ? 'Загрузка…' : rows.length + ' материалов'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyContent); setErrorText(''); }}>Добавить материал</button>}</div>
     {isError && <p role="alert">Не удалось загрузить контент или отсутствует доступ к направлению.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Материал</th><th>Формат</th><th>Канал</th><th>Статус</th><th>Публикация</th><th></th></tr></thead><tbody>
       {rows.map(row => <tr key={row.id}><td className="monetization-title">{row.title}</td><td>{row.content_type}</td><td>{row.channel || '—'}</td><td><span className="monetization-status">{row.status}</span></td><td>{row.publish_at ? new Date(row.publish_at).toLocaleString('ru-RU') : '—'}</td><td><button className="crm-text-button" type="button" onClick={() => startEdit(row)}>Изменить</button></td></tr>)}
