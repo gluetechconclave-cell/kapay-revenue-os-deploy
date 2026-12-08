@@ -89,7 +89,7 @@ These findings are separate from the migration executor failure. They should be 
 
 - Added isolated PostgreSQL 17 role-matrix coverage at `tests/affiliate-payout-routes-rls-contract.sql`.
 - The contract exercises administrator, direction manager, specialist, ordinary direction member and non-member behavior. It checks read/write separation and verifies that a specialist cannot move a payout route into another direction.
-- The Tenant RLS contract workflow passed on commit `52baac54b7994cd23c5b30518ce6e8d2d89b547a` before the additional cross-direction UPDATE assertion was added. The expanded contract is being rerun on the subsequent commit; do not treat the new assertion as passed until that run completes.
+- The Tenant RLS contract workflow passed on commit `52baac54b7994cd23c5b30518ce6e8d2d89b547a` before the additional cross-direction UPDATE assertion was added. The expanded contract, including the cross-direction UPDATE denial, then passed on commit `8b5930e9d73d418d0d5466692706a81f9edd35a9` (workflow run `48084638455`).
 - React TypeScript, ESLint, unit tests, production build and React app quality gate passed on `52baac54b7994cd23c5b30518ce6e8d2d89b547a`. Browser tests were still running at the time of that check. The separate release browser/endpoint smoke job subsequently completed successfully.
 - No Supabase migration source has been recovered. Additional GitHub code searches for four of the missing migration identifiers returned no results. This does not rule out uninspected external backups or deployment workspaces.
 - The eight migration source files remain a hard release blocker. No migration ledger, Production schema, Auth setting, RLS policy, database data, Cloudflare Worker, DNS, secret, or Production deployment was changed.
