@@ -48,6 +48,10 @@ for (const membership of shared) {
   if (!membership.user_key || !Array.isArray(membership.workspace_keys) || membership.workspace_keys.length < 2) fail('shared identity must belong to at least two workspaces');
   for (const workspace of membership.workspace_keys) if (!workspaceKeys.has(workspace)) fail(`shared identity references unknown workspace: ${workspace}`);
   if (membership.role !== 'analyst') fail('shared identity fixture must use the least-privilege analyst role');
+  for (const workspaceKey of membership.workspace_keys) {
+    const workspace = data.workspaces.find(w => w.key === workspaceKey);
+    if (!workspace?.members.some(m => m.key === membership.user_key && m.role === membership.role)) fail(`shared identity missing from membership list: ${workspaceKey}`);
+  }
   const visibleInAlpha = data.records.filter(r => r.workspace === membership.workspace_keys[0]);
   const visibleInBeta = data.records.filter(r => r.workspace === membership.workspace_keys[1]);
   if (!visibleInAlpha.length || !visibleInBeta.length) fail('active-workspace switch fixture lacks rows');
@@ -57,6 +61,9 @@ const operational = new Set(['accounts','contacts','leads','opportunities','proj
 const canWrite = (role, category) => ['owner','admin'].includes(role) || (role === 'operator' && operational.has(category));
 for (const role of ['analyst','finance_viewer']) {
   for (const category of categories) if (canWrite(role,category)) fail(`read-only role ${role} received write capability for ${category}`);
+}
+for (const category of categories) {
+  if (canWrite('operator',category) !== operational.has(category)) fail(`operator permission boundary incorrect for ${category}`);
 }
 for (const record of data.records.filter(r => ['clicks','conversions'].includes(r.category))) {
   if (record.is_demo !== true || record.financial_state === 'ledger') fail(`test event could contaminate live metrics: ${record.key}`);
