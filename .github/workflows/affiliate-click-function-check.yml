@@ -11,6 +11,9 @@ on:
       - "supabase/functions/_shared/affiliate-conversion-webhook-auth.ts"
       - "supabase/functions/_shared/affiliate-conversion-webhook-auth.test.ts"
       - "supabase/functions/affiliate-click/**"
+      - "supabase/functions/workspace-membership/**"
+      - "supabase/functions/_shared/workspace-membership-api.ts"
+      - "supabase/functions/_shared/workspace-membership-api.test.ts"
       - "cloudflare/workers/affiliate-gateway/**"
       - "docs/AFFILIATE-CONVERSION-WEBHOOK-CONTRACT.md"
       - "docs/sql/AFFILIATE-CONVERSION-RECONCILIATION-READONLY.sql"
@@ -45,6 +48,10 @@ jobs:
           deno-version: v2.x
       - name: Type-check Supabase affiliate click function
         run: deno check supabase/functions/affiliate-click/index.ts
+      - name: Type-check authenticated workspace membership function
+        run: deno check supabase/functions/workspace-membership/index.ts
+      - name: Test workspace membership API validation and token helpers
+        run: deno test supabase/functions/_shared/workspace-membership-api.test.ts
       - name: Type-check Cloudflare affiliate gateway
         run: deno check cloudflare/workers/affiliate-gateway/src/index.ts
       - name: Test affiliate click payload
