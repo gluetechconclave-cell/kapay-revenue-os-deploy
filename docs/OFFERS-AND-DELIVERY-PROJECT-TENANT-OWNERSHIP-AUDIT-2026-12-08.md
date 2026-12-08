@@ -55,7 +55,7 @@ Preferred review design:
 
 ## Touchpoints direction gate
 
-The touchpoints draft derives workspace from account/contact parents. Since accounts and contacts do not have a direction column, the trigger cannot infer the direction from those parents. Before rollout, the contract must at minimum verify that the derived workspace has an enabled `workspace_direction_access` row for the supplied `direction_id`. If product policy requires contact-level direction assignment, a separate explicit grant is required; do not infer it from `account_id` alone.
+The touchpoints draft derives workspace from account/contact parents. Since accounts and contacts do not have a direction column, the trigger cannot infer the direction from those parents. The draft now verifies that the derived workspace has an enabled `workspace_direction_access` row for the supplied `direction_id`, and rechecks it when parent IDs, workspace_id or direction_id change. The restrictive SELECT/write policies also intersect with that module grant and the existing direction-level policies. A focused disposable contract was added for forged workspace_id, mixed parents, parentless rows, disabled direction and direction-change rejection. This does not yet replace the full integration test against the applied draft. If product policy requires contact-level direction assignment, a separate explicit grant is required; do not infer it from `account_id` alone.
 
 ## Required tests before enabling these modules
 
@@ -63,7 +63,7 @@ The touchpoints draft derives workspace from account/contact parents. Since acco
 - A delivery project cannot reference an offer not authorized for its workspace under the selected sharing model.
 - A workspace cannot see or attach offers from a direction that is not enabled for it.
 - A touchpoint's account/contact parents must resolve to the same workspace.
-- A touchpoint's `direction_id` must be enabled for the derived workspace.
+- A touchpoint's `direction_id` must be enabled for the derived workspace; the focused trigger contract and full migration integration contract must both pass.
 - Cross-workspace and cross-direction negative tests must run against the actual draft migration output in ephemeral PostgreSQL 17 and then an isolated Supabase Preview project.
 
 ## Release decision
