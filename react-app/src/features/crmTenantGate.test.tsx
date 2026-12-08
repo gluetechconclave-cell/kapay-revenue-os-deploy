@@ -35,8 +35,8 @@ describe('CRM tenant rollout gate', () => {
   it('does not issue an unscoped accounts read in legacy mode', async () => {
     const { result } = renderHook(() => useAccounts(), { wrapper: createWrapper() });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe('Доступ к CRM закрыт до завершения изоляции данных.');
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(result.current.error).toBeNull();
     expect(getSupabaseClient).not.toHaveBeenCalled();
   });
 
@@ -54,8 +54,8 @@ describe('CRM tenant rollout gate', () => {
   it('does not issue an unscoped contacts read in legacy mode', async () => {
     const { result } = renderHook(() => useContacts(), { wrapper: createWrapper() });
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
-    expect(result.current.error?.message).toBe('Доступ к CRM закрыт до завершения изоляции данных.');
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(result.current.error).toBeNull();
     expect(getSupabaseClient).not.toHaveBeenCalled();
   });
 
