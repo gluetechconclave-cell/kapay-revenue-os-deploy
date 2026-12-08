@@ -74,3 +74,11 @@ Before enabling tenant data:
 4. Add immutable audit events for invitations, activations, role changes, suspensions, exports and financial state changes.
 5. Keep the workspace and tenant-data feature flags disabled in Production until all gates pass.
 6. Production enablement requires separate explicit approval.
+
+
+## G46 UI enforcement status
+
+- CRM account/contact and sales lead/opportunity create/edit controls now require `crm.write` / `sales.write` respectively. The operator's assigned-only CRM/sales capability remains intentionally hidden until the actual assignment field and server RLS mapping are approved; `created_by` is not treated as assignment and `owner_id` is not silently reinterpreted.
+- Tasks, delivery projects and activities require `operations.write`; operator retains these operations controls while analyst and finance_viewer do not.
+- Monetization configuration forms and mutations require `modules.configure` (owner/admin).
+- Legacy mode remains unchanged. These UI gates do not grant or replace server-side authorization.
