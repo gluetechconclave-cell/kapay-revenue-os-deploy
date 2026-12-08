@@ -127,6 +127,6 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 
 ## G46 review — React role/UI parity
 
-- G45 assigned-only semantics are reflected in CRM/sales UI: operator edit controls use `crm.write.assigned` / `sales.write.assigned` only when `tenantDataReady` is true; before tenant schema and assignment policy rollout, operators remain read-only. Create controls still require full `crm.write` / `sales.write` until a trusted self-assignment insert contract is available.
+- G45 assigned-only semantics are reflected in CRM/sales UI: accounts/contacts remain full-write-only; leads/opportunities may use `sales.write.assigned` only when the separate `operatorAssignmentReady` gate is true (both tenant data and `VITE_ENABLE_OPERATOR_ASSIGNMENT_UI`). Create controls still require full `sales.write` until a trusted self-assignment insert contract is available.
 - Submit handlers re-check create vs edit capability. This reduces accidental UI exposure but does not replace database policies.
 - Operations and monetization controls align with the six-role matrix. Real-table RLS and hosted browser tests remain blocked on staging/schema readiness.
