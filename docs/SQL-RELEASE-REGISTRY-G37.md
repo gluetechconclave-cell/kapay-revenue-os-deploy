@@ -118,3 +118,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - CRM/sales mutation controls require workspace-wide write permissions. Operator assigned-only CRM/sales UI stays disabled until assignment semantics are proven for the actual schema.
 - Operations mutations require `operations.write`; monetization configuration requires `modules.configure` (owner/admin).
 - Legacy mode remains unchanged. UI checks are defense-in-depth only; server RLS remains authoritative.
+
+
+## G46 — React role/UI parity
+
+- Added `docs/WORKSPACE-ROLE-UI-PARITY-G46.md` and expanded `react-app/src/features/workspaces/workspaceUiAccess.test.ts`.
+- CRM/sales create actions require full write; operators receive edit affordances only through assigned-write capabilities. Analyst/finance viewer remain read-only.
+- Operations writes remain role-matrix controlled; monetization configuration remains owner/admin only.
+- UI is not an authorization boundary; hosted RLS validation remains mandatory.
