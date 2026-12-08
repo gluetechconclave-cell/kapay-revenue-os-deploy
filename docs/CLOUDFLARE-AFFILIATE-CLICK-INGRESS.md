@@ -33,10 +33,10 @@ A read-only catalog query also confirmed that the live `affiliate_clicks` table 
 ## Request flow
 
 1. Visitor requests `GET /r?tid=<opaque-tracking-id>` on the future ingress Worker URL.
-2. Worker accepts only GET on `/r`, exactly one bounded `tid` parameter, and rejects duplicate/unknown route forms.
+2. Worker accepts only GET on `/r`, exactly one bounded `tid` parameter, and rejects duplicate or unexpected query parameters.
 3. Worker requires `INGRESS_ENABLED=true` and a server-only `INGRESS_TOKEN`; default configuration is disabled.
 4. Cloudflare Rate Limiting bindings apply:
-   - per-client hashed IP: 120 requests / 60 seconds;
+   - per-client HMAC-SHA-256 pseudonymous key derived from the client IP and the ingress token: 120 requests / 60 seconds;
    - per-tracking-link: 1,200 requests / 60 seconds.
 5. Worker forwards only the tracking ID, private ingress token, bounded User-Agent and a sanitized Referer to the fixed Supabase function URL. Referer is reduced to `origin + pathname`; query strings, fragments and URL credentials are discarded. Malformed or non-HTTP(S) referrers are omitted.
 6. It never forwards Authorization, X-Forwarded-For, arbitrary query parameters, client workspace, direction, campaign, offer or destination URL.
