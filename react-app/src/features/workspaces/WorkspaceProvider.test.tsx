@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import WorkspaceProvider from './WorkspaceProvider';
+import WorkspaceProvider, { useWorkspace } from './WorkspaceProvider';
 
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock('../../integrations/supabase/client', () => ({
@@ -31,17 +31,31 @@ const memberships = [
   }
 ];
 
-function renderProvider() {
+function WorkspaceProbe() {
+  const { activeWorkspace, setActiveWorkspaceId } = useWorkspace();
+  return (
+    <section>
+      <p data-testid="active-workspace">
+        {activeWorkspace?.workspace_id ?? 'none'}:{activeWorkspace?.role ?? 'none'}
+      </p>
+      <button onClick={() => setActiveWorkspaceId('workspace-b')}>Switch to member workspace</button>
+      <button onClick={() => setActiveWorkspaceId('workspace-foreign')}>Attempt foreign workspace</button>
+    </section>
+  );
+}
+
+function renderProvider(children: React.ReactNode = <div>Business modules</div>) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } }
   });
-  return render(
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={['/overview']}>
-        <WorkspaceProvider><div>Business modules</div></WorkspaceProvider>
+        <WorkspaceProvider>{children}</WorkspaceProvider>
       </MemoryRouter>
     </QueryClientProvider>
   );
+  return { ...view, queryClient };
 }
 
 describe('WorkspaceProvider rollout gate', () => {
@@ -72,6 +86,36 @@ describe('WorkspaceProvider rollout gate', () => {
     expect(screen.getByRole('option', { name: 'KAPAY Team · analyst' })).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Рабочая область'), { target: { value: 'workspace-b' } });
     await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('workspace-b'));
+  });
+
+  it('clears cached tenant data when switching between memberships but preserves membership cache', async () => {
+    vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
+    vi.stubEnv('VITE_ENABLE_TENANT_DATA', 'true');
+    const { queryClient } = renderProvider(<WorkspaceProbe />);
+    queryClient.setQueryData(['accounts', 'user-a', 'workspace-a'], [{ id: 'account-a' }]);
+    queryClient.setQueryData(['accounts', 'user-a', 'workspace-b'], [{ id: 'account-b' }]);
+    queryClient.setQueryData(['workspace-memberships', 'user-a'], memberships);
+
+    expect(await screen.findByTestId('active-workspace')).toHaveTextContent('workspace-a:owner');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to member workspace' }));
+
+    await waitFor(() => expect(screen.getByTestId('active-workspace')).toHaveTextContent('workspace-b:analyst'));
+    await waitFor(() => {
+      expect(queryClient.getQueryData(['accounts', 'user-a', 'workspace-a'])).toBeUndefined();
+      expect(queryClient.getQueryData(['accounts', 'user-a', 'workspace-b'])).toBeUndefined();
+    });
+    expect(queryClient.getQueryData(['workspace-memberships', 'user-a'])).toEqual(memberships);
+  });
+
+  it('does not activate a workspace for which the user has no membership', async () => {
+    vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
+    vi.stubEnv('VITE_ENABLE_TENANT_DATA', 'true');
+    renderProvider(<WorkspaceProbe />);
+
+    expect(await screen.findByTestId('active-workspace')).toHaveTextContent('workspace-a:owner');
+    fireEvent.click(screen.getByRole('button', { name: 'Attempt foreign workspace' }));
+    await waitFor(() => expect(screen.getByTestId('active-workspace')).not.toHaveTextContent('workspace-foreign'));
+    expect(screen.getByTestId('active-workspace')).toHaveTextContent('workspace-a:owner');
   });
 
   it('renders business modules only when both workspace and tenant-data flags are enabled', async () => {
