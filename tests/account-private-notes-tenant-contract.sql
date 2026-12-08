@@ -86,7 +86,21 @@ begin
   end;
 end
 $analyst_denied$;
+update public.account_private_notes set notes='analyst overwrite'
+where account_id='10000000-0000-4000-8000-000000000001';
+delete from public.account_private_notes
+where account_id='10000000-0000-4000-8000-000000000001';
 reset role;
+do $analyst_write_denied$
+declare v_notes text;
+begin
+  select notes into v_notes from public.account_private_notes
+  where account_id='10000000-0000-4000-8000-000000000001';
+  if v_notes <> 'restricted account note A' then
+    raise exception 'FAIL: analyst modified or deleted private account note';
+  end if;
+end
+$analyst_write_denied$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
@@ -103,7 +117,21 @@ begin
   end;
 end
 $finance_denied$;
+update public.account_private_notes set notes='finance overwrite'
+where account_id='10000000-0000-4000-8000-000000000001';
+delete from public.account_private_notes
+where account_id='10000000-0000-4000-8000-000000000001';
 reset role;
+do $finance_write_denied$
+declare v_notes text;
+begin
+  select notes into v_notes from public.account_private_notes
+  where account_id='10000000-0000-4000-8000-000000000001';
+  if v_notes <> 'restricted account note A' then
+    raise exception 'FAIL: finance_viewer modified or deleted private account note';
+  end if;
+end
+$finance_write_denied$;
 
 set local role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
