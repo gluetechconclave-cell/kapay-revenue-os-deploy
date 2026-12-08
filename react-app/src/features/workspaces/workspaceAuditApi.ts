@@ -44,6 +44,7 @@ export const AUDIT_EVENT_LABELS: Record<string, string> = {
   'payout.status_changed': 'Изменён статус выплаты',
   'expense.status_changed': 'Изменён статус расхода',
   'member.invited': 'Создано приглашение участнику',
+  'member.invitation_revoked': 'Приглашение отозвано',
   'member.activated': 'Участник активирован',
   'member.role_changed': 'Изменена роль участника',
   'member.suspended': 'Доступ участника приостановлен',
