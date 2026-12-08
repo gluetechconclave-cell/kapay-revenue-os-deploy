@@ -32,6 +32,7 @@ grant select on public.directions to authenticated;
 
 \ir ../docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-MEMBERSHIP-LIFECYCLE-G15-DRAFT.sql
+\ir ../docs/sql/WORKSPACE-MEMBERSHIP-READ-API-G16-DRAFT.sql
 
 insert into auth.users(id,email,email_confirmed_at) values
 ('11111111-1111-4111-8111-111111111111','owner@example.test',now()),
