@@ -55,6 +55,7 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
     mutationFn: async (values: AdvertiserInput) => {
       if (!user) throw new Error('Требуется авторизация.');
       if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
+      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
@@ -84,7 +85,7 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
     <div className="monetization-heading"><h3 id="advertisers-title">Рекламодатели</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }}>Добавить</button>}</div>
     {isError && <p role="alert">Нет доступа к рекламодателям или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Компания</th><th>Отрасль</th><th>Страна</th><th>Контакт</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
-      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.industry || '—'}</td><td>{item.country || '—'}</td><td>{item.contact_name || item.contact_email || '—'}</td><td>{item.status}</td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}</td></tr>)}
+      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.industry || '—'}</td><td>{item.country || '—'}</td><td>{item.contact_name || item.contact_email || '—'}</td><td>{item.status}</td><td>{canManage && {canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}}</td></tr>)}
       {!isLoading && !isError && data.length === 0 && <tr><td colSpan={6}>Пока нет рекламодателей.</td></tr>}
     </tbody></table></div>
     <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование рекламодателя' : 'Новый рекламодатель'}</h4><form onSubmit={submit}>
@@ -116,6 +117,7 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: OfferInput) => {
       if (!user) throw new Error('Требуется авторизация.');
+      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
@@ -147,10 +149,10 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
     <div className="monetization-heading"><h3 id="offers-manage-title">Управление офферами</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyOffer); setErrorText(''); }}>Добавить</button>}</div>
     {isError && <p role="alert">Нет доступа к офферам или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Оффер</th><th>Категория</th><th>Модель</th><th>Комиссия</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
-      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.category || '—'}</td><td>{item.commission_type}</td><td>{item.commission_value === null ? '—' : String(item.commission_value) + ' ' + (item.commission_currency ?? '')}</td><td>{item.status}</td><td><button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button></td></tr>)}
+      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.category || '—'}</td><td>{item.commission_type}</td><td>{item.commission_value === null ? '—' : String(item.commission_value) + ' ' + (item.commission_currency ?? '')}</td><td>{item.status}</td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}</td></tr>)}
       {!isLoading && !isError && data.length === 0 && <tr><td colSpan={6}>Пока нет офферов.</td></tr>}
     </tbody></table></div>
-    <div className="crm-form-card"><h4>{editing ? 'Редактирование оффера' : 'Новый оффер'}</h4><form onSubmit={submit}>
+    <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование оффера' : 'Новый оффер'}</h4><form onSubmit={submit}>
       <label>Название *<input required value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))}/></label>
       <label>Категория<input value={form.category ?? ''} onChange={e => setForm(v => ({ ...v, category: e.target.value || null }))}/></label>
       <label>Модель комиссии<select value={form.commission_type ?? 'unknown'} onChange={e => setForm(v => ({ ...v, commission_type: e.target.value }))}>{commissionTypes.map(s => <option key={s} value={s}>{s}</option>)}</select></label>
