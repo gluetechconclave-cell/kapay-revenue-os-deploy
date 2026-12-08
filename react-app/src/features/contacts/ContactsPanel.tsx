@@ -7,9 +7,8 @@ import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
 const emptyContact: ContactInput = { full_name: '', email: '', phone: '', job_title: '', account_id: null, notes: '' };
 
 export default function ContactsPanel() {
-  const { enabled: workspaceMode, tenantDataReady, can } = useWorkspace();
+  const { enabled: workspaceMode, can } = useWorkspace();
   const canWrite = canUseWorkspaceAction(workspaceMode, can, 'crm.write');
-  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'crm.write', 'crm.write.assigned', tenantDataReady);
   const { data: contacts, isLoading, isError } = useContacts();
   const { data: accounts, isLoading: accountsLoading } = useAccounts();
   const saveContact = useSaveContact();
@@ -65,7 +64,7 @@ export default function ContactsPanel() {
             <div><div className="contact-name">{contact.full_name}</div>{contact.job_title && <div className="contact-role">{contact.job_title}</div>}</div>
             <div className="contact-details">{contact.email && <span>{contact.email}</span>}{contact.phone && <span>{contact.phone}</span>}</div>
             <div className="contact-company">{contact.account_id ? accountNames.get(contact.account_id) ?? (accountsLoading ? 'Загрузка компании…' : 'Компания недоступна') : 'Без компании'}</div>
-            {canEdit && <button type="button" className="crm-text-button" onClick={() => openEdit(contact)} aria-label={`Редактировать ${contact.full_name}`}>Изменить</button>}
+            {canWrite && <button type="button" className="crm-text-button" onClick={() => openEdit(contact)} aria-label={`Редактировать ${contact.full_name}`}>Изменить</button>}
           </li>
         ))}</ul>
       )}
