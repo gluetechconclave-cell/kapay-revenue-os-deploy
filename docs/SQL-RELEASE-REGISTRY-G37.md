@@ -123,6 +123,6 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 ## G46 — React role/UI parity
 
 - Added `docs/WORKSPACE-ROLE-UI-PARITY-G46.md` and expanded `react-app/src/features/workspaces/workspaceUiAccess.test.ts`.
-- CRM/sales create actions require full write; operators receive edit affordances only through assigned-write capabilities. Analyst/finance viewer remain read-only.
+- CRM/sales create actions require full write; operators receive edit affordances only through assigned-write capabilities after `tenantDataReady`; before that rollout gate they remain read-only. Analyst/finance viewer remain read-only.
 - Operations writes remain role-matrix controlled; monetization configuration remains owner/admin only.
 - UI is not an authorization boundary; hosted RLS validation remains mandatory.
