@@ -84,11 +84,11 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
 
     // If a user changes selection repeatedly, only the latest request may commit.
     const switchSequence = ++workspaceSwitchSequence.current;
-    void queryClient.cancelQueries().then(() => {
+    const isBusinessDataQuery = (query: { queryKey: readonly unknown[] }) =>
+      query.queryKey[0] !== 'workspace-memberships';
+    void queryClient.cancelQueries({ predicate: isBusinessDataQuery }).then(() => {
       if (switchSequence !== workspaceSwitchSequence.current) return;
-      queryClient.removeQueries({
-        predicate: (query) => query.queryKey[0] !== 'workspace-memberships'
-      });
+      queryClient.removeQueries({ predicate: isBusinessDataQuery });
       setSelectedWorkspaceId(workspaceId);
     });
   }, [activeWorkspace?.workspace_id, memberships, queryClient]);
