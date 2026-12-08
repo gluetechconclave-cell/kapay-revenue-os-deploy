@@ -20,15 +20,15 @@ G20 already exercises transactional membership/invitation producers, no-op suppr
 | Scenario | Expected result | Status |
 |---|---|---|
 | Workspace A member queries A events | Only role-permitted A events | Existing role/domain contract |
-| Workspace A member queries B events | Zero rows | Explicit two-workspace assertion still required |
-| Suspended/revoked member starts a fresh request | Access denied immediately | Explicit fresh-transaction assertion still required |
+| Workspace A owner queries B events | Zero rows; explicitly asserted by workspace ID | G22 extension to existing two-workspace access contract |
+| Suspended member queries after status change | Zero rows on the next query | G22 extension to existing revocation assertion; same transaction, next statement (fresh transaction staging test remains pending) |
 | Operator reads security/finance domains | Denied | Strengthen DB-level assertion |
 | Finance viewer reads operations events | Denied | Existing role/domain contract |
 | Browser submits arbitrary workspace for event | No browser producer/write path | G20 trigger model |
 | No-op source update | No event | G20 contract |
 | Source transaction rolls back | Event rolls back | G20 contract |
 
-A two-workspace contract must create distinct users/workspaces, insert redacted events in both, set auth.uid per user and assert the actual SQL RLS policy. After suspending/revoking membership, begin a fresh transaction and assert the next query returns no events.
+The existing access contract already creates two workspaces and distinct users, inserts events in both, and checks role/domain visibility through the SQL RLS policy. G22 adds explicit negative assertions that a workspace A owner cannot see workspace B event IDs and that a suspended workspace A member cannot see either workspace's events on the next query. A separate fresh-transaction staging test remains required before enablement.
 
 ## 3. CRM/operations producer sequence
 
