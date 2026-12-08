@@ -138,3 +138,11 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - Therefore the G45 generic `assigned_to` test is a policy model, not a direct schema mapping. Do not equate `created_by` with assignment.
 - G47 uses `owner_id` for lead/opportunity assignment, with a composite workspace membership FK and authenticated-user checks for operator insert/update. Accounts/contacts stay full-write-only until a separate assignment model exists.
 - Hosted staging and real table policy verification remain mandatory before enabling the dedicated operator assignment flag.
+
+
+## G47 hardening — active owner, creator provenance and operator read scope
+
+- The disposable CRM/sales contract now validates that lead/opportunity owner assignments target active memberships; composite workspace FKs reject cross-workspace owners, and a trigger rejects suspended members.
+- Accounts/contacts creator provenance is derived from `auth.uid()` on INSERT and immutable afterward. Separate INSERT/UPDATE policies avoid a broad `FOR ALL` policy; no DELETE grant/policy is present.
+- Operator SELECT is intentionally workspace-wide per G14 `crm.read`/`sales.read`; operator writes remain self-assigned on leads/opportunities. Accounts/contacts remain non-writable for operators.
+- Positive self-assignment INSERT and negative other-user/suspended-member assignment tests are included. Hosted Supabase RLS and real data provenance remain release gates.
