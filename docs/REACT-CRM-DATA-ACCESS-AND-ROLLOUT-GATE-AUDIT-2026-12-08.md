@@ -51,6 +51,8 @@ The earlier legacy-mode risk statement below is superseded by the current branch
 
 Accordingly, the earlier statement that the current React hooks issue unscoped legacy CRM reads when workspace mode is disabled is stale and should not be used as the current implementation description. With the checked-in production environment flags absent, CRM reads are idle and CRM writes are blocked by the hook-level guard.
 
+- The Contacts panel now adds a presentation-layer gate: it shows no contact fields or create/edit controls until both tenant flags are ready and the active workspace role is owner/admin/manager/operator. Analysts and finance_viewers receive an access-restricted state. Regression tests cover disabled tenant readiness and analyst access. This is UX defense in depth only; database RLS remains mandatory.
+
 **Remaining Preview caution:** `react-app/.env.production` still points to the existing Production Supabase URL and publishable key. No sign-in, signup, password reset, or CRM request was performed in this audit. Keep Preview QA away from real Production identities and CRM workflows until an isolated Supabase staging project with synthetic identities is available. The public publishable key is not a service-role secret, but it does not make Production Auth a safe test environment.
 
 ## React data-access findings
