@@ -14,6 +14,8 @@ create table finance_concurrency_g32.conflicts(
  id bigint generated always as identity primary key,provider_key text,event_id text,
  original_digest text,new_digest text,reason text not null
 );
+create function finance_concurrency_g32.reject_conflict_mutation() returns trigger language plpgsql as $trigger$ begin raise exception 'conflict_log_append_only' using errcode='23514'; end $trigger$;
+create trigger conflict_log_immutable before update or delete on finance_concurrency_g32.conflicts for each row execute function finance_concurrency_g32.reject_conflict_mutation();
 create table finance_concurrency_g32.payouts(
  id integer primary key,status text not null check(status in ('processing','paid','failed'))
 );
@@ -95,6 +97,10 @@ state="$(psql -v ON_ERROR_STOP=1 -Atqc "select state from finance_concurrency_g3
 [[ "$state" == "quarantined" ]] || { echo "G32 failure: pending conflict not quarantined"; exit 1; }
 conflicts="$(psql -v ON_ERROR_STOP=1 -Atqc "select count(*) from finance_concurrency_g32.conflicts where event_id='evt-race'")"
 [[ "$conflicts" == "1" ]] || { echo "G32 failure: conflict record missing"; exit 1; }
+if psql -v ON_ERROR_STOP=1 -c "update finance_concurrency_g32.conflicts set reason='tampered' where event_id='evt-race'" >/tmp/g32-conflict-mutation.log 2>&1; then
+ echo "G32 failure: append-only conflict log accepted mutation"
+ exit 1
+fi
 
 # Two distinct callback events compete to finalize the same payout.
 psql -v ON_ERROR_STOP=1 -Atqc "select finance_concurrency_g32.finalize(1,'settle-A','paid',true)" >/tmp/g32-payout-a.log 2>&1 &
