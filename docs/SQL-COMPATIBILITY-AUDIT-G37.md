@@ -130,3 +130,11 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - G45 assigned-only semantics are reflected in CRM/sales UI: accounts/contacts remain full-write-only; leads/opportunities may use `sales.write.assigned` only when the separate `operatorAssignmentReady` gate is true (both tenant data and `VITE_ENABLE_OPERATOR_ASSIGNMENT_UI`). Create controls still require full `sales.write` until a trusted self-assignment insert contract is available.
 - Submit handlers re-check create vs edit capability. This reduces accidental UI exposure but does not replace database policies.
 - Operations and monetization controls align with the six-role matrix. Real-table RLS and hosted browser tests remain blocked on staging/schema readiness.
+
+
+## G47 review — real CRM/sales ownership columns
+
+- Generated Supabase types confirm accounts/contacts have nullable `created_by` but no `owner_id`/`assigned_to`; leads/opportunities have nullable `owner_id` and no `created_by`/`assigned_to`.
+- Therefore the G45 generic `assigned_to` test is a policy model, not a direct schema mapping. Do not equate `created_by` with assignment.
+- G47 uses `owner_id` for lead/opportunity assignment, with a composite workspace membership FK and authenticated-user checks for operator insert/update. Accounts/contacts stay full-write-only until a separate assignment model exists.
+- Hosted staging and real table policy verification remain mandatory before enabling the dedicated operator assignment flag.
