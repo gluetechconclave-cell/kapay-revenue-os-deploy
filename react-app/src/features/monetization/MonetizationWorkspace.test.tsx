@@ -6,7 +6,7 @@ const useDirections = vi.hoisted(() => vi.fn());
 const queryKeys = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'test-user' } }) }));
-vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, activeWorkspace: { workspace_id: 'workspace-1' } }) }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, tenantDataReady: true, can: () => true, activeWorkspace: { workspace_id: 'workspace-1' } }) }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
     queryKeys.push(queryKey);
