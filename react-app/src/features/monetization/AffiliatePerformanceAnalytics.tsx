@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { calculateAffiliateFinanceSummary } from './affiliateFinanceSummary';
 import { reconcileAffiliatePayouts } from './affiliatePayoutReconciliation';
 import { classifyAffiliateFinanceAging } from './affiliateFinanceAging';
+import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
 type ClickRow = { id: string; click_ref: string; clicked_at: string; source: string | null; medium: string | null; campaign: string | null; is_test: boolean };
 type ConversionRow = { id: string; click_id: string | null; conversion_type: string; occurred_at: string; amount: number | null; currency: string | null; status: string; source: string | null };
@@ -38,6 +39,9 @@ function useAffiliatePerformance(directionId: string) {
     refetchOnWindowFocus: true,
     queryFn: async () => {
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      // Finance tables have no approved workspace ownership/RLS contract yet.
+      // Block the entire combined report before issuing any partial cross-tenant reads.
+      assertAffiliateWorkspaceScope('affiliate_commissions', workspaceMode, workspaceId);
       const client = getSupabaseClient() as unknown as SupabaseClient;
       const [clicks, conversions, commissions, links, expenses, payouts] = await Promise.all([
         fetchAllPages<ClickRow>((from, to) => {
