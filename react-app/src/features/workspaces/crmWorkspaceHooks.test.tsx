@@ -56,6 +56,14 @@ function makeBuilder(table: string): QueryBuilder {
   return builder;
 }
 
+function expectReadUsesAbortSignal(table: string) {
+  expect(mocks.calls).toContainEqual({
+    table,
+    operation: 'abortSignal',
+    args: [expect.any(AbortSignal)]
+  });
+}
+
 function createWrapper() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
