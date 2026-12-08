@@ -118,10 +118,15 @@ reset role;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
 do $cross_workspace_denied$
-declare n integer;
+declare own_count integer; foreign_count integer;
 begin
-  select count(*) into n from public.account_private_notes;
-  if n <> 0 then raise exception 'FAIL: other workspace member can read private account notes'; end if;
+  select count(*) into own_count from public.account_private_notes
+  where account_id='10000000-0000-4000-8000-000000000002';
+  select count(*) into foreign_count from public.account_private_notes
+  where account_id='10000000-0000-4000-8000-000000000001';
+  if own_count <> 1 or foreign_count <> 0 then
+    raise exception 'FAIL: workspace B must see its own note only (own=%, foreign=%)', own_count, foreign_count;
+  end if;
 end
 $cross_workspace_denied$;
 reset role;
