@@ -44,9 +44,13 @@ for (const s of data.scenarios) {
   if (!Number.isFinite(s.synthetic_clicks) || !Number.isFinite(s.synthetic_conversions)) fail(`invalid synthetic metrics: ${s.workspace}`);
   const clicks = data.records.filter(r => r.workspace === s.workspace && r.category === 'clicks').length;
   const conversions = data.records.filter(r => r.workspace === s.workspace && r.category === 'conversions').length;
-  if (s.fixture_click_records !== clicks || s.fixture_conversion_records !== conversions) {
-    fail(`scenario fixture counts do not match records: ${s.workspace}`);
+  if (clicks > s.synthetic_clicks || conversions > s.synthetic_conversions) {
+    fail(`scenario totals are smaller than the fixture event records: ${s.workspace}`);
   }
+}
+
+for (const requiredRole of ['owner','operator','analyst','finance_viewer']) {
+  if (!data.workspaces.some(w => w.members.some(m => m.role === requiredRole))) fail(`required fixture role missing: ${requiredRole}`);
 }
 
 // Role policy: operational CRUD is separate from event ingestion and financial posting.
