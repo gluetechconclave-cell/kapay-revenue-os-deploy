@@ -106,3 +106,11 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - A user with valid memberships in Alpha and Beta may access both, with role capabilities evaluated independently in each workspace. A client-supplied workspace claim cannot grant access to a third workspace.
 - Workspace identity is immutable on tenant rows, even if the same user belongs to both workspaces.
 - The contract is a generic disposable RLS fixture; every final business table still needs its own tenant-safe FKs, RLS policy and hosted two-account tests.
+
+
+## G45 review — operator assignment-level access
+
+- Operator role capability is not workspace-wide CRM/sales write. The RLS contract scopes SELECT/UPDATE to records whose assignee equals auth.uid(); INSERT requires self-assignment.
+- WITH CHECK prevents an operator from transferring a record to another assignee. Composite `(workspace_id, assignee_user_id)` FK prevents cross-workspace assignee references.
+- Manager remains able to assign to another active workspace member; analyst remains read-only; finance_viewer receives no operational detail.
+- This generic table contract is not sufficient for rollout. Apply and test the same semantics on each final CRM/sales relation, including assignment provenance, status changes, audit events and composite FKs, in hosted staging.
