@@ -17,7 +17,14 @@ security definer
 set search_path = ''
 as $function$
 begin
-  if auth.uid() is null or not private.can_manage_workspace(p_workspace_id) then
+  if auth.uid() is null or not exists (
+    select 1
+    from private.workspace_memberships actor_membership
+    where actor_membership.workspace_id=p_workspace_id
+      and actor_membership.user_id=auth.uid()
+      and actor_membership.status='active'
+      and actor_membership.role in ('owner','admin')
+  ) then
     raise exception 'workspace_member_list_unavailable';
   end if;
   return query
