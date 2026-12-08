@@ -5,6 +5,26 @@
 -- append through FORCE RLS (Supabase postgres/BYPASSRLS). Browser roles get no
 -- table write grants and cannot invoke these producer functions directly.
 
+
+-- Additive compatibility for a staging database that already has the G19 read model.
+alter table public.workspace_audit_events
+  add column if not exists role_before text,
+  add column if not exists role_after text;
+
+alter table public.workspace_audit_events
+  drop constraint if exists workspace_audit_events_event_type_check;
+alter table public.workspace_audit_events
+  add constraint workspace_audit_events_event_type_check check (event_type in (
+    'account.created','account.updated','contact.created','contact.updated',
+    'lead.created','lead.updated','opportunity.created','opportunity.updated',
+    'task.created','task.updated','activity.created','activity.updated',
+    'delivery_project.created','delivery_project.updated','touchpoint.created',
+    'affiliate_campaign.created','affiliate_campaign.updated','affiliate_conversion.recorded',
+    'commission.status_changed','payout.status_changed','expense.status_changed',
+    'member.invited','member.invitation_revoked','member.activated','member.role_changed',
+    'member.suspended','member.reactivated','data.exported'
+  ));
+
 create or replace function private.emit_workspace_membership_audit_event()
 returns trigger
 language plpgsql
