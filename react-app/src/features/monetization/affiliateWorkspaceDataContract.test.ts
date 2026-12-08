@@ -38,6 +38,13 @@ describe('affiliate workspace data contract', () => {
     expect(() => assertAffiliateWorkspaceScope('affiliate_offers', false, null)).not.toThrow();
   });
 
+  it('blocks finance and personal payout tables until tenant ownership is approved', () => {
+    for (const table of ['affiliate_advertisers', 'affiliate_offers', 'affiliate_applications', 'affiliate_programs', 'affiliate_networks', 'affiliate_commissions', 'affiliate_payouts', 'affiliate_expenses']) {
+      expect(() => assertAffiliateWorkspaceScope(table, true, 'workspace-a'))
+        .toThrow('ещё не переведена на workspace-доступ');
+    }
+  });
+
   it('requires an active workspace when workspace mode is enabled', () => {
     expect(() => assertAffiliateWorkspaceScope('affiliate_campaigns', true, null))
       .toThrow('Не выбрана активная рабочая область.');
