@@ -105,7 +105,13 @@ do $$ begin
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',100,'USD')<>12.5 then raise exception 'percentage_calc_failed'; end if;
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',1000,'USD')<>50 then raise exception 'maximum_cap_failed'; end if;
  if finance_g41.calculate('40000000-0000-4000-8000-000000000003',null,'USD')<>7.13 then raise exception 'half_up_rounding_failed'; end if;
+ begin perform finance_g41.calculate('40000000-0000-4000-8000-000000000003',null,'EUR'); raise exception 'fixed_currency_mismatch_not_rejected'; exception when raise_exception then if sqlerrm<>'commission_currency_mismatch' then raise; end if; end;
  if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2027-03-31Z') is distinct from '40000000-0000-4000-8000-000000000001'::uuid then raise exception 'program_scope_before_future_version_failed'; end if;
+ begin
+  insert into finance_g41.terms_versions(id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,adjustment_policy,created_by,approved_by,approved_at,evidence_digest)
+  values('40000000-0000-4000-8000-000000000006','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',9,'approved','2026-01-01Z','fixed',1,'USD','qualified_event',2,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('f',64));
+  raise exception 'retroactive_approval_not_rejected';
+ exception when check_violation then null; end;
  if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2027-04-01Z') is distinct from '40000000-0000-4000-8000-000000000002'::uuid then raise exception 'future_effective_boundary_failed'; end if;
  if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2027-03-01Z') is distinct from '40000000-0000-4000-8000-000000000003'::uuid then raise exception 'exact_offer_scope_failed'; end if;
  if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2027-01-15Z') is not null then raise exception 'implicit_program_fallback_not_blocked'; end if;
