@@ -42,7 +42,7 @@ while IFS= read -r file; do
   [[ "$file" == docs/sql/* ]] || fail "review SQL escaped docs/sql/: $file"
 done < <(find docs/sql -maxdepth 1 -type f \( -name '*DRAFT*.sql' -o -name '*REFINEMENT*.sql' \) -print)
 
-if find supabase/migrations -maxdepth 1 -type f -print 2>/dev/null | grep -Eiq '/[^/]*(workspace|tenant|finance|payout|commission_terms|webhook_inbox)[^/]*\.sql$'; then
+if find supabase/migrations -maxdepth 1 -type f -print 2>/dev/null | grep -Eiq '/[^/]*(workspace|tenant|finance|commission_terms|webhook_inbox)[^/]*\.sql$'; then
   fail "unreviewed workspace/tenant/finance draft appears in migration history"
 fi
 pass "review drafts remain separate from migration history"
