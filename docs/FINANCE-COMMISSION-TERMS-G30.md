@@ -12,7 +12,8 @@
 - Resolver выбирает последнюю approved версию с effective_from <= occurred_at.
 - Отзыв хранится отдельной append-only записью terms_revocations; он блокирует использование версии для событий с occurred_at >= revoked effective_at.
 - Исторические события до effective_at отзыва продолжают разрешаться к этой версии.
-- Если версия отозвана до старта следующей, resolver возвращает отсутствие условий на этот промежуток; событие помещается в quarantine, а не пересчитывается по другой версии.
+- Если последняя применимая версия отозвана, resolver возвращает отсутствие условий; он не откатывается к предыдущей версии. Событие помещается в quarantine, а не пересчитывается по другой версии.
+- Для offer_id используется точный offer scope; автоматического fallback на program-level условия нет. Если offer-specific версия отсутствует, событие помещается в quarantine.
 
 ## Scope и целостность
 Scope — workspace + program + optional offer. Program и offer должны принадлежать тому же workspace через composite FK. direction_id не используется как ownership proof. Нулевой offer scope и offer-specific scope получают отдельные partial unique indexes для version_no и effective_from.
