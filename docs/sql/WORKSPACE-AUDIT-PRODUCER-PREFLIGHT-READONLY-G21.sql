@@ -95,14 +95,15 @@ order by fn_ns.nspname,fn.proname,grantee;
 
 -- 4) Table grants for the workspace-facing feed.
 select
-  has_table_privilege('anon','public.workspace_audit_events','SELECT') as anon_can_select,
-  has_table_privilege('authenticated','public.workspace_audit_events','SELECT') as authenticated_can_select,
-  has_table_privilege('anon','public.workspace_audit_events','INSERT') as anon_can_insert,
-  has_table_privilege('authenticated','public.workspace_audit_events','INSERT') as authenticated_can_insert,
-  has_table_privilege('anon','public.workspace_audit_events','UPDATE') as anon_can_update,
-  has_table_privilege('authenticated','public.workspace_audit_events','UPDATE') as authenticated_can_update,
-  has_table_privilege('anon','public.workspace_audit_events','DELETE') as anon_can_delete,
-  has_table_privilege('authenticated','public.workspace_audit_events','DELETE') as authenticated_can_delete;
+  to_regclass('public.workspace_audit_events') is not null as feed_relation_exists,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('anon',to_regclass('public.workspace_audit_events'),'SELECT') else false end as anon_can_select,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('authenticated',to_regclass('public.workspace_audit_events'),'SELECT') else false end as authenticated_can_select,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('anon',to_regclass('public.workspace_audit_events'),'INSERT') else false end as anon_can_insert,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('authenticated',to_regclass('public.workspace_audit_events'),'INSERT') else false end as authenticated_can_insert,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('anon',to_regclass('public.workspace_audit_events'),'UPDATE') else false end as anon_can_update,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('authenticated',to_regclass('public.workspace_audit_events'),'UPDATE') else false end as authenticated_can_update,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('anon',to_regclass('public.workspace_audit_events'),'DELETE') else false end as anon_can_delete,
+  case when to_regclass('public.workspace_audit_events') is not null then has_table_privilege('authenticated',to_regclass('public.workspace_audit_events'),'DELETE') else false end as authenticated_can_delete;
 
 -- 5) Event feed columns: inspect exact schema and flag fields that must never
 -- be copied into the redacted workspace-facing table.
