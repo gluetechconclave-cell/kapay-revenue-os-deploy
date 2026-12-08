@@ -9,6 +9,7 @@ import AnalyticsWorkspace from './features/analytics/AnalyticsWorkspace';
 import DemoDataWorkspace from './features/demo/DemoDataWorkspace';
 import WorkspaceMembersPanel from './features/workspaces/WorkspaceMembersPanel';
 import WorkspaceInvitePage from './features/workspaces/WorkspaceInvitePage';
+import WorkspaceAuditPanel from './features/workspaces/WorkspaceAuditPanel';
 import { useWorkspace } from './features/workspaces/WorkspaceProvider';
 
 const categories = [
@@ -87,12 +88,14 @@ export default function App() {
               </NavLink>
             ))}
             {enabled && can('members.manage') && <NavLink to="/settings/members" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>Участники</NavLink>}
+            {enabled && import.meta.env.VITE_ENABLE_WORKSPACE_AUDIT_UI === 'true' && (can('audit.operations.read') || can('audit.finance.read') || can('audit.security.read')) && <NavLink to="/audit" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>Журнал аудита</NavLink>}
           </nav>
         </aside>
         <main className="main-content">
           <Routes>
             <Route path="/workspace-invite" element={<WorkspaceInvitePage />} />
             <Route path="/settings/members" element={<WorkspaceMembersPanel />} />
+            <Route path="/audit" element={<WorkspaceAuditPanel />} />
             <Route path="/" element={<Navigate to="/overview" replace />} />
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="*" element={<Navigate to="/overview" replace />} />
