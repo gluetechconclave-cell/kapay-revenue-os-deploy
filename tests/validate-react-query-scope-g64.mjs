@@ -16,10 +16,10 @@ const hooks = [
 for (const [label, path] of hooks) {
   const code = source(path);
   if (!code.includes('.select(')) failures.push(label + ': missing explicit projection');
-  if (/\.select\\s*\\(\\s*['\`]\\s*\\*\\s*['\`]\\s*\\)/.test(code)) failures.push(label + ': wildcard projection is forbidden');
+  if (/\.select\s*\(\s*['\`]\s*\*\s*['\`]\s*\)/.test(code)) failures.push(label + ': wildcard projection is forbidden');
   if (!code.includes('user?.id') && !code.includes('user.id')) failures.push(label + ': query key/context does not include user identity');
   if (!code.includes('workspaceQueryKey') || !code.includes('requireWorkspaceScope')) failures.push(label + ': workspace scope helper is missing');
-  if (!/\\.eq\\(\\s*['\"]workspace_id['\"]\\s*,\\s*workspaceId\\s*\\)/.test(code)) failures.push(label + ': workspace predicate is missing');
+  if (!/\.eq\(\s*['"]workspace_id['"]\s*,\s*workspaceId\s*\)/.test(code)) failures.push(label + ': workspace predicate is missing');
 }
 
 const directions = source('../react-app/src/features/directions/useDirections.ts');
