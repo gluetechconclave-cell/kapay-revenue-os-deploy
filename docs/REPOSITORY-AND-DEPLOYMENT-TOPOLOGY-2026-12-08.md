@@ -60,6 +60,7 @@ The account also contains a separate `kapay-revenue-os` Worker that was previous
 - `VITE_ENABLE_WORKSPACES` and `VITE_ENABLE_TENANT_DATA` are not set in that file; the React workspace provider enables these features only when the respective value is exactly `true`. The workspace/business-data gates therefore remain off by default.
 - The Cloudflare Preview is not backed by a Supabase Preview Branch. GitHub's Supabase Preview check is explicitly skipped because this Git branch is not associated with a Supabase Branch.
 - The React Preview therefore must not be treated as an isolated end-to-end database environment. Avoid testing business writes, applying migrations, or enabling workspace/tenant flags against the existing Production Supabase project.
+- The preview Auth client also points at the Production Supabase Auth service. Self-service signup is hidden unless `VITE_ENABLE_SIGNUP=true`, but any sign-in/session operation uses the live Auth project. Do not run signup, password-reset, account mutation, or business-write experiments from this preview; use a separately approved test environment first.
 - Workspace identity, tenant data mapping, affiliate catalog ownership, enrollment, tracking and postback SQL in the dependent branch chain remain draft/preflight artifacts unless independently verified as applied. The inspected PR #21 explicitly states no Production migrations or live writes.
 
 ## 4. PR #21 validation snapshot
