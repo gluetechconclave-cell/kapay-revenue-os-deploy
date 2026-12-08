@@ -1,22 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { acceptWorkspaceInvitation, readInvitationToken } from './workspaceMembershipApi';
+import { acceptWorkspaceInvitation } from './workspaceMembershipApi';
+import { useWorkspaceInviteToken } from './WorkspaceInviteTokenProvider';
 
 export default function WorkspaceInvitePage() {
-  const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const tokenRef = useRef<string | null>(readInvitationToken(location.search));
-  const [token, setToken] = useState<string | null>(tokenRef.current);
+  const { token, clearToken } = useWorkspaceInviteToken();
   const [message, setMessage] = useState('');
-  const cleaned = useRef(false);
-
-  useEffect(() => {
-    if (cleaned.current) return;
-    cleaned.current = true;
-    if (location.search) navigate('/workspace-invite', { replace: true });
-  }, [location.search, navigate]);
 
   const mutation = useMutation({
     mutationFn: () => {
@@ -24,14 +16,12 @@ export default function WorkspaceInvitePage() {
       return acceptWorkspaceInvitation(token);
     },
     onSuccess: async () => {
-      setToken(null);
-      tokenRef.current = null;
+      clearToken();
       await queryClient.invalidateQueries({ queryKey: ['workspace-memberships'] });
       setMessage('Приглашение принято. Доступ к рабочей области будет доступен после обновления членства.');
     },
     onError: () => {
-      setToken(null);
-      tokenRef.current = null;
+      clearToken();
       setMessage('Не удалось принять приглашение. Ссылка недействительна, истекла, уже использована или адрес аккаунта не совпадает.');
     }
   });
