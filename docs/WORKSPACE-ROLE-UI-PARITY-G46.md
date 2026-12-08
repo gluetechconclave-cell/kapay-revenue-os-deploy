@@ -7,7 +7,8 @@
 - Accounts and contacts use `crm.write` for creation and full editing; `crm.write.assigned` additionally exposes edit controls for operators.
 - Leads and opportunities use `sales.write` for creation and full editing; `sales.write.assigned` additionally exposes edit controls for operators.
 - Operators do not receive create controls through the general CRM/sales forms. This is intentional until the real tables have a proven self-assignment mechanism and assignment-aware insert policies.
-- Edit submit handlers re-check the appropriate capability; a hidden or stale form cannot bypass the UI gate.
+- Assigned-only edit controls require both the role capability and the `tenantDataReady` rollout flag. Until tenant schema and assignment policies are ready, operators remain read-only in CRM/sales UI.
+- Edit submit handlers re-check create vs edit capability; a hidden or stale form cannot bypass the UI gate.
 - Analyst and finance_viewer remain read-only for operational records.
 - The UI does not treat the selected workspace as authorization. Membership role capability comes from WorkspaceProvider and remains only a presentation hint.
 
@@ -19,7 +20,8 @@
 
 ## Tests
 
-- `workspaceUiAccess.test.ts` verifies legacy compatibility when workspace mode is disabled, full-write roles, operator assigned-only CRM/sales capability, read-only analyst/finance_viewer and owner/admin monetization configuration.
+- `workspaceUiAccess.test.ts` verifies legacy compatibility when workspace mode is disabled, full-write roles, assigned-only capability only after tenant readiness, read-only analyst/finance_viewer and owner/admin monetization configuration.
+- Leads/opportunities component tests verify the operator remains read-only before tenant readiness and receives edit-only controls after the readiness flag is enabled.
 - TypeScript, lint, unit, build and browser CI gates must pass on the current PR head before this package is considered verified.
 
 ## Limits
