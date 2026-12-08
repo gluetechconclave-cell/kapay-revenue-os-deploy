@@ -69,3 +69,28 @@ The touchpoints draft derives workspace from account/contact parents. Since acco
 ## Release decision
 
 **NO-GO for tenant-enabled delivery-project and touchpoint flows** until the above ownership semantics and tests are complete. Keep tenant flags off. Production remains unchanged.
+
+
+## Recommended default sharing rule — direction-shared offers
+
+For the first tenant-safe implementation, use the following **proposed default** unless product review identifies a commercial requirement for workspace-specific pricing or exclusivity:
+
+- An offer remains owned by its existing `direction_id`; it is not owned by one workspace.
+- The offer is available to a workspace only while that workspace has an enabled `workspace_direction_access` row for the same direction.
+- A user may discover/use that offer only through an active workspace membership and the existing direction authorization boundary. Merely knowing an offer UUID must not grant access.
+- A delivery project may attach an offer only when `delivery_projects.direction_id = offers.direction_id` and the project's workspace has the corresponding enabled direction entitlement.
+- No `workspace_offer_access` table is needed under this shared-by-direction rule. Add it later only if the product deliberately introduces workspace-specific offer visibility, commercial terms, or negotiated exclusivity.
+
+### Required isolated implementation shape
+
+1. Add a unique candidate key on `offers(direction_id,id)` (or verify an equivalent existing unique constraint).
+2. Add a composite nullable FK from `delivery_projects(direction_id,offer_id)` to `offers(direction_id,id)`. A NULL `offer_id` remains allowed; non-NULL references must match the project's direction.
+3. Add a database-side guard for INSERT/UPDATE that checks the project's `workspace_id` has enabled access to `direction_id`. Do not trust a client-provided workspace/direction pair.
+4. Ensure delivery-project RLS intersects workspace membership, workspace-direction entitlement, and the existing direction-level policy. These are AND gates, not alternative grants.
+5. Expose direction-owned offers only through a reviewed helper/view that checks an active workspace membership for the caller and enabled workspace-direction entitlement, while retaining existing direction access. Do not add a broad authenticated SELECT policy.
+6. Add disposable PostgreSQL 17 contracts for: same-direction success; cross-direction FK rejection; disabled workspace-direction rejection; cross-workspace read denial; suspended membership denial; and direction membership denial.
+7. Run the complete migration integration contract after applying the identity, CRM, offer and delivery-project drafts in dependency order. Then repeat against an isolated Supabase Preview project before considering any tenant feature flag.
+
+### Explicit boundary
+
+This is a conservative implementation recommendation, not evidence that the live product owner has approved the commercial sharing rule. Keep the tenant-enabled delivery-project flow NO-GO until the rule is confirmed in product documentation and all negative contracts pass. No live schema, RLS, data, Auth, or Cloudflare setting is changed by this design note.
