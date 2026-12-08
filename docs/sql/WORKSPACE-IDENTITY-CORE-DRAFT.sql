@@ -132,6 +132,7 @@ $function$;
 revoke all on function private.is_workspace_member(uuid) from public, anon;
 revoke all on function private.can_write_workspace(uuid) from public, anon;
 revoke all on function private.can_manage_workspace(uuid) from public, anon;
+revoke all on function private.can_view_contact_pii(uuid) from public, anon;
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
 grant execute on function private.can_manage_workspace(uuid) to authenticated;
