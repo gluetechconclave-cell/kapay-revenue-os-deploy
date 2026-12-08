@@ -7,6 +7,7 @@
 do $preflight$
 begin
   if to_regclass('public.workspaces') is null
+     or to_regclass('public.workspace_direction_access') is null
      or to_regclass('public.accounts') is null
      or to_regclass('public.contacts') is null
      or to_regclass('public.touchpoints') is null then
@@ -18,8 +19,11 @@ begin
   ) or not exists (
     select 1 from information_schema.columns
     where table_schema='public' and table_name='touchpoints' and column_name='contact_id'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema='public' and table_name='touchpoints' and column_name='direction_id'
   ) then
-    raise exception 'touchpoints_parent_columns_missing';
+    raise exception 'touchpoints_parent_or_direction_columns_missing';
   end if;
 end
 $preflight$;
