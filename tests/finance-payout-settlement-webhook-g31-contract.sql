@@ -84,8 +84,13 @@ do $$ begin
  if (select workspace_id from finance_g31.inbox where provider_event_id='evt-1')<>'11111111-1111-4111-8111-111111111111' then raise exception 'workspace_not_derived_from_payout'; end if;
  if (select state from finance_g31.inbox where provider_event_id='evt-1')<>'quarantined' then raise exception 'pending_conflict_not_quarantined'; end if;
  if finance_g31.receive_event('10000000-0000-4000-8000-000000000004','mockpay','evt-unknown',repeat('c',64),'acct-X','no-such-ref','paid','settle-x',1,'USD',null)<>'quarantined_unknown_reference' then raise exception 'unknown_reference_not_quarantined'; end if;
+ begin update finance_g31.conflicts set reason_code='tampered' where provider_key='mockpay' and event_id='evt-1'; raise exception 'conflict_log_mutation_not_rejected'; exception when check_violation then null; end;
 end $$;
 -- Separate clean event: wrong amount/currency is quarantined without changing payout.
+insert into finance_g31.inbox values ('10000000-0000-4000-8000-000000000008','mockpay','evt-currency',repeat('9',64),'acct-A','exec-001','paid','settle-currency',100,'EUR',null,'11111111-1111-4111-8111-111111111111','aaaaaaaa-0000-4000-8000-000000000001','received');
+do $ begin
+ if finance_g31.apply_event('mockpay','evt-currency')<>'quarantined_reconciliation_mismatch' then raise exception 'currency_mismatch_not_quarantined'; end if;
+end $;
 insert into finance_g31.inbox values ('10000000-0000-4000-8000-000000000005','mockpay','evt-bad',repeat('d',64),'acct-A','exec-001','paid','settle-bad',99,'USD',null,'11111111-1111-4111-8111-111111111111','aaaaaaaa-0000-4000-8000-000000000001','received');
 do $$ begin
  if finance_g31.apply_event('mockpay','evt-bad')<>'quarantined_reconciliation_mismatch' then raise exception 'mismatch_not_quarantined'; end if;
@@ -93,7 +98,14 @@ do $$ begin
 end $$;
 -- Valid event is applied atomically.
 insert into finance_g31.inbox values ('10000000-0000-4000-8000-000000000006','mockpay','evt-good',repeat('e',64),'acct-A','exec-001','paid','settle-good',100,'USD',null,'11111111-1111-4111-8111-111111111111','aaaaaaaa-0000-4000-8000-000000000001','received');
-do $$ begin
+alter table finance_g31.audit_events add constraint fail_paid_audit check(event_type<>'payout.paid') not valid;
+do $ begin
+ begin perform finance_g31.apply_event('mockpay','evt-good'); raise exception 'audit_failure_not_rolled_back'; exception when check_violation then null; end;
+ if (select status from finance_g31.payouts where id='aaaaaaaa-0000-4000-8000-000000000001')<>'processing' then raise exception 'audit_failure_changed_payout'; end if;
+ if (select state from finance_g31.inbox where provider_event_id='evt-good')<>'received' then raise exception 'audit_failure_changed_inbox'; end if;
+end $;
+alter table finance_g31.audit_events drop constraint fail_paid_audit;
+do $ begin
  if finance_g31.apply_event('mockpay','evt-good')<>'processed' then raise exception 'valid_event_not_processed'; end if;
  if (select status from finance_g31.payouts where id='aaaaaaaa-0000-4000-8000-000000000001')<>'paid' then raise exception 'payout_not_marked_paid'; end if;
  if finance_g31.apply_event('mockpay','evt-good')<>'duplicate' then raise exception 'processed_event_not_idempotent'; end if;
