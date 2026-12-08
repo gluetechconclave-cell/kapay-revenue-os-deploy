@@ -163,6 +163,12 @@ insert into private.direction_memberships values
  ('22222222-2222-4222-8222-222222222222','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true);
 insert into private.platform_admins values ('11111111-1111-4111-8111-111111111111');
 
+-- Both tenants explicitly enable the operational direction used by touchpoints.
+-- Direction membership and workspace module entitlement are separate gates.
+insert into public.workspace_direction_access(workspace_id,direction_id,is_enabled,created_by) values
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true,'11111111-1111-4111-8111-111111111111'),
+ ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true,'22222222-2222-4222-8222-222222222222');
+
 insert into public.accounts(id,direction_id,created_by,workspace_id) values
  ('10000000-0000-4000-8000-000000000001','dddddddd-dddd-4ddd-8ddd-dddddddddddd','11111111-1111-4111-8111-111111111111','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
  ('10000000-0000-4000-8000-000000000002','dddddddd-dddd-4ddd-8ddd-dddddddddddd','22222222-2222-4222-8222-222222222222','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
