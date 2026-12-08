@@ -7,6 +7,7 @@ import {
   type PropsWithChildren
 } from 'react';
 import type { AuthError, Session, User } from '@supabase/supabase-js';
+import { useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient, isSupabaseConfigured } from '../../integrations/supabase/client';
 
 type AuthContextValue = {
@@ -23,6 +24,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const configured = isSupabaseConfigured();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(configured);
   const [session, setSession] = useState<Session | null>(null);
 
@@ -48,6 +50,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       subscription.unsubscribe();
     };
   }, [configured]);
+
+  // A cache entry created under one identity must never survive an account switch.
+  // Keying individual queries by user ID is useful defense-in-depth, not a substitute
+  // for clearing legacy or future queries that may not yet carry a complete scope.
+  useEffect(() => {
+    queryClient.clear();
+  }, [session?.user.id, queryClient]);
 
   const value = useMemo<AuthContextValue>(() => ({
     configured,
