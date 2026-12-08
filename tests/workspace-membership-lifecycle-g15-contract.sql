@@ -36,6 +36,8 @@ grant select on public.directions to authenticated;
 \ir ../docs/sql/WORKSPACE-API-RATE-LIMIT-G18-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-MEMBERSHIP-AUDIT-PRODUCERS-G20-DRAFT.sql
+-- Applying the producer draft twice must not duplicate triggers or event writes.
+\ir ../docs/sql/WORKSPACE-MEMBERSHIP-AUDIT-PRODUCERS-G20-DRAFT.sql
 
 do $assert$
 begin
