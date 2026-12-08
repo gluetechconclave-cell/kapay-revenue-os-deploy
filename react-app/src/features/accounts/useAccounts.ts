@@ -26,9 +26,7 @@ export function useAccounts() {
   const queryKey = workspaceId
     ? workspaceQueryKey('accounts', requireWorkspaceScope({
       userId: user?.id,
-      workspaceId,
-      workspacesEnabled: workspace.enabled,
-      tenantDataReady: workspace.tenantDataReady
+      workspaceId
     }))
     : ['accounts', user?.id];
 
