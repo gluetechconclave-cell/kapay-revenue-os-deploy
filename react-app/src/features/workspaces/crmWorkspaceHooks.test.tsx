@@ -71,6 +71,15 @@ describe('tenant-owned data hooks workspace scope', () => {
     mocks.client.from.mockImplementation((table: string) => makeBuilder(table));
   });
 
+  it('keeps CRM reads idle until workspace tenant data is explicitly enabled', () => {
+    mocks.workspace.enabled = false;
+    mocks.workspace.tenantDataReady = false;
+    const accounts = renderHook(() => useAccounts(), { wrapper: createWrapper() });
+    const contacts = renderHook(() => useContacts(), { wrapper: createWrapper() });
+    expect(accounts.result.current.fetchStatus).toBe('idle');
+    expect(contacts.result.current.fetchStatus).toBe('idle');
+    expect(mocks.calls).toEqual([]);
+  });
   it('scopes account reads to the active workspace', async () => {
     const { result } = renderHook(() => useAccounts(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
