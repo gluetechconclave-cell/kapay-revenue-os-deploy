@@ -33,7 +33,7 @@ as $fn$
 declare v_target uuid;
 begin
  select d.target_workspace_id into v_target
- from finance_ownership_decisions d
+ from public.finance_ownership_decisions d
  where d.source_table=new.decision_source_table
    and d.source_id=new.decision_source_id
    and d.source_table=new.source_table
