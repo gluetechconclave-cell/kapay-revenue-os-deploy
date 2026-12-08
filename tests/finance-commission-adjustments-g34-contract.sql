@@ -4,7 +4,8 @@ create schema finance_g34;
 create table finance_g34.snapshots(
  id uuid primary key,workspace_id uuid not null,conversion_id uuid not null,
  terms_version_id uuid not null,original_commission numeric(20,4) not null check(original_commission>=0),
- original_sale numeric(20,4) not null check(original_sale>0),currency char(3) not null check(currency ~ '^[A-Z]{3}
+ original_sale numeric(20,4) not null check(original_sale>0),currency char(3) not null,
+ precision smallint not null check(precision between 0 and 4),
  adjustment_policy text not null check(adjustment_policy in ('pro_rata','full_on_any_adjustment','full_on_full_reversal','manual_review')),
  unique(workspace_id,conversion_id),unique(workspace_id,id)
 );
