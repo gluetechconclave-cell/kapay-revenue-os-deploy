@@ -89,6 +89,7 @@ on:
       - 'tests/finance-commission-governance-g42-contract.sql'
       - 'tests/finance-commission-governance-concurrency-g42.sh'
       - 'tests/workspace-multi-membership-g44-contract.sql'
+      - 'tests/workspace-multi-membership-g44-contract.sql'
       - 'docs/FINANCE-COMMISSION-GOVERNANCE-G42.md'
       - 'docs/MULTI-ENTITY-TEST-DATASET-G41.md'
       - 'tests/fixtures/workspace-multi-entity-g41.json'
