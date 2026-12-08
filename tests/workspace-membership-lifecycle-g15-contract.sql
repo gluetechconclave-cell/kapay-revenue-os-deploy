@@ -39,13 +39,15 @@ insert into auth.users(id,email,email_confirmed_at) values
 ('33333333-3333-4333-8333-333333333333','admin@example.test',now()),
 ('44444444-4444-4444-8444-444444444444','unverified@example.test',null);
 
--- Owner creates an invitation. Only the token digest is persisted.
+-- Owner creates an invitation. Compute the digest as the trusted fixture process;
+-- the authenticated caller receives only the digest, never the extension schema.
+select encode(extensions.digest(convert_to('a-secure-test-token-value-123456789','UTF8'),'sha256'),'hex') as token_hash \\gset
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 select public.create_workspace_invitation(
   (select id from public.workspaces where owner_user_id=auth.uid()),
   'member@example.test','operator',
-  encode(extensions.digest(convert_to('a-secure-test-token-value-123456789','UTF8'),'sha256'),'hex'),
+  :'token_hash',
   now()+interval '2 days'
 );
 reset role;
