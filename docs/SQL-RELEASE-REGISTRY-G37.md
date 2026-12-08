@@ -1,0 +1,65 @@
+# G37 — SQL release registry
+
+**Status:** inventory and dependency contract only. Nothing in this registry authorizes applying SQL.
+**Branch:** `feature/tenant-data-mapping`
+**Rule:** only reviewed, versioned migrations may enter `supabase/migrations/`. Files under `docs/sql/` are not migration history and must never be bulk-applied.
+
+## Artifact classes
+
+| Class | Meaning | Handling |
+|---|---|---|
+| READ-ONLY PREFLIGHT | Catalog/data inventory in a read-only transaction | May be run against an explicitly selected environment after verifying its connection; output is evidence, not approval |
+| EXECUTABLE REVIEW DRAFT | Contains DDL/DML but is not approved or staged | Review and test on disposable PostgreSQL/Supabase-compatible fixture; do not apply to live Supabase |
+| DESIGN SKETCH / FRAGMENT | Illustrative schema or algorithm fragment, possibly incomplete SQL | Not executable as a whole; translate into a new reviewed migration only after resolving open design decisions |
+| CONTRACT TEST | Isolated fixture or two-session behavior contract | CI evidence only; not proof of live Supabase/PostgREST behavior |
+| EXISTING MIGRATION | Already part of repository migration history | Preserve order and checksum; do not edit/replay blindly |
+
+## Registry by release layer
+
+| Layer | Source artifacts | Classification | Depends on | Gate |
+|---|---|---|---|---|
+| Baseline | `WORKSPACE-IDENTITY-PREFLIGHT-READONLY-G12.sql`, `TENANT-BACKFILL-PREFLIGHT.sql`, `TENANT-OWNERSHIP-PREFLIGHT-READONLY.sql`, G27 finance and G9/G11 affiliate preflights | READ-ONLY PREFLIGHT | Current target DB identity and schema | Save baseline; stop on partial objects, unexpected Auth trigger, ownership ambiguity |
+| Workspace core | `WORKSPACE-IDENTITY-CORE-DRAFT.sql`; `WORKSPACE-MIGRATION-PACKAGE-G12.md`; G12 rollback draft | EXECUTABLE REVIEW DRAFT | Baseline; `auth.users`, `public.directions`, existing profile trigger | Validate on Supabase-compatible disposable DB; preserve `handle_new_user()` |
+| Membership | G15 lifecycle, G16 read API, G17 invitation list, G18 rate limit, G20 membership audit producers | EXECUTABLE REVIEW DRAFTS | Workspace core; audit read model for G20 | Resolve extension schema, token lifecycle, grants, final-owner and audit invariants |
+| Audit | `WORKSPACE-AUDIT-EVENTS-DRAFT.sql`, G20 producers, G21 preflight and G22–G26 producer contracts | EXECUTABLE REVIEW DRAFT + PREFLIGHT + CONTRACTS | Workspace core and membership; producer-specific source tables | Install read model before producers; event catalog and role fields must match; no browser write grants |
+| CRM | `CRM-TENANT-ADDITIVE-DRAFT.sql`, `CRM-TENANT-RLS-DRAFT.sql`, CRM post-migration preflight; G23/G24/G25 tests | EXECUTABLE REVIEW DRAFTS + PREFLIGHT + CONTRACTS | Workspace core; verified ownership mapping; parent/child FK map | Add nullable keys, backfill only proven ownership, validate composite FKs, then RLS and two-user tests |
+| Touchpoints | `TOUCHPOINTS-TENANT-ADDITIVE-DRAFT.sql`, post-migration preflight | EXECUTABLE REVIEW DRAFT + PREFLIGHT | CRM workspace columns and fully owned parent rows | Derive tenant from parents; prove account/contact workspace agreement |
+| Affiliate legacy | G9 ownership preflight, G10 mapping contract, G11 row manifest/governance | PREFLIGHT + CONTRACTS | Workspace core; row-level evidence | DIR-06 100 records remain restricted until individually approved; never infer owner |
+| Affiliate catalogue | Campaign/content and tracking-event tenant drafts + their preflights/contracts | EXECUTABLE REVIEW DRAFTS + PREFLIGHTS + CONTRACTS | Workspace core, explicit legacy decisions, tenant-safe advertiser/offer/program/campaign graph | Confirm source provenance and all cross-table keys before exposure |
+| Click and conversion intake | G2 click collector, G3 signed gateway, G4 callback auth, G5 inbox, G6 leases, G8 concurrency | Code + DDL REVIEW DRAFT + CONTRACTS | Tenant-owned click table and verified workspace/click relationship; secrets/rate limiter are separate deployment prerequisites | No deployment until provider/security review, HMAC secrets and durable throttling exist |
+| Finance ownership/relations | G27 ownership preflight; G28 relationship sketch | PREFLIGHT + DESIGN SKETCH | Explicit ownership provenance and tenant-owned affiliate graph | Personal payout/tax/instrument data stays user-scoped; no guessed workspace |
+| Commission terms | G7 terms DDL sketch; G30 terms sketch and tests | DESIGN SKETCHES + CONTRACTS | Finance ownership; workspace-owned program/offer | G7 and G30 are overlapping proposals, not sequential migrations. Reconcile one canonical schema and version resolver before implementation |
+| Payout lifecycle | G29 controls, G31 settlement, G32 concurrency fragment and tests | DESIGN SKETCHES + CONTRACTS | G28 tenant-safe payout/allocation model; G30 terms and commission ledger | No money movement. Provider event and payout transitions remain server-side and idempotent |
+| Adjustments/reconciliation | G33 refund/chargeback, G34 commission recovery, G35 three-way reconciliation | CONTRACTS + DESIGN DOCUMENTS | Immutable conversion/commission/payout evidence; G31 provider callback; official statement specification | Reconciliation is evidence only; adjustment decisions and financial posting are separate |
+| Release control | G36 read-only preflight, dependency graph and readiness | PREFLIGHT + RELEASE DOCUMENTS | All previous layers | Current decision NO-GO for live migration |
+
+## Canonical order
+
+1. Baseline inventory and Auth/profile-trigger verification.
+2. Workspace identity core.
+3. Membership lifecycle and workspace audit read model.
+4. Membership audit producers and rate limiting.
+5. CRM additive tenant keys and verified ownership mapping.
+6. Composite relationships, constraint validation, then restrictive workspace RLS.
+7. Touchpoints ownership derived from verified CRM parents.
+8. Evidence-based legacy affiliate mapping/governance.
+9. Affiliate catalogue and tracking ownership.
+10. Click and conversion event ownership; then callback inbox and leases.
+11. Finance ownership and composite relationships.
+12. One canonical immutable commission terms model.
+13. Payout lifecycle and signed settlement callbacks.
+14. Refund/chargeback ledger, commission recovery and reconciliation.
+15. Two-user live staging tests, rollback rehearsal, then per-module feature enablement.
+
+The detailed prerequisite graph and GO/NO-GO criteria remain in `RELEASE-DEPENDENCY-GRAPH-G36.md` and `RELEASE-READINESS-G36.md`.
+
+## Existing migration history
+
+The existing dated affiliate migrations are historical repository migrations. G37 does not rewrite, renumber, reorder, replay or squash them. Before any future staging migration, compare the live schema and `supabase_migrations.schema_migrations` with repository history and establish the exact applied set. A failed development branch must not be reset as a shortcut.
+
+## Explicit non-actions
+
+- No SQL file was copied into `supabase/migrations/`.
+- No existing migration was edited.
+- No live database was connected or modified by this registry work.
+- No new Supabase branch, provider, secret, Cloudflare binding or paid resource was created.
