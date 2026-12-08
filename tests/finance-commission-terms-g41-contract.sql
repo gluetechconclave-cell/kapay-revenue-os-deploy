@@ -93,13 +93,13 @@ insert into finance_g41.programs values
 insert into finance_g41.offers values
  ('30000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001');
 insert into finance_g41.terms_versions(
- id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,
+ id,workspace_id,program_id,offer_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,
  minimum_basis_amount,maximum_commission_amount,adjustment_policy,created_by,approved_by,approved_at,evidence_digest
 ) values
- ('40000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',1,'approved','2027-01-01 00:00:00+00','percentage',12.5,'USD','sale_amount',2,100,50,'pro_rata','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('a',64)),
- ('40000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',2,'approved','2027-04-01 00:00:00+00','percentage',15,'USD','sale_amount',2,null,null,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('b',64)),
- ('40000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',1,'approved','2027-02-01 00:00:00+00','fixed',7.125,'USD','qualified_event',2,null,null,'full_on_any_adjustment','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('c',64)),
- ('40000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','20000000-0000-4000-8000-000000000001',1,'approved','2027-01-01 00:00:00+00','percentage',20,'EUR','sale_amount',2,null,null,'manual_review','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',now(),repeat('d',64));
+ ('40000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,1,'approved','2027-01-01 00:00:00+00','percentage',12.5,'USD','sale_amount',2,100,50,'pro_rata','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('a',64)),
+ ('40000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,2,'approved','2027-04-01 00:00:00+00','percentage',15,'USD','sale_amount',2,null,null,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('b',64)),
+ ('40000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',1,'approved','2027-02-01 00:00:00+00','fixed',7.125,'USD','qualified_event',2,null,null,'full_on_any_adjustment','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('c',64)),
+ ('40000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','20000000-0000-4000-8000-000000000001',null,1,'approved','2027-01-01 00:00:00+00','percentage',20,'EUR','sale_amount',2,null,null,'manual_review','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',now(),repeat('d',64));
 do $$ begin
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',99,'USD')<>0 then raise exception 'minimum_threshold_failed'; end if;
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',100,'USD')<>12.5 then raise exception 'percentage_calc_failed'; end if;
