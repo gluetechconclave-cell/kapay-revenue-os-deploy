@@ -54,9 +54,10 @@ as $fn$ begin
  if new.workspace_id is distinct from old.workspace_id then
   raise exception 'workspace_identity_immutable' using errcode='23514';
  end if;
- if tg_table_name in ('g47_accounts','g47_contacts')
-    and new.created_by is distinct from old.created_by then
-  raise exception 'creator_identity_immutable' using errcode='23514';
+ if tg_table_name in ('g47_accounts','g47_contacts') then
+  if new.created_by is distinct from old.created_by then
+   raise exception 'creator_identity_immutable' using errcode='23514';
+  end if;
  end if;
  return new;
 end $fn$;
