@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useWorkspace } from './WorkspaceProvider';
+import { useWorkspace } from './WorkspaceProvider';\nimport { useAuth } from '../auth/AuthProvider';
 import {
   inviteWorkspaceMember, isValidInvitationEmail, listWorkspaceMembers,
   updateWorkspaceMember, type WorkspaceInviteRole, type WorkspaceMember
@@ -13,7 +13,7 @@ const ROLE_LABELS: Record<string, string> = {
 const INVITE_ROLES: WorkspaceInviteRole[] = ['admin', 'manager', 'operator', 'analyst', 'finance_viewer'];
 
 export default function WorkspaceMembersPanel() {
-  const { activeWorkspace, can } = useWorkspace();
+  const { activeWorkspace, can } = useWorkspace();\n  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<WorkspaceInviteRole>('operator');
@@ -99,7 +99,7 @@ export default function WorkspaceMembersPanel() {
         {membersQuery.isError && <p role="alert">Список недоступен. Проверьте развёртывание функции и read-only RPC в staging.</p>}
         {!membersQuery.isLoading && !membersQuery.isError && members.length === 0 && <p>Участники не найдены.</p>}
         {members.map((member) => {
-          const isSelf = member.member_user_id === activeWorkspace.owner_user_id && member.member_role === 'owner';
+          const isSelf = member.member_user_id === user?.id;
           const protectedMember = member.member_role === 'owner' || (activeWorkspace.role === 'admin' && member.member_role === 'admin');
           const disabled = protectedMember || isSelf || updateMutation.isPending;
           return <article className="workspace-member-row" key={member.member_user_id}>
