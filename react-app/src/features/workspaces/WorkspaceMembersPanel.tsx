@@ -25,6 +25,12 @@ export default function WorkspaceMembersPanel() {
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACE_MEMBERSHIP_UI === 'true';
   const allowed = can('members.manage');
 
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: ['workspace-members', workspaceId] });
+    await queryClient.invalidateQueries({ queryKey: ['workspace-invitations', workspaceId] });
+    await queryClient.invalidateQueries({ queryKey: ['workspace-memberships'] });
+  };
+
   const invitationsQuery = useQuery({
     queryKey: ['workspace-invitations', workspaceId],
     enabled: Boolean(enabled && allowed && workspaceId),
@@ -44,11 +50,6 @@ export default function WorkspaceMembersPanel() {
     queryFn: () => listWorkspaceMembers(workspaceId),
     staleTime: 15_000
   });
-
-  const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: ['workspace-members', workspaceId] });
-    await queryClient.invalidateQueries({ queryKey: ['workspace-memberships'] });
-  };
 
   const inviteMutation = useMutation({
     mutationFn: () => inviteWorkspaceMember(workspaceId, email, role),
