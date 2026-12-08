@@ -119,3 +119,13 @@ See `docs/SALES-AUDIT-PRODUCER-G24.md` and `docs/WORKSPACE-AUDIT-PRODUCER-COVERA
 - Account/contact composite FKs enforce same-workspace references; workspace ownership is immutable.
 - Private-field-only edits produce a redacted event; no-op updates produce none.
 - No live Supabase trigger is attached; staging owner/RLS/revocation/failure-injection checks remain release gates.
+
+
+## 10. G25 Operations producer contract
+
+See `docs/OPERATIONS-AUDIT-PRODUCER-G25.md` and `docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G25.md`.
+
+- Tasks and delivery projects record only status transitions; activities record entity identity only.
+- Task descriptions, activity subjects/details, project names/notes and all raw row data are excluded.
+- Composite account/opportunity references are tenant-scoped; no-op suppression, membership RLS and browser write denial are covered by a disposable PostgreSQL 17 contract.
+- No live Supabase triggers or migrations are applied.
