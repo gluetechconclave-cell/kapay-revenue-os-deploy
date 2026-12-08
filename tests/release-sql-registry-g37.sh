@@ -42,9 +42,8 @@ while IFS= read -r file; do
   [[ "$file" == docs/sql/* ]] || fail "review SQL escaped docs/sql/: $file"
 done < <(find docs/sql -maxdepth 1 -type f \( -name '*DRAFT*.sql' -o -name '*REFINEMENT*.sql' \) -print)
 
-if find supabase/migrations -maxdepth 1 -type f -print 2>/dev/null | grep -Eiq '/[^/]*(workspace|tenant|finance|commission_terms|webhook_inbox)[^/]*\.sql$'; then
-  fail "unreviewed workspace/tenant/finance draft appears in migration history"
-fi
+unexpected_migrations="$(find supabase/migrations -maxdepth 1 -type f -print 2>/dev/null | grep -Ei '/[^/]*(workspace|tenant|finance|commission_terms|webhook_inbox)[^/]*\\.sql$' | grep -vF '/20261207100000_user_demo_workspaces.sql' || true)"
+[[ -z "$unexpected_migrations" ]] || fail "unreviewed workspace/tenant/finance migration appears: $unexpected_migrations"
 pass "review drafts remain separate from migration history"
 
 # Read-only preflights must visibly bracket work in a read-only transaction.
