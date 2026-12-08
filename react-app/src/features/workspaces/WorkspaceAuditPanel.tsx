@@ -74,6 +74,7 @@ export default function WorkspaceAuditPanel() {
             <span>{event.entity_table}{event.entity_id ? ` · …${event.entity_id.slice(-8)}` : ''}</span>
           </div>
           {(event.status_before || event.status_after) && <p className="workspace-audit-delta">Статус: {event.status_before ?? '—'} → {event.status_after ?? '—'}</p>}
+          {(event.role_before || event.role_after) && <p className="workspace-audit-delta">Роль: {event.role_before ?? '—'} → {event.role_after ?? '—'}</p>}
           {eventAmount(event) && <p className="workspace-audit-delta">Сумма: {eventAmount(event)}</p>}
         </article>)}
       </div>}
