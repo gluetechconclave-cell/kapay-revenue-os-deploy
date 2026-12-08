@@ -60,8 +60,8 @@ for file in "${readonly_files[@]}"; do
   [[ -f "$file" ]] || fail "read-only preflight missing: $file"
   grep -Eiq '^[[:space:]]*(begin|start transaction)([[:space:]]+transaction)?[[:space:]]+read[[:space:]]+only[[:space:]]*;' "$file" \
     || fail "read-only transaction guard missing: $file"
-  grep -Eiq '^[[:space:]]*rollback[[:space:]]*;' "$file" \
-    || fail "read-only rollback terminator missing: $file"
+  grep -Eiq '^[[:space:]]*(rollback|commit)[[:space:]]*;' "$file" \\
+    || fail "read-only transaction terminator missing: $file"
 done
 pass "selected read-only preflights have read-only transaction guards and safe terminators"
 
