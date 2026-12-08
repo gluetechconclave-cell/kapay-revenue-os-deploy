@@ -110,4 +110,37 @@ do $acl$ begin
  if not (select prosecdef from pg_proc where oid='private.emit_sales_audit()'::regprocedure) then raise exception 'FAIL: trigger not SECURITY DEFINER'; end if;
  if (select proconfig from pg_proc where oid='private.emit_sales_audit()'::regprocedure) is distinct from array['search_path=""'] then raise exception 'FAIL: trigger search_path not empty'; end if;
 end $acl$;
+
+-- Injected audit failure must roll back the source mutation atomically.
+create function private.reject_audit_for_test()
+returns trigger language plpgsql set search_path=''
+as $reject$
+begin
+ if current_setting('test.fail_audit',true)='on' then raise exception 'injected_audit_failure'; end if;
+ return new;
+end $reject$;
+create trigger reject_audit_for_test before insert on public.workspace_audit_events
+ for each row execute function private.reject_audit_for_test();
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+select set_config('test.fail_audit','on',true);
+do $rollback$
+begin
+ begin
+  update public.leads set status='converted' where id='40000000-0000-4000-8000-000000000001';
+  raise exception 'FAIL: CRM write survived audit failure';
+ exception when others then
+  if sqlerrm='FAIL: CRM write survived audit failure' then raise; end if;
+  if sqlerrm<>'injected_audit_failure' then raise; end if;
+ end;
+end $rollback$;
+select set_config('test.fail_audit','off',true);
+reset role;
+do $rollback_assert$
+begin
+ if (select status from public.leads where id='40000000-0000-4000-8000-000000000001')<>'qualified' then
+  raise exception 'FAIL: source status changed despite audit failure';
+ end if;
+end $rollback_assert$;
+
 rollback;
