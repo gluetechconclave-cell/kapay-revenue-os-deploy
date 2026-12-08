@@ -30,7 +30,7 @@ export function useContacts() {
   return useQuery({
     queryKey,
     enabled,
-    queryFn: async (): Promise<ContactSummary[]> => {
+    queryFn: async ({ signal }): Promise<ContactSummary[]> => {
       if (!user) throw new Error('Необходима авторизация.');
       if (workspace.enabled) {
         requireWorkspaceScope({ userId: user.id, workspaceId });
@@ -39,6 +39,7 @@ export function useContacts() {
         .from('contacts')
         .select('id,full_name,email,phone,job_title,account_id,notes');
       if (workspaceId) query = query.eq('workspace_id', workspaceId);
+      query = query.abortSignal(signal);
       const { data, error } = await query.order('full_name', { ascending: true });
       if (error) throw error;
       return (data ?? []) as ContactSummary[];
