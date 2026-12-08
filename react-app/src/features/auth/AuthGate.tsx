@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type PropsWithChildren } from 'react';
 import { useAuth } from './AuthProvider';
+import LegalDisclaimer from '../../LegalDisclaimer';
 
 export default function AuthGate({ children }: PropsWithChildren) {
   const { configured, loading, user, signIn, signUp, signOut } = useAuth();
@@ -87,6 +88,7 @@ export default function AuthGate({ children }: PropsWithChildren) {
           {signupEnabled && <button type="button" className="secondary-button" disabled={busy} onClick={() => void createAccount()}>Создать аккаунт</button>}
         </form>
         {message && <p className="auth-message" role="status">{message}</p>}
+        <LegalDisclaimer placement="registration" />
         <p className="auth-note">{signupEnabled
           ? 'После регистрации администратор назначает роль и доступные направления. Права доступа по-прежнему контролируются Supabase RLS.'
           : 'Самостоятельная регистрация временно отключена до завершения workspace-изоляции и проверки политик доступа. Используйте существующую учётную запись.'}</p>
