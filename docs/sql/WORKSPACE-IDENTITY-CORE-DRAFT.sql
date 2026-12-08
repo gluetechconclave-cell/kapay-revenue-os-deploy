@@ -2,6 +2,34 @@
 -- This file is intentionally outside supabase/migrations/.
 -- It is NOT applied to Production and does NOT tenant-scope existing business tables.
 -- Apply only after a disposable/non-production Supabase validation and explicit approval.
+-- Fail closed if this is not the expected Supabase Auth baseline. The existing
+-- profile trigger is a required dependency and must remain untouched.
+
+do $preflight$
+begin
+  if to_regclass('auth.users') is null
+     or to_regclass('public.directions') is null
+     or to_regprocedure('auth.uid()') is null
+     or to_regprocedure('public.handle_new_user()') is null then
+    raise exception 'workspace_identity_prerequisite_missing';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_trigger t
+    where t.tgrelid = 'auth.users'::regclass
+      and t.tgname = 'on_auth_user_created'
+      and not t.tgisinternal
+      and t.tgfoid = 'public.handle_new_user()'::regprocedure
+  ) then
+    raise exception 'existing_auth_profile_trigger_missing_or_changed';
+  end if;
+
+  if to_regprocedure('pg_catalog.gen_random_uuid()') is null then
+    raise exception 'gen_random_uuid_unavailable';
+  end if;
+end
+$preflight$;
 
 create schema if not exists private;
 
