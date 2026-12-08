@@ -4,6 +4,7 @@
 begin;
 
 create role authenticated nologin nobypassrls;
+create role anon nologin;
 create schema auth;
 create schema private;
 
@@ -148,7 +149,8 @@ begin
     and new.email is not distinct from old.email
     and new.phone is not distinct from old.phone
     and new.notes is not distinct from old.notes
-    and new.status is not distinct from old.status then
+    and new.status is not distinct from old.status
+    and (tg_table_name <> 'contacts' or new.account_id is not distinct from old.account_id) then
    return new;
   end if;
   v_event_type := case tg_table_name
@@ -197,7 +199,7 @@ begin
  if not (select prosecdef from pg_proc where oid='private.emit_crm_audit_event()'::regprocedure) then
   raise exception 'FAIL: producer is not SECURITY DEFINER';
  end if;
- if (select proconfig from pg_proc where oid='private.emit_crm_audit_event()'::regprocedure) is distinct from array['search_path='] then
+ if (select coalesce(array_to_string(proconfig,','),'') from pg_proc where oid='private.emit_crm_audit_event()'::regprocedure) not in ('search_path=""','search_path=') then
   raise exception 'FAIL: producer search_path is not fixed empty';
  end if;
  if not (select rolbypassrls from pg_roles where rolname=(select r.rolname from pg_proc p join pg_roles r on r.oid=p.proowner where p.oid='private.emit_crm_audit_event()'::regprocedure)) then
@@ -205,7 +207,11 @@ begin
  end if;
 end $$;
 
--- Two tenant fixtures; all source writes run through the trigger.
+-- Seed tenant B outside the authenticated workspace-A session.
+insert into public.accounts(id,workspace_id,name,status)
+values('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Tenant B','prospect');
+
+-- Two tenant fixtures; workspace-A writes run through the authenticated trigger path.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 insert into public.accounts(id,workspace_id,name,email,phone,notes,status)
@@ -215,8 +221,6 @@ insert into public.contacts(id,workspace_id,account_id,name,email,phone,notes,st
 values('20000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
  '10000000-0000-4000-8000-000000000001','Contact confidential','person@example.test',
  '+10000000001','private contact note','active');
-insert into public.accounts(id,workspace_id,name,status)
-values('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Tenant B','prospect');
 reset role;
 
 -- Exactly one created event per source row, and no sensitive values in event columns.
