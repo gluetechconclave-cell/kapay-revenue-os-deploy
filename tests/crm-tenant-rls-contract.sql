@@ -167,12 +167,26 @@ begin
     execute format('select count(*) from public.%I where id=1 and payload=%L',t,'analyst update') into n;
     if n <> 0 then raise exception 'FAIL: % analyst update unexpectedly succeeded',t; end if;
     execute format('delete from public.%I where id=1',t);
-    execute format('select count(*) from public.%I where id=1',t) into n;
-    if n <> 1 then raise exception 'FAIL: % analyst delete unexpectedly succeeded',t; end if;
+    -- Contact rows are intentionally invisible to analysts, so their own
+    -- SELECT cannot verify whether DELETE changed the underlying row.
+    if t <> 'contacts' then
+      execute format('select count(*) from public.%I where id=1',t) into n;
+      if n <> 1 then raise exception 'FAIL: % analyst delete unexpectedly succeeded',t; end if;
+    end if;
   end loop;
 end
 $analyst$;
 reset role;
+
+-- Verify the hidden contact row with the privileged contract runner, not as
+-- the analyst whose SELECT policy deliberately masks it.
+do $analyst_delete_check$
+begin
+  if (select count(*) from public.contacts where id=1) <> 1 then
+    raise exception 'FAIL: analyst DELETE changed the hidden contact row';
+  end if;
+end
+$analyst_delete_check$;
 
 -- Finance viewers may read approved non-PII workspace tables but not direct contacts PII.
 set local role authenticated;
