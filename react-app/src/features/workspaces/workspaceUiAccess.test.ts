@@ -20,11 +20,12 @@ describe('workspace UI action gates', () => {
   });
 
   it('allows operators only the assigned-record CRM and sales UI capabilities', () => {
-    expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'crm.write', 'crm.write.assigned')).toBe(true);
-    expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'sales.write', 'sales.write.assigned')).toBe(true);
+    expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'crm.write', 'crm.write.assigned', true)).toBe(true);
+    expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'sales.write', 'sales.write.assigned', true)).toBe(true);
     expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('analyst', permission), 'crm.write', 'crm.write.assigned')).toBe(false);
     expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('finance_viewer', permission), 'sales.write', 'sales.write.assigned')).toBe(false);
     expect(canUseWorkspaceAction(true, () => false, 'crm.write')).toBe(false);
+    expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'crm.write', 'crm.write.assigned')).toBe(false);
   });
 
   it('allows operator operations writes but keeps analyst and finance viewer read-only', () => {
