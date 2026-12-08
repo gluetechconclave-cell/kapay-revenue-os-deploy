@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useWorkspace } from './WorkspaceProvider';
 import {
@@ -25,18 +25,19 @@ export default function WorkspaceAuditPanel() {
   const { activeWorkspace, can } = useWorkspace();
   const [selectedDomain, setSelectedDomain] = useState<AuditDomain | 'all'>('all');
   const [page, setPage] = useState(0);
+  const [pageScope, setPageScope] = useState('');
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACE_AUDIT_UI === 'true';
   const workspaceId = activeWorkspace?.workspace_id ?? '';
   const domains = useMemo(() => visibleAuditDomains(can), [can]);
+  const effectiveDomain = selectedDomain === 'all' || domains.includes(selectedDomain) ? selectedDomain : 'all';
+  const currentPageScope = `${workspaceId}:${effectiveDomain}`;
+  const effectivePage = pageScope === currentPageScope ? page : 0;
   const query = useQuery({
-    queryKey: ['workspace-audit-events', workspaceId, domains, selectedDomain, page],
+    queryKey: ['workspace-audit-events', workspaceId, domains, effectiveDomain, effectivePage],
     enabled: Boolean(enabled && workspaceId && domains.length > 0),
-    queryFn: () => listWorkspaceAuditEvents(workspaceId, domains, selectedDomain, page),
+    queryFn: () => listWorkspaceAuditEvents(workspaceId, domains, effectiveDomain, effectivePage),
     staleTime: 15_000
   });
-
-  useEffect(() => { setPage(0); setSelectedDomain('all'); }, [workspaceId]);
-  useEffect(() => { setPage(0); }, [selectedDomain]);
 
   if (!enabled) {
     return <section className="workspace-audit"><h2>Журнал аудита</h2><p role="status">Интерфейс подготовлен, но выключен до установки таблицы workspace_audit_events, проверки RLS и запуска доверенных производителей событий в staging.</p></section>;
@@ -51,7 +52,7 @@ export default function WorkspaceAuditPanel() {
       <div className="workspace-audit-heading">
         <div><p className="eyebrow">Контроль и прозрачность</p><h2 id="workspace-audit-title">Журнал аудита</h2></div>
         <div className="workspace-audit-controls">
-          <label>Раздел<select value={selectedDomain} onChange={(event) => setSelectedDomain(event.target.value as AuditDomain | 'all')}>
+          <label>Раздел<select value={effectiveDomain} onChange={(event) => setSelectedDomain(event.target.value as AuditDomain | 'all')}>
             <option value="all">Все доступные</option>
             {domains.map((domain) => <option key={domain} value={domain}>{DOMAIN_LABELS[domain]}</option>)}
           </select></label>
@@ -77,9 +78,9 @@ export default function WorkspaceAuditPanel() {
         </article>)}
       </div>}
       <div className="workspace-audit-pagination">
-        <button type="button" className="secondary-button" onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={page === 0 || query.isFetching}>Назад</button>
-        <span>Страница {page + 1}</span>
-        <button type="button" className="secondary-button" onClick={() => setPage((value) => value + 1)} disabled={events.length < 100 || query.isFetching}>Далее</button>
+        <button type="button" className="secondary-button" onClick={() => { setPageScope(currentPageScope); setPage(Math.max(0, effectivePage - 1)); }} disabled={effectivePage === 0 || query.isFetching}>Назад</button>
+        <span>Страница {effectivePage + 1}</span>
+        <button type="button" className="secondary-button" onClick={() => { setPageScope(currentPageScope); setPage(effectivePage + 1); }} disabled={events.length < 100 || query.isFetching}>Далее</button>
       </div>
     </section>
   );
