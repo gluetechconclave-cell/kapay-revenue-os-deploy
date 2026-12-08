@@ -79,6 +79,8 @@ on:
       - 'docs/SQL-RELEASE-REGISTRY-G37.md'
       - 'docs/SQL-COMPATIBILITY-AUDIT-G37.md'
       - 'tests/release-sql-registry-g37.sh'
+      - 'docs/WORKSPACE-FOUNDATION-G38.md'
+      - 'tests/workspace-foundation-g38.sh'
       - 'tests/finance-commission-adjustments-concurrency-g34.sh'
       - 'docs/FINANCE-COMMISSION-ADJUSTMENTS-G34.md'
       - 'tests/finance-adjustments-concurrency-g33.sh'
