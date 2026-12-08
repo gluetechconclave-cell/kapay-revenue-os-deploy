@@ -46,7 +46,9 @@ export function useWorkspace(): WorkspaceContextValue {
 }
 
 export default function WorkspaceProvider({ children }: PropsWithChildren) {
-  const { user } = useAuth();\n  const location = useLocation();\n  const isInviteRoute = location.pathname === '/workspace-invite';
+  const { user } = useAuth();
+  const location = useLocation();
+  const isInviteRoute = location.pathname === '/workspace-invite';
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACES === 'true';
   const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
