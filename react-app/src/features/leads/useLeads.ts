@@ -26,13 +26,14 @@ export function useLeads(directionId: string) {
   return useQuery({
     queryKey,
     enabled,
-    queryFn: async (): Promise<LeadSummary[]> => {
+    queryFn: async ({ signal }): Promise<LeadSummary[]> => {
       if (!user) throw new Error('Необходима авторизация.');
       if (workspace.enabled) requireWorkspaceScope({ userId: user.id, workspaceId });
       let query = (getSupabaseClient() as unknown as SupabaseClient).from('leads')
         .select('id,title,status,source,score,created_at,account_id,contact_id,owner_id,notes')
         .eq('direction_id', directionId);
       if (workspaceId) query = query.eq('workspace_id', workspaceId);
+      query = query.abortSignal(signal);
       const { data, error } = await query.order('created_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as LeadSummary[];
