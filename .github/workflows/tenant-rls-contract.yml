@@ -69,6 +69,9 @@ on:
       - 'tests/finance-payout-lifecycle-g29-contract.sql'
       - 'tests/finance-commission-terms-g30-contract.sql'
       - 'tests/finance-payout-settlement-webhook-g31-contract.sql'
+      - 'tests/finance-adjustments-g33-contract.sql'
+      - 'tests/finance-adjustments-concurrency-g33.sh'
+      - 'docs/FINANCE-ADJUSTMENTS-G33.md'
       - 'tests/finance-payout-concurrency-g32.sh'
       - 'docs/FINANCE-PAYOUT-CONCURRENCY-G32.md'
       - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-CONCURRENCY-REFINEMENT-G32.sql'
@@ -163,6 +166,12 @@ on:
       - 'tests/finance-payout-lifecycle-g29-contract.sql'
       - 'tests/finance-commission-terms-g30-contract.sql'
       - 'tests/finance-payout-settlement-webhook-g31-contract.sql'
+      - 'tests/finance-payout-concurrency-g32.sh'
+      - 'docs/FINANCE-PAYOUT-CONCURRENCY-G32.md'
+      - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-CONCURRENCY-REFINEMENT-G32.sql'
+      - 'tests/finance-adjustments-g33-contract.sql'
+      - 'tests/finance-adjustments-concurrency-g33.sh'
+      - 'docs/FINANCE-ADJUSTMENTS-G33.md'
       - 'docs/FINANCE-PAYOUT-SETTLEMENT-G31.md'
       - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-DRAFT.sql'
       - 'docs/FINANCE-COMMISSION-TERMS-G30.md'
@@ -250,4 +259,6 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-lifecycle-g29-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-commission-terms-g30-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-settlement-webhook-g31-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/finance-adjustments-g33-contract.sql
           bash tests/finance-payout-concurrency-g32.sh
+          bash tests/finance-adjustments-concurrency-g33.sh
