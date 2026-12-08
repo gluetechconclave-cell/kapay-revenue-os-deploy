@@ -110,3 +110,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - The disposable RLS contract limits operators to rows assigned to `auth.uid()`, prevents assignment transfer/creation for another user, and uses a composite workspace/assignee FK.
 - Manager assignment, analyst read-only, finance-viewer operational denial, immutable workspace identity and FORCE RLS are covered.
 - The contract is a policy reference, not a migration; each real CRM/sales table still needs its final hosted RLS test.
+
+
+## G46 — role-gated React mutation controls
+
+- Added `docs/WORKSPACE-UI-PERMISSION-GATES-G46.md` and shared helper `workspaceUiAccess.ts` with tests.
+- CRM/sales mutation controls require workspace-wide write permissions. Operator assigned-only CRM/sales UI stays disabled until assignment semantics are proven for the actual schema.
+- Operations mutations require `operations.write`; monetization configuration requires `modules.configure` (owner/admin).
+- Legacy mode remains unchanged. UI checks are defense-in-depth only; server RLS remains authoritative.
