@@ -15,9 +15,9 @@ on:
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/touchpoints-tenant-ownership-contract.sql'
-      - 'tests/touchpoints-tenant-ownership-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/account-private-notes-tenant-contract.sql'
+      - 'tests/affiliate-payout-routes-rls-contract.sql'
       - 'docs/sql/ACCOUNT-PRIVATE-NOTES-TENANT-DRAFT.sql'
       - 'docs/sql/OFFERS-DELIVERY-PROJECT-TENANT-DRAFT.sql'
       - 'docs/OFFERS-AND-DELIVERY-PROJECT-TENANT-OWNERSHIP-AUDIT-2026-12-08.md'
@@ -137,6 +137,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/touchpoints-tenant-ownership-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/account-private-notes-tenant-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-payout-routes-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
