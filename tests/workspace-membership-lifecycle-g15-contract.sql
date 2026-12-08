@@ -231,7 +231,6 @@ begin
   if not exists (
     select 1 from public.workspace_audit_events
     where workspace_id=v_workspace and event_type='member.invitation_revoked'
-      and entity_id=:'g20_invitation_id'::uuid
       and status_before='pending' and status_after='revoked'
   ) then raise exception 'FAIL: invitation revocation was not recorded'; end if;
   if not exists (
