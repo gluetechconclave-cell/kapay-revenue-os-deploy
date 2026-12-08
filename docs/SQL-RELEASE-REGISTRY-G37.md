@@ -79,3 +79,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - `tests/fixtures/workspace-multi-entity-g41.json` is a synthetic two-workspace graph spanning all 17 product categories, with multiple entities per category and role coverage. It is validated by `tests/validate-workspace-multi-entity-g41.mjs` in CI.
 - Both G41 artifacts are contracts/fixtures only. They do not seed Supabase or Production. The existing 17-record demo snapshot remains unchanged pending workspace-scoped versioned assignment design.
 - G41 does not yet authorize staging. Private approval RPCs, RLS/FORCE RLS, trusted maker-checker capabilities, approval concurrency and immutable financial snapshot integration remain hardening gates.
+
+
+## G42 — maker-checker, RLS and immutable calculation snapshots
+
+- G42 adds docs/FINANCE-COMMISSION-GOVERNANCE-G42.md, tests/finance-commission-governance-g42-contract.sql and a two-session approval race test.
+- The disposable contract models SECURITY INVOKER approval/revocation APIs deriving actor identity from auth.uid(), private membership capability checks, forced RLS, independent maker-checker approval, append-only revocation and immutable terms-linked calculation snapshots.
+- G42 adds a shared synthetic analyst identity assigned to both QA workspaces; the fixture validator checks active-workspace scoping and read-only role boundaries.
+- G42 artifacts remain contracts, not a migration. Hosted Supabase auth/RLS and final-schema race validation remain release gates.
