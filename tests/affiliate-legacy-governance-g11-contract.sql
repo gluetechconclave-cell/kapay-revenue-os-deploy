@@ -79,6 +79,7 @@ CREATE TABLE g11.tenant_records(
 ALTER TABLE g11.tenant_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE g11.tenant_records FORCE ROW LEVEL SECURITY;
 CREATE ROLE g11_member NOLOGIN;
+GRANT USAGE ON SCHEMA g11 TO g11_member;
 GRANT SELECT ON g11.tenant_records TO g11_member;
 CREATE POLICY tenant_read ON g11.tenant_records
  FOR SELECT USING (workspace_id::text=current_setting('g11.workspace_id',true));
