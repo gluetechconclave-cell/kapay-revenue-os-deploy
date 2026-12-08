@@ -37,11 +37,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setLoading(false);
     });
 
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (!error) setSession(data.session);
-      setLoading(false);
-    });
+    void supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (!error) setSession(data.session);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setSession(null);
+        setLoading(false);
+      });
 
     return () => {
       active = false;
