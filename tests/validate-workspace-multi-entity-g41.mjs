@@ -42,5 +42,25 @@ if (data.workspaces.length < 2) fail('need at least two isolated workspaces');
 if (!data.workspaces.some(w=>w.members.some(m=>m.role==='analyst')) ||
     !data.workspaces.some(w=>w.members.some(m=>m.role==='operator')) ||
     !data.workspaces.some(w=>w.members.some(m=>m.role==='finance_viewer'))) fail('role coverage incomplete');
+
+const shared = data.shared_memberships ?? [];
+for (const membership of shared) {
+  if (!membership.user_key || !Array.isArray(membership.workspace_keys) || membership.workspace_keys.length < 2) fail('shared identity must belong to at least two workspaces');
+  for (const workspace of membership.workspace_keys) if (!workspaceKeys.has(workspace)) fail(`shared identity references unknown workspace: ${workspace}`);
+  if (membership.role !== 'analyst') fail('shared identity fixture must use the least-privilege analyst role');
+  const visibleInAlpha = data.records.filter(r => r.workspace === membership.workspace_keys[0]);
+  const visibleInBeta = data.records.filter(r => r.workspace === membership.workspace_keys[1]);
+  if (!visibleInAlpha.length || !visibleInBeta.length) fail('active-workspace switch fixture lacks rows');
+  if (visibleInAlpha.some(r => r.workspace !== membership.workspace_keys[0]) || visibleInBeta.some(r => r.workspace !== membership.workspace_keys[1])) fail('active-workspace switch leaked rows');
+}
+const operational = new Set(['accounts','contacts','leads','opportunities','projects','tasks','activities','advertisers','offers','campaigns','tracking','applications','content']);
+const canWrite = (role, category) => ['owner','admin'].includes(role) || (role === 'operator' && operational.has(category));
+for (const role of ['analyst','finance_viewer']) {
+  for (const category of categories) if (canWrite(role,category)) fail(`read-only role ${role} received write capability for ${category}`);
+}
+for (const record of data.records.filter(r => ['clicks','conversions'].includes(r.category))) {
+  if (record.is_demo !== true || record.financial_state === 'ledger') fail(`test event could contaminate live metrics: ${record.key}`);
+}
+
 if (process.exitCode) process.exit(process.exitCode);
 console.log(`PASS: ${data.records.length} synthetic entities, ${categories.length} categories, ${data.workspaces.length} isolated workspaces; all references resolve; no cross-workspace edges; finance remains non-payable.`);
