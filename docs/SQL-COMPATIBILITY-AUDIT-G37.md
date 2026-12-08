@@ -157,3 +157,10 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - Private `direction_memberships` and `user_roles` have no anon/authenticated table privileges; the Supabase linter's no-policy warning is not evidence of direct Data API exposure.
 - Supabase Security Advisor reports Leaked Password Protection disabled; this setting was not changed.
 - Decision: NO-GO for workspace tenant rollout and operator assignment flag until staging migrations, broad CRM policy fixes, FORCE RLS and multi-user tests are complete.
+
+
+## G49 review — Supabase advisor findings
+
+- Security advisor: leaked-password protection disabled; private direction membership/user-role tables have RLS enabled with no policies but no anon/authenticated table privileges.
+- Performance advisor: multiple permissive SELECT policies on `affiliate_payout_routes`; unindexed `user_affiliate_payout_profiles.direction_id` and `network_id` FKs; 56 unused-index notices that should not be acted on without representative workload.
+- Health advisor: no findings. These are review items, not applied fixes. Auth setting, SQL policies and indexes remain unchanged pending staging and explicit approval.
