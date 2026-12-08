@@ -26,6 +26,7 @@ on:
       - 'tests/affiliate-catalog-workspace-contract.sql'
       - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
       - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
+      - 'tests/affiliate-click-atomic-tenant-contract.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
@@ -140,5 +141,6 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-payout-routes-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-click-atomic-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-catalog-workspace-contract.sql
