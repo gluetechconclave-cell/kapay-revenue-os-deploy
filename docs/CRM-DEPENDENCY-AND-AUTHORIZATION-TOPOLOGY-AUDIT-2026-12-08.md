@@ -69,20 +69,20 @@ Counts are only a snapshot and do not establish future cardinality or desired sh
 
 ## Revised architecture recommendation
 
-Do not immediately add `workspace_id` to existing CRM tables: there is no corresponding production workspace registry or membership model. Do not duplicate `user_roles` or `direction_memberships`.
+The earlier direction-first-only proposal is superseded for the current product architecture. The repository already contains a workspace-first application access map and additive SQL review drafts. The live database still has no workspace registry, so these are target artifacts, not proof of deployed tenant isolation.
 
-Preferred incremental design for the current single-organization, multi-direction deployment:
+Use two complementary authorization dimensions:
 
-1. Preserve canonical company records in `accounts`.
-2. Add an explicit direction association layer for CRM visibility, for example a reviewed `crm_account_directions(account_id, direction_id, created_by, created_at)` relation.
-3. Add explicit contact-to-direction grants, for example `crm_contact_directions(contact_id, direction_id, created_by, created_at)`, unless product owners intentionally choose to make every contact visible whenever its parent account is shared with a direction.
-4. Enforce SELECT through `private.has_direction_access(direction_id)` on the association rows. Enforce writes through `private.can_edit_direction(direction_id)`.
-5. Do not use `can_edit_any_direction()` for row-specific updates once association rows exist.
-6. Treat account company-directory fields and account internal notes/status as different data classes. If account notes/status are direction-specific, move them to a direction association table rather than exposing them with shared company metadata.
-7. Treat contact email, phone and notes as protected PII. A contact may be explicitly shared across multiple directions, but each grant must be represented and audited.
-8. Require all dependent record writes to validate that the selected account/contact is associated with the same direction as the dependent row. A foreign key alone does not prove authorization or same-direction consistency.
-9. Add composite uniqueness and foreign-key constraints after checking all existing data and application write paths. Do not infer grants from every existing foreign key without an approved legacy-sharing rule.
-10. If multi-tenant customer workspaces become a real product requirement, add a first-class workspace registry and workspace memberships as a separate future migration; direction membership alone is not a substitute for tenant isolation.
+1. **Workspace = tenant boundary.** `accounts`, `contacts`, sales, operations and tenant-owned monetization records belong to exactly one workspace. Workspace membership and role determine which tenant rows a user can see or modify.
+2. **Direction = module/operational boundary.** Preserve `private.direction_memberships`, `private.user_roles`, `private.has_direction_access(direction_id)`, `private.can_edit_direction(direction_id)` and `private.is_admin()` as the existing authorization layer for direction-scoped operational rows during transition. Workspace and direction gates must intersect.
+3. **Module enablement** is represented separately by `workspace_direction_access`; it determines whether a workspace has a module, not who can access a CRM row by itself.
+4. Do not create `crm_account_directions` / `crm_contact_directions` as an alternative ownership system for the workspace-owned CRM model. Do not infer workspace from `direction_id`.
+5. `touchpoints` has no creator/owner; derive workspace only from verified account/contact parents, reject mixed/missing parents, and overwrite client-supplied workspace IDs.
+6. `offers` and `delivery_projects.offer_id` require a same-direction/workspace ownership contract. The current single-column offer FK proves only that the offer exists.
+7. Contacts contain PII. Define a field/data-class role matrix before enabling broad workspace-member SELECT. Analysts should not automatically gain access to phone, email or notes solely from being workspace members.
+8. Keep personal finance/tax/payment records user-scoped. Keep legacy affiliate data restricted until owner/provenance and copy semantics are reviewed.
+
+The current React branch has workspace-aware CRM hooks, query keys and cache invalidation, but the live schema has no `workspace_id`. The UI must remain gated. Existing SQL drafts remain outside `supabase/migrations/` and must be validated only in a disposable environment before any Production approval.
 
 ## Migration design gates
 
