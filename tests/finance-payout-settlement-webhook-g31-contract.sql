@@ -109,7 +109,7 @@ do $assert$ begin
  if finance_g31.apply_event('mockpay','evt-good')<>'processed' then raise exception 'valid_event_not_processed'; end if;
  if (select status from finance_g31.payouts where id='aaaaaaaa-0000-4000-8000-000000000001')<>'paid' then raise exception 'payout_not_marked_paid'; end if;
  if finance_g31.apply_event('mockpay','evt-good')<>'duplicate' then raise exception 'processed_event_not_idempotent'; end if;
-end $$;
+end $assert$;
 -- A different provider account key correlates to the second workspace only.
 insert into finance_g31.inbox values ('10000000-0000-4000-8000-000000000007','mockpay','evt-account-b',repeat('f',64),'acct-B','exec-001','failed',null,null,null,'provider_declined','22222222-2222-4222-8222-222222222222','bbbbbbbb-0000-4000-8000-000000000001','received');
 do $$ begin
