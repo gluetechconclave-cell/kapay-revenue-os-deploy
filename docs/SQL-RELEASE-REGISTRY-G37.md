@@ -55,7 +55,7 @@ The detailed prerequisite graph and GO/NO-GO criteria remain in `RELEASE-DEPENDE
 
 ## Existing migration history
 
-The existing dated affiliate migrations are historical repository migrations. G37 does not rewrite, renumber, reorder, replay or squash them. Before any future staging migration, compare the live schema and `supabase_migrations.schema_migrations` with repository history and establish the exact applied set. A failed development branch must not be reset as a shortcut.
+The existing dated affiliate migrations and the pre-existing `20261207100000_user_demo_workspaces.sql` demo-snapshot migration are historical repository migrations. The demo snapshot migration is not the workspace identity/tenant cutover and does not authorize tenant isolation. G37 does not rewrite, renumber, reorder, replay or squash any existing migration. Before any future staging migration, compare the live schema and `supabase_migrations.schema_migrations` with repository history and establish the exact applied set. A failed development branch must not be reset as a shortcut.
 
 ## Explicit non-actions
 
