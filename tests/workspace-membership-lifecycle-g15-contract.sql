@@ -247,7 +247,7 @@ begin
   if not exists (
     select 1 from public.workspace_audit_events
     where workspace_id=v_workspace and event_type='member.activated'
-      and actor_user_id='11111111-1111-4111-8111-111111111111'
+      and actor_user_id='22222222-2222-4222-8222-222222222222'
       and subject_user_id='22222222-2222-4222-8222-222222222222'
   ) then raise exception 'FAIL: activation actor/subject attribution is incorrect'; end if;
   if has_table_privilege('authenticated','public.workspace_audit_events','INSERT')
