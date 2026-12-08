@@ -28,6 +28,14 @@ describe('workspace UI action gates', () => {
     expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'crm.write', 'crm.write.assigned')).toBe(false);
   });
 
+  it('keeps full writers enabled while withholding assigned-only edits until tenant readiness', () => {
+    const ownerCan = (permission: Parameters<typeof hasWorkspacePermission>[1]) => hasWorkspacePermission('owner', permission);
+    const operatorCan = (permission: Parameters<typeof hasWorkspacePermission>[1]) => hasWorkspacePermission('operator', permission);
+    expect(canUseWorkspaceAction(true, ownerCan, 'crm.write', 'crm.write.assigned', false)).toBe(true);
+    expect(canUseWorkspaceAction(true, operatorCan, 'crm.write', 'crm.write.assigned', false)).toBe(false);
+    expect(canUseWorkspaceAction(true, operatorCan, 'crm.write', 'crm.write.assigned', true)).toBe(true);
+  });
+
   it('allows operator operations writes but keeps analyst and finance viewer read-only', () => {
     expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('operator', permission), 'operations.write')).toBe(true);
     expect(canUseWorkspaceAction(true, permission => hasWorkspacePermission('analyst', permission), 'operations.write')).toBe(false);
