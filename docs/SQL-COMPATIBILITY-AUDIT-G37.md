@@ -146,3 +146,14 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - Accounts/contacts creator provenance is derived from `auth.uid()` on INSERT and immutable afterward. Separate INSERT/UPDATE policies avoid a broad `FOR ALL` policy; no DELETE grant/policy is present.
 - Operator SELECT is intentionally workspace-wide per G14 `crm.read`/`sales.read`; operator writes remain self-assigned on leads/opportunities. Accounts/contacts remain non-writable for operators.
 - Positive self-assignment INSERT and negative other-user/suspended-member assignment tests are included. Hosted Supabase RLS and real data provenance remain release gates.
+
+
+## G48 — current Supabase Production readiness evidence
+
+- Read-only inspection of project `oliyosohbvroweyywzhf` (PostgreSQL 17.12, ACTIVE_HEALTHY) confirms no `workspaces`, `workspace_memberships`, `workspace_direction_access` tables and no `workspace_id` on CRM/sales/operations tables.
+- RLS is enabled but FORCE RLS is disabled on accounts, contacts, leads, opportunities, tasks, activities and delivery_projects.
+- Accounts/contacts SELECT is authenticated-wide; their write predicates use `can_edit_any_direction()`. Leads/opportunities use direction access/edit predicates and do not enforce owner_id assignment in the current live policies.
+- All three leads and opportunities have non-null owner_id, but only one distinct owner exists in each table. This is not enough evidence to enable operator assignment UI.
+- Private `direction_memberships` and `user_roles` have no anon/authenticated table privileges; the Supabase linter's no-policy warning is not evidence of direct Data API exposure.
+- Supabase Security Advisor reports Leaked Password Protection disabled; this setting was not changed.
+- Decision: NO-GO for workspace tenant rollout and operator assignment flag until staging migrations, broad CRM policy fixes, FORCE RLS and multi-user tests are complete.
