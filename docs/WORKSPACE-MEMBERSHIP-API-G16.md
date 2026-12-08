@@ -46,8 +46,8 @@ The endpoint verifies the caller token against Supabase Auth, then forwards the 
 
 ## Explicit release blockers
 
-1. The durable rate limiter is not yet implemented. In-memory limits are intentionally not presented as reliable. Add a durable per-user/workspace limiter or a verified Cloudflare Rate Limiting binding before production.
-2. The React `/workspace-invite` route and safe token handling are not yet implemented.
+1. G18 adds a durable per-user/workspace PostgreSQL rate limiter draft and Edge Function enforcement. It is not installed in Supabase or deployed; staging verification and a separate edge/IP abuse layer remain release gates.
+2. The React `/workspace-invite` route and safe token handling were added in G17; they remain feature-flagged pending staging validation.
 3. No email delivery provider is configured or selected. Manual link delivery is the only current behavior; do not claim email automation.
 4. The G15 SQL contract remains under `docs/sql/` and has not been installed in Supabase. Calls will fail until the database contract is separately reviewed and staged.
 5. Verify deployed Supabase Edge Function CORS and configured `APP_BASE_URL` in isolated staging.
