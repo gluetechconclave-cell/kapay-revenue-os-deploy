@@ -70,7 +70,8 @@ insert into private.workspace_memberships values
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','owner','active'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','owner','active'),
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','33333333-3333-4333-8333-333333333333','analyst','active'),
-('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','manager','active');
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','manager','active'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','finance_viewer','active');
 insert into private.platform_admins values ('11111111-1111-4111-8111-111111111111');
 
 do $setup$
@@ -170,6 +171,20 @@ begin
   end loop;
 end
 $analyst$;
+reset role;
+
+-- Finance viewers may read approved non-PII workspace tables but not direct contacts PII.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
+do $finance_viewer$
+declare n integer;
+begin
+  select count(*) into n from public.accounts;
+  if n <> 1 then raise exception 'FAIL: finance_viewer should read workspace account summary'; end if;
+  select count(*) into n from public.contacts;
+  if n <> 0 then raise exception 'FAIL: finance_viewer must not read direct contact PII'; end if;
+end
+$finance_viewer$;
 reset role;
 
 -- Manager can write within A but cannot write to B.
