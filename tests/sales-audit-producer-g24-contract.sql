@@ -34,16 +34,26 @@ create function private.emit_sales_audit() returns trigger language plpgsql secu
 as $fn$
 declare v_event text; v_before text; v_after text;
 begin
- if tg_op='INSERT' then
-  v_event:=case when tg_table_name='leads' then 'lead.created' else 'opportunity.created' end;
-  v_before:=null; v_after:=case when tg_table_name='leads' then new.status else new.stage end;
+ if tg_table_name='leads' then
+  if tg_op='INSERT' then
+   v_event:='lead.created'; v_before:=null; v_after:=new.status;
+  else
+   if new.workspace_id is distinct from old.workspace_id then raise exception 'workspace_ownership_immutable'; end if;
+   if new is not distinct from old then return new; end if;
+   v_event:='lead.updated'; v_before:=old.status; v_after:=new.status;
+   if v_before is not distinct from v_after then v_before:=null; v_after:=null; end if;
+  end if;
+ elsif tg_table_name='opportunities' then
+  if tg_op='INSERT' then
+   v_event:='opportunity.created'; v_before:=null; v_after:=new.stage;
+  else
+   if new.workspace_id is distinct from old.workspace_id then raise exception 'workspace_ownership_immutable'; end if;
+   if new is not distinct from old then return new; end if;
+   v_event:='opportunity.updated'; v_before:=old.stage; v_after:=new.stage;
+   if v_before is not distinct from v_after then v_before:=null; v_after:=null; end if;
+  end if;
  else
-  if new.workspace_id is distinct from old.workspace_id then raise exception 'workspace_ownership_immutable'; end if;
-  if new is not distinct from old then return new; end if;
-  v_event:=case when tg_table_name='leads' then 'lead.updated' else 'opportunity.updated' end;
-  v_before:=case when tg_table_name='leads' then old.status else old.stage end;
-  v_after:=case when tg_table_name='leads' then new.status else new.stage end;
-  if v_before is not distinct from v_after then v_before:=null; v_after:=null; end if;
+  raise exception 'unsupported_sales_audit_source';
  end if;
  insert into public.workspace_audit_events(workspace_id,actor_id,domain,event_type,entity_table,entity_id,status_before,status_after)
  values(new.workspace_id,(select auth.uid()),'operations',v_event,tg_table_name,new.id,v_before,v_after);
