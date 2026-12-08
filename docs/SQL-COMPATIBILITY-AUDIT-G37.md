@@ -123,3 +123,10 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - Operator retains operations writes through `operations.write`; analyst and finance_viewer are read-only outside their defined summary/audit scopes. Monetization configuration is restricted to owner/admin.
 - Legacy mode bypasses workspace-only gates to preserve existing behavior.
 - These are UI hints and client-side guards. They cannot replace database policies; direct PostgREST calls remain a staging RLS test requirement.
+
+
+## G46 review — React role/UI parity
+
+- G45 assigned-only semantics are reflected in CRM/sales UI: operator edit controls use `crm.write.assigned` / `sales.write.assigned`; create controls still require full `crm.write` / `sales.write` until a trusted self-assignment insert contract is available.
+- Submit handlers re-check create vs edit capability. This reduces accidental UI exposure but does not replace database policies.
+- Operations and monetization controls align with the six-role matrix. Real-table RLS and hosted browser tests remain blocked on staging/schema readiness.
