@@ -4,7 +4,7 @@
 
 Read-only comparison of:
 - Existing Supabase project `oliyosohbvroweyywzhf` migration history.
-- Git-tracked files under `supabase/migrations/` at canonical repository branch `feature/affiliate-workspace-ui-v1`, commit `f5a2bd9b16158041838a2a0047fed4db0974bbe2`.
+- Git-tracked files under `supabase/migrations/` at canonical repository branch `feature/affiliate-workspace-ui-v1`, commit `f669824aa4896a92583f2d49c3808c0a2ad63541`.
 - The parked starter repository default branch.
 
 No migration was applied, repaired, deleted, reordered, squashed, or marked as applied. No branch reset/rebase/merge was attempted.
@@ -42,7 +42,18 @@ A directory-level Git history query for `supabase/migrations` on `backup/pre-ux-
 
 ## Interpretation
 
-This is a migration provenance and reproducibility gap. It is a plausible contributor to migration divergence, but it does **not** by itself prove the root cause of the development branch's `MIGRATIONS_FAILED` status. The exact failing migration/SQLSTATE remains unknown because the earlier available historical-log query did not return the failure details.
+This is a migration provenance and reproducibility gap. A new read-only inspection of the Supabase unified logs now provides the concrete development-branch failure:
+
+```text
+2026-12-08 02:15:01–02:16:19 UTC
+ERROR Remote migration versions not found in local migrations directory.
+2026-12-08 09:55:51 UTC
+ERROR Remote migration versions not found in local migrations directory.
+```
+
+The messages originate from the Supabase branch executor for development branch `main` (branch ID `68a105b1-b8cf-4bc3-a996-b49dd6a967f3`). This is a migration-version reconciliation failure, not evidence of a SQL statement failing during execution. The eight Production versions listed above are absent from the checked-in local migration directory and are the concrete mismatch to resolve. The log message does not enumerate each missing version, so the one-to-one relationship is strongly supported by the 20-versus-13 inventory but should not be represented as a separate executor-generated list.
+
+The exact executor error is now known. No PostgreSQL SQLSTATE or failing SQL statement was emitted in these workflow logs, because the executor stopped at local/remote migration version reconciliation.
 
 The repository cannot currently reproduce the complete Production migration history from its tracked migration files. Do not attempt to repair this by creating empty placeholder migrations, guessing SQL from object names, changing version history, or applying the pending demo migration.
 
@@ -54,6 +65,14 @@ The repository cannot currently reproduce the complete Production migration hist
 4. Identify the first failed version and exact error using a newly available supported diagnostic source; do not repeat the same unavailable historical-log request.
 5. Rehearse recovery on a disposable database or new isolated branch only after the migration provenance is complete and the recovery plan is reviewed.
 6. Only after explicit approval may a controlled branch repair be attempted. No Production migration or destructive branch operation is implied by this audit.
+
+## Additional current Supabase linter findings
+
+The read-only project issue check currently reports two warnings:
+- Auth leaked-password protection is disabled. This is a Supabase Auth security setting; no Auth configuration was changed.
+- `public.affiliate_payout_routes` has overlapping permissive SELECT policies for authenticated users: `DIR06 editors manage payout routes` and `DIR06 members read payout routes`. This is a policy-performance warning. Do not combine or alter policies in Production without first reviewing their effective OR semantics and role matrix.
+
+These findings are separate from the migration executor failure. They should be addressed through reviewed configuration/policy changes after the migration source-of-truth is restored.
 
 ## Release gate
 
