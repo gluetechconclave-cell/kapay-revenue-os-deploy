@@ -7,10 +7,18 @@
 - Account already has Worker script `kapay-revenue-os`: no bindings, workers.dev disabled, last deployed from dashboard template.
 - Account already has Worker script `kapay-revenue-os-deploy`: no bindings, workers.dev enabled, static assets present; appears connected to the existing app deployment path and must not be repurposed for click traffic.
 - Existing Pages project `kapay-revenue-os` is GitHub-connected; its production branch is `main`.
-- Existing React preview Pages project is configured for `migration/react-foundation`, not this feature branch.
+- Existing React preview Pages project now allows this feature branch and is isolated from Production deployments.
 - No new Worker resource or Pages project was created.
 
 The unused `kapay-revenue-os` Worker is a possible reuse candidate for ingress after owner approval and a code-level review. It was not modified.
+
+A fresh Cloudflare API inspection on 2026-12-08 confirmed:
+- `kapay-revenue-os` is a module Worker with no bindings and its workers.dev subdomain is disabled.
+- `kapay-revenue-os-deploy` currently has static assets, no modules and no bindings; workers.dev and previews are enabled. It must not be repurposed as the click-ingress Worker.
+- The repository has no `wrangler.toml/json/jsonc` under `cloudflare/affiliate-click-ingress/`; only the separate Admitad scheduler has a Wrangler config.
+- No live Cloudflare Rate Limiting binding has been attached to either existing Worker. The IDs `81260701` and `81260702` shown below are proposed identifiers in the draft, not verified provisioned resources.
+
+Consequently the click-ingress code is not yet deployable as a standalone Worker configuration. The correct next implementation step is to provision/verify two Rate Limiting namespaces and define a dedicated config/entrypoint only after the target Worker and its deployment ownership are explicitly selected. Do not guess namespace IDs or bind the ingress to the existing static-assets deployment.
 
 ## Live Supabase function discrepancy — release blocker
 
