@@ -17,7 +17,10 @@
 
 -- Event-time resolver: select latest approved version for exact workspace/program/offer
 -- where effective_from <= occurred_at and no revocation was effective by occurred_at.
--- No version or revoked version => quarantine. Do not fall back to current mutable offer terms.
+-- Select latest version first, then test its revocation. If that latest version is revoked,
+-- return no terms; never fall back to an older version. For offer_id use exact offer scope;
+-- no implicit fallback to program-level terms. No version => quarantine. Do not fall back
+-- to current mutable offer terms.
 
 -- Keep the resolver and approval RPC in private schema, fixed empty search_path,
 -- narrow EXECUTE grants, RLS/FORCE RLS on exposed tables. No browser-side approval.
