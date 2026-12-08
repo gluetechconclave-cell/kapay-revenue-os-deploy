@@ -73,6 +73,14 @@ begin
   if public.consume_workspace_api_rate_limit('revoke',v_workspace) then
     raise exception 'FAIL: non-member consumed workspace quota';
   end if;
+end
+$assert$;
+reset role;
+do $assert$
+declare v_workspace uuid;
+begin
+  select id into v_workspace from public.workspaces
+  where owner_user_id='11111111-1111-4111-8111-111111111111';
   if exists (
     select 1 from private.workspace_api_rate_limits
     where action='revoke' and scope_type='workspace' and scope_id=v_workspace::text
@@ -81,7 +89,6 @@ begin
   end if;
 end
 $assert$;
-reset role;
 
 -- Missing identity and unknown action fail closed.
 set local role authenticated;
