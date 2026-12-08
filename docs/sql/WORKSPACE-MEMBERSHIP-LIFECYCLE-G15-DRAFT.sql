@@ -128,7 +128,646 @@ begin
   where wm.workspace_id=p_workspace_id and wm.user_id=v_actor and wm.status='active';
   if p_role not in ('admin','manager','operator','analyst','finance_viewer')
      or (p_role='admin' and v_actor_role <> 'owner')
-     or p_token_hash !~ '^[0-9a-f]{64}     or v_email is null or length(v_email) not between 3 and 320
+     or p_token_hash !~ '^[0-9a-f]{64} is null or length(v_email) not between 3 and 320
+     or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  if exists (
+    select 1 from private.workspace_memberships wm
+    join auth.users u on u.id=wm.user_id
+    where wm.workspace_id=p_workspace_id and lower(u.email)=v_email
+      and wm.status='active'
+  ) then
+    -- Same response shape; caller must not use this to enumerate accounts.
+    raise exception 'workspace_invitation_unavailable';
+  end if;
+
+  insert into private.workspace_invitations(workspace_id,email_normalized,role,token_hash,expires_at,created_by)
+  values (p_workspace_id,v_email,p_role,p_token_hash,p_expires_at,v_actor)
+  returning id into v_id;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (p_workspace_id,v_actor,v_id,'invitation_created',p_role,'pending','workspace_invite');
+  return v_id;
+exception when unique_violation then
+  raise exception 'workspace_invitation_unavailable';
+end;
+$function$;
+
+create or replace function public.revoke_workspace_invitation(
+  p_workspace_id uuid,
+  p_invitation_id uuid,
+  p_reason_code text
+)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_inv private.workspace_invitations%rowtype;
+begin
+  if v_actor is null or not private.can_manage_workspace(p_workspace_id)
+     or p_reason_code is null or length(btrim(p_reason_code)) not between 2 and 64 then
+    raise exception 'workspace_invitation_unavailable';
+  end if;
+  select * into v_inv from private.workspace_invitations
+  where id=p_invitation_id and workspace_id=p_workspace_id and status='pending'
+  for update;
+  if not found then raise exception 'workspace_invitation_unavailable'; end if;
+  update private.workspace_invitations
+  set status='revoked',revoked_by=v_actor,revoked_at=now()
+  where id=v_inv.id;
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (p_workspace_id,v_actor,v_inv.id,'invitation_revoked',v_inv.role,'revoked',p_reason_code);
+end;
+$function$;
+
+create or replace function public.accept_workspace_invitation(p_token text)
+returns table(workspace_id uuid, role text)
+language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_email text;
+  v_inv private.workspace_invitations%rowtype;
+begin
+  if v_actor is null or p_token is null or length(p_token) < 32 or length(p_token) > 512 then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  select lower(u.email) into v_email
+  from auth.users u
+  where u.id=v_actor and u.email_confirmed_at is not null;
+  if v_email is null then raise exception 'workspace_invitation_invalid'; end if;
+
+  select i.* into v_inv
+  from private.workspace_invitations i
+  where i.token_hash=encode(extensions.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
+  for update;
+
+  if not found or v_inv.status <> 'pending' or v_inv.expires_at <= now()
+     or v_inv.email_normalized <> v_email then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_inv.workspace_id::text,0));
+  insert into private.workspace_memberships(workspace_id,user_id,role,status,invited_by)
+  values (v_inv.workspace_id,v_actor,v_inv.role,'active',v_inv.created_by)
+  on conflict (workspace_id,user_id) do update
+    set role=excluded.role,status='active',invited_by=excluded.invited_by,updated_at=now()
+    where private.workspace_memberships.status in ('invited','suspended')
+      and private.workspace_memberships.role <> 'owner';
+
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  update private.workspace_invitations
+  set status='accepted',accepted_by=v_actor,accepted_at=now()
+  where id=v_inv.id and status='pending';
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (v_inv.workspace_id,v_actor,v_actor,v_inv.id,'invitation_accepted',v_inv.role,'active','invite_accepted');
+
+  return query select v_inv.workspace_id,v_inv.role;
+end;
+$function$;
+
+create or replace function public.manage_workspace_member(
+  p_workspace_id uuid,
+  p_target_user_id uuid,
+  p_new_role text,
+  p_new_status text,
+  p_reason_code text
+)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_actor_role text;
+  v_old private.workspace_memberships%rowtype;
+  v_action text;
+begin
+  if v_actor is null or v_actor=p_target_user_id
+     or p_new_role not in ('admin','manager','operator','analyst','finance_viewer','owner')
+     or p_new_status not in ('active','suspended')
+     or p_reason_code is null or length(btrim(p_reason_code)) not between 2 and 64 then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_workspace_id::text,0));
+  select wm.role into v_actor_role
+  from private.workspace_memberships wm
+  where wm.workspace_id=p_workspace_id and wm.user_id=v_actor and wm.status='active';
+  if v_actor_role not in ('owner','admin') then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  select * into v_old from private.workspace_memberships
+  where workspace_id=p_workspace_id and user_id=p_target_user_id for update;
+  if not found or v_old.role='owner' or (v_actor_role='admin' and (v_old.role='admin' or p_new_role='admin')) then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+  if p_new_role='owner' then raise exception 'workspace_owner_transfer_requires_separate_flow'; end if;
+
+  update private.workspace_memberships
+  set role=p_new_role,status=p_new_status,updated_at=now()
+  where workspace_id=p_workspace_id and user_id=p_target_user_id;
+
+  v_action := case
+    when v_old.status='active' and p_new_status='suspended' then 'member_suspended'
+    when v_old.status='suspended' and p_new_status='active' then 'member_reactivated'
+    else 'role_changed' end;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,action,before_role,after_role,
+    before_status,after_status,reason_code
+  ) values (
+    p_workspace_id,v_actor,p_target_user_id,v_action,v_old.role,p_new_role,
+    v_old.status,p_new_status,p_reason_code
+  );
+end;
+$function$;
+
+revoke all on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) from public, anon;
+revoke all on function public.revoke_workspace_invitation(uuid,uuid,text) from public, anon;
+revoke all on function public.accept_workspace_invitation(text) from public, anon;
+revoke all on function public.manage_workspace_member(uuid,uuid,text,text,text) from public, anon;
+grant execute on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) to authenticated;
+grant execute on function public.revoke_workspace_invitation(uuid,uuid,text) to authenticated;
+grant execute on function public.accept_workspace_invitation(text) to authenticated;
+grant execute on function public.manage_workspace_member(uuid,uuid,text,text,text) to authenticated;
+
+comment on table private.workspace_invitations is
+  'Private one-time workspace invitations; stores token digest only, never the raw bearer token.';
+comment on table private.workspace_membership_audit is
+  'Append-only workspace membership and invitation audit; no browser table access.';
+
+     or v_email is null or length(v_email) not between 3 and 320
+     or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  if exists (
+    select 1 from private.workspace_memberships wm
+    join auth.users u on u.id=wm.user_id
+    where wm.workspace_id=p_workspace_id and lower(u.email)=v_email
+      and wm.status='active'
+  ) then
+    -- Same response shape; caller must not use this to enumerate accounts.
+    raise exception 'workspace_invitation_unavailable';
+  end if;
+
+  insert into private.workspace_invitations(workspace_id,email_normalized,role,token_hash,expires_at,created_by)
+  values (p_workspace_id,v_email,p_role,p_token_hash,p_expires_at,v_actor)
+  returning id into v_id;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (p_workspace_id,v_actor,v_id,'invitation_created',p_role,'pending','workspace_invite');
+  return v_id;
+exception when unique_violation then
+  raise exception 'workspace_invitation_unavailable';
+end;
+$function$;
+
+create or replace function public.accept_workspace_invitation(p_token text)
+returns table(workspace_id uuid, role text)
+language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_email text;
+  v_inv private.workspace_invitations%rowtype;
+begin
+  if v_actor is null or p_token is null or length(p_token) < 32 or length(p_token) > 512 then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  select lower(u.email) into v_email
+  from auth.users u
+  where u.id=v_actor and u.email_confirmed_at is not null;
+  if v_email is null then raise exception 'workspace_invitation_invalid'; end if;
+
+  select i.* into v_inv
+  from private.workspace_invitations i
+  where i.token_hash=encode(extensions.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
+  for update;
+
+  if not found or v_inv.status <> 'pending' or v_inv.expires_at <= now()
+     or v_inv.email_normalized <> v_email then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_inv.workspace_id::text,0));
+  insert into private.workspace_memberships(workspace_id,user_id,role,status,invited_by)
+  values (v_inv.workspace_id,v_actor,v_inv.role,'active',v_inv.created_by)
+  on conflict (workspace_id,user_id) do update
+    set role=excluded.role,status='active',invited_by=excluded.invited_by,updated_at=now()
+    where private.workspace_memberships.status in ('invited','suspended')
+      and private.workspace_memberships.role <> 'owner';
+
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  update private.workspace_invitations
+  set status='accepted',accepted_by=v_actor,accepted_at=now()
+  where id=v_inv.id and status='pending';
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (v_inv.workspace_id,v_actor,v_actor,v_inv.id,'invitation_accepted',v_inv.role,'active','invite_accepted');
+
+  return query select v_inv.workspace_id,v_inv.role;
+end;
+$function$;
+
+create or replace function public.manage_workspace_member(
+  p_workspace_id uuid,
+  p_target_user_id uuid,
+  p_new_role text,
+  p_new_status text,
+  p_reason_code text
+)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_actor_role text;
+  v_old private.workspace_memberships%rowtype;
+  v_action text;
+begin
+  if v_actor is null or v_actor=p_target_user_id
+     or p_new_role not in ('admin','manager','operator','analyst','finance_viewer','owner')
+     or p_new_status not in ('active','suspended')
+     or p_reason_code is null or length(btrim(p_reason_code)) not between 2 and 64 then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_workspace_id::text,0));
+  select wm.role into v_actor_role
+  from private.workspace_memberships wm
+  where wm.workspace_id=p_workspace_id and wm.user_id=v_actor and wm.status='active';
+  if v_actor_role not in ('owner','admin') then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  select * into v_old from private.workspace_memberships
+  where workspace_id=p_workspace_id and user_id=p_target_user_id for update;
+  if not found or v_old.role='owner' or (v_actor_role='admin' and v_old.role='admin') then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+  if p_new_role='owner' then raise exception 'workspace_owner_transfer_requires_separate_flow'; end if;
+
+  update private.workspace_memberships
+  set role=p_new_role,status=p_new_status,updated_at=now()
+  where workspace_id=p_workspace_id and user_id=p_target_user_id;
+
+  v_action := case
+    when v_old.status='active' and p_new_status='suspended' then 'member_suspended'
+    when v_old.status='suspended' and p_new_status='active' then 'member_reactivated'
+    else 'role_changed' end;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,action,before_role,after_role,
+    before_status,after_status,reason_code
+  ) values (
+    p_workspace_id,v_actor,p_target_user_id,v_action,v_old.role,p_new_role,
+    v_old.status,p_new_status,p_reason_code
+  );
+end;
+$function$;
+
+revoke all on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) from public, anon;
+revoke all on function public.accept_workspace_invitation(text) from public, anon;
+revoke all on function public.manage_workspace_member(uuid,uuid,text,text,text) from public, anon;
+grant execute on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) to authenticated;
+grant execute on function public.accept_workspace_invitation(text) to authenticated;
+grant execute on function public.manage_workspace_member(uuid,uuid,text,text,text) to authenticated;
+
+comment on table private.workspace_invitations is
+  'Private one-time workspace invitations; stores token digest only, never the raw bearer token.';
+comment on table private.workspace_membership_audit is
+  'Append-only workspace membership and invitation audit; no browser table access.';
+
+     or v_email is null or length(v_email) not between 3 and 320
+     or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  if exists (
+    select 1 from private.workspace_memberships wm
+    join auth.users u on u.id=wm.user_id
+    where wm.workspace_id=p_workspace_id and lower(u.email)=v_email
+      and wm.status='active'
+  ) then
+    -- Same response shape; caller must not use this to enumerate accounts.
+    raise exception 'workspace_invitation_unavailable';
+  end if;
+
+  insert into private.workspace_invitations(workspace_id,email_normalized,role,token_hash,expires_at,created_by)
+  values (p_workspace_id,v_email,p_role,p_token_hash,p_expires_at,v_actor)
+  returning id into v_id;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (p_workspace_id,v_actor,v_id,'invitation_created',p_role,'pending','workspace_invite');
+  return v_id;
+exception when unique_violation then
+  raise exception 'workspace_invitation_unavailable';
+end;
+$function$;
+
+create or replace function public.revoke_workspace_invitation(
+  p_workspace_id uuid,
+  p_invitation_id uuid,
+  p_reason_code text
+)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_inv private.workspace_invitations%rowtype;
+begin
+  if v_actor is null or not private.can_manage_workspace(p_workspace_id)
+     or p_reason_code is null or length(btrim(p_reason_code)) not between 2 and 64 then
+    raise exception 'workspace_invitation_unavailable';
+  end if;
+  select * into v_inv from private.workspace_invitations
+  where id=p_invitation_id and workspace_id=p_workspace_id and status='pending'
+  for update;
+  if not found then raise exception 'workspace_invitation_unavailable'; end if;
+  update private.workspace_invitations
+  set status='revoked',revoked_by=v_actor,revoked_at=now()
+  where id=v_inv.id;
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (p_workspace_id,v_actor,v_inv.id,'invitation_revoked',v_inv.role,'revoked',p_reason_code);
+end;
+$function$;
+
+create or replace function public.accept_workspace_invitation(p_token text)
+returns table(workspace_id uuid, role text)
+language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_email text;
+  v_inv private.workspace_invitations%rowtype;
+begin
+  if v_actor is null or p_token is null or length(p_token) < 32 or length(p_token) > 512 then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  select lower(u.email) into v_email
+  from auth.users u
+  where u.id=v_actor and u.email_confirmed_at is not null;
+  if v_email is null then raise exception 'workspace_invitation_invalid'; end if;
+
+  select i.* into v_inv
+  from private.workspace_invitations i
+  where i.token_hash=encode(extensions.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
+  for update;
+
+  if not found or v_inv.status <> 'pending' or v_inv.expires_at <= now()
+     or v_inv.email_normalized <> v_email then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_inv.workspace_id::text,0));
+  insert into private.workspace_memberships(workspace_id,user_id,role,status,invited_by)
+  values (v_inv.workspace_id,v_actor,v_inv.role,'active',v_inv.created_by)
+  on conflict (workspace_id,user_id) do update
+    set role=excluded.role,status='active',invited_by=excluded.invited_by,updated_at=now()
+    where private.workspace_memberships.status in ('invited','suspended')
+      and private.workspace_memberships.role <> 'owner';
+
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  update private.workspace_invitations
+  set status='accepted',accepted_by=v_actor,accepted_at=now()
+  where id=v_inv.id and status='pending';
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (v_inv.workspace_id,v_actor,v_actor,v_inv.id,'invitation_accepted',v_inv.role,'active','invite_accepted');
+
+  return query select v_inv.workspace_id,v_inv.role;
+end;
+$function$;
+
+create or replace function public.manage_workspace_member(
+  p_workspace_id uuid,
+  p_target_user_id uuid,
+  p_new_role text,
+  p_new_status text,
+  p_reason_code text
+)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_actor_role text;
+  v_old private.workspace_memberships%rowtype;
+  v_action text;
+begin
+  if v_actor is null or v_actor=p_target_user_id
+     or p_new_role not in ('admin','manager','operator','analyst','finance_viewer','owner')
+     or p_new_status not in ('active','suspended')
+     or p_reason_code is null or length(btrim(p_reason_code)) not between 2 and 64 then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_workspace_id::text,0));
+  select wm.role into v_actor_role
+  from private.workspace_memberships wm
+  where wm.workspace_id=p_workspace_id and wm.user_id=v_actor and wm.status='active';
+  if v_actor_role not in ('owner','admin') then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  select * into v_old from private.workspace_memberships
+  where workspace_id=p_workspace_id and user_id=p_target_user_id for update;
+  if not found or v_old.role='owner' or (v_actor_role='admin' and (v_old.role='admin' or p_new_role='admin')) then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+  if p_new_role='owner' then raise exception 'workspace_owner_transfer_requires_separate_flow'; end if;
+
+  update private.workspace_memberships
+  set role=p_new_role,status=p_new_status,updated_at=now()
+  where workspace_id=p_workspace_id and user_id=p_target_user_id;
+
+  v_action := case
+    when v_old.status='active' and p_new_status='suspended' then 'member_suspended'
+    when v_old.status='suspended' and p_new_status='active' then 'member_reactivated'
+    else 'role_changed' end;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,action,before_role,after_role,
+    before_status,after_status,reason_code
+  ) values (
+    p_workspace_id,v_actor,p_target_user_id,v_action,v_old.role,p_new_role,
+    v_old.status,p_new_status,p_reason_code
+  );
+end;
+$function$;
+
+revoke all on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) from public, anon;
+revoke all on function public.revoke_workspace_invitation(uuid,uuid,text) from public, anon;
+revoke all on function public.accept_workspace_invitation(text) from public, anon;
+revoke all on function public.manage_workspace_member(uuid,uuid,text,text,text) from public, anon;
+grant execute on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) to authenticated;
+grant execute on function public.revoke_workspace_invitation(uuid,uuid,text) to authenticated;
+grant execute on function public.accept_workspace_invitation(text) to authenticated;
+grant execute on function public.manage_workspace_member(uuid,uuid,text,text,text) to authenticated;
+
+comment on table private.workspace_invitations is
+  'Private one-time workspace invitations; stores token digest only, never the raw bearer token.';
+comment on table private.workspace_membership_audit is
+  'Append-only workspace membership and invitation audit; no browser table access.';
+
+     or v_email is null or length(v_email) not between 3 and 320
+     or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  if exists (
+    select 1 from private.workspace_memberships wm
+    join auth.users u on u.id=wm.user_id
+    where wm.workspace_id=p_workspace_id and lower(u.email)=v_email
+      and wm.status='active'
+  ) then
+    -- Same response shape; caller must not use this to enumerate accounts.
+    raise exception 'workspace_invitation_unavailable';
+  end if;
+
+  insert into private.workspace_invitations(workspace_id,email_normalized,role,token_hash,expires_at,created_by)
+  values (p_workspace_id,v_email,p_role,p_token_hash,p_expires_at,v_actor)
+  returning id into v_id;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (p_workspace_id,v_actor,v_id,'invitation_created',p_role,'pending','workspace_invite');
+  return v_id;
+exception when unique_violation then
+  raise exception 'workspace_invitation_unavailable';
+end;
+$function$;
+
+create or replace function public.accept_workspace_invitation(p_token text)
+returns table(workspace_id uuid, role text)
+language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_email text;
+  v_inv private.workspace_invitations%rowtype;
+begin
+  if v_actor is null or p_token is null or length(p_token) < 32 or length(p_token) > 512 then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+  select lower(u.email) into v_email
+  from auth.users u
+  where u.id=v_actor and u.email_confirmed_at is not null;
+  if v_email is null then raise exception 'workspace_invitation_invalid'; end if;
+
+  select i.* into v_inv
+  from private.workspace_invitations i
+  where i.token_hash=encode(extensions.digest(convert_to(p_token,'UTF8'),'sha256'),'hex')
+  for update;
+
+  if not found or v_inv.status <> 'pending' or v_inv.expires_at <= now()
+     or v_inv.email_normalized <> v_email then
+    raise exception 'workspace_invitation_invalid';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_inv.workspace_id::text,0));
+  insert into private.workspace_memberships(workspace_id,user_id,role,status,invited_by)
+  values (v_inv.workspace_id,v_actor,v_inv.role,'active',v_inv.created_by)
+  on conflict (workspace_id,user_id) do update
+    set role=excluded.role,status='active',invited_by=excluded.invited_by,updated_at=now()
+    where private.workspace_memberships.status in ('invited','suspended')
+      and private.workspace_memberships.role <> 'owner';
+
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  update private.workspace_invitations
+  set status='accepted',accepted_by=v_actor,accepted_at=now()
+  where id=v_inv.id and status='pending';
+  if not found then raise exception 'workspace_invitation_invalid'; end if;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,invitation_id,action,after_role,after_status,reason_code
+  ) values (v_inv.workspace_id,v_actor,v_actor,v_inv.id,'invitation_accepted',v_inv.role,'active','invite_accepted');
+
+  return query select v_inv.workspace_id,v_inv.role;
+end;
+$function$;
+
+create or replace function public.manage_workspace_member(
+  p_workspace_id uuid,
+  p_target_user_id uuid,
+  p_new_role text,
+  p_new_status text,
+  p_reason_code text
+)
+returns void language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_actor uuid := (select auth.uid());
+  v_actor_role text;
+  v_old private.workspace_memberships%rowtype;
+  v_action text;
+begin
+  if v_actor is null or v_actor=p_target_user_id
+     or p_new_role not in ('admin','manager','operator','analyst','finance_viewer','owner')
+     or p_new_status not in ('active','suspended')
+     or p_reason_code is null or length(btrim(p_reason_code)) not between 2 and 64 then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_workspace_id::text,0));
+  select wm.role into v_actor_role
+  from private.workspace_memberships wm
+  where wm.workspace_id=p_workspace_id and wm.user_id=v_actor and wm.status='active';
+  if v_actor_role not in ('owner','admin') then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+
+  select * into v_old from private.workspace_memberships
+  where workspace_id=p_workspace_id and user_id=p_target_user_id for update;
+  if not found or v_old.role='owner' or (v_actor_role='admin' and v_old.role='admin') then
+    raise exception 'workspace_member_change_unavailable';
+  end if;
+  if p_new_role='owner' then raise exception 'workspace_owner_transfer_requires_separate_flow'; end if;
+
+  update private.workspace_memberships
+  set role=p_new_role,status=p_new_status,updated_at=now()
+  where workspace_id=p_workspace_id and user_id=p_target_user_id;
+
+  v_action := case
+    when v_old.status='active' and p_new_status='suspended' then 'member_suspended'
+    when v_old.status='suspended' and p_new_status='active' then 'member_reactivated'
+    else 'role_changed' end;
+
+  insert into private.workspace_membership_audit(
+    workspace_id,actor_user_id,target_user_id,action,before_role,after_role,
+    before_status,after_status,reason_code
+  ) values (
+    p_workspace_id,v_actor,p_target_user_id,v_action,v_old.role,p_new_role,
+    v_old.status,p_new_status,p_reason_code
+  );
+end;
+$function$;
+
+revoke all on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) from public, anon;
+revoke all on function public.accept_workspace_invitation(text) from public, anon;
+revoke all on function public.manage_workspace_member(uuid,uuid,text,text,text) from public, anon;
+grant execute on function public.create_workspace_invitation(uuid,text,text,text,timestamptz) to authenticated;
+grant execute on function public.accept_workspace_invitation(text) to authenticated;
+grant execute on function public.manage_workspace_member(uuid,uuid,text,text,text) to authenticated;
+
+comment on table private.workspace_invitations is
+  'Private one-time workspace invitations; stores token digest only, never the raw bearer token.';
+comment on table private.workspace_membership_audit is
+  'Append-only workspace membership and invitation audit; no browser table access.';
+\n     or v_email is null or length(v_email) not between 3 and 320
      or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
     raise exception 'workspace_invitation_invalid';
   end if;
