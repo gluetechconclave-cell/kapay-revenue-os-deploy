@@ -135,6 +135,14 @@ begin
   '30000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
   'sales','44444444-4444-4444-8444-444444444444','Manager assigns to B','open'
  );
+ begin
+  insert into public.g45_assigned_records values(
+   '30000000-0000-4000-8000-000000000004','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+   'crm','77777777-7777-4777-8777-777777777777','Cross-workspace assignee','open'
+  );
+  raise exception 'cross_workspace_assignee_was_allowed';
+ exception when foreign_key_violation then null;
+ end;
 end $manager$;
 
 select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
