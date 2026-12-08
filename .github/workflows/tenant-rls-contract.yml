@@ -243,8 +243,10 @@ jobs:
       PGDATABASE: kapay_tenant_contract
     steps:
       - uses: actions/checkout@v4
-      - name: Validate SQL release registry (static only)
-        run: bash tests/release-sql-registry-g37.sh
+      - name: Validate SQL release registry and G38 foundation (static only)
+        run: |
+          bash tests/release-sql-registry-g37.sh
+          bash tests/workspace-foundation-g38.sh
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
