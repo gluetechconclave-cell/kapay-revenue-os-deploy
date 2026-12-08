@@ -61,6 +61,9 @@ on:
       - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G21.md'
       - 'tests/workspace-audit-producer-preflight-g22-contract.sql'
       - 'tests/crm-audit-producer-g23-contract.sql'
+      - 'tests/sales-audit-producer-g24-contract.sql'
+      - 'docs/SALES-AUDIT-PRODUCER-G24.md'
+      - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G24.md'
       - 'docs/CRM-AUDIT-PRODUCER-G23.md'
       - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G23.md'
       - 'docs/WORKSPACE-AUDIT-PREFLIGHT-G22.md'
@@ -197,3 +200,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f docs/sql/WORKSPACE-AUDIT-PRODUCER-PREFLIGHT-READONLY-G21.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-audit-producer-preflight-g22-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-audit-producer-g23-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sales-audit-producer-g24-contract.sql
