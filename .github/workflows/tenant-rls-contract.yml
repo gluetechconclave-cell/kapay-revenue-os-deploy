@@ -170,6 +170,8 @@ on:
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
       - 'tests/workspace-membership-lifecycle-g15-contract.sql'
       - 'tests/workspace-api-rate-limit-g18-contract.sql'
+      - 'docs/WORKSPACE-FOUNDATION-G38.md'
+      - 'tests/workspace-foundation-g38.sh'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
       - 'docs/sql/WORKSPACE-MEMBERSHIP-AUDIT-PRODUCERS-G20-DRAFT.sql'
       - 'docs/sql/WORKSPACE-AUDIT-PRODUCER-PREFLIGHT-READONLY-G21.sql'
