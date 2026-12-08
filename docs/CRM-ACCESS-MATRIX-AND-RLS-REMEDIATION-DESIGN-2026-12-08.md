@@ -44,6 +44,21 @@ Read-only inspection of the existing Supabase Production project found:
 | Direction-scoped sales/operations rows | Deny | Workspace gate plus existing direction gate | Read only where both gates permit | Write only where both workspace and direction gates permit | Deny |
 | Personal finance/tax/payment details | Deny | Own records only | Own records only | Own records only unless separately approved | Deny |
 
+### Account notes classification and storage boundary
+
+**Decision for the security design:** treat `accounts.notes` as restricted free-text business data, not as ordinary company-directory metadata. Free text can contain personal data, negotiation details, credentials accidentally pasted by users, or other confidential material; therefore analysts and finance_viewers receive no direct access by default. Workspace membership alone is not sufficient.
+
+A PostgreSQL row policy cannot hide one column from a user who can SELECT the row. A column-level REVOKE is also not a reliable fix while a broader table-level SELECT grant remains effective. The preferred additive migration design is therefore:
+
+1. Create a separate `public.account_private_notes` relation keyed one-to-one by `account_id`, carrying the same `workspace_id`, note text and audit timestamps.
+2. Backfill note values in an isolated migration and verify row counts, workspace matches and checksums before clearing the original `accounts.notes` values. Keep the original column only as an empty compatibility field during the transition; it must not retain the source text.
+3. Apply RLS to the new relation with a dedicated helper that derives the caller from `auth.uid()` and allows only active workspace roles `owner`, `admin`, `manager`, and `operator`. Analysts and finance_viewers are denied even if they can read ordinary account directory fields.
+4. Require workspace equality between the note row and parent account using a composite foreign key or equivalent database trigger. Never trust a client-supplied workspace ID.
+5. Add negative contracts for analyst, finance_viewer, suspended member, cross-workspace member, and unauthenticated access; test INSERT/UPDATE/DELETE as well as SELECT. Also assert that direct reads from `accounts` no longer return the original note content.
+6. Only after the isolated migration and all contracts pass, decide whether to drop the now-empty legacy `accounts.notes` column in a later cleanup migration.
+
+This is a proposed security default, not a claim that Production has been changed. The live `accounts.notes` values remain exposed under the currently observed broad authenticated SELECT policy until an approved and validated database remediation is deployed. Keep all account-note features disabled for untrusted workspace roles in the application during the interim; client-side hiding is not a security boundary.
+
 ### Important distinction
 
 Workspace is the tenant boundary; direction is a module-level authorization boundary. An account/contact is not assigned to a direction in the current schema, so it must not be assigned a guessed direction based on a lead, task, touchpoint or foreign-key reference. Direction-scoped operational records retain their direction predicates and gain an additional workspace gate. Contact PII policy must be decided explicitly by workspace role/data class; a generic workspace SELECT policy should not be assumed to be sufficient protection for all PII.
