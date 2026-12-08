@@ -6,6 +6,7 @@ import App from './App';
 import AuthGate from './features/auth/AuthGate';
 import { AuthProvider } from './features/auth/AuthProvider';
 import WorkspaceProvider from './features/workspaces/WorkspaceProvider';
+import { WorkspaceInviteTokenProvider } from './features/workspaces/WorkspaceInviteTokenProvider';
 import './styles.css';
 
 const queryClient = new QueryClient({
@@ -23,11 +24,13 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <AuthGate>
-            <WorkspaceProvider>
-              <App />
-            </WorkspaceProvider>
-          </AuthGate>
+          <WorkspaceInviteTokenProvider>
+            <AuthGate>
+              <WorkspaceProvider>
+                <App />
+              </WorkspaceProvider>
+            </AuthGate>
+          </WorkspaceInviteTokenProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
