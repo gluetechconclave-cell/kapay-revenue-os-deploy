@@ -128,7 +128,8 @@ begin
   where wm.workspace_id=p_workspace_id and wm.user_id=v_actor and wm.status='active';
   if p_role not in ('admin','manager','operator','analyst','finance_viewer')
      or (p_role='admin' and v_actor_role <> 'owner')
-     or p_token_hash !~ '^[0-9a-f]{64} is null or length(v_email) not between 3 and 320
+     or length(p_token_hash) <> 64 or p_token_hash ~ '[^0-9a-f]'
+     or v_email is null or length(v_email) not between 3 and 320
      or p_expires_at <= now() or p_expires_at > now() + interval '14 days' then
     raise exception 'workspace_invitation_invalid';
   end if;
