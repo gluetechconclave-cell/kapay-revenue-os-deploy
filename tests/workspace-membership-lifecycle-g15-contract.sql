@@ -33,6 +33,7 @@ grant select on public.directions to authenticated;
 \ir ../docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-MEMBERSHIP-LIFECYCLE-G15-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-MEMBERSHIP-READ-API-G16-DRAFT.sql
+\ir ../docs/sql/WORKSPACE-API-RATE-LIMIT-G18-DRAFT.sql
 
 do $assert$
 begin
@@ -172,6 +173,8 @@ begin
   end;
 end
 $assert$;
+
+\ir workspace-api-rate-limit-g18-contract.sql
 
 -- Audit rows cannot be edited or deleted by browser roles.
 set local role authenticated;
