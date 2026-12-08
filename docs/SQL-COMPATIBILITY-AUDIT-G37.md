@@ -74,3 +74,10 @@ The SQL package is **not ready for a unified migration bundle**. A unified regis
 ## G40 resolution — canonical commission terms model
 
 G40 resolves finding 1 above. G30 is selected for effective-time and revocation semantics; compatible G7 evidence and calculation fields are incorporated into one future canonical schema named `public.affiliate_commission_terms_versions` with append-only `public.affiliate_commission_terms_revocations`. The historical G7/G30 SQL sketches remain unmodified and neither is a migration. V1 prohibits retroactive approval, uses exact offer scope without program fallback, and preserves the G30 no-fallback behavior after revocation. Adjustment policy is explicit and snapshot-linked to G34. See `docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md`; implementation and concurrency tests are deferred to G41.
+
+
+## G41 progress — canonical terms contract and multi-entity test fixture
+
+G41 adds a disposable PostgreSQL contract for the G40-selected canonical terms semantics: evidence-backed independent approval fields, explicit G34 adjustment policy, minimum/maximum formula controls, currency/precision, fixed qualified-event and percentage sale calculations, exact offer scope, future-effective boundaries, cross-workspace parent rejection, and no fallback after revocation of the latest applicable version. This contract remains isolated under `finance_g41`; it is not a live schema migration and does not yet implement hosted Supabase grants/RLS or trusted approval RPCs.
+
+The project now also has a synthetic multi-entity test graph with two isolated workspaces, role coverage and multiple records in each of the 17 product categories. Relationship edges are checked for dangling targets and cross-workspace references. Click/conversion metrics are synthetic aggregates, commissions are forecast/manual-review only and payouts are non-payable. The fixture is not auto-imported into Supabase. The existing 17-record shared demo snapshot remains untouched until workspace-scoped snapshot migration is designed and tested.
