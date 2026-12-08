@@ -31,7 +31,7 @@ as $$
 $$;
 create function private.can_view_contact_pii(p_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = ''
-as $
+as $contact_pii$
   select exists (
     select 1 from private.workspace_memberships wm
     where wm.workspace_id = p_workspace_id
@@ -39,7 +39,7 @@ as $
       and wm.status = 'active'
       and wm.role in ('owner', 'admin', 'manager', 'operator')
   )
-$;
+$contact_pii$;
 create function private.can_write_workspace(p_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
@@ -53,6 +53,7 @@ as $$
 $$;
 revoke all on function private.is_workspace_member(uuid) from public;
 revoke all on function private.can_write_workspace(uuid) from public;
+revoke all on function private.can_view_contact_pii(uuid) from public;
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
 grant execute on function private.can_view_contact_pii(uuid) to authenticated;
