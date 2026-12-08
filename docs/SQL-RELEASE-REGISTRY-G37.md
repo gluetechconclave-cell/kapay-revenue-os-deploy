@@ -102,3 +102,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - A shared synthetic user has different roles in two workspaces. The contract verifies RLS based on `auth.uid()` and private active memberships, not the client-controlled active-workspace claim.
 - It checks cross-workspace read/insert denial for a non-member, per-workspace role enforcement, immutable workspace identity and FORCE RLS.
 - Disposable contract only; hosted Supabase Auth/PostgREST validation remains a release gate.
+
+
+## G45 — operator assignment-level CRM/sales authorization
+
+- Added `tests/workspace-operator-assignment-g45-contract.sql` and `docs/WORKSPACE-OPERATOR-ASSIGNMENT-G45.md`.
+- The disposable RLS contract limits operators to rows assigned to `auth.uid()`, prevents assignment transfer/creation for another user, and uses a composite workspace/assignee FK.
+- Manager assignment, analyst read-only, finance-viewer operational denial, immutable workspace identity and FORCE RLS are covered.
+- The contract is a policy reference, not a migration; each real CRM/sales table still needs its final hosted RLS test.
