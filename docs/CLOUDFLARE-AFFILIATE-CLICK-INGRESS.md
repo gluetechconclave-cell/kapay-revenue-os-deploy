@@ -30,7 +30,7 @@ A read-only catalog query also confirmed that the live `affiliate_clicks` table 
 4. Cloudflare Rate Limiting bindings apply:
    - per-client hashed IP: 120 requests / 60 seconds;
    - per-tracking-link: 1,200 requests / 60 seconds.
-5. Worker forwards only the tracking ID, private ingress token, bounded User-Agent and Referer to the fixed Supabase function URL.
+5. Worker forwards only the tracking ID, private ingress token, bounded User-Agent and a sanitized Referer to the fixed Supabase function URL. Referer is reduced to `origin + pathname`; query strings, fragments and URL credentials are discarded. Malformed or non-HTTP(S) referrers are omitted.
 6. It never forwards Authorization, X-Forwarded-For, arbitrary query parameters, client workspace, direction, campaign, offer or destination URL.
 7. Upstream fetch uses `redirect: manual`. Worker validates that a returned Location exists and uses HTTPS before relaying the 302.
 8. Upstream errors are mapped to generic responses; internal error bodies are not passed to visitors.
@@ -70,3 +70,6 @@ Namespace IDs are proposed configuration identifiers only; no rate-limit binding
 ## Explicitly not done
 
 No Worker source was uploaded to Cloudflare, no Worker binding/secret/subdomain/route was created or changed, no Pages setting was changed, no Supabase function was replaced or disabled, no Supabase config was deployed, no DB migration was applied, and no public traffic was enabled.
+
+
+The Worker privacy contract has regression tests for query/fragment stripping, URL-credential stripping, and omission of malformed or non-HTTP(S) referrers. This is an implementation-only hardening change; it does not alter deployed Worker resources or public routing.
