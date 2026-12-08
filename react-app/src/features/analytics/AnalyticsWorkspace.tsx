@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useDirections } from '../directions/useDirections';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { assertAffiliateWorkspaceScope } from '../monetization/affiliateWorkspaceDataContract';
 
 type LeadMetric = Pick<Database['public']['Tables']['leads']['Row'], 'id' | 'status'>;
 type OpportunityMetric = Pick<Database['public']['Tables']['opportunities']['Row'], 'id' | 'amount' | 'currency' | 'probability'>;
@@ -22,6 +23,9 @@ function useDirectionAnalytics(directionId: string) {
     enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<AnalyticsData> => {
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      // Leads/opportunities are tenant-scoped, but affiliate finance rows are not.
+      // Block the combined report before issuing any reads until finance ownership is migrated.
+      assertAffiliateWorkspaceScope('affiliate_commissions', workspaceMode, workspaceId);
       const supabase = getSupabaseClient() as unknown as SupabaseClient;
       const leadsQuery = supabase.from('leads').select('id,status').eq('direction_id', directionId);
       const opportunitiesQuery = supabase.from('opportunities').select('id,amount,currency,probability').eq('direction_id', directionId);
