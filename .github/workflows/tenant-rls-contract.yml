@@ -81,6 +81,8 @@ on:
       - 'tests/release-sql-registry-g37.sh'
       - 'docs/WORKSPACE-FOUNDATION-G38.md'
       - 'tests/workspace-foundation-g38.sh'
+      - 'docs/WORKSPACE-OWNER-CONCURRENCY-G39.md'
+      - 'tests/workspace-membership-owner-concurrency-g39.sh'
       - 'tests/finance-commission-adjustments-concurrency-g34.sh'
       - 'docs/FINANCE-COMMISSION-ADJUSTMENTS-G34.md'
       - 'tests/finance-adjustments-concurrency-g33.sh'
@@ -172,6 +174,8 @@ on:
       - 'tests/workspace-api-rate-limit-g18-contract.sql'
       - 'docs/WORKSPACE-FOUNDATION-G38.md'
       - 'tests/workspace-foundation-g38.sh'
+      - 'docs/WORKSPACE-OWNER-CONCURRENCY-G39.md'
+      - 'tests/workspace-membership-owner-concurrency-g39.sh'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
       - 'docs/sql/WORKSPACE-MEMBERSHIP-AUDIT-PRODUCERS-G20-DRAFT.sql'
       - 'docs/sql/WORKSPACE-AUDIT-PRODUCER-PREFLIGHT-READONLY-G21.sql'
@@ -292,3 +296,4 @@ jobs:
           bash tests/finance-commission-adjustments-concurrency-g34.sh
           bash tests/finance-payout-concurrency-g32.sh
           bash tests/finance-adjustments-concurrency-g33.sh
+          bash tests/workspace-membership-owner-concurrency-g39.sh
