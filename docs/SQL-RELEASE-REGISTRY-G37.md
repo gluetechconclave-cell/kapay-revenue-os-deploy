@@ -18,7 +18,7 @@
 
 | Layer | Source artifacts | Classification | Depends on | Gate |
 |---|---|---|---|---|
-| Baseline | `WORKSPACE-IDENTITY-PREFLIGHT-READONLY-G12.sql`, `TENANT-BACKFILL-PREFLIGHT.sql`, `TENANT-OWNERSHIP-PREFLIGHT-READONLY.sql`, G27 finance and G9/G11 affiliate preflights | READ-ONLY PREFLIGHT | Current target DB identity and schema | Save baseline; stop on partial objects, unexpected Auth trigger, ownership ambiguity |
+| Baseline | `WORKSPACE-IDENTITY-PREFLIGHT-READONLY-G12.sql`, `TENANT-BACKFILL-PREFLIGHT.sql`, `TENANT-OWNERSHIP-PREFLIGHT-READONLY.sql`, G27 finance and G9/G11 affiliate preflights; tenant ownership inventory is SELECT-only without transaction control | READ-ONLY PREFLIGHT | Current target DB identity and schema | Save baseline; stop on partial objects, unexpected Auth trigger, ownership ambiguity |
 | Workspace core | `WORKSPACE-IDENTITY-CORE-DRAFT.sql`; `WORKSPACE-MIGRATION-PACKAGE-G12.md`; G12 rollback draft | EXECUTABLE REVIEW DRAFT | Baseline; `auth.users`, `public.directions`, existing profile trigger | Validate on Supabase-compatible disposable DB; preserve `handle_new_user()` |
 | Membership | G15 lifecycle, G16 read API, G17 invitation list, G18 rate limit, G20 membership audit producers | EXECUTABLE REVIEW DRAFTS | Workspace core; audit read model for G20 | Resolve extension schema, token lifecycle, grants, final-owner and audit invariants |
 | Audit | `WORKSPACE-AUDIT-EVENTS-DRAFT.sql`, G20 producers, G21 preflight and G22–G26 producer contracts | EXECUTABLE REVIEW DRAFT + PREFLIGHT + CONTRACTS | Workspace core and membership; producer-specific source tables | Install read model before producers; event catalog and role fields must match; no browser write grants |
