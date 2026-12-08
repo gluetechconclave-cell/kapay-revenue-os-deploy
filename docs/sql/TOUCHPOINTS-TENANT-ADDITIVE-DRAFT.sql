@@ -105,7 +105,7 @@ $function$;
 revoke all on function private.derive_touchpoint_workspace() from public, anon, authenticated;
 drop trigger if exists touchpoints_derive_workspace on public.touchpoints;
 create trigger touchpoints_derive_workspace
-  before insert or update of account_id, contact_id, workspace_id
+  before insert or update of account_id, contact_id, workspace_id, direction_id
   on public.touchpoints
   for each row execute function private.derive_touchpoint_workspace();
 
