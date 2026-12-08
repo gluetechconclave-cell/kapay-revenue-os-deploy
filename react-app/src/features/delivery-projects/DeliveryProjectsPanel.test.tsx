@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-const workspaceState = vi.hoisted(() => ({ enabled: false, can: vi.fn((_permission: string) => false) }));
+const workspaceState = vi.hoisted(() => ({ enabled: false, can: vi.fn(() => false) }));
 vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => workspaceState }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import DeliveryProjectsPanel from './DeliveryProjectsPanel';
