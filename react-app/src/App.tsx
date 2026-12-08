@@ -100,7 +100,6 @@ export default function App() {
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="*" element={<Navigate to="/overview" replace />} />
           </Routes>
-          <footer>React опубликован только в изолированном Preview. Production-версия не изменена.</footer>
         </main>
       </div>
     </div>
