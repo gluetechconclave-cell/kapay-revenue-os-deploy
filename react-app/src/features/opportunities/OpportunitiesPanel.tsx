@@ -9,9 +9,9 @@ const stageLabels: Record<string, string> = { new: 'Новая', discovery: 'В�
 const emptyOpportunity = (directionId: string): OpportunityInput => ({ direction_id: directionId, account_id: '', contact_id: null, title: '', stage: 'new', amount: 0, currency: 'USD', probability: 10, expected_close_date: null, owner_id: null, notes: null });
 
 export default function OpportunitiesPanel({ directionId }: { directionId: string }) {
-  const { enabled: workspaceMode, can } = useWorkspace();
+  const { enabled: workspaceMode, tenantDataReady, can } = useWorkspace();
   const canWrite = canUseWorkspaceAction(workspaceMode, can, 'sales.write');
-  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'sales.write', 'sales.write.assigned');
+  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'sales.write', 'sales.write.assigned', tenantDataReady);
   const { data: opportunities, isLoading, isError } = useOpportunities(directionId);
   const { data: accounts } = useAccounts();
   const { data: contacts } = useContacts();
