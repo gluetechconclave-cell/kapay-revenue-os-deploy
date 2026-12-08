@@ -112,15 +112,15 @@ BEGIN
 END $$;
 SELECT set_config('g11.workspace_id','10000000-0000-4000-8000-000000000001',true);
 SET LOCAL ROLE g11_member;
-DO $ BEGIN
+DO $g11$ BEGIN
  IF (SELECT count(*) FROM g11.tenant_records)<>1 THEN RAISE EXCEPTION 'workspace_a_cannot_read_own_record'; END IF;
-END $;
+END $g11$;
 RESET ROLE;
 SELECT set_config('g11.workspace_id','20000000-0000-4000-8000-000000000002',true);
 SET LOCAL ROLE g11_member;
-DO $ BEGIN
+DO $g11$ BEGIN
  IF (SELECT count(*) FROM g11.tenant_records)<>0 THEN RAISE EXCEPTION 'cross_workspace_read_leak'; END IF;
-END $;
+END $g11$;
 RESET ROLE;
 -- Composite workspace foreign keys reject a cross-tenant relationship.
 CREATE TABLE g11.tenant_programs(
@@ -137,7 +137,7 @@ CREATE TABLE g11.tenant_offers(
 );
 INSERT INTO g11.tenant_programs VALUES
  ('10000000-0000-4000-8000-000000000001','80000000-0000-4000-8000-000000000008');
-DO $ BEGIN
+DO $g11$ BEGIN
  BEGIN
   INSERT INTO g11.tenant_offers VALUES
    ('20000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000008',
@@ -145,7 +145,7 @@ DO $ BEGIN
   RAISE EXCEPTION 'cross_workspace_fk_was_allowed';
  EXCEPTION WHEN foreign_key_violation THEN NULL;
  END;
-END $;
+END $g11$;
 -- Same-direction relationship edges pass; mismatched direction edges fail.
 CREATE TABLE g11.programs(id uuid PRIMARY KEY,direction_code text NOT NULL);
 CREATE TABLE g11.offers(id uuid PRIMARY KEY,direction_code text NOT NULL,program_id uuid NOT NULL REFERENCES g11.programs(id));
