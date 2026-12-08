@@ -1,42 +1,38 @@
-# G47 — mapping assignment policy to the existing CRM/sales columns
+# G47 — CRM and sales ownership mapping
 
-**Status:** schema/code evidence review plus disposable PostgreSQL contract. Not a migration. No hosted Supabase DDL or data writes.
+**Status:** disposable PostgreSQL contract only. This is a schema/authorization mapping proposal, not a migration.
 
-## Verified from the current generated Supabase types and React hooks
+## Existing column semantics
 
-| Relation | Existing identity column | What it means in current app | Operator edit policy |
-|---|---|---|---|
-| `accounts` | `created_by` (nullable) | Creator provenance; insert hook writes authenticated user ID | Read-only for operator until a separate assignment field/policy is designed |
-| `contacts` | `created_by` (nullable) | Creator provenance; insert hook writes authenticated user ID | Read-only for operator until a separate assignment field/policy is designed |
-| `leads` | `owner_id` (nullable) | Business record owner; insert hook defaults to authenticated user ID | Assigned-only edit may be enabled behind `operatorAssignmentReady` |
-| `opportunities` | `owner_id` (nullable) | Business record owner; insert hook defaults to authenticated user ID | Assigned-only edit may be enabled behind `operatorAssignmentReady` |
+- `accounts.created_by` and `contacts.created_by` are creator provenance. They are not assignment fields and do not grant operator write access.
+- `leads.owner_id` and `opportunities.owner_id` are the candidate assignment fields for assigned-only operator writes. Existing values are not backfilled or trusted as assignment until a separately reviewed migration proves their provenance.
+- The active workspace is a client query scope only. RLS derives the user's role from authenticated identity and server-owned membership rows.
 
-The current generated types do not contain a separate `assigned_to` column on these four relations. The generic G45 `assigned_to` contract therefore cannot be copied verbatim into a live migration.
+## Proposed authorization
 
-## Security decisions
-
-1. Never equate `created_by` with current assignment. A creator may leave a workspace or transfer a record; creator provenance must remain immutable and does not confer ongoing write authority.
-2. For accounts and contacts, operator writes stay disabled until the product explicitly chooses an assignment model and the schema/RLS support it.
-3. For leads and opportunities, `owner_id` is the candidate assignment field. Its write authority must be checked against the active membership in the same workspace, not against caller-supplied role/workspace claims.
-4. Operator INSERT requires `owner_id = auth.uid()`. Operator UPDATE requires the old and new `owner_id` to remain `auth.uid()`; reassignment is reserved for owner/admin/manager.
-5. Composite `(workspace_id, owner_id)` foreign keys must reference active workspace memberships, preventing assignment to a user who belongs only to another workspace.
-6. Workspace identity is immutable. Analysts can read but not write; finance_viewer cannot read operational CRM/sales rows.
-7. The UI flag `VITE_ENABLE_OPERATOR_ASSIGNMENT_UI` remains off until hosted staging confirms the exact live policies and two-user behavior.
+1. Owner/admin/manager can create/update workspace CRM and sales records.
+2. Operator retains workspace-wide read access for CRM/sales, consistent with `crm.read` and `sales.read` in G14, but can insert only self-owned leads/opportunities and update only rows whose old and new `owner_id` equal `auth.uid()`.
+3. Operator cannot create/update accounts or contacts; no verified assignment column exists there.
+4. Analyst can read but not write CRM/sales rows. finance_viewer cannot read operational CRM/sales rows.
+5. Manager can reassign leads/opportunities to another active member of the same workspace.
+6. Composite `(workspace_id, owner_id)` FKs reject cross-workspace owners. A trigger additionally rejects assignment to an existing suspended membership; FK alone cannot enforce membership status.
+7. A BEFORE INSERT trigger derives accounts/contacts `created_by` from `auth.uid()`, overriding caller-supplied provenance. Creator and workspace identity remain immutable after insertion.
+8. INSERT and UPDATE policies are separate; there is no DELETE policy or DELETE grant.
 
 ## Test coverage
 
-`tests/crm-sales-owner-mapping-g47-contract.sql` models the existing column semantics:
-- accounts/contacts: creator provenance is not an assignment capability;
-- leads/opportunities: owner_id drives assigned-only operator writes;
-- two operators, one manager, analyst, finance_viewer and a second workspace;
-- no operator reassignment or cross-workspace owner reference;
-- manager can reassign to a member of the same workspace;
-- workspace_id and created_by are immutable;
-- RLS + FORCE RLS and private membership table isolation.
+`tests/crm-sales-owner-mapping-g47-contract.sql` verifies:
+- accounts/contacts creator provenance is server-derived on INSERT and immutable on UPDATE;
+- operators read workspace CRM/sales rows but cannot write accounts/contacts;
+- operators can insert self-owned and update self-owned leads/opportunities, but cannot create for another owner, edit another owner’s row or reassign;
+- a suspended membership cannot receive a new lead assignment;
+- manager can reassign to an active same-workspace member but not a cross-workspace member;
+- analyst read-only and finance_viewer operational denial;
+- workspace identity immutability, RLS + FORCE RLS and private membership-table isolation.
 
 ## Release limits
 
 - This is a disposable PostgreSQL contract, not a Supabase migration.
 - It does not prove the hosted live RLS policy set or actual Auth/PostgREST behavior.
-- No backfill or assignment inference from existing created_by/owner_id values is authorized by this document.
+- No backfill or assignment inference from existing `created_by`/`owner_id` values is authorized by this document.
 - The live CRM tables still require explicit tenant ownership columns, composite foreign keys and final per-table RLS policies in staging before `VITE_ENABLE_TENANT_DATA` or operator assignment UI is enabled.
