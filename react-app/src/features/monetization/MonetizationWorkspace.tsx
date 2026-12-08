@@ -10,6 +10,7 @@ import AffiliateManagementPanel from './AffiliateManagementPanel';
 import AffiliateCampaignsManagement from './AffiliateCampaignsManagement';
 import AffiliatePartnerContentManagement from './AffiliatePartnerContentManagement';
 import AffiliatePerformanceAnalytics from './AffiliatePerformanceAnalytics';
+import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
@@ -23,7 +24,7 @@ function useDirectionRows<T>(table: 'affiliate_offers' | 'affiliate_campaigns' |
     queryKey: [table, user?.id, directionId, workspaceId],
     enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
-      if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
+      assertAffiliateWorkspaceScope(table, workspaceMode, workspaceId);
       let query = (getSupabaseClient() as unknown as SupabaseClient)
         .from(table)
         .select(select)
