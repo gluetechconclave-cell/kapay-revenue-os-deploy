@@ -25,6 +25,7 @@ export type WorkspaceMembership = {
 type WorkspaceContextValue = {
   enabled: boolean;
   tenantDataReady: boolean;
+  operatorAssignmentReady: boolean;
   memberships: WorkspaceMembership[];
   activeWorkspace: WorkspaceMembership | null;
   setActiveWorkspaceId: (workspaceId: string) => void;
@@ -52,6 +53,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
   const isInviteRoute = location.pathname === '/workspace-invite';
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACES === 'true';
   const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
+  const operatorAssignmentReady = tenantDataReady && import.meta.env.VITE_ENABLE_OPERATOR_ASSIGNMENT_UI === 'true';
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
   const queryClient = useQueryClient();
 
@@ -89,11 +91,12 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
   const value = useMemo<WorkspaceContextValue>(() => ({
     enabled,
     tenantDataReady,
+    operatorAssignmentReady,
     memberships,
     activeWorkspace,
     setActiveWorkspaceId,
     can
-  }), [enabled, tenantDataReady, memberships, activeWorkspace, setActiveWorkspaceId, can]);
+  }), [enabled, tenantDataReady, operatorAssignmentReady, memberships, activeWorkspace, setActiveWorkspaceId, can]);
 
   if (!isInviteRoute && enabled && user && membershipsQuery.isLoading) {
     return <main className="workspace-gate"><p role="status">Загружаем доступные рабочие области…</p></main>;
