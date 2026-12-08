@@ -69,3 +69,8 @@ G31 payout settlement sketches and G35 reconciliation require provider/account/e
 ## G37 gate
 
 The SQL package is **not ready for a unified migration bundle**. A unified registry and static guard are ready, but implementation must remain staged by dependency. The next engineering step is to resolve the canonical finance schema and then build an executable disposable integration migration set for the identity/membership/CRM foundation, with Supabase-specific Auth/PostgREST/RLS behavior explicitly represented.
+
+
+## G40 resolution — canonical commission terms model
+
+G40 resolves finding 1 above. G30 is selected for effective-time and revocation semantics; compatible G7 evidence and calculation fields are incorporated into one future canonical schema named `public.affiliate_commission_terms_versions` with append-only `public.affiliate_commission_terms_revocations`. The historical G7/G30 SQL sketches remain unmodified and neither is a migration. V1 prohibits retroactive approval, uses exact offer scope without program fallback, and preserves the G30 no-fallback behavior after revocation. Adjustment policy is explicit and snapshot-linked to G34. See `docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md`; implementation and concurrency tests are deferred to G41.
