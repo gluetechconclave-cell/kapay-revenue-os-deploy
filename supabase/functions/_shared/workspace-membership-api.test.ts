@@ -60,3 +60,11 @@ Deno.test("member directory request requires a valid workspace UUID", () => {
     throw new Error("invalid workspace UUID accepted");
   }
 });
+
+Deno.test("pending invitation directory request requires a valid workspace UUID", () => {
+  const parsed = parseMembershipAction({ action: "list_invitations", workspace_id: workspace });
+  if (!parsed || parsed.action !== "list_invitations") throw new Error("valid invitation list request rejected");
+  if (parseMembershipAction({ action: "list_invitations", workspace_id: "invalid" }) !== null) {
+    throw new Error("invalid invitation list workspace accepted");
+  }
+});
