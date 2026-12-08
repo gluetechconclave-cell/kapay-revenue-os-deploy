@@ -90,3 +90,11 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - The two-session G42 race harness checks one terminal approval outcome and no duplicate approval. It is an isolated race fixture, not proof of concurrency behavior in the final hosted Supabase schema.
 - The G41 synthetic graph now also models one analyst identity belonging to both workspaces. The validator checks that changing active workspace only changes the visible row scope, while analyst and finance_viewer remain read-only. It does not seed Supabase or represent a live multi-account test.
 - OPEN REVIEW POINT: G42 test schema is a behavioral reference, not yet a composable migration. Before staging, reconcile composite program/offer FKs, private helper ownership, SECURITY DEFINER hardening, exact grants and role semantics with the final Workspace Foundation. Run two-user Auth/PostgREST tests against a Supabase-compatible staging database.
+
+
+## G43 review — frontend cache and active-workspace isolation
+
+- React tests now verify that switching workspace membership clears cached tenant data before rendering the newly selected scope; membership results remain cached.
+- An arbitrary workspace ID not present in the authenticated membership list cannot become the active workspace.
+- All 17 product-category cache keys are checked for user/workspace separation.
+- These tests protect against stale UI data and accidental cross-tenant cache reuse only. They do not authorize access: hosted RLS and server-side authorization remain mandatory. Every module-specific hook still needs end-to-end validation against the eventual staging schema.
