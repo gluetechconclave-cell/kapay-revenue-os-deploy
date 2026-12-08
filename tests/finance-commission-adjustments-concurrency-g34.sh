@@ -26,7 +26,7 @@ begin
  if p_hold then perform pg_sleep(1); end if;
  select coalesce(sum(amount),0) into gross from finance_g34_race.gross_adjustments where snapshot_id=p_snapshot;
  target:=round(s.commission*least(1,gross/s.sale),2);
- select coalesce(sum(delta),0) into current_total from finance_g34_race.ledger where snapshot_id=p_snapshot;
+ select coalesce(sum(l.delta),0) into current_total from finance_g34_race.ledger l where l.snapshot_id=p_snapshot;
  delta:=target-current_total;
  if delta=0 then return 'no_change'; end if;
  insert into finance_g34_race.ledger(snapshot_id,calc_key,delta,currency) values(p_snapshot,p_key,delta,s.currency);
