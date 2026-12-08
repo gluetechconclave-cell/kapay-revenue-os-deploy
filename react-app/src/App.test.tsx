@@ -6,7 +6,8 @@ const workspaceState = vi.hoisted(() => ({
   enabled: false,
   memberships: [] as Array<{ workspace_id: string; workspace_name: string; role: string }>,
   activeWorkspace: null as null | { workspace_id: string; workspace_name: string; role: string },
-  setActiveWorkspaceId: vi.fn(),\n  can: vi.fn(() => false)
+  setActiveWorkspaceId: vi.fn(),
+  can: vi.fn(() => false)
 }));
 
 vi.mock('./features/workspaces/WorkspaceProvider', () => ({
@@ -27,7 +28,9 @@ describe('React foundation navigation', () => {
     workspaceState.enabled = false;
     workspaceState.memberships = [];
     workspaceState.activeWorkspace = null;
-    workspaceState.setActiveWorkspaceId.mockClear();\n    workspaceState.can.mockReset();\n    workspaceState.can.mockReturnValue(false);
+    workspaceState.setActiveWorkspaceId.mockClear();
+    workspaceState.can.mockReset();
+    workspaceState.can.mockReturnValue(false);
   });
 
   afterEach(() => cleanup());
