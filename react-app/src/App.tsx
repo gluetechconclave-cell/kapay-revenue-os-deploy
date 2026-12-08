@@ -7,6 +7,8 @@ import OperationsWorkspace from './features/operations/OperationsWorkspace';
 import MonetizationWorkspace from './features/monetization/MonetizationWorkspace';
 import AnalyticsWorkspace from './features/analytics/AnalyticsWorkspace';
 import DemoDataWorkspace from './features/demo/DemoDataWorkspace';
+import WorkspaceMembersPanel from './features/workspaces/WorkspaceMembersPanel';
+import WorkspaceInvitePage from './features/workspaces/WorkspaceInvitePage';
 import { useWorkspace } from './features/workspaces/WorkspaceProvider';
 
 const categories = [
@@ -41,7 +43,7 @@ function CategoryPage() {
 }
 
 export default function App() {
-  const { enabled, memberships, activeWorkspace, setActiveWorkspaceId } = useWorkspace();
+  const { enabled, memberships, activeWorkspace, setActiveWorkspaceId, can } = useWorkspace();
 
   return (
     <div className="app-shell">
@@ -66,6 +68,9 @@ export default function App() {
             </select>
           </label>
         )}
+        {enabled && can('members.manage') && (
+          <NavLink className="workspace-settings-link" to="/settings/members">Участники</NavLink>
+        )}
         <span className="status">Изолированная среда</span>
       </header>
       <div className="layout">
@@ -81,10 +86,13 @@ export default function App() {
                 {category.label}
               </NavLink>
             ))}
+            {enabled && can('members.manage') && <NavLink to="/settings/members" className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>Участники</NavLink>}
           </nav>
         </aside>
         <main className="main-content">
           <Routes>
+            <Route path="/workspace-invite" element={<WorkspaceInvitePage />} />
+            <Route path="/settings/members" element={<WorkspaceMembersPanel />} />
             <Route path="/" element={<Navigate to="/overview" replace />} />
             <Route path="/:category" element={<CategoryPage />} />
             <Route path="*" element={<Navigate to="/overview" replace />} />
