@@ -143,3 +143,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - The existing three leads and three opportunities each have a non-null owner_id but only one distinct owner value; this does not establish multi-user assignment semantics.
 - Security Advisor flags leaked-password protection disabled. Private membership tables have no anon/authenticated table grants, despite the no-policy lint finding.
 - G48 is a read-only Production audit and a release NO-GO for tenant rollout; no migration was applied.
+
+
+## G49 — Supabase advisor audit
+
+- Added `docs/SUPABASE-ADVISOR-AUDIT-G49.md` with current security, performance and health findings.
+- Security: leaked-password protection disabled; private membership tables have RLS but no direct anon/authenticated table grants.
+- Performance: duplicate permissive SELECT policies on affiliate payout routes; two unindexed FKs on user affiliate payout profiles; 56 unused-index notices retained for workload review.
+- Health advisor returned no findings. No settings or schema changes were applied.
