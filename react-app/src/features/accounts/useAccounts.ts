@@ -5,7 +5,7 @@ import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import {
-  requireWorkspaceScope,
+  requireCrmTenantScope,
   withWorkspaceId,
   workspaceQueryKey
 } from '../workspaces/workspaceDataContract';
@@ -22,24 +22,34 @@ export function useAccounts() {
   const { user } = useAuth();
   const workspace = useWorkspace();
   const workspaceId = workspace.enabled ? workspace.activeWorkspace?.workspace_id : null;
-  const enabled = Boolean(user && (!workspace.enabled || workspaceId));
   const queryKey = workspaceId
-    ? workspaceQueryKey('accounts', requireWorkspaceScope({ userId: user?.id, workspaceId }))
+    ? workspaceQueryKey('accounts', requireCrmTenantScope({
+      userId: user?.id,
+      workspaceId,
+      workspacesEnabled: workspace.enabled,
+      tenantDataReady: workspace.tenantDataReady
+    }))
     : ['accounts', user?.id];
 
   return useQuery({
     queryKey,
-    enabled,
-    queryFn: async (): Promise<AccountSummary[]> => {
+    enabled: Boolean(user),
+    retry: false,
+    queryFn: async ({ signal }): Promise<AccountSummary[]> => {
       if (!user) throw new Error('Необходима авторизация.');
-      if (workspace.enabled) {
-        requireWorkspaceScope({ userId: user.id, workspaceId });
-      }
-      let query = (getSupabaseClient() as unknown as SupabaseClient)
+      const scope = requireCrmTenantScope({
+        userId: user.id,
+        workspaceId,
+        workspacesEnabled: workspace.enabled,
+        tenantDataReady: workspace.tenantDataReady
+      });
+      const query = (getSupabaseClient() as unknown as SupabaseClient)
         .from('accounts')
-        .select('id,name,website,industry,company_size,country,city,notes,status');
-      if (workspaceId) query = query.eq('workspace_id', workspaceId);
-      const { data, error } = await query.order('name', { ascending: true });
+        .select('id,name,website,industry,company_size,country,city,notes,status')
+        .eq('workspace_id', scope.workspaceId)
+        .order('name', { ascending: true })
+        .abortSignal(signal);
+      const { data, error } = await query;
       if (error) throw error;
       return (data ?? []) as AccountSummary[];
     }
@@ -53,21 +63,25 @@ export function useSaveAccount() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, values }: { id?: string; values: AccountInput }) => {
-      if (!user) throw new Error('Необходима авторизация.');
-      if (workspace.enabled) {
-        requireWorkspaceScope({ userId: user.id, workspaceId });
-      }
+      const scope = requireCrmTenantScope({
+        userId: user?.id,
+        workspaceId,
+        workspacesEnabled: workspace.enabled,
+        tenantDataReady: workspace.tenantDataReady
+      });
       const client = getSupabaseClient() as unknown as SupabaseClient;
       if (id) {
-        let query = client.from('accounts').update(values).eq('id', id);
-        if (workspaceId) query = query.eq('workspace_id', workspaceId);
-        const { data, error } = await query.select('id').single();
+        const { data, error } = await client.from('accounts')
+          .update(values)
+          .eq('id', id)
+          .eq('workspace_id', scope.workspaceId)
+          .select('id')
+          .single();
         if (error) throw error;
         return data;
       }
-      const payload = { ...values, created_by: user.id };
-      const insertPayload = workspaceId ? withWorkspaceId(payload, workspaceId) : payload;
-      const { data, error } = await client.from('accounts').insert(insertPayload).select('id').single();
+      const payload = withWorkspaceId({ ...values, created_by: scope.userId }, scope.workspaceId);
+      const { data, error } = await client.from('accounts').insert(payload).select('id').single();
       if (error) throw error;
       return data;
     },
