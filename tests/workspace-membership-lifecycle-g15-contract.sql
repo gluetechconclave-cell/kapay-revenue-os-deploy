@@ -111,8 +111,9 @@ end
 $assert$;
 reset role;
 
--- Owner cannot demote/suspend the final active owner.
-set local role authenticated;
+-- Owner cannot demote/suspend the final active owner. Run as migration owner
+-- because browser roles have no direct privileges on the private membership table.
+reset role;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 do $assert$
 declare v_workspace uuid;
@@ -127,7 +128,6 @@ begin
   end;
 end
 $assert$;
-reset role;
 
 -- Audit rows cannot be edited or deleted by browser roles.
 set local role authenticated;
