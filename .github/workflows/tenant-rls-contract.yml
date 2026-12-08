@@ -76,6 +76,9 @@ on:
       - 'docs/sql/RELEASE-PREFLIGHT-G36-READONLY.sql'
       - 'docs/RELEASE-DEPENDENCY-GRAPH-G36.md'
       - 'docs/RELEASE-READINESS-G36.md'
+      - 'docs/SQL-RELEASE-REGISTRY-G37.md'
+      - 'docs/SQL-COMPATIBILITY-AUDIT-G37.md'
+      - 'tests/release-sql-registry-g37.sh'
       - 'tests/finance-commission-adjustments-concurrency-g34.sh'
       - 'docs/FINANCE-COMMISSION-ADJUSTMENTS-G34.md'
       - 'tests/finance-adjustments-concurrency-g33.sh'
@@ -85,6 +88,9 @@ on:
       - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-CONCURRENCY-REFINEMENT-G32.sql'
       - 'docs/FINANCE-PAYOUT-SETTLEMENT-G31.md'
       - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-DRAFT.sql'
+      - 'docs/SQL-RELEASE-REGISTRY-G37.md'
+      - 'docs/SQL-COMPATIBILITY-AUDIT-G37.md'
+      - 'tests/release-sql-registry-g37.sh'
       - 'docs/FINANCE-COMMISSION-TERMS-G30.md'
       - 'docs/sql/FINANCE-COMMISSION-TERMS-G30-DRAFT.sql'
       - 'docs/FINANCE-PAYOUT-CONTROLS-G29.md'
@@ -233,6 +239,8 @@ jobs:
       PGDATABASE: kapay_tenant_contract
     steps:
       - uses: actions/checkout@v4
+      - name: Validate SQL release registry (static only)
+        run: bash tests/release-sql-registry-g37.sh
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
