@@ -13,6 +13,8 @@ export type WorkspaceAuditEvent = {
   entity_id: string | null;
   status_before: string | null;
   status_after: string | null;
+  role_before: string | null;
+  role_after: string | null;
   amount_before: number | null;
   amount_after: number | null;
   currency: string | null;
@@ -74,7 +76,7 @@ export async function listWorkspaceAuditEvents(
   const from = page * 100;
   const { data, error } = await client
     .from('workspace_audit_events')
-    .select('id,workspace_id,event_domain,event_type,entity_table,entity_id,status_before,status_after,amount_before,amount_after,currency,created_at')
+    .select('id,workspace_id,event_domain,event_type,entity_table,entity_id,status_before,status_after,role_before,role_after,amount_before,amount_after,currency,created_at')
     .eq('workspace_id', workspaceId)
     .in('event_domain', allowed)
     .order('created_at', { ascending: false })
