@@ -8,7 +8,7 @@
 --      secondary filter. The restrictive policies below intersect with them.
 --
 -- Role contract:
---   SELECT: every active workspace member.
+--   SELECT: active workspace members for non-PII CRM tables; contacts table direct SELECT only for owner/admin/manager/operator.
 --   INSERT/UPDATE/DELETE: owner, admin, manager, operator (per can_write_workspace()).
 --   analyst and finance_viewer: read-only for CRM tables.
 --   invited/suspended/revoked membership: no access.
@@ -47,10 +47,19 @@ begin
     execute format('alter table public.%I force row level security', v_table);
 
     execute format('drop policy if exists %I on public.%I', v_table || '_workspace_member_select', v_table);
-    execute format(
-      'create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))',
-      v_table || '_workspace_member_select', v_table
-    );
+    if v_table = 'contacts' then
+      -- Contact table includes email, phone, title and free-text notes.
+      -- Do not grant analysts/finance viewers direct table-level PII access.
+      execute format(
+        'create policy %I on public.%I as restrictive for select to authenticated using ((select private.can_view_contact_pii(workspace_id)))',
+        v_table || '_workspace_pii_select', v_table
+      );
+    else
+      execute format(
+        'create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))',
+        v_table || '_workspace_member_select', v_table
+      );
+    end if;
 
     execute format('drop policy if exists %I on public.%I', v_table || '_workspace_writer_insert', v_table);
     execute format(
