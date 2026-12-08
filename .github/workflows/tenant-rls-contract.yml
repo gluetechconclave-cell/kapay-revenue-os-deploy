@@ -68,6 +68,9 @@ on:
       - 'tests/finance-relationships-g28-contract.sql'
       - 'tests/finance-payout-lifecycle-g29-contract.sql'
       - 'tests/finance-commission-terms-g30-contract.sql'
+      - 'tests/finance-payout-settlement-webhook-g31-contract.sql'
+      - 'docs/FINANCE-PAYOUT-SETTLEMENT-G31.md'
+      - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-DRAFT.sql'
       - 'docs/FINANCE-COMMISSION-TERMS-G30.md'
       - 'docs/sql/FINANCE-COMMISSION-TERMS-G30-DRAFT.sql'
       - 'docs/FINANCE-PAYOUT-CONTROLS-G29.md'
@@ -156,6 +159,9 @@ on:
       - 'tests/sales-audit-producer-g24-contract.sql'
       - 'tests/finance-payout-lifecycle-g29-contract.sql'
       - 'tests/finance-commission-terms-g30-contract.sql'
+      - 'tests/finance-payout-settlement-webhook-g31-contract.sql'
+      - 'docs/FINANCE-PAYOUT-SETTLEMENT-G31.md'
+      - 'docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-DRAFT.sql'
       - 'docs/FINANCE-COMMISSION-TERMS-G30.md'
       - 'docs/sql/FINANCE-COMMISSION-TERMS-G30-DRAFT.sql'
       - 'docs/FINANCE-PAYOUT-CONTROLS-G29.md'
@@ -240,3 +246,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/finance-relationships-g28-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-lifecycle-g29-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-commission-terms-g30-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/finance-payout-settlement-webhook-g31-contract.sql
