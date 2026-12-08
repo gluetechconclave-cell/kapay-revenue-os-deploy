@@ -47,7 +47,7 @@ The event type is a closed allowlist. Domain is also fixed to `operations`, `fin
 
 | Source group | Current evidence | Readiness |
 |---|---|---|
-| CRM: accounts, contacts | Existing rows and ownership relationships were audited; no `workspace_id` columns | Blocked on workspace migration and validated ownership mapping |
+| CRM: accounts, contacts | Existing rows and ownership relationships were audited; no `workspace_id` columns | G23 disposable producer contract prepared; still blocked on workspace migration and validated ownership mapping |
 | Sales: leads, opportunities | Existing tables and hooks are known; no `workspace_id` columns | Blocked on workspace migration and relational constraints |
 | Operations: tasks, activities, delivery_projects | Existing tables and hooks are known; no `workspace_id` columns | Blocked on workspace migration and relational constraints |
 | Operations: touchpoints | Table has RLS; no active React hook/component found in audit; no `workspace_id` | Blocked; first add tenant mapping and application access contract |
@@ -95,3 +95,16 @@ The RLS policy is the authorization boundary. UI filtering is not a substitute.
 - Rollback and no-op update behavior are tested.
 - Sensitive fields are absent from the workspace event row.
 - Live Supabase remains unchanged until a separately approved isolated migration path exists.
+
+
+## 8. G23 CRM producer contract
+
+See \`docs/CRM-AUDIT-PRODUCER-G23.md\` and \`docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G23.md\`.
+
+- Accounts and contacts have a disposable PostgreSQL 17 trigger contract only.
+- The contract derives workspace from the persisted row, keeps workspace immutable, and uses a composite contact/account FK.
+- Only entity identity and allowlisted status deltas are recorded. Names, email, phone, address, notes and raw payloads are excluded.
+- PII-only edits emit a redacted event; no-op updates emit none.
+- An audit insert failure aborts the source mutation.
+- The fixture checks cross-workspace read denial, suspended-member denial on the next query, no browser audit writes, fixed empty search_path and trusted fixture owner.
+- No live Supabase producer is attached. Staging still must validate actual CRM columns, trigger ownership, RLS/FORCE RLS, ACLs and fresh-transaction revocation.
