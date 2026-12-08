@@ -55,6 +55,9 @@ Deno.test("rejects wrong path, non-GET and duplicate or malformed tracking IDs",
   assertEquals((await handleAffiliateClickIngress(
     request("https://ingress.example/r?tid=bad"), env(),
   )).status, 400);
+  assertEquals((await handleAffiliateClickIngress(
+    request("https://ingress.example/r?tid=0123456789abcdef&utm_source=unexpected"), env(),
+  )).status, 400);
 });
 
 Deno.test("rate-limited client receives 429 and no upstream request", async () => {
@@ -177,4 +180,27 @@ Deno.test("requires Cloudflare client IP metadata and does not forward it", asyn
     req, env(), async () => new Response(null, { status: 302 }),
   );
   assertEquals(response.status, 503);
+});
+
+Deno.test("uses keyed client rate-limit identifiers instead of raw IP addresses", async () => {
+  const keys: string[] = [];
+  const capture: RateLimitBinding = {
+    limit: async ({ key }) => {
+      keys.push(key);
+      return { success: true };
+    },
+  };
+  const response = await handleAffiliateClickIngress(
+    request(),
+    env({ CLIENT_RATE_LIMITER: capture, LINK_RATE_LIMITER: capture }),
+    async () => new Response(null, {
+      status: 302,
+      headers: { Location: "https://merchant.example/" },
+    }),
+  );
+  assertEquals(response.status, 302);
+  assertEquals(keys.length, 2);
+  assertEquals(keys[0].length, 64);
+  assertEquals(keys[0].includes("203.0.113.10"), false);
+  assertEquals(keys[0] === keys[1], false);
 });
