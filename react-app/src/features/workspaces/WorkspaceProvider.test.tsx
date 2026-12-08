@@ -108,15 +108,15 @@ describe('WorkspaceProvider rollout gate', () => {
     expect(queryClient.getQueryData(['workspace-memberships', 'user-a'])).toEqual(memberships);
   });
 
-  it('does not activate a workspace for which the user has no membership', async () => {
+  it('ignores a workspace selection for which the user has no active membership', async () => {
     vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
     vi.stubEnv('VITE_ENABLE_TENANT_DATA', 'true');
     renderProvider(<WorkspaceProbe />);
 
     expect(await screen.findByTestId('active-workspace')).toHaveTextContent('workspace-a:owner');
     fireEvent.click(screen.getByRole('button', { name: 'Attempt foreign workspace' }));
-    await waitFor(() => expect(screen.getByTestId('active-workspace')).not.toHaveTextContent('workspace-foreign'));
-    expect(screen.getByTestId('active-workspace')).toHaveTextContent('workspace-a:owner');
+    await waitFor(() => expect(screen.getByTestId('active-workspace')).toHaveTextContent('workspace-a:owner'));
+    expect(screen.getByTestId('active-workspace')).not.toHaveTextContent('workspace-foreign');
   });
 
   it('renders business modules only when both workspace and tenant-data flags are enabled', async () => {
