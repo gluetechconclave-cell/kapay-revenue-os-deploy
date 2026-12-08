@@ -22,6 +22,10 @@
         {
           "key": "user-alpha-finance",
           "role": "finance_viewer"
+        },
+        {
+          "key": "user-shared-analyst",
+          "role": "analyst"
         }
       ]
     },
@@ -36,6 +40,10 @@
         {
           "key": "user-beta-operator",
           "role": "operator"
+        },
+        {
+          "key": "user-shared-analyst",
+          "role": "analyst"
         }
       ]
     }
