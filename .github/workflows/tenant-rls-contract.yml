@@ -60,6 +60,9 @@ on:
       - 'docs/sql/WORKSPACE-AUDIT-PRODUCER-PREFLIGHT-READONLY-G21.sql'
       - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G21.md'
       - 'tests/workspace-audit-producer-preflight-g22-contract.sql'
+      - 'tests/crm-audit-producer-g23-contract.sql'
+      - 'docs/CRM-AUDIT-PRODUCER-G23.md'
+      - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G23.md'
       - 'docs/WORKSPACE-AUDIT-PREFLIGHT-G22.md'
       - 'docs/WORKSPACE-AUDIT-EVENT-CATALOG.md'
       - 'docs/sql/WORKSPACE-API-RATE-LIMIT-G18-DRAFT.sql'
@@ -193,3 +196,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-commission-calculation-g7-contract.sql
           psql -v ON_ERROR_STOP=1 -f docs/sql/WORKSPACE-AUDIT-PRODUCER-PREFLIGHT-READONLY-G21.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-audit-producer-preflight-g22-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/crm-audit-producer-g23-contract.sql
