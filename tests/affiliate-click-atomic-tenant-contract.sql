@@ -98,7 +98,7 @@ BEGIN
     WHERE o.id=v_link.offer_id AND o.workspace_id=v_link.workspace_id
       AND o.direction_id=v_link.direction_id AND o.active
   ) THEN RAISE EXCEPTION 'offer_scope_invalid' USING ERRCODE='23514'; END IF;
-  v_ref := encode(gen_random_bytes(18),'hex');
+  v_ref := replace(gen_random_uuid()::text,'-','');
   INSERT INTO fixture.affiliate_clicks(
     tracking_link_id,workspace_id,direction_id,campaign_id,offer_id,click_ref,metadata
   ) VALUES (
