@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useWorkspace } from './WorkspaceProvider';\nimport { useAuth } from '../auth/AuthProvider';
+import { useWorkspace } from './WorkspaceProvider';
+import { useAuth } from '../auth/AuthProvider';
 import {
   inviteWorkspaceMember, isValidInvitationEmail, listWorkspaceMembers,
   updateWorkspaceMember, type WorkspaceInviteRole, type WorkspaceMember
@@ -13,7 +14,8 @@ const ROLE_LABELS: Record<string, string> = {
 const INVITE_ROLES: WorkspaceInviteRole[] = ['admin', 'manager', 'operator', 'analyst', 'finance_viewer'];
 
 export default function WorkspaceMembersPanel() {
-  const { activeWorkspace, can } = useWorkspace();\n  const { user } = useAuth();
+  const { activeWorkspace, can } = useWorkspace();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<WorkspaceInviteRole>('operator');
