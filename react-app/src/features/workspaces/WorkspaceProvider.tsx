@@ -35,6 +35,7 @@ type WorkspaceContextValue = {
 const defaultValue: WorkspaceContextValue = {
   enabled: false,
   tenantDataReady: false,
+  operatorAssignmentReady: false,
   memberships: [],
   activeWorkspace: null,
   setActiveWorkspaceId: () => undefined,
