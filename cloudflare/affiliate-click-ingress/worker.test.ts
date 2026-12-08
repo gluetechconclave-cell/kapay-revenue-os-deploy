@@ -107,8 +107,14 @@ Deno.test("forwards only opaque tracking ID, ingress token and bounded metadata;
 
 Deno.test("strips query, fragment and URL credentials from forwarded referrer", async () => {
   const captured: { headers?: Headers } = {};
+  const req = new Request("https://ingress.example/r?tid=0123456789abcdef", {
+    headers: {
+      "cf-connecting-ip": "203.0.113.10",
+      "referer": "https://user:password@publisher.example/story?session=secret#private",
+    },
+  });
   const response = await handleAffiliateClickIngress(
-    request("https://ingress.example/r?tid=0123456789abcdef"),
+    req,
     env(),
     async (_input, init) => {
       captured.headers = new Headers(init?.headers);
