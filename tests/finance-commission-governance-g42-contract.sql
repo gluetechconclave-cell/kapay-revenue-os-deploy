@@ -5,7 +5,8 @@ create schema finance_g42;
 create schema if not exists auth;
 create schema if not exists private;
 do $fn$ begin
- if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
+ create role authenticated nologin;
+exception when duplicate_object then null;
 end $fn$;
 create or replace function auth.uid() returns uuid language sql stable set search_path=''
 as $fn$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $fn$;
