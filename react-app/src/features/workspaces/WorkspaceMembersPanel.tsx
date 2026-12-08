@@ -4,7 +4,7 @@ import { useWorkspace } from './WorkspaceProvider';
 import { useAuth } from '../auth/AuthProvider';
 import {
   inviteWorkspaceMember, isValidInvitationEmail, listWorkspaceInvitations, listWorkspaceMembers,
-  revokeWorkspaceInvitation, updateWorkspaceMember, type WorkspaceInviteRole, type WorkspaceInvitation, type WorkspaceMember
+  revokeWorkspaceInvitation, updateWorkspaceMember, type WorkspaceInviteRole, type WorkspaceMember
 } from './workspaceMembershipApi';
 
 const ROLE_LABELS: Record<string, string> = {
