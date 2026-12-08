@@ -8,7 +8,7 @@ BEGIN TRANSACTION READ ONLY;
 WITH expected(table_schema, table_name, purpose) AS (
   VALUES
     ('public','workspaces','workspace identity'),
-    ('public','workspace_memberships','workspace membership; may be private schema in an approved design'),
+    ('private','workspace_memberships','private workspace membership; no direct browser table access'),
     ('public','workspace_direction_access','workspace module access'),
     ('public','workspace_audit_events','append-only workspace audit'),
     ('public','accounts','CRM tenant boundary'),
@@ -37,34 +37,34 @@ LEFT JOIN pg_class c ON c.relnamespace = n.oid
   AND c.relkind IN ('r','p','v','m','f')
 ORDER BY e.table_name;
 
-WITH expected(table_name, column_name, purpose) AS (
+WITH expected(table_schema, table_name, column_name, purpose) AS (
   VALUES
-    ('workspaces','id','workspace primary identity'),
-    ('workspaces','owner_user_id','personal workspace owner'),
-    ('workspace_memberships','workspace_id','membership tenant key'),
-    ('workspace_memberships','user_id','membership user key'),
-    ('workspace_memberships','role','closed role set'),
-    ('workspace_memberships','status','membership lifecycle'),
-    ('accounts','workspace_id','CRM tenant key'),
-    ('contacts','workspace_id','CRM tenant key'),
-    ('leads','workspace_id','sales tenant key'),
-    ('opportunities','workspace_id','sales tenant key'),
-    ('tasks','workspace_id','operations tenant key'),
-    ('activities','workspace_id','operations tenant key'),
-    ('delivery_projects','workspace_id','operations tenant key'),
-    ('affiliate_clicks','workspace_id','server-derived event tenant'),
-    ('affiliate_conversions','workspace_id','finance/event tenant'),
-    ('affiliate_commissions','workspace_id','finance tenant'),
-    ('affiliate_payouts','workspace_id','payout tenant')
+    ('public','workspaces','id','workspace primary identity'),
+    ('public','workspaces','owner_user_id','personal workspace owner'),
+    ('private','workspace_memberships','workspace_id','membership tenant key'),
+    ('private','workspace_memberships','user_id','membership user key'),
+    ('private','workspace_memberships','role','closed role set'),
+    ('private','workspace_memberships','status','membership lifecycle'),
+    ('public','accounts','workspace_id','CRM tenant key'),
+    ('public','contacts','workspace_id','CRM tenant key'),
+    ('public','leads','workspace_id','sales tenant key'),
+    ('public','opportunities','workspace_id','sales tenant key'),
+    ('public','tasks','workspace_id','operations tenant key'),
+    ('public','activities','workspace_id','operations tenant key'),
+    ('public','delivery_projects','workspace_id','operations tenant key'),
+    ('public','affiliate_clicks','workspace_id','server-derived event tenant'),
+    ('public','affiliate_conversions','workspace_id','finance/event tenant'),
+    ('public','affiliate_commissions','workspace_id','finance tenant'),
+    ('public','affiliate_payouts','workspace_id','payout tenant')
 )
 SELECT
   'column_presence'::text AS check_group,
-  e.table_name || '.' || e.column_name AS object_name,
+  e.table_schema || '.' || e.table_name || '.' || e.column_name AS object_name,
   e.purpose AS detail,
   CASE WHEN a.attnum IS NULL THEN 'MISSING' ELSE 'PRESENT' END AS observed,
   CASE WHEN a.attnum IS NULL THEN 'BLOCK' ELSE 'REVIEW' END AS assessment
 FROM expected e
-LEFT JOIN pg_namespace n ON n.nspname = 'public'
+LEFT JOIN pg_namespace n ON n.nspname = e.table_schema
 LEFT JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = e.table_name
   AND c.relkind IN ('r','p')
 LEFT JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = e.column_name
@@ -80,7 +80,7 @@ SELECT
   CASE WHEN c.relrowsecurity THEN 'REVIEW' ELSE 'BLOCK' END AS assessment
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname = 'public'
+WHERE n.nspname IN ('public','private')
   AND c.relkind IN ('r','p')
   AND c.relname IN (
     'workspaces','workspace_memberships','workspace_direction_access',
@@ -98,7 +98,7 @@ SELECT
   count(*)::text AS observed,
   CASE WHEN count(*) = 0 THEN 'BLOCK' ELSE 'REVIEW' END AS assessment
 FROM pg_policies
-WHERE schemaname = 'public'
+WHERE schemaname IN ('public','private')
   AND tablename IN (
     'workspaces','workspace_memberships','workspace_direction_access',
     'workspace_audit_events','accounts','contacts','leads','opportunities',
