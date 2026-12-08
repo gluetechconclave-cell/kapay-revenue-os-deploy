@@ -9,9 +9,9 @@ const statusLabels: Record<string, string> = { new: 'Новая', qualified: 'К
 const emptyLead = (directionId: string): LeadInput => ({ direction_id: directionId, title: '', source: '', status: 'new', score: null, account_id: null, contact_id: null, owner_id: null, notes: null });
 
 export default function LeadsPanel({ directionId }: { directionId: string }) {
-  const { enabled: workspaceMode, tenantDataReady, can } = useWorkspace();
+  const { enabled: workspaceMode, operatorAssignmentReady, can } = useWorkspace();
   const canWrite = canUseWorkspaceAction(workspaceMode, can, 'sales.write');
-  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'sales.write', 'sales.write.assigned', tenantDataReady);
+  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'sales.write', 'sales.write.assigned', operatorAssignmentReady);
   const { data: leads, isLoading, isError } = useLeads(directionId);
   const { data: accounts } = useAccounts();
   const { data: contacts } = useContacts();
