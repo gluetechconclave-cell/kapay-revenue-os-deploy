@@ -1,3 +1,4 @@
+import { safeErrorMessage } from '../../shared/safeErrorMessage';
 import { useState, type FormEvent } from 'react';
 import { useAccounts } from '../accounts/useAccounts';
 import { useContacts, useSaveContact, type ContactInput, type ContactSummary } from './useContacts';
@@ -43,8 +44,8 @@ export default function ContactsPanel() {
         notes: form.notes?.trim() || null
       } });
       closeForm();
-    } catch {
-      setErrorMessage('Не удалось сохранить контакт. Проверьте права доступа и корректность данных.');
+    } catch (error) {
+      setErrorMessage(safeErrorMessage(error, 'Не удалось сохранить контакт. Проверьте права доступа и корректность данных.'));
     }
   }
 
