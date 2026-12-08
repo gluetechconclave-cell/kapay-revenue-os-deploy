@@ -76,7 +76,7 @@ export default function AccountsPanel() {
           </table>
         </div>
       )}
-      {canEdit && formOpen && (
+      {canWrite && formOpen && (
         <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="account-form-title">
           <h3 id="account-form-title">{editing ? 'Редактировать компанию' : 'Новая компания'}</h3>
           <form onSubmit={submit}>
