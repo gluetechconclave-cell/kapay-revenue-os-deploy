@@ -72,6 +72,12 @@ The read-only project issue check currently reports two warnings:
 - Auth leaked-password protection is disabled. This is a Supabase Auth security setting; no Auth configuration was changed.
 - `public.affiliate_payout_routes` has overlapping permissive SELECT policies for authenticated users: `DIR06 editors manage payout routes` and `DIR06 members read payout routes`. This is a policy-performance warning. Do not combine or alter policies in Production without first reviewing their effective OR semantics and role matrix.
 
+Read-only policy inspection confirmed the exact overlap:
+- `DIR06 editors manage payout routes` is `FOR ALL`, using `private.can_edit_direction(direction_id)` for both USING and WITH CHECK.
+- `DIR06 members read payout routes` is `FOR SELECT`, using `private.has_direction_access(direction_id)`.
+
+The helper definitions show that `can_edit_direction` implies `has_direction_access`: admins satisfy both, while non-admin editors must have a direction membership plus a `direction_manager` or `specialist` role. The most conservative performance fix is therefore to replace the broad `FOR ALL` policy with separate INSERT, UPDATE and DELETE policies, retaining the existing member SELECT policy. A review-only SQL draft is stored at `docs/sql/AFFILIATE-PAYOUT-ROUTES-POLICY-PERFORMANCE-DRAFT.sql`; it ends in ROLLBACK and is not applied anywhere. Before rollout, contract tests must cover admin, direction_manager, specialist, ordinary direction member and non-member behavior.
+
 These findings are separate from the migration executor failure. They should be addressed through reviewed configuration/policy changes after the migration source-of-truth is restored.
 
 ## Release gate
