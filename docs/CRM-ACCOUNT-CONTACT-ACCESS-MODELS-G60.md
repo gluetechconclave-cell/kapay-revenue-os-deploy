@@ -70,3 +70,10 @@ The current `directions` table definition contains catalog metadata only, and th
 - Added a review-only SQL design sketch and an acceptance matrix.
 - Narrowed the React directions query to `id,code,name`; no business authorization behavior changed.
 - No live database, RLS policy, auth configuration, deployment or paid resource changed.
+
+## Verification evidence
+
+- Re-fetched all four changed files from the feature branch after commit; all are present and readable.
+- Direction catalog query now selects only `id,code,name`; existing active filter and sort order are unchanged.
+- GitHub Actions lookup for the latest G60 code commit (`8d74c1112e90da472245a736be088a9a50bda46d`) returned zero PR workflow runs. No automated test pass is claimed.
+- PR #11 remains open and Draft, with head `8d74c1112e90da472245a736be088a9a50bda46d`, base `feature/global-compliance-controls`; it is not merged.
