@@ -12,7 +12,6 @@
 --   * Only active owner/admin/manager/operator members can read or write private notes.
 --   * All access is enforced by PostgreSQL privileges + RLS, not UI visibility.
 
-begin;
 
 do $preflight$
 begin
@@ -196,4 +195,3 @@ alter table public.account_private_notes
 -- Then assert that no non-NULL legacy notes remain. Do not drop the legacy column
 -- until application consumers, exports, views, RPCs and rollback are reviewed.
 
-commit;
