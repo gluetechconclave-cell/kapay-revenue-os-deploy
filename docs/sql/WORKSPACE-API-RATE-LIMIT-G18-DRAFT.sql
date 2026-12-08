@@ -36,7 +36,6 @@ declare
   v_window interval;
   v_limit integer;
   v_count integer;
-  v_scope text;
 begin
   if v_actor is null then
     return false;
@@ -57,8 +56,11 @@ begin
     return false;
   end if;
 
-  -- Keep only the caller's current buckets; bounded cleanup avoids an ever-growing
-  -- private table without requiring a paid scheduler or exposing a maintenance RPC.
+  if p_workspace_id is not null and not private.can_manage_workspace(p_workspace_id) then
+    return false;
+  end if;
+
+  -- Bounded retention; no paid scheduler or separate maintenance endpoint is required.
   delete from private.workspace_api_rate_limits
   where updated_at < now() - interval '7 days';
 
