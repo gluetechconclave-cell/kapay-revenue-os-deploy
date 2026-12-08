@@ -72,7 +72,6 @@ function ApplicationsPanel({ directionId }: { directionId: string }) {
     mutationFn: async (values: ApplicationInput) => {
       if (!user) throw new Error('Требуется авторизация.');
       if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
-      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
       assertAffiliateWorkspaceScope('affiliate_applications', workspaceMode, workspaceId, 'write');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
