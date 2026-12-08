@@ -34,6 +34,8 @@ grant select on public.directions to authenticated;
 \ir ../docs/sql/WORKSPACE-MEMBERSHIP-LIFECYCLE-G15-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-MEMBERSHIP-READ-API-G16-DRAFT.sql
 \ir ../docs/sql/WORKSPACE-API-RATE-LIMIT-G18-DRAFT.sql
+\ir ../docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql
+\ir ../docs/sql/WORKSPACE-MEMBERSHIP-AUDIT-PRODUCERS-G20-DRAFT.sql
 
 do $assert$
 begin
@@ -171,6 +173,120 @@ begin
   exception when raise_exception then
     if sqlerrm='FAIL: final owner was suspended' then raise; end if;
   end;
+end
+$assert$;
+
+-- G20 producers write redacted invitation and activation events transactionally.
+reset role;
+do $assert$
+declare v_workspace uuid; v_invited integer; v_activated integer;
+begin
+  select id into v_workspace from public.workspaces
+  where owner_user_id='11111111-1111-4111-8111-111111111111';
+  select count(*) into v_invited from public.workspace_audit_events
+  where workspace_id=v_workspace and event_type='member.invited';
+  select count(*) into v_activated from public.workspace_audit_events
+  where workspace_id=v_workspace and event_type='member.activated';
+  if v_invited <> 1 then raise exception 'FAIL: invitation producer did not emit exactly one redacted event'; end if;
+  if v_activated <> 2 then raise exception 'FAIL: signup/invitation activation producers returned unexpected count %',v_activated; end if;
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema='public' and table_name='workspace_audit_events'
+      and column_name in ('email','email_normalized','token','token_hash','metadata')
+  ) then raise exception 'FAIL: workspace audit feed schema includes forbidden invitation fields'; end if;
+end
+$assert$;
+
+-- Owner creates and revokes a second invitation; the feed contains no invitee email or token.
+select encode(extensions.digest(convert_to('g20-revocation-token-fixture-123456789','UTF8'),'sha256'),'hex') as g20_revoke_hash \gset
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+select public.create_workspace_invitation(
+  (select id from public.workspaces where owner_user_id=auth.uid()),
+  'unverified@example.test','analyst',:'g20_revoke_hash',now()+interval '2 days'
+) as g20_invitation_id \gset
+select public.revoke_workspace_invitation(
+  (select id from public.workspaces where owner_user_id=auth.uid()),
+  :'g20_invitation_id','g20_test_revoke'
+);
+select public.manage_workspace_member(
+  (select id from public.workspaces where owner_user_id=auth.uid()),
+  '22222222-2222-4222-8222-222222222222','manager','active','g20_role_change'
+);
+select public.manage_workspace_member(
+  (select id from public.workspaces where owner_user_id=auth.uid()),
+  '22222222-2222-4222-8222-222222222222','manager','suspended','g20_suspend'
+);
+select public.manage_workspace_member(
+  (select id from public.workspaces where owner_user_id=auth.uid()),
+  '22222222-2222-4222-8222-222222222222','manager','active','g20_reactivate'
+);
+reset role;
+
+do $assert$
+declare v_workspace uuid;
+begin
+  select id into v_workspace from public.workspaces
+  where owner_user_id='11111111-1111-4111-8111-111111111111';
+  if not exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.invitation_revoked'
+      and entity_id=:'g20_invitation_id'::uuid
+      and status_before='pending' and status_after='revoked'
+  ) then raise exception 'FAIL: invitation revocation was not recorded'; end if;
+  if not exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.role_changed'
+      and subject_user_id='22222222-2222-4222-8222-222222222222'
+      and role_before='operator' and role_after='manager'
+  ) then raise exception 'FAIL: role change was not recorded'; end if;
+  if not exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.suspended'
+      and status_before='active' and status_after='suspended'
+  ) then raise exception 'FAIL: member suspension was not recorded'; end if;
+  if not exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.reactivated'
+      and status_before='suspended' and status_after='active'
+  ) then raise exception 'FAIL: member reactivation was not recorded'; end if;
+end
+$assert$;
+
+-- No-op role/status update emits no workspace event.
+do $assert$
+declare v_workspace uuid; v_before integer; v_after integer;
+begin
+  select id into v_workspace from public.workspaces
+  where owner_user_id='11111111-1111-4111-8111-111111111111';
+  select count(*) into v_before from public.workspace_audit_events
+  where workspace_id=v_workspace and subject_user_id='22222222-2222-4222-8222-222222222222';
+  update private.workspace_memberships set role='manager',status='active'
+  where workspace_id=v_workspace and user_id='22222222-2222-4222-8222-222222222222';
+  select count(*) into v_after from public.workspace_audit_events
+  where workspace_id=v_workspace and subject_user_id='22222222-2222-4222-8222-222222222222';
+  if v_after <> v_before then raise exception 'FAIL: no-op membership update emitted an event'; end if;
+end
+$assert$;
+
+-- Trigger event rolls back with its source mutation.
+do $assert$
+declare v_workspace uuid;
+begin
+  select id into v_workspace from public.workspaces
+  where owner_user_id='11111111-1111-4111-8111-111111111111';
+  begin
+    update private.workspace_memberships set role='analyst'
+    where workspace_id=v_workspace and user_id='22222222-2222-4222-8222-222222222222';
+    raise exception 'g20_force_rollback';
+  exception when raise_exception then
+    if sqlerrm <> 'g20_force_rollback' then raise; end if;
+  end;
+  if exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and subject_user_id='22222222-2222-4222-8222-222222222222'
+      and event_type='member.role_changed' and role_after='analyst'
+  ) then raise exception 'FAIL: audit event survived source transaction rollback'; end if;
 end
 $assert$;
 
