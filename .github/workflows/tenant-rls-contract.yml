@@ -84,6 +84,9 @@ on:
       - 'docs/WORKSPACE-OWNER-CONCURRENCY-G39.md'
       - 'tests/workspace-membership-owner-concurrency-g39.sh'
       - 'docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md'
+      - 'docs/MULTI-ENTITY-TEST-DATASET-G41.md'
+      - 'tests/fixtures/workspace-multi-entity-g41.json'
+      - 'tests/validate-workspace-multi-entity-g41.mjs'
       - 'docs/SQL-RELEASE-REGISTRY-G37.md'
       - 'docs/SQL-COMPATIBILITY-AUDIT-G37.md'
       - 'tests/finance-commission-adjustments-concurrency-g34.sh'
@@ -180,6 +183,9 @@ on:
       - 'docs/WORKSPACE-OWNER-CONCURRENCY-G39.md'
       - 'tests/workspace-membership-owner-concurrency-g39.sh'
       - 'docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md'
+      - 'docs/MULTI-ENTITY-TEST-DATASET-G41.md'
+      - 'tests/fixtures/workspace-multi-entity-g41.json'
+      - 'tests/validate-workspace-multi-entity-g41.mjs'
       - 'docs/SQL-RELEASE-REGISTRY-G37.md'
       - 'docs/SQL-COMPATIBILITY-AUDIT-G37.md'
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
@@ -256,6 +262,7 @@ jobs:
       - name: Validate SQL release registry and G38 foundation (static only)
         run: |
           bash tests/release-sql-registry-g37.sh
+          node tests/validate-workspace-multi-entity-g41.mjs
           bash tests/workspace-foundation-g38.sh
       - name: Install PostgreSQL client
         run: |
