@@ -95,13 +95,13 @@ do $$ begin
 end $$;
 alter table finance_g29.audit_events drop constraint fail_paid_audit;
 update finance_g29.payouts set status='paid',settlement_reference='settle-100',settlement_amount=100,settled_at=now() where id='aaaaaaaa-0000-4000-8000-000000000001';
-do $ begin
+do $assert$ begin
  if (select status from finance_g29.payouts where id='aaaaaaaa-0000-4000-8000-000000000001')<>'paid' then raise exception 'valid_settlement_not_paid'; end if;
  if (select count(*) from finance_g29.audit_events where payout_id='aaaaaaaa-0000-4000-8000-000000000001' and event_type='payout.paid')<>1 then raise exception 'paid_audit_event_missing'; end if;
-end $;
+end $assert$;
 update finance_g29.payouts set status='approved',approved_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' where id='bbbbbbbb-0000-4000-8000-000000000001';
 update finance_g29.payouts set status='processing',executed_by='cccccccc-cccc-4ccc-8ccc-cccccccccccc' where id='bbbbbbbb-0000-4000-8000-000000000001';
-do $ begin
+do $assert$ begin
  begin update finance_g29.payouts set status='paid',settlement_reference='settle-100',settlement_amount=0,settled_at=now() where id='bbbbbbbb-0000-4000-8000-000000000001'; raise exception 'duplicate_settlement_reference_not_rejected'; exception when unique_violation then null; end;
-end $;
+end $assert$;
 rollback;
