@@ -41,7 +41,7 @@ insert into auth.users(id,email,email_confirmed_at) values
 
 -- Owner creates an invitation. Compute the digest as the trusted fixture process;
 -- the authenticated caller receives only the digest, never the extension schema.
-select encode(extensions.digest(convert_to('a-secure-test-token-value-123456789','UTF8'),'sha256'),'hex') as token_hash \\gset
+select encode(extensions.digest(convert_to('a-secure-test-token-value-123456789','UTF8'),'sha256'),'hex') as token_hash \gset
 set local role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 select public.create_workspace_invitation(
