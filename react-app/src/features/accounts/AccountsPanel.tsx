@@ -11,9 +11,9 @@ const emptyAccount: AccountInput = {
 };
 
 export default function AccountsPanel() {
-  const { enabled: workspaceMode, can } = useWorkspace();
+  const { enabled: workspaceMode, tenantDataReady, can } = useWorkspace();
   const canWrite = canUseWorkspaceAction(workspaceMode, can, 'crm.write');
-  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'crm.write', 'crm.write.assigned');
+  const canEdit = canUseWorkspaceAction(workspaceMode, can, 'crm.write', 'crm.write.assigned', tenantDataReady);
   const { data, isLoading, isError } = useAccounts();
   const saveAccount = useSaveAccount();
   const [editing, setEditing] = useState<AccountSummary | null>(null);
