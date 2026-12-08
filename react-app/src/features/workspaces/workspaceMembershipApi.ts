@@ -9,6 +9,14 @@ export type WorkspaceMember = {
   updated_at: string | null;
 };
 
+export type WorkspaceInvitation = {
+  invitation_id: string;
+  email: string;
+  role: string;
+  expires_at: string;
+  created_at: string;
+};
+
 export type WorkspaceInviteRole = 'admin' | 'manager' | 'operator' | 'analyst' | 'finance_viewer';
 export type WorkspaceMemberRole = Exclude<WorkspaceInviteRole, 'admin'> | 'admin';
 
@@ -38,6 +46,13 @@ export async function listWorkspaceMembers(workspaceId: string): Promise<Workspa
     action: 'list', workspace_id: workspaceId
   });
   return Array.isArray(response.members) ? response.members : [];
+}
+
+export async function listWorkspaceInvitations(workspaceId: string): Promise<WorkspaceInvitation[]> {
+  const response = await invoke<MembershipResponse<{ invitations: WorkspaceInvitation[] }>>({
+    action: 'list_invitations', workspace_id: workspaceId
+  });
+  return Array.isArray(response.invitations) ? response.invitations : [];
 }
 
 export async function inviteWorkspaceMember(
