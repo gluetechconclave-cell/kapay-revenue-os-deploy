@@ -89,7 +89,9 @@ on:
       - 'tests/finance-commission-governance-g42-contract.sql'
       - 'tests/finance-commission-governance-concurrency-g42.sh'
       - 'tests/workspace-multi-membership-g44-contract.sql'
+      - 'tests/workspace-operator-assignment-g45-contract.sql'
       - 'tests/workspace-multi-membership-g44-contract.sql'
+      - 'tests/workspace-operator-assignment-g45-contract.sql'
       - 'docs/FINANCE-COMMISSION-GOVERNANCE-G42.md'
       - 'docs/MULTI-ENTITY-TEST-DATASET-G41.md'
       - 'tests/fixtures/workspace-multi-entity-g41.json'
@@ -318,6 +320,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/finance-commission-terms-g41-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-commission-governance-g42-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-multi-membership-g44-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/workspace-operator-assignment-g45-contract.sql
           bash tests/finance-commission-governance-concurrency-g42.sh
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-settlement-webhook-g31-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-adjustments-g33-contract.sql
