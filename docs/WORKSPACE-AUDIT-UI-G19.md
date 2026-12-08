@@ -29,7 +29,7 @@
 
 ## Important data readiness boundary
 
-The current schema draft defines the read model and role policy, but source-table ownership migrations and trusted event producers are not complete. In particular, workspace identity is not live in Supabase, source tables have not all been assigned to workspaces, and membership lifecycle audit events are still recorded in the private membership audit ledger draft rather than the workspace feed.
+G20 now adds review-only trusted trigger drafts for membership/invitation security events. These producers are not installed in Supabase. Workspace identity is not live, operational and finance source tables have not all been assigned to workspaces, and their event producers remain incomplete. The feed therefore cannot yet be presented as a complete audit trail.
 
 Therefore the UI is intentionally feature-flagged and must remain disabled. Turning the flag on before the table, RLS and event producers are installed would result in failed queries or an empty feed; it must not be represented as an operational audit trail yet.
 
