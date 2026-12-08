@@ -71,3 +71,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - G7 remains historical design evidence and is not a second migration. G30 is not independently applied as a second schema.
 - G41 must produce one complete executable review draft and concurrency/approval/resolver/formula contracts before any staging migration is considered.
 - This decision does not change the NO-GO live migration status.
+
+
+## G41 canonical commission terms and synthetic test graph
+
+- `docs/FINANCE-COMMISSION-TERMS-G41.md` and `tests/finance-commission-terms-g41-contract.sql` extend the G40 canonical model with evidence digest, adjustment policy, minimum basis, maximum commission, currency, precision, future-effective terms, exact offer scope, and revoked-latest no-fallback behavior.
+- `tests/fixtures/workspace-multi-entity-g41.json` is a synthetic two-workspace graph spanning all 17 product categories, with multiple entities per category and role coverage. It is validated by `tests/validate-workspace-multi-entity-g41.mjs` in CI.
+- Both G41 artifacts are contracts/fixtures only. They do not seed Supabase or Production. The existing 17-record demo snapshot remains unchanged pending workspace-scoped versioned assignment design.
+- G41 does not yet authorize staging. Private approval RPCs, RLS/FORCE RLS, trusted maker-checker capabilities, approval concurrency and immutable financial snapshot integration remain hardening gates.
