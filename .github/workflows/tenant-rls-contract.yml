@@ -107,6 +107,9 @@ on:
       - 'docs/sql/WORKSPACE-AUDIT-EVENTS-DRAFT.sql'
       - 'docs/sql/FINANCE-AUDIT-TRIGGER-DRAFT.sql'
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
+      - 'tests/workspace-membership-lifecycle-g15-contract.sql'
+      - 'docs/sql/WORKSPACE-MEMBERSHIP-LIFECYCLE-G15-DRAFT.sql'
+      - 'docs/sql/WORKSPACE-MEMBERSHIP-READ-API-G16-DRAFT.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
       - '.github/workflows/tenant-rls-contract.yml'
 
