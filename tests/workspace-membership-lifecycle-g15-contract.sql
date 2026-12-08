@@ -83,6 +83,36 @@ begin
 end
 $assert$;
 
+-- Owner/admin member directory is scoped to the requested workspace.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $assert$
+declare v_workspace uuid; v_count integer;
+begin
+  select id into v_workspace from public.workspaces where owner_user_id=auth.uid();
+  select count(*) into v_count from public.list_workspace_members(v_workspace);
+  if v_count <> 2 then raise exception 'FAIL: owner member directory returned unexpected count'; end if;
+end
+$assert$;
+reset role;
+
+-- Ordinary operator cannot read the member directory.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+do $assert$
+declare v_workspace uuid;
+begin
+  select workspace_id into v_workspace from private.workspace_memberships where user_id=auth.uid();
+  begin
+    perform * from public.list_workspace_members(v_workspace);
+    raise exception 'FAIL: operator read member directory';
+  exception when raise_exception then
+    if sqlerrm='FAIL: operator read member directory' then raise; end if;
+  end;
+end
+$assert$;
+reset role;
+
 -- Replay must fail.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
