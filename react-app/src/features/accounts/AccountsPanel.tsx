@@ -1,3 +1,4 @@
+import { safeErrorMessage } from '../../shared/safeErrorMessage';
 import { useState, type FormEvent } from 'react';
 import { useAccounts, useSaveAccount, type AccountInput, type AccountSummary } from './useAccounts';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
@@ -46,8 +47,8 @@ export default function AccountsPanel() {
         notes: form.notes?.trim() || null
       } });
       closeForm();
-    } catch {
-      setErrorMessage('Не удалось сохранить компанию. Проверьте права доступа и корректность данных.');
+    } catch (error) {
+      setErrorMessage(safeErrorMessage(error, 'Не удалось сохранить компанию. Проверьте права доступа и корректность данных.'));
     }
   }
 
