@@ -117,6 +117,12 @@ do $$ begin
  if (select count(*) from public.workspace_audit_events) <> 3 then
   raise exception 'FAIL: owner did not see all and only own workspace events';
  end if;
+ if exists (
+   select 1 from public.workspace_audit_events
+   where workspace_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+ ) then
+  raise exception 'FAIL: workspace A owner saw workspace B audit event';
+ end if;
 end $$;
 reset role;
 
@@ -196,7 +202,13 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
 do $$ begin
  if (select count(*) from public.workspace_audit_events) <> 0 then
-  raise exception 'FAIL: membership revocation did not take effect';
+  raise exception 'FAIL: membership suspension did not take effect on the next query';
+ end if;
+ if exists (
+   select 1 from public.workspace_audit_events
+   where workspace_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+ ) then
+  raise exception 'FAIL: suspended workspace A member saw workspace B events';
  end if;
 end $$;
 reset role;
