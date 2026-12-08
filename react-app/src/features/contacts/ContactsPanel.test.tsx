@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
-const workspaceState = vi.hoisted(() => ({ enabled: false, can: vi.fn((permission: string) => permission === '__none__') }));
+const workspaceState = vi.hoisted(() => ({ enabled: false, operatorAssignmentReady: false, can: vi.fn((permission: string) => permission === '__none__') }));
 vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => workspaceState }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ContactsPanel from './ContactsPanel';
@@ -13,7 +13,7 @@ vi.mock('./useContacts', () => ({ useContacts, useSaveContact }));
 vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
 
 describe('ContactsPanel', () => {
-  beforeEach(() => { workspaceState.enabled = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false); useContacts.mockReset(); useAccounts.mockReset(); useSaveContact.mockReset(); mutateAsync.mockReset(); useSaveContact.mockReturnValue({ mutateAsync, isPending: false }); });
+  beforeEach(() => { workspaceState.enabled = false; workspaceState.operatorAssignmentReady = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false); useContacts.mockReset(); useAccounts.mockReset(); useSaveContact.mockReset(); mutateAsync.mockReset(); useSaveContact.mockReturnValue({ mutateAsync, isPending: false }); });
   it('renders contacts with account names and contact details', () => {
     useContacts.mockReturnValue({ data: [{ id: 'contact-1', full_name: 'Alex Example', email: 'alex@example.test', phone: '+10000000000', job_title: 'Marketing Lead', account_id: 'account-1', notes: null }], isLoading: false, isError: false });
     useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company' }], isLoading: false });
@@ -50,6 +50,15 @@ describe('ContactsPanel', () => {
     useAccounts.mockReturnValue({ data: [], isLoading: false });
     render(<ContactsPanel />);
     expect(screen.queryByRole('button', { name: 'Добавить контакт' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Редактировать Alex Example' })).not.toBeInTheDocument();
+  });
+  it('does not treat created_by as an operator assignment for contact edits', () => {
+    workspaceState.enabled = true;
+    workspaceState.operatorAssignmentReady = true;
+    workspaceState.can.mockImplementation(permission => permission === 'crm.write.assigned');
+    useContacts.mockReturnValue({ data: [{ id: 'contact-1', full_name: 'Alex Example', email: null, phone: null, job_title: null, account_id: null, notes: null }], isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [], isLoading: false });
+    render(<ContactsPanel />);
     expect(screen.queryByRole('button', { name: 'Редактировать Alex Example' })).not.toBeInTheDocument();
   });
 });
