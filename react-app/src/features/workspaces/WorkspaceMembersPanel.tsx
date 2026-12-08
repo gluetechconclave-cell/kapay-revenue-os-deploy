@@ -3,8 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useWorkspace } from './WorkspaceProvider';
 import { useAuth } from '../auth/AuthProvider';
 import {
-  inviteWorkspaceMember, isValidInvitationEmail, listWorkspaceMembers,
-  updateWorkspaceMember, type WorkspaceInviteRole, type WorkspaceMember
+  inviteWorkspaceMember, isValidInvitationEmail, listWorkspaceInvitations, listWorkspaceMembers,
+  revokeWorkspaceInvitation, updateWorkspaceMember, type WorkspaceInviteRole, type WorkspaceInvitation, type WorkspaceMember
 } from './workspaceMembershipApi';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -24,6 +24,19 @@ export default function WorkspaceMembersPanel() {
   const workspaceId = activeWorkspace?.workspace_id ?? '';
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACE_MEMBERSHIP_UI === 'true';
   const allowed = can('members.manage');
+
+  const invitationsQuery = useQuery({
+    queryKey: ['workspace-invitations', workspaceId],
+    enabled: Boolean(enabled && allowed && workspaceId),
+    queryFn: () => listWorkspaceInvitations(workspaceId),
+    staleTime: 15_000
+  });
+
+  const revokeMutation = useMutation({
+    mutationFn: (invitationId: string) => revokeWorkspaceInvitation(workspaceId, invitationId),
+    onSuccess: refresh,
+    onError: () => setFeedback('Не удалось отозвать приглашение. Повторите попытку позже.')
+  });
 
   const membersQuery = useQuery({
     queryKey: ['workspace-members', workspaceId],
@@ -57,6 +70,7 @@ export default function WorkspaceMembersPanel() {
   });
 
   const members = membersQuery.data ?? [];
+  const invitations = invitationsQuery.data ?? [];
   const roleOptions = useMemo(
     () => activeWorkspace?.role === 'owner' ? INVITE_ROLES : INVITE_ROLES.filter((item) => item !== 'admin'),
     [activeWorkspace?.role]
@@ -96,6 +110,18 @@ export default function WorkspaceMembersPanel() {
       {feedback && <p role="status" className="workspace-members-feedback">{feedback}</p>}
 
       <div className="workspace-members-list">
+        <h3>Ожидающие приглашения</h3>
+        {invitationsQuery.isLoading && <p role="status">Загружаем приглашения…</p>}
+        {invitationsQuery.isError && <p role="alert">Список приглашений недоступен: проверьте G17 RPC в staging.</p>}
+        {!invitationsQuery.isLoading && !invitationsQuery.isError && invitations.length === 0 && <p>Активных приглашений нет.</p>}
+        {invitations.map((invitation) => <article className="workspace-member-row" key={invitation.invitation_id}>
+          <div className="workspace-member-identity"><strong>{invitation.email}</strong><span>{ROLE_LABELS[invitation.role] || invitation.role} · до {new Date(invitation.expires_at).toLocaleDateString()}</span></div>
+          <span className="workspace-invitation-status">Ожидает принятия</span>
+          <button type="button" className="secondary-button" disabled={revokeMutation.isPending} onClick={() => revokeMutation.mutate(invitation.invitation_id)}>Отозвать</button>
+        </article>)}
+      </div>
+
+      <div className="workspace-members-list">
         <h3>Текущие участники</h3>
         {membersQuery.isLoading && <p role="status">Загружаем список участников…</p>}
         {membersQuery.isError && <p role="alert">Список недоступен. Проверьте развёртывание функции и read-only RPC в staging.</p>}
@@ -114,7 +140,7 @@ export default function WorkspaceMembersPanel() {
           </article>;
         })}
       </div>
-      <p className="workspace-members-footnote">Отправка email пока не настроена. Просроченные и ожидающие приглашения не отображаются: отдельный безопасный API их списка ещё не реализован.</p>
+      <p className="workspace-members-footnote">Отправка email пока не настроена: ссылка создаётся вручную и показывается один раз. Истёкшие приглашения скрываются серверным запросом.</p>
     </section>
   );
 }
