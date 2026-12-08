@@ -95,4 +95,32 @@ do $acl$ begin
  if not (select prosecdef from pg_proc where oid='private.emit_operations_audit()'::regprocedure) then raise exception 'FAIL: producer not SECURITY DEFINER'; end if;
  if (select proconfig from pg_proc where oid='private.emit_operations_audit()'::regprocedure) is distinct from array['search_path=""'] then raise exception 'FAIL: producer search_path unsafe'; end if;
 end $acl$;
+
+-- An audit insert failure must roll back the source operation in the same transaction.
+alter table public.workspace_audit_events
+ add constraint injected_operations_audit_failure check (event_type <> 'task.updated') not valid;
+reset role;
+update private.workspace_memberships set status='active'
+where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  and user_id='11111111-1111-4111-8111-111111111111';
+set local role authenticated;
+select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+do $rollback$
+begin
+ begin
+  update public.tasks set status='blocked'
+  where id='30000000-0000-4000-8000-000000000001';
+  raise exception 'FAIL: operations write survived audit failure';
+ exception when others then
+  if sqlerrm='FAIL: operations write survived audit failure' then raise; end if;
+  if sqlstate<>'23514' then raise; end if;
+ end;
+end $rollback$;
+reset role;
+do $rollback_assert$
+begin
+ if (select status from public.tasks where id='30000000-0000-4000-8000-000000000001')<>'done' then
+  raise exception 'FAIL: task status changed despite audit failure';
+ end if;
+end $rollback_assert$;
 rollback;
