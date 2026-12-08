@@ -21,6 +21,8 @@ create table finance_g31.inbox(
 );
 create table finance_g31.conflicts(id bigint generated always as identity primary key,provider_key text,event_id text,original_digest char(64),new_digest char(64),reason_code text);
 create table finance_g31.audit_events(id bigint generated always as identity primary key,workspace_id uuid,payout_id uuid,event_type text,status_before text,status_after text);
+create function finance_g31.prevent_conflict_mutation() returns trigger language plpgsql as $ begin raise exception 'conflict_log_append_only' using errcode='23514'; end $;
+create trigger conflict_log_immutable before update or delete on finance_g31.conflicts for each row execute function finance_g31.prevent_conflict_mutation();
 create function finance_g31.receive_event(p_id uuid,p_provider text,p_event text,p_digest char(64),p_account text,p_exec text,p_outcome text,p_settlement text,p_amount numeric,p_currency char(3),p_failure text)
 returns text language plpgsql as $$
 declare v_existing finance_g31.inbox%rowtype; v_payout finance_g31.payouts%rowtype;
@@ -56,7 +58,11 @@ begin
   if e.settlement_reference is null or e.amount is null or e.currency<>p.currency or e.amount<>v_total then
    update finance_g31.inbox set state='quarantined' where id=e.id; return 'quarantined_reconciliation_mismatch';
   end if;
-  update finance_g31.payouts set status='paid',settlement_reference=e.settlement_reference,settlement_amount=e.amount,settled_at=now() where workspace_id=p.workspace_id and id=p.id;
+  begin
+   update finance_g31.payouts set status='paid',settlement_reference=e.settlement_reference,settlement_amount=e.amount,settled_at=now() where workspace_id=p.workspace_id and id=p.id;
+  exception when unique_violation then
+   update finance_g31.inbox set state='quarantined' where id=e.id; return 'quarantined_duplicate_settlement_reference';
+  end;
  else
   if e.failure_code is null or length(trim(e.failure_code))=0 then update finance_g31.inbox set state='quarantined' where id=e.id; return 'quarantined_failure_code'; end if;
   update finance_g31.payouts set status='failed',failure_code=e.failure_code where workspace_id=p.workspace_id and id=p.id;
