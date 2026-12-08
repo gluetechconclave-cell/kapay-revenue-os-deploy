@@ -34,6 +34,7 @@ create table public.workspace_audit_events(
 );
 create table public.affiliate_commissions(id uuid primary key,workspace_id uuid not null references public.workspaces(id),direction_id uuid not null,conversion_id uuid,offer_id uuid,payout_id uuid,amount numeric(14,2) not null,currency char(3) not null,status text not null,expected_payout_at date,paid_at timestamptz,external_ref text,notes text,unique(workspace_id,id));
 create table public.affiliate_payouts(id uuid primary key,workspace_id uuid not null references public.workspaces(id),direction_id uuid not null,network_id uuid,payout_reference text,amount numeric(14,2) not null,currency char(3) not null,payment_method text,status text not null,requested_at timestamptz,paid_at timestamptz,notes text,unique(workspace_id,id));
+alter table public.affiliate_commissions add constraint commission_payout_workspace_fk foreign key(workspace_id,payout_id) references public.affiliate_payouts(workspace_id,id);
 create table public.affiliate_expenses(id uuid primary key,workspace_id uuid not null references public.workspaces(id),direction_id uuid not null,campaign_id uuid,expense_type text not null,description text,amount numeric(14,2) not null,currency char(3) not null,occurred_on date not null,status text not null,created_by uuid,unique(workspace_id,id));
 create table public.user_affiliate_payout_profiles(id uuid primary key,user_id uuid not null,payout_method text,instrument_id uuid,instrument_label text,tax_residency text,notes text);
 insert into public.affiliate_commissions values
@@ -70,9 +71,9 @@ grant select,insert,update on public.affiliate_commissions,public.affiliate_payo
 alter table public.affiliate_commissions enable row level security; alter table public.affiliate_commissions force row level security;
 alter table public.affiliate_payouts enable row level security; alter table public.affiliate_payouts force row level security;
 alter table public.affiliate_expenses enable row level security; alter table public.affiliate_expenses force row level security;
-create policy finance_source_read on public.affiliate_commissions for select to authenticated using(private.can_read_audit(workspace_id,'finance'));
-create policy payout_source_read on public.affiliate_payouts for select to authenticated using(private.can_read_audit(workspace_id,'finance'));
-create policy expense_source_read on public.affiliate_expenses for select to authenticated using(private.can_read_audit(workspace_id,'finance'));
+create policy finance_source_read on public.affiliate_commissions for select to authenticated using(private.can_write_finance(workspace_id));
+create policy payout_source_read on public.affiliate_payouts for select to authenticated using(private.can_write_finance(workspace_id));
+create policy expense_source_read on public.affiliate_expenses for select to authenticated using(private.can_write_finance(workspace_id));
 create policy finance_source_write on public.affiliate_commissions for all to authenticated using(private.can_write_finance(workspace_id)) with check(private.can_write_finance(workspace_id));
 create policy payout_source_write on public.affiliate_payouts for all to authenticated using(private.can_write_finance(workspace_id)) with check(private.can_write_finance(workspace_id));
 create policy expense_source_write on public.affiliate_expenses for all to authenticated using(private.can_write_finance(workspace_id)) with check(private.can_write_finance(workspace_id));
@@ -83,10 +84,15 @@ set local role authenticated; select set_config('request.jwt.claim.sub','1111111
 update public.affiliate_commissions set status='approved',amount=700,currency='EUR',external_ref='new-secret',notes='new secret' where id='50000000-0000-4000-8000-000000000001';
 update public.affiliate_payouts set status='processing',amount=300,payment_method='new secret',notes='new private note' where id='60000000-0000-4000-8000-000000000001';
 update public.affiliate_expenses set status='incurred',amount=80,description='updated private detail' where id='70000000-0000-4000-8000-000000000001';
+-- Money/notes-only changes must not create additional audit events.
+update public.affiliate_commissions set amount=701,notes='private amount-only edit' where id='50000000-0000-4000-8000-000000000001';
+update public.affiliate_payouts set amount=301,notes='private payout-only edit' where id='60000000-0000-4000-8000-000000000001';
+update public.affiliate_expenses set amount=81,description='private expense-only edit' where id='70000000-0000-4000-8000-000000000001';
 reset role;
 do $assert$
 begin
  if (select count(*) from public.workspace_audit_events where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')<>3 then raise exception 'FAIL: expected three finance lifecycle events'; end if;
+ if (select count(*) from public.workspace_audit_events where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')<>3 then raise exception 'FAIL: money-only edits emitted audit events'; end if;
  if exists(select 1 from public.workspace_audit_events where status_before in ('approved','processing','incurred') or status_after not in ('approved','processing','incurred')) then raise exception 'FAIL: finance status payload invalid'; end if;
  if exists(select 1 from public.workspace_audit_events where to_jsonb(workspace_audit_events)::text ~* '(amount|currency|payment|external_ref|notes|description|instrument|tax)') then raise exception 'FAIL: sensitive finance field leaked'; end if;
  if not (select prosecdef from pg_proc where oid='private.emit_finance_audit()'::regprocedure) then raise exception 'FAIL: producer is not SECURITY DEFINER'; end if;
@@ -99,6 +105,8 @@ do $viewer$
 begin
  if (select count(*) from public.workspace_audit_events)<>4 then raise exception 'FAIL: finance viewer cannot read finance events'; end if;
  if exists(select 1 from public.affiliate_payouts where workspace_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb') then raise exception 'FAIL: cross-workspace payout visible'; end if;
+ if exists(select 1 from public.affiliate_payouts where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then raise exception 'FAIL: finance viewer can read raw payout rows'; end if;
+ if exists(select 1 from public.affiliate_commissions where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then raise exception 'FAIL: finance viewer can read raw commission rows'; end if;
  if exists(select 1 from public.user_affiliate_payout_profiles) then raise exception 'FAIL: finance viewer sees another member personal payout profile'; end if;
 end $viewer$;
 do $write_guard$
@@ -108,6 +116,17 @@ begin
  if (select status from public.affiliate_commissions where id='50000000-0000-4000-8000-000000000001')='paid' then raise exception 'FAIL: finance viewer wrote ledger status'; end if;
 end $write_guard$;
 reset role;
+-- Composite tenant FK rejects a commission linked to another workspace's payout.
+reset role;
+do $composite_fk$
+begin
+ begin
+  insert into public.affiliate_commissions(id,workspace_id,direction_id,payout_id,amount,currency,status)
+  values('50000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','aaaaaaaa-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000002',1,'USD','pending');
+  raise exception 'FAIL: cross-workspace payout reference accepted';
+ exception when foreign_key_violation then null;
+ end;
+end $composite_fk$;
 set local role authenticated; select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
 do $isolation$ begin if exists(select 1 from public.workspace_audit_events where workspace_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') then raise exception 'FAIL: workspace B sees workspace A finance'; end if; end $isolation$;
 reset role;
