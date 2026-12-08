@@ -53,7 +53,8 @@ insert into private.workspace_memberships values
 
 insert into public.accounts(id,workspace_id,notes) values
   ('10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','restricted account note A'),
-  ('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','restricted account note B');
+  ('10000000-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','restricted account note B'),
+  ('10000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',null);
 
 -- Apply the exact review draft in the isolated contract database.
 \i docs/sql/ACCOUNT-PRIVATE-NOTES-TENANT-DRAFT.sql
