@@ -5,28 +5,24 @@
 ## Rules applied
 
 - Legacy/single-user mode keeps existing controls unchanged while workspace rollout is disabled.
-- CRM accounts and contacts: create/edit controls require `crm.write` (owner/admin/manager). Operator controls remain hidden because the existing rows have creator provenance but no verified assignment field.
-- Leads and opportunities: create/edit controls require `sales.write`. Operator's assigned-only capability is not exposed until the existing `owner_id` fields are formally mapped to assignment semantics and matching server RLS is tested.
+- CRM accounts and contacts: create/edit controls require `crm.write` (owner/admin/manager). Existing `created_by` provenance is not treated as assignment, so operators remain read-only for these records.
+- Leads and opportunities: create controls require `sales.write`; operator assigned-only edit controls use `sales.write.assigned` only after `operatorAssignmentReady`.
+- `operatorAssignmentReady` requires both `VITE_ENABLE_TENANT_DATA=true` and `VITE_ENABLE_OPERATOR_ASSIGNMENT_UI=true`. The assignment flag is explicitly `false` in `react-app/.env.example` and defaults off.
+- Operator create controls remain hidden in CRM/sales until trusted self-assignment insert rules exist. The existing `owner_id` is not silently reinterpreted as an assignee.
 - Operations tasks, delivery projects and activities: create/edit controls require `operations.write`; operator retains these controls, analyst and finance_viewer do not.
 - Affiliate advertisers, offers, campaigns, tracking links, partner applications and content: mutation controls require `modules.configure` (owner/admin). Forms are hidden and mutation functions fail closed when the role lacks the permission.
-- Every gated form handler also checks the capability before invoking its mutation. This improves UX and defense-in-depth; it does not replace database RLS.
+- Gated submit handlers re-check the capability before invoking mutations. This is defense-in-depth, not server authorization.
 
-## Implementation
+## Tests
 
-- Shared helper: `react-app/src/features/workspaces/workspaceUiAccess.ts`.
-- Unit contract: `workspaceUiAccess.test.ts`.
-- Panel controls updated: Accounts, Contacts, Leads, Opportunities, Tasks, Delivery Projects, Activities, Affiliate Management, Affiliate Campaigns/Tracking and Affiliate Partner Content.
-- Component tests verify read-only role behavior for CRM, sales and operations panels. The permission helper tests all six roles and legacy compatibility.
+- Shared helper: `workspaceUiAccess.ts`; role matrix and rollout-gate tests in `workspaceUiAccess.test.ts`.
+- Leads/opportunities component tests verify that tenant-data readiness alone does not enable operator edits; the separate assignment flag is required.
+- Accounts/contacts component tests verify that creator provenance is not treated as an assignment.
+- CRM, sales and Operations component tests verify read-only role behavior.
 
-## Explicit safety choices
-
-- No attempt is made to infer assignment from `created_by` or from unverified `owner_id` semantics.
-- Operator assigned-only CRM/sales writes remain unavailable in the UI until a canonical assignment mapping is approved and applied to the real tables.
-- Commission approval, payout execution, personal finance data and record deletion remain unavailable to ordinary workspace roles.
-- Feature flags and existing legacy behavior are unchanged.
-
-## Limits
+## Explicit limits
 
 - UI checks are advisory. Direct API calls must still be rejected by final RLS/SQL grants and trusted server workflows.
-- Affiliate source tables without tenant ownership remain blocked by the existing fail-closed data contract in workspace mode.
+- The G45 assigned-only contract is a generic disposable PostgreSQL test, not an installed policy for the live CRM/sales schema.
+- Real assignment mapping, hosted Supabase RLS, two-user browser tests and explicit approval are required before enabling the assignment flag.
 - No live Supabase schema, Production data, secrets, provider integrations, Cloudflare configuration, deployment or paid resource changed.
