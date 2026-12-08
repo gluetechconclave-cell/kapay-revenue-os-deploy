@@ -8,6 +8,8 @@
 - `supabase/functions/workspace-membership/index.ts` — POST-only Edge Function.
 - `supabase/functions/_shared/workspace-membership-api.ts` — strict action parser, 256-bit URL-safe token generator, SHA-256 helper and HTTPS invitation URL builder.
 - `supabase/functions/_shared/workspace-membership-api.test.ts` — Deno unit tests.
+- `docs/sql/WORKSPACE-MEMBERSHIP-READ-API-G16-DRAFT.sql` — owner/admin-only member directory RPC draft.
+- `tests/workspace-membership-lifecycle-g15-contract.sql` — owner/admin versus operator directory access tests.
 - `supabase/config.toml` — `verify_jwt = true` for the new function.
 - `.github/workflows/affiliate-click-function-check.yml` — Deno type-check and helper tests.
 
@@ -19,6 +21,7 @@ All actions use authenticated POST with JSON, max body size 8 KiB:
 - `accept`: one-time invitation token.
 - `revoke`: workspace UUID, invitation UUID and reason code.
 - `member_update`: workspace UUID, target user UUID, non-owner role, active/suspended state and reason code.
+- `list`: workspace UUID; returns member IDs, email, role and status only to active owners/admins.
 
 The endpoint verifies the caller token against Supabase Auth, then forwards the same caller JWT and anon key to PostgREST RPC. It does not use a service-role key or elevate caller privileges. SQL SECURITY DEFINER functions remain the authorization boundary.
 
@@ -37,6 +40,7 @@ The endpoint verifies the caller token against Supabase Auth, then forwards the 
 - Strict POST/JSON contract; body limit; UUID, role, email, reason and token length validation.
 - CORS origin must match configured HTTPS `APP_BASE_URL`.
 - No `service_role`, no client-selected RPC names, no client-supplied token digest, no SQL details returned to clients.
+- Member directory is a narrow SQL RPC protected by `private.can_manage_workspace`; ordinary members cannot enumerate workspace members.
 - Generic upstream failure response; no request payload or bearer token logging.
 - `Cache-Control: no-store`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`.
 
