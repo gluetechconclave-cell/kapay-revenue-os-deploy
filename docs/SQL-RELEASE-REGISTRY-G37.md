@@ -63,3 +63,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - No existing migration was edited.
 - No live database was connected or modified by this registry work.
 - No new Supabase branch, provider, secret, Cloudflare binding or paid resource was created.
+
+
+## G40 canonical commission terms decision
+
+- `docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md` resolves the G7/G30 overlap: G30 effective-dated timeline and resolver semantics are canonical, enriched with compatible G7 evidence/calculation fields.
+- G7 remains historical design evidence and is not a second migration. G30 is not independently applied as a second schema.
+- G41 must produce one complete executable review draft and concurrency/approval/resolver/formula contracts before any staging migration is considered.
+- This decision does not change the NO-GO live migration status.
