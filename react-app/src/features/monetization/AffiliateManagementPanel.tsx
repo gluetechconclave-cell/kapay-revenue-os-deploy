@@ -55,7 +55,6 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
     mutationFn: async (values: AdvertiserInput) => {
       if (!user) throw new Error('Требуется авторизация.');
       if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
-      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
