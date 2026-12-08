@@ -294,14 +294,19 @@ begin
   raise exception 'FAIL: cross-workspace contact parent accepted';
  exception when foreign_key_violation then null;
  end;
+end $;
+reset role;
+
+-- Verify the NOT NULL invariant independently of browser RLS rejection.
+do $
+begin
  begin
   insert into public.accounts(id,workspace_id,name,status)
   values('10000000-0000-4000-8000-000000000099',null,'missing workspace','prospect');
   raise exception 'FAIL: missing workspace accepted';
  exception when not_null_violation then null;
  end;
-end $$;
-reset role;
+end $;
 
 -- An audit write failure aborts and rolls back the CRM source mutation.
 create function private.reject_selected_audit_event()
