@@ -17,6 +17,7 @@ select schemaname, tablename, policyname, qual as predicate,
        'AUTHENTICATED_READ_WITHOUT_ROW_OWNERSHIP_OR_DIRECTION_SCOPE' as finding
 from pg_policies
 where schemaname = 'public'
+  and tablename <> 'directions' -- authenticated direction catalog is intentionally readable
   and cmd in ('SELECT', 'ALL')
   and roles::text like '%authenticated%'
   and (
