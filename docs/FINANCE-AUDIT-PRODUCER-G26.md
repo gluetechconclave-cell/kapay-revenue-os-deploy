@@ -23,14 +23,14 @@ Disposable PostgreSQL 17 contract for affiliate commissions, payouts and expense
 
 ## Access model
 - Active owner/admin: finance audit read and finance source writes.
-- Active finance_viewer: finance audit read and finance source read only; no ledger/payout mutation.
+- Active finance_viewer: redacted finance audit read only. No raw commission, payout or expense rows, no payment metadata, and no ledger/payout mutation.
 - manager/analyst: operations audit only; no finance feed.
 - operator, invited and suspended memberships: no finance feed.
 - Personal payout profiles/instruments remain visible only to their owning user.
 - Browser cannot directly write audit events. Trigger functions use SECURITY DEFINER with fixed empty search_path.
 
 ## Verification
-The G26 test runs in a disposable PostgreSQL 17 transaction and ends in ROLLBACK. It tests redaction, finance-viewer read-only access, workspace isolation, personal payout-profile privacy, membership suspension, trigger hardening and audit-failure rollback.
+The G26 test runs in a disposable PostgreSQL 17 transaction and ends in ROLLBACK. It tests redaction, audit-only finance_viewer access, workspace isolation, personal payout-profile privacy, membership suspension, a composite commission-to-payout workspace FK, suppression of money-only edits, trigger hardening and audit-failure rollback.
 
 ## Release blockers
 1. Add explicit workspace ownership and composite tenant keys only after schema/provenance review and approved staging migration.
