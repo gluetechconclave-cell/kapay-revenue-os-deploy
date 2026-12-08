@@ -66,6 +66,11 @@ function createWrapper() {
 
 describe('tenant-owned data hooks workspace scope', () => {
   beforeEach(() => {
+    // Restore an enabled tenant context for each positive-path contract test.
+    // The explicit fail-closed test below disables these flags locally.
+    mocks.workspace.enabled = true;
+    mocks.workspace.tenantDataReady = true;
+    mocks.workspace.activeWorkspace = { workspace_id: 'workspace-a' };
     mocks.calls.length = 0;
     mocks.client.from.mockReset();
     mocks.client.from.mockImplementation((table: string) => makeBuilder(table));
