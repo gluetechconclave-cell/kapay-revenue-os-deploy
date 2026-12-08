@@ -32,6 +32,26 @@ describe('workspace data contract', () => {
       .toEqual(['leads', 'user-a', 'workspace-a', 'direction-1', 'open']);
   });
 
+  it('partitions cache keys for all 17 product categories across two workspaces', () => {
+    const resources = [
+      'accounts', 'contacts', 'leads', 'opportunities', 'projects', 'tasks', 'activities',
+      'advertisers', 'offers', 'campaigns', 'tracking', 'applications', 'content',
+      'clicks', 'conversions', 'commissions', 'payouts'
+    ];
+    const alpha = requireWorkspaceScope({ userId: 'shared-analyst', workspaceId: 'workspace-alpha' });
+    const beta = requireWorkspaceScope({ userId: 'shared-analyst', workspaceId: 'workspace-beta' });
+
+    for (const resource of resources) {
+      const alphaKey = workspaceQueryKey(resource, alpha);
+      const betaKey = workspaceQueryKey(resource, beta);
+      expect(alphaKey[0]).toBe(resource);
+      expect(alphaKey[1]).toBe('shared-analyst');
+      expect(alphaKey[2]).toBe('workspace-alpha');
+      expect(betaKey[2]).toBe('workspace-beta');
+      expect(alphaKey).not.toEqual(betaKey);
+    }
+  });
+
   it('attaches the active workspace to insert payloads', () => {
     expect(withWorkspaceId({ name: 'Example account' }, 'workspace-a'))
       .toEqual({ name: 'Example account', workspace_id: 'workspace-a' });
