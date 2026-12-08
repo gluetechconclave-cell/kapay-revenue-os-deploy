@@ -1,0 +1,71 @@
+# G37 — SQL compatibility audit
+
+**Scope:** static source review of the current G12–G35 SQL artifacts and release dependencies.
+**Decision:** do not assemble or apply a combined migration yet.
+
+## Findings requiring resolution before a real migration
+
+### 1. G7 and G30 commission terms overlap
+
+- G7 proposes `public.affiliate_commission_terms_versions` with a set of immutable terms fields and workspace/program/offer relationships.
+- G30 is a later finance terms design and its tests define the current target contract.
+- G28's early notes refer to G7 terms versions, while the later finance architecture refers to G30.
+- These are not two sequential tables or two migrations. A single canonical model must be selected. Reconcile schema location, naming, effective interval semantics, revocation behavior, version uniqueness for NULL offer scope, parent composite FKs, and references from conversions/commissions. Preserve G7 as historical design evidence; do not apply both.
+
+### 2. Design fragments are not executable migration files
+
+G28, G29, G30, G31 and the G32 settlement concurrency refinement contain illustrative SQL/comments and pseudocode fragments. They intentionally omit complete object definitions, grants, indexes, triggers, preflight guards and migration transaction boundaries. Their contract tests prove selected invariants in disposable fixtures, not deployability. Convert them into a complete canonical migration only after all referenced tables and functions exist.
+
+### 3. Workspace identity and Auth trigger composition
+
+The identity draft adds a separate `after insert on auth.users` trigger and deliberately preserves `on_auth_user_created → public.handle_new_user()`. The target Supabase environment must confirm exactly one existing profile trigger/function and test both triggers in the same signup transaction. Test duplicate/retry behavior, trigger failure rollback and profile creation. The G12 rollback is safe only for an empty, isolated workspace identity installation with no downstream dependencies; it is not a general rollback after tenant data exists.
+
+### 4. CRM additive phase is not isolation
+
+CRM additive SQL leaves `workspace_id` nullable and adds composite FKs with PostgreSQL's default MATCH SIMPLE behavior. Rows with NULL tenant keys can bypass composite relationship checks. Do not enable tenant data access or feature flags until every in-scope row has evidence-backed ownership, all tenant keys are non-null, all FKs are validated, and two-user RLS tests pass. The RLS draft uses restrictive policies that intentionally intersect with existing permissive direction policies; the effective policy set and table grants must be tested together. Existing broad CRM policies remain a blocker until this gate is met.
+
+### 5. Audit model/producer ordering
+
+The G20 producer draft is additive to the G19 workspace audit read model and expands its event-type contract. Apply the read model first, then producer changes and producer-specific triggers in dependency order. Verify the event type allowlist, role fields and source table columns are identical to the contract tests. The finance audit trigger writes to existing admin-only `public.audit_log`; it is not a substitute for workspace audit events and must not be exposed as a workspace feed.
+
+### 6. Finance audit trigger and append-only ledgers
+
+The finance audit trigger draft listens to INSERT, UPDATE and DELETE for commissions/payouts and logs a redacted allowlist of fields. Later G29–G35 architecture treats payout and financial history as immutable/append-only. Before deployment, reconcile this mismatch: destructive DELETE should be denied by the final finance model, and corrections should be compensating entries. Keep this audit trigger admin-only unless a separately reviewed workspace audit producer is implemented.
+
+### 7. Affiliate inbox prerequisites and state evolution
+
+G5 inbox requires tenant-owned `affiliate_clicks` with a unique, unambiguous click reference and composite workspace key. G6 then extends inbox state/lease semantics and adds retry recovery. Do not install G6 before the final G5 table and transition guard are agreed. Confirm that the deployed state check includes every state used by G6, including retry waiting, and that terminal states cannot reopen. Service-role execution grants are deferred and must be narrow.
+
+### 8. Private schema and extension assumptions
+
+Identity and membership drafts rely on the `private` schema; G15 requests `pgcrypto` in the `extensions` schema. Verify the target database's extension installation/schema and grants rather than assuming the extension can be relocated. Verify private schema USAGE and function EXECUTE grants for each exact caller role. Never grant direct browser access to private membership, rate-limit, inbox or payout tables.
+
+### 9. Ownership and provenance gates
+
+- CRM creator/owner evidence must be reconciled with every parent/child relation.
+- DIR-06 affiliate legacy records remain restricted until approved row-level mapping.
+- Finance ownership cannot be inferred from direction, email, profile metadata or related account names.
+- Personal payout profiles and financial instruments remain user-owned, not workspace-owned.
+
+### 10. Provider and callback contract
+
+G31 payout settlement sketches and G35 reconciliation require provider/account/execution references and an official statement line identity. No provider is selected. Do not invent provider-specific fields or enable a generic payout adapter before a provider's official webhook/signature and statement schema are documented. HMAC secret setup, rate-limit namespace verification and deployment are separate approvals.
+
+## Compatibility classification
+
+| Artifact family | Current classification | Safe next action |
+|---|---|---|
+| G12 identity core | Executable review draft | Disposable Supabase-compatible integration test; no live apply |
+| G15/G16/G17/G18 membership | Executable review drafts | Consolidate exact RPC/table grants and lifecycle tests |
+| G19/G20 audit | Executable review drafts | Align event catalog/read model/producers and verify transaction atomicity |
+| CRM additive/RLS | Executable review drafts | Resolve ownership and nullable-key staging before any exposure |
+| Touchpoints | Executable review draft | Validate parent-derived workspace and null/dual-parent behavior |
+| G5/G6 inbox/processor | Executable review drafts | Reconcile schema/state evolution and run two-session tests |
+| G7/G28–G31 finance SQL | Design sketches | Produce canonical schemas from contracts, not by concatenation |
+| G32 SQL fragment | Algorithm fragment | Implement inside complete tested function/migration |
+| G33–G35 | Contract/documentation layer | Keep as downstream invariants; implementation depends on canonical finance schema |
+| G12/G21/G27/G36 preflights | Read-only diagnostics | Run only against explicitly identified environment; no automatic GO |
+
+## G37 gate
+
+The SQL package is **not ready for a unified migration bundle**. A unified registry and static guard are ready, but implementation must remain staged by dependency. The next engineering step is to resolve the canonical finance schema and then build an executable disposable integration migration set for the identity/membership/CRM foundation, with Supabase-specific Auth/PostgREST/RLS behavior explicitly represented.
