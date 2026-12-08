@@ -2,15 +2,37 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ContactsPanel from './ContactsPanel';
 
+const useWorkspace = vi.hoisted(() => vi.fn());
 const useContacts = vi.hoisted(() => vi.fn());
 const useAccounts = vi.hoisted(() => vi.fn());
 const mutateAsync = vi.hoisted(() => vi.fn());
 const useSaveContact = vi.hoisted(() => vi.fn());
 vi.mock('./useContacts', () => ({ useContacts, useSaveContact }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace }));
 vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
 
 describe('ContactsPanel', () => {
-  beforeEach(() => { useContacts.mockReset(); useAccounts.mockReset(); useSaveContact.mockReset(); mutateAsync.mockReset(); useSaveContact.mockReturnValue({ mutateAsync, isPending: false }); });
+  beforeEach(() => { useWorkspace.mockReset(); useWorkspace.mockReturnValue({ enabled: true, tenantDataReady: true, activeWorkspace: { role: 'owner' } }); useContacts.mockReset(); useAccounts.mockReset(); useSaveContact.mockReset(); mutateAsync.mockReset(); useSaveContact.mockReturnValue({ mutateAsync, isPending: false }); });
+  it('keeps the contact PII panel closed before tenant data is ready', () => {
+    useWorkspace.mockReturnValue({ enabled: false, tenantDataReady: false, activeWorkspace: null });
+    useContacts.mockReturnValue({ data: undefined, isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [], isLoading: false });
+    render(<ContactsPanel />);
+    expect(screen.getByRole('status')).toHaveTextContent('Доступ к контактам закрыт');
+    expect(screen.queryByRole('button', { name: 'Добавить контакт' })).not.toBeInTheDocument();
+  });
+
+  it('hides contact PII from analyst and finance viewer roles', () => {
+    useWorkspace.mockReturnValue({ enabled: true, tenantDataReady: true, activeWorkspace: { role: 'analyst' } });
+    useContacts.mockReturnValue({ data: [{ id: 'contact-1', full_name: 'Private Person', email: 'private@example.test' }], isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [], isLoading: false });
+    render(<ContactsPanel />);
+    expect(screen.getByRole('status')).toHaveTextContent('Доступ к персональным данным контактов');
+    expect(screen.queryByText('Private Person')).not.toBeInTheDocument();
+    expect(screen.queryByText('private@example.test')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Добавить контакт' })).not.toBeInTheDocument();
+  });
+
   it('renders contacts with account names and contact details', () => {
     useContacts.mockReturnValue({ data: [{ id: 'contact-1', full_name: 'Alex Example', email: 'alex@example.test', phone: '+10000000000', job_title: 'Marketing Lead', account_id: 'account-1', notes: null }], isLoading: false, isError: false });
     useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company' }], isLoading: false });
