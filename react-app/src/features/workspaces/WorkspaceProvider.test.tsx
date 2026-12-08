@@ -46,7 +46,9 @@ describe('WorkspaceProvider rollout gate', () => {
     vi.stubEnv('VITE_ENABLE_WORKSPACES', 'false');
     vi.stubEnv('VITE_ENABLE_TENANT_DATA', 'false');
     rpc.mockReset();
-    rpc.mockResolvedValue({ data: memberships, error: null });
+    rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({ data: memberships, error: null })
+    });
   });
 
   afterEach(() => {
@@ -103,7 +105,9 @@ describe('WorkspaceProvider rollout gate', () => {
 
   it('fails closed when membership lookup fails', async () => {
     vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
-    rpc.mockResolvedValue({ data: null, error: new Error('RPC unavailable') });
+    rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({ data: null, error: new Error('RPC unavailable') })
+    });
     renderProvider();
 
     expect(await screen.findByRole('heading', { name: 'Рабочие области пока недоступны' })).toBeInTheDocument();
