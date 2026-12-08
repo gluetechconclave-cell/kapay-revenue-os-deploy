@@ -104,6 +104,23 @@ Deno.serve(async (req: Request) => {
     return await response.json().catch(() => null);
   };
 
+  // Durable database-backed quota. Fail closed if the limiter contract is absent.
+  // Workspace actions are authorized inside the limiter before consuming the shared bucket.
+  let rateAllowed: unknown;
+  try {
+    rateAllowed = await rpc("consume_workspace_api_rate_limit", {
+      p_action: action.action,
+      p_workspace_id: action.action === "accept" ? null : action.workspace_id,
+    });
+  } catch {
+    return json({ error: "rate_limit_unavailable" }, 503, origin ? appOrigin : null);
+  }
+  if (rateAllowed !== true) {
+    const limited = json({ error: "rate_limit_or_access_unavailable" }, 429, origin ? appOrigin : null);
+    limited.headers.set("Retry-After", action.action === "invite" ? "3600" : "60");
+    return limited;
+  }
+
   try {
     if (action.action === "list") {
       const members = await rpc("list_workspace_members", { p_workspace_id: action.workspace_id });
