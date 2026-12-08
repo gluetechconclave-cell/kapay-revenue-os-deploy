@@ -155,7 +155,7 @@ begin
   loop
     execute format('select count(*) from public.%I',t) into n;
     if t = 'contacts' then
-      if n <> 0 then raise exception 'FAIL: analyst must not read direct contact PII',t; end if;
+      if n <> 0 then raise exception 'FAIL: analyst must not read direct contact PII'; end if;
     elsif n <> 1 then
       raise exception 'FAIL: % analyst should read exactly workspace A',t;
     end if;
