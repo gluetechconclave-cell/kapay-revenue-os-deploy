@@ -23,8 +23,8 @@ select
       'policy',p.polname,
       'command',p.polcmd,
       'roles',array(
-        select case when r=0 then 'PUBLIC' else pg_get_userbyid(r) end
-        from unnest(p.polroles) r
+        select case when role_oid=0 then 'PUBLIC' else pg_get_userbyid(role_oid) end
+        from unnest(p.polroles) as policy_role(role_oid)
       ),
       'using',pg_get_expr(p.polqual,p.polrelid),
       'with_check',pg_get_expr(p.polwithcheck,p.polrelid)
