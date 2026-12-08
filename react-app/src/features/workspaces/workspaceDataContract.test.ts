@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  requireCrmTenantScope,
   requireWorkspaceScope,
   withWorkspaceId,
   workspaceQueryKey,
@@ -20,6 +21,15 @@ describe('workspace data contract', () => {
   it('resolves an authenticated workspace scope', () => {
     expect(requireWorkspaceScope({ userId: 'user-a', workspaceId: 'workspace-a' }))
       .toEqual({ userId: 'user-a', workspaceId: 'workspace-a' });
+  });
+
+  it('blocks CRM access unless both workspace and tenant data gates are enabled', () => {
+    expect(() => requireCrmTenantScope({ userId: 'user-a', workspaceId: 'workspace-a', workspacesEnabled: false, tenantDataReady: false }))
+      .toThrow('Доступ к CRM закрыт до завершения изоляции данных.');
+    expect(() => requireCrmTenantScope({ userId: 'user-a', workspaceId: 'workspace-a', workspacesEnabled: true, tenantDataReady: false }))
+      .toThrow('Доступ к CRM закрыт до завершения изоляции данных.');
+    expect(() => requireCrmTenantScope({ userId: 'user-a', workspaceId: 'workspace-a', workspacesEnabled: true, tenantDataReady: true }))
+      .not.toThrow();
   });
 
   it('includes user and workspace in every tenant query key', () => {
