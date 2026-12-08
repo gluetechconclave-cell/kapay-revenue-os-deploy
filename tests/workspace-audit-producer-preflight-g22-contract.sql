@@ -12,6 +12,7 @@ create role g22_trusted_audit_owner nologin bypassrls;
 create role g22_untrusted_audit_owner nologin;
 create schema auth;
 create schema private;
+grant usage,create on schema private to g22_trusted_audit_owner,g22_untrusted_audit_owner;
 create or replace function auth.uid()
 returns uuid language sql stable set search_path=''
 as $$ select null::uuid $$;
