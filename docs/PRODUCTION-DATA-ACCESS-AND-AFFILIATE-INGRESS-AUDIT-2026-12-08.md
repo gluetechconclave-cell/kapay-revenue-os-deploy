@@ -58,6 +58,18 @@ The only listed development branch is `main`, with status `MIGRATIONS_FAILED`; i
 
 Do not reset/delete/rebase/merge the branch or run migrations until the failed migration and branch state are diagnosed and a disposable safe recovery path is established.
 
+### 6. Follow-up exposure-surface inspection and account-notes remediation draft
+
+A follow-up read-only catalog inspection found no public views or materialized views whose definitions reference `accounts` or `contacts`, and no public functions/procedures whose stored definitions reference those table names. This narrows the immediately visible PostgREST exposure surface; it does not rule out dynamic SQL, indirect helper calls, exports, application-side queries or external integrations.
+
+The live access state was rechecked: RLS remains enabled but not forced on `accounts` and `contacts`; `authenticated` still has table-level SELECT privilege; the two broad SELECT policies still use only `auth.uid() IS NOT NULL`. No Production access policy or grant was changed.
+
+A non-deployable review draft now exists at `docs/sql/ACCOUNT-PRIVATE-NOTES-TENANT-DRAFT.sql`. It creates a separate one-to-one restricted notes relation, binds each note to its account/workspace through a composite foreign key, and limits access to active workspace owner/admin/manager/operator roles. Its backfill is non-destructive and verifies copied values; it deliberately does not clear `accounts.notes`.
+
+The isolated PostgreSQL 17 contract `tests/account-private-notes-tenant-contract.sql` passed in GitHub Actions on commit `13d4abf95a1568126e4070f0938d0871958e996f`. It covers role-based read/write denial, suspended and cross-workspace membership, parent/workspace mismatch, and preservation of legacy notes. This is disposable CI evidence only, not validation against the live Supabase project.
+
+**Production status remains NO-GO for multi-user CRM PII.** The original `accounts.notes` and `contacts` tables are still subject to the broad authenticated SELECT policies described above until a separately approved and validated migration is deployed.
+
 ## Recommended next actions
 
 1. Build a CRM access matrix for company/account fields, contact PII, notes, and direction-specific business records.
