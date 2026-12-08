@@ -6,11 +6,20 @@
 
 Target model: hybrid CRM with a reusable company directory and restricted personal/contact data. The application must fail closed until the association model is explicit and multi-user tests pass.
 
-### Architecture correction — direction-first authorization
+### Architecture correction — workspace tenant boundary + direction module boundary
 
-The initial workspace-association examples below are superseded by the subsequent `CRM-DEPENDENCY-AND-AUTHORIZATION-TOPOLOGY-AUDIT-2026-12-08.md`. The live application already has a direction authorization model: `private.direction_memberships`, `private.user_roles`, `private.has_direction_access(direction_id)`, `private.can_edit_direction(direction_id)` and `private.is_admin()`. Reuse these canonical role and membership sources; do not create parallel workspace role/membership tables or assume that workspace membership alone grants CRM PII access.
+**Correction to the previous draft:** the direction-only association proposal below is superseded by the existing workspace-first application and SQL review artifacts (`docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql`, `CRM-TENANT-ADDITIVE-DRAFT.sql`, `CRM-TENANT-RLS-DRAFT.sql`, and the tenant integration contracts). Those artifacts are still review drafts, not live schema.
 
-The current `accounts` and `contacts` tables still lack `direction_id` and `workspace_id`. Proposed `crm_account_directions(account_id, direction_id, ...)` and `crm_contact_directions(contact_id, direction_id, ...)` are explicit direction-grant association candidates, not live tables. Their exact keys, constraints, ownership metadata and policy semantics must be designed against the complete FK/consumer inventory before migration. A CRM record can be linked to several directions only through explicit grants. Operational foreign keys to an account/contact do not implicitly grant access to that CRM row.
+The scopes are complementary, not duplicate role systems:
+
+- **Workspace membership** is the customer/tenant data boundary. Each CRM account/contact and its dependent business records belongs to one workspace. A workspace member may access only that workspace's rows, subject to role-based read/write rules.
+- **Direction membership** is the existing internal/module authorization boundary. Keep `private.direction_memberships`, `private.user_roles`, `private.has_direction_access(direction_id)`, `private.can_edit_direction(direction_id)`, and `private.is_admin()` as an additional gate on direction-scoped operational records during transition.
+- **Workspace direction access** (`workspace_direction_access`) controls which product modules are enabled in a workspace. It does not replace direction authorization and does not itself grant access to CRM PII.
+- Personal finance, tax, payment instruments and payout preferences remain user-owned and are not shared merely because users share a workspace.
+
+Therefore do **not** add `crm_account_directions` / `crm_contact_directions` as a parallel ownership layer for the current workspace-owned CRM model. Do not apply any of the workspace drafts until the failed Supabase branch is diagnosed and isolated validation passes.
+
+The live `accounts` and `contacts` tables still lack `workspace_id`; current broad authenticated SELECT policies remain a critical blocker. React workspace-aware hooks and flags do not provide security until database RLS and constraints are present and validated.
 
 ## Verified live schema facts
 
@@ -25,39 +34,39 @@ Read-only inspection of the existing Supabase Production project found:
 
 ## Proposed access matrix
 
-| Data class | Authenticated user without direction grant | Assigned direction member | Record creator / owner | Global admin (existing role) | User without an explicit grant |
+| Data class | No active workspace membership | Active workspace member | Analyst / finance viewer | Owner/admin/manager/operator | Cross-workspace user |
 |---|---|---|---|---|---|
-| Company directory: name, website, industry, size, country, city | Deny by default | Read only through an explicit account-direction grant | No implicit access from creator status alone | Read subject to reviewed admin policy | Deny by default |
-| Account notes and internal status | Deny | Read; edit only with `private.can_edit_direction(direction_id)` and explicit account-direction grant | No implicit access from creator status alone | Read/edit only under explicit admin policy | Deny |
-| Contact name, email, phone, job title | Deny | Read only with explicit contact-direction grant; account grant inheritance requires a separate explicit product decision | No implicit access from creator status alone | Read only under explicit admin policy | Deny |
-| Contact notes | Deny | Read/edit only with explicit contact-direction grant and direction write permission | No implicit access from creator status alone | Read/edit only under explicit admin policy | Deny |
-| Account/contact creation | Deny | Create only with direction write permission and explicit grant creation | N/A | Explicit privileged workflow | Deny |
-| Ownership or direction reassignment | Deny | Deny | Deny | Explicit privileged workflow only, audited | Deny |
+| Company directory fields | Deny | Read within active workspace | Read | Read/write within role contract | Deny |
+| Account notes/status | Deny | Read within active workspace | Read only if approved by data-class policy | Read/write within role contract | Deny |
+| Contact name/email/phone/title/notes | Deny | Read within active workspace only if the workspace PII policy explicitly permits it | Default deny or field-minimized access until explicitly approved | Read/write within role contract; access audited | Deny |
+| CRM account/contact creation | Deny | Deny by default | Deny | Create only in an authorized workspace; server/database verifies actor | Deny |
+| Workspace reassignment / ownership transfer | Deny | Deny | Deny | Separate privileged, audited workflow | Deny |
+| Direction-scoped sales/operations rows | Deny | Workspace gate plus existing direction gate | Read only where both gates permit | Write only where both workspace and direction gates permit | Deny |
+| Personal finance/tax/payment details | Deny | Own records only | Own records only | Own records only unless separately approved | Deny |
 
 ### Important distinction
 
-A company directory may be shared across directions only through explicit account-direction grants. Workspace availability is a separate boundary: if a direction is enabled in a workspace, that does not by itself establish CRM record or PII authorization. Account notes and contact PII remain protected by explicit direction grants. Do not infer contact access from `contacts.account_id` or an operational record's foreign key.
+Workspace is the tenant boundary; direction is a module-level authorization boundary. An account/contact is not assigned to a direction in the current schema, so it must not be assigned a guessed direction based on a lead, task, touchpoint or foreign-key reference. Direction-scoped operational records retain their direction predicates and gain an additional workspace gate. Contact PII policy must be decided explicitly by workspace role/data class; a generic workspace SELECT policy should not be assumed to be sufficient protection for all PII.
 
 ### Additional read-only integrity checks
 
 - Current Production snapshot: 3 account rows and 3 contact rows; all 6 rows have non-NULL `created_by` values. This is only a current snapshot, not a guarantee for historical imports or future writes.
 - The only direct CRM foreign key found is `contacts.account_id → accounts.id`. It links a contact to a company but does not establish workspace or direction authorization.
 
-## Data-model gap that must be resolved before policy implementation
+## Data-model boundary and rollout sequence
 
-The current `accounts` and `contacts` tables have no workspace/direction ownership key. A policy cannot reliably enforce creator/owner/admin/assigned-direction access from the present columns alone.
+The live database has no workspace registry or membership model, while the React feature branch and the repository's review drafts already implement a workspace-first target. The correct path is additive and staged:
 
-Recommended direction-first model (names are proposals, not existing live objects):
+1. Create the workspace identity foundation only in an isolated database; preserve the existing profile trigger and legacy direction roles.
+2. Add workspace ownership to CRM parent rows and then dependent sales/operations rows. Keep columns nullable only during controlled backfill; they are not a security boundary until all in-scope rows are mapped, constraints validated, and RLS enabled.
+3. Use composite same-workspace foreign keys for account/contact/opportunity/project edges. Do not infer workspace from `direction_id`.
+4. Preserve the existing direction RLS as an additional gate on direction-scoped operational tables. Workspace and direction policies must intersect, never accidentally OR-broaden access.
+5. Treat `touchpoints` specially: derive workspace from validated account/contact parents, reject missing or mixed-workspace parents, and never trust browser-supplied `workspace_id`.
+6. Treat `offers` as direction-owned or workspace-owned only after explicit ownership semantics are proven. A plain `delivery_projects.offer_id → offers.id` FK is not sufficient to prove same direction/workspace.
+7. Keep legacy affiliate catalogue rows restricted; do not expose or copy them to new workspaces without provenance/licensing review.
+8. Keep personal finance/tax/payout details user-scoped.
 
-1. Keep `accounts` as the company identity entity. Add an explicit account-to-direction association candidate such as `crm_account_directions(account_id, direction_id, created_by, created_at, ...)`.
-2. Protect contacts separately with `crm_contact_directions(contact_id, direction_id, created_by, created_at, ...)`. Do not assume that an account-direction grant automatically grants access to all associated contact PII; inheritance, if desired, must be an explicit reviewed rule.
-3. Reuse `private.direction_memberships`, `private.user_roles`, `private.has_direction_access(direction_id)`, `private.can_edit_direction(direction_id)` and `private.is_admin()`. Do not create parallel workspace membership or role tables.
-4. Preserve creator/owner provenance. Current Production rows have populated `created_by`, but imported and future records must still be validated; creator status alone must not bypass current direction membership.
-5. Validate same-direction relationships at the database boundary. Operational links to accounts/contacts, and existing `delivery_projects.offer_id` links, do not prove authorization or same-direction ownership.
-6. If workspace-scoped visibility is required, compose it explicitly with a workspace-direction enablement relation; do not put one `workspace_id` on a direction-owned offer or treat workspace membership as a substitute for CRM direction grants.
-7. Make explicit account/contact direction associations the source of truth for CRM RLS, not client-supplied identifiers or inferred foreign-key paths.
-
-Before choosing association keys, constraints and legacy mapping rules, inspect all existing foreign keys, consumers, migrations and historical rows. Preserve current IDs and references and do not silently grant ownership.
+The workspace SQL files remain review drafts outside `supabase/migrations/`; no live Production workspace tables exist. The existing `demo_workspaces` snapshot assignment is a separate demo-seeding mechanism and must not be mistaken for the customer workspace registry.
 
 ## RLS contract to implement in a feature migration only
 
