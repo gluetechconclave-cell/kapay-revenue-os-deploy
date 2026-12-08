@@ -32,6 +32,11 @@ Read-only inspection of the existing Supabase Production project found:
 
 A company directory may be shared **inside one workspace** if the business owner chooses that behavior. It must not become globally visible across unrelated workspaces. Account notes, contact records and contact PII are not part of the generally shared directory.
 
+### Additional read-only integrity checks
+
+- Current Production snapshot: 3 account rows and 3 contact rows; all 6 rows have non-NULL `created_by` values. This is only a current snapshot, not a guarantee for historical imports or future writes.
+- The only direct CRM foreign key found is `contacts.account_id → accounts.id`. It links a contact to a company but does not establish workspace or direction authorization.
+
 ## Data-model gap that must be resolved before policy implementation
 
 The current `accounts` and `contacts` tables have no workspace/direction ownership key. A policy cannot reliably enforce creator/owner/admin/assigned-direction access from the present columns alone.
@@ -40,7 +45,7 @@ Recommended normalized model (names are proposals, not existing live objects):
 
 1. Keep `accounts` as the company identity/directory entity, but move workspace-specific internal notes/status into a workspace-account association such as `workspace_accounts(workspace_id, account_id, direction_id, created_by, owner_id, notes, status)`.
 2. Associate contacts with an explicit workspace/direction ownership record, either by adding an audited workspace association table or by introducing a normalized `workspace_contacts` relation. Do not rely on `contacts.account_id` alone to establish authorization.
-3. Preserve creator/owner provenance. Existing nullable `created_by` values must be inventoried and explicitly mapped; do not infer ownership from current direction or from the first user who opens a record.
+3. Preserve creator/owner provenance. Current Production rows have populated `created_by`, but imported and future records must still be validated; do not infer ownership from current direction or from the first user who opens a record.
 4. If a contact is intentionally shared across several directions, model those grants explicitly. Avoid a single broad authenticated read policy.
 5. Make account/contact membership associations the source of truth for RLS, not client-supplied workspace or direction identifiers.
 
