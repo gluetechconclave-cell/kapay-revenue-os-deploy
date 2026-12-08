@@ -21,7 +21,7 @@ create table finance_g31.inbox(
 );
 create table finance_g31.conflicts(id bigint generated always as identity primary key,provider_key text,event_id text,original_digest char(64),new_digest char(64),reason_code text);
 create table finance_g31.audit_events(id bigint generated always as identity primary key,workspace_id uuid,payout_id uuid,event_type text,status_before text,status_after text);
-create function finance_g31.prevent_conflict_mutation() returns trigger language plpgsql as $ begin raise exception 'conflict_log_append_only' using errcode='23514'; end $;
+create function finance_g31.prevent_conflict_mutation() returns trigger language plpgsql as $trigger$ begin raise exception 'conflict_log_append_only' using errcode='23514'; end $trigger$;
 create trigger conflict_log_immutable before update or delete on finance_g31.conflicts for each row execute function finance_g31.prevent_conflict_mutation();
 create function finance_g31.receive_event(p_id uuid,p_provider text,p_event text,p_digest char(64),p_account text,p_exec text,p_outcome text,p_settlement text,p_amount numeric,p_currency char(3),p_failure text)
 returns text language plpgsql as $$
