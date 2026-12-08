@@ -101,7 +101,7 @@ do $fk$ begin
  exception when foreign_key_violation then null; end;
 end $fk$;
 do $immutable$ begin
- begin update public.leads set workspace_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' where id='40000000-0000-4000-8000-000000000001';
+ begin update public.leads set workspace_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', account_id='10000000-0000-4000-8000-000000000002', contact_id='20000000-0000-4000-8000-000000000002' where id='40000000-0000-4000-8000-000000000001';
   raise exception 'FAIL: workspace reassignment accepted';
  exception when others then if sqlerrm='FAIL: workspace reassignment accepted' then raise; end if; if sqlerrm<>'workspace_ownership_immutable' then raise; end if; end;
  begin insert into public.leads(id,workspace_id,direction_id,title,status) values ('40000000-0000-4000-8000-000000000003',null,'aaaaaaaa-0000-4000-8000-000000000001','missing','new');
