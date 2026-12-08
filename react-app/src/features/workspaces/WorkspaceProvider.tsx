@@ -46,7 +46,7 @@ export function useWorkspace(): WorkspaceContextValue {
 }
 
 export default function WorkspaceProvider({ children }: PropsWithChildren) {
-  const { user } = useAuth();
+  const { user } = useAuth();\n  const location = useLocation();\n  const isInviteRoute = location.pathname === '/workspace-invite';
   const enabled = import.meta.env.VITE_ENABLE_WORKSPACES === 'true';
   const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
@@ -92,11 +92,11 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     can
   }), [enabled, tenantDataReady, memberships, activeWorkspace, setActiveWorkspaceId, can]);
 
-  if (enabled && user && membershipsQuery.isLoading) {
+  if (!isInviteRoute && enabled && user && membershipsQuery.isLoading) {
     return <main className="workspace-gate"><p role="status">Загружаем доступные рабочие области…</p></main>;
   }
 
-  if (enabled && user && membershipsQuery.isError) {
+  if (!isInviteRoute && enabled && user && membershipsQuery.isError) {
     return (
       <main className="workspace-gate">
         <h1>Рабочие области пока недоступны</h1>
@@ -105,7 +105,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     );
   }
 
-  if (enabled && user && !activeWorkspace) {
+  if (!isInviteRoute && enabled && user && !activeWorkspace) {
     return (
       <main className="workspace-gate">
         <h1>Нет активной рабочей области</h1>
@@ -114,7 +114,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     );
   }
 
-  if (enabled && user && activeWorkspace && !tenantDataReady) {
+  if (!isInviteRoute && enabled && user && activeWorkspace && !tenantDataReady) {
     return (
       <main className="workspace-gate">
         <p className="eyebrow">KAPAY Revenue OS · Workspace preview</p>
