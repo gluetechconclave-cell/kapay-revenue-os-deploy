@@ -4,6 +4,7 @@ import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import { canUseWorkspaceAction } from '../workspaces/workspaceUiAccess';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
@@ -51,7 +52,8 @@ function useRows<T>(table: 'affiliate_campaigns' | 'affiliate_tracking_links' | 
 
 function CampaignsPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
-  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const { enabled: workspaceMode, activeWorkspace, can } = useWorkspace();
+  const canManage = canUseWorkspaceAction(workspaceMode, can, 'modules.configure');
   const workspaceId = activeWorkspace?.workspace_id ?? null;
   const queryClient = useQueryClient();
   const { data: campaigns = [], isLoading, isError } = useRows<Campaign>('affiliate_campaigns', directionId);
@@ -62,6 +64,7 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
   const mutation = useMutation({
     mutationFn: async (values: CampaignInput) => {
       if (!user) throw new Error('Требуется авторизация.');
+      if (!canManage) throw new Error('Недостаточно прав для управления монетизацией.');
       assertAffiliateWorkspaceScope('affiliate_campaigns', workspaceMode, workspaceId, 'write');
       const payload = { ...values, direction_id: directionId, ...(workspaceMode && workspaceId ? { workspace_id: workspaceId } : {}), updated_at: new Date().toISOString() };
       let result;
@@ -84,19 +87,20 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canManage) return;
     if (!form.name.trim() || !form.channel.trim()) { setErrorText('Укажите название кампании и канал.'); return; }
     if (Number(form.budget) < 0) { setErrorText('Бюджет не может быть отрицательным.'); return; }
     if (form.start_date && form.end_date && form.end_date < form.start_date) { setErrorText('Дата окончания не может быть раньше даты начала.'); return; }
     mutation.mutate({ ...form, name: form.name.trim(), channel: form.channel.trim() }, { onError: error => setErrorText(errorMessage(error)) });
   }
   return <section className="monetization-panel" aria-labelledby="campaigns-manage-title">
-    <div className="monetization-heading"><h3 id="campaigns-manage-title">Рекламные кампании</h3><span>{isLoading ? 'Загрузка…' : campaigns.length + ' записей'}</span><button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(blankCampaign); setErrorText(''); }}>Добавить</button></div>
+    <div className="monetization-heading"><h3 id="campaigns-manage-title">Рекламные кампании</h3><span>{isLoading ? 'Загрузка…' : campaigns.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(blankCampaign); setErrorText(''); }}>Добавить</button>}</div>
     {isError && <p role="alert">Нет доступа к кампаниям выбранного направления или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Кампания</th><th>Канал</th><th>Бюджет</th><th>Период</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
-      {campaigns.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.channel}</td><td>{new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(item.budget))} {item.budget_currency}</td><td>{item.start_date ?? '—'} — {item.end_date ?? '—'}</td><td><span className="monetization-status">{item.status}</span></td><td><button className="crm-text-button" type="button" onClick={() => edit(item)}>Изменить</button></td></tr>)}
+      {campaigns.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.channel}</td><td>{new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(Number(item.budget))} {item.budget_currency}</td><td>{item.start_date ?? '—'} — {item.end_date ?? '—'}</td><td><span className="monetization-status">{item.status}</span></td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => edit(item)}>Изменить</button>}</td></tr>)}
       {!isLoading && !isError && campaigns.length === 0 && <tr><td colSpan={6}>Пока нет кампаний.</td></tr>}
     </tbody></table></div>
-    <div className="crm-form-card"><h4>{editing ? 'Редактирование кампании' : 'Новая кампания'}</h4><form onSubmit={submit}>
+    <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование кампании' : 'Новая кампания'}</h4><form onSubmit={submit}>
       <label>Название *<input required value={form.name} onChange={e => setForm(v => ({ ...v, name: e.target.value }))}/></label>
       <label>Канал *<input required placeholder="telegram, youtube, vk…" value={form.channel} onChange={e => setForm(v => ({ ...v, channel: e.target.value }))}/></label>
       <label>Оффер<select value={form.offer_id ?? ''} onChange={e => setForm(v => ({ ...v, offer_id: e.target.value || null }))}><option value="">Не выбран</option>{offers.map(o => <option key={o.id} value={o.id}>{o.name} · {o.status}</option>)}</select></label>
@@ -119,7 +123,8 @@ function CampaignsPanel({ directionId }: { directionId: string }) {
 
 function TrackingLinksPanel({ directionId }: { directionId: string }) {
   const { user } = useAuth();
-  const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
+  const { enabled: workspaceMode, activeWorkspace, can } = useWorkspace();
+  const canManage = canUseWorkspaceAction(workspaceMode, can, 'modules.configure');
   const workspaceId = activeWorkspace?.workspace_id ?? null;
   const queryClient = useQueryClient();
   const { data: links = [], isLoading, isError } = useRows<TrackingLink>('affiliate_tracking_links', directionId);
@@ -154,6 +159,7 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canManage) return;
     if (!form.label.trim()) { setErrorText('Укажите название ссылки.'); return; }
     if (!form.campaign_id) { setErrorText('Выберите кампанию для tracking-ссылки.'); return; }
     try {
@@ -167,7 +173,7 @@ function TrackingLinksPanel({ directionId }: { directionId: string }) {
     } catch (error) { setErrorText(error instanceof Error ? error.message : 'Проверьте URL назначения.'); }
   }
   return <section className="monetization-panel" aria-labelledby="tracking-links-title">
-    <div className="monetization-heading"><h3 id="tracking-links-title">Tracking-ссылки</h3><span>{isLoading ? 'Загрузка…' : links.length + ' записей'}</span><button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm({ ...blankLink, tracking_id: makeTrackingId() }); setErrorText(''); }}>Создать ссылку</button></div>
+    <div className="monetization-heading"><h3 id="tracking-links-title">Tracking-ссылки</h3><span>{isLoading ? 'Загрузка…' : links.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm({ ...blankLink, tracking_id: makeTrackingId() }); setErrorText(''); }}>Создать ссылку</button>}</div>
     {isError && <p role="alert">Нет доступа к tracking-ссылкам выбранного направления или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Метка</th><th>Назначение</th><th>Канал</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
       {links.map(item => <tr key={item.id}><td className="monetization-title">{item.label}</td><td><a href={item.tracking_url ?? item.destination_url} target="_blank" rel="noreferrer">{item.tracking_url ? 'Открыть UTM-ссылку' : item.destination_url}</a></td><td>{item.channel || item.medium || '—'}</td><td><span className="monetization-status">{item.status}</span></td><td><button className="crm-text-button" type="button" onClick={() => edit(item)}>Изменить</button></td></tr>)}
