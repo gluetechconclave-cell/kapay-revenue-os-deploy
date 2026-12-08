@@ -5,7 +5,7 @@
 ## Security model
 - Approval and revocation RPCs are SECURITY INVOKER. Actor identity comes only from auth.uid(); callers cannot supply approved_by, revoked_by, workspace or role.
 - A private capability helper reads active workspace membership and exact role from a server-owned relation. Browser roles cannot read or mutate that relation.
-- RLS is enabled and forced on terms, revocations and calculation snapshots. Approval is restricted to owner/admin/admin; operator cannot approve. Read scope is active membership in the row's workspace.
+- RLS is enabled and forced on terms, revocations and calculation snapshots. Approval is restricted to owner/admin; operator cannot approve. Read scope is active membership in the row's workspace.
 - The terms trigger rejects self-approval, missing evidence digest, retroactive approval and any mutation after approval. Approval is idempotent for repeated requests.
 - Revocation is append-only and tied to an approved version; it records the authenticated actor.
 - Calculation snapshots bind workspace, conversion and exact terms version; snapshots are immutable and preserve the G34 adjustment policy.
@@ -13,7 +13,7 @@
 ## Contract coverage
 - Two workspaces; owner, admin, operator and analyst identities.
 - Workspace A cannot read workspace B terms through RLS.
-- Creator cannot approve own terms; operator cannot approve; independent finance approver can.
+- Creator cannot approve own terms; operator cannot approve; independent owner/admin can.
 - Repeated approval returns already_approved.
 - Revocation requires approver capability and remains append-only.
 - Snapshot update/delete are rejected.
