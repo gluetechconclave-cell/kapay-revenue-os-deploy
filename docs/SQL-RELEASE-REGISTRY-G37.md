@@ -87,3 +87,10 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - The disposable contract models SECURITY INVOKER approval/revocation APIs deriving actor identity from auth.uid(), private membership capability checks, forced RLS, independent maker-checker approval, append-only revocation and immutable terms-linked calculation snapshots.
 - G42 adds a shared synthetic analyst identity assigned to both QA workspaces; the fixture validator checks active-workspace scoping and read-only role boundaries.
 - G42 artifacts remain contracts, not a migration. Hosted Supabase auth/RLS and final-schema race validation remain release gates.
+
+
+## G43 — React workspace switching and cache isolation
+
+- `react-app/src/features/workspaces/WorkspaceProvider.test.tsx` verifies that switching between two memberships clears all tenant-specific cached queries while preserving the membership cache, and that an unlisted workspace cannot become active.
+- `react-app/src/features/workspaces/workspaceDataContract.test.ts` verifies separate user/workspace cache partitions for all 17 product categories.
+- This is frontend isolation defense-in-depth, not hosted RLS proof. The tenant-data rollout remains gated pending real Supabase-compatible staging tests.
