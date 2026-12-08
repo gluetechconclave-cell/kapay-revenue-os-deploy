@@ -104,7 +104,11 @@ begin
   if e.event_type in ('refund','chargeback') then
    select coalesce(sum(case when l.entry_type in ('refund','chargeback') then l.amount else -l.amount end),0)
     into v_used from finance_g33.ledger l where l.workspace_id=e.workspace_id and l.conversion_id=e.conversion_id;
-   if v_used+e.amount>c.gross_amount then return 'gross_adjustment_limit_exceeded'; end if;
+   if v_used+e.amount>c.gross_amount then
+    insert into finance_g33.decisions(workspace_id,event_id,decision,reviewer_id,reason)
+    values(e.workspace_id,e.id,'rejected',p_reviewer,'gross_adjustment_limit_exceeded: '||p_reason);
+    return 'gross_adjustment_limit_exceeded';
+   end if;
   else
    select amount into v_original from finance_g33.ledger
     where workspace_id=e.workspace_id and event_id=e.reverses_event_id and entry_type in ('refund','chargeback');
@@ -112,7 +116,11 @@ begin
    select coalesce(sum(amount),0) into v_reversed from finance_g33.ledger
     where workspace_id=e.workspace_id and entry_type='reversal'
      and event_id in (select id from finance_g33.events where reverses_event_id=e.reverses_event_id);
-   if e.amount>v_original-v_reversed then return 'reversal_exceeds_remaining_original'; end if;
+   if e.amount>v_original-v_reversed then
+    insert into finance_g33.decisions(workspace_id,event_id,decision,reviewer_id,reason)
+    values(e.workspace_id,e.id,'rejected',p_reviewer,'reversal_exceeds_remaining_original: '||p_reason);
+    return 'reversal_exceeds_remaining_original';
+   end if;
   end if;
  end if;
  insert into finance_g33.decisions(workspace_id,event_id,decision,reviewer_id,reason)
@@ -133,11 +141,20 @@ insert into finance_g33.provider_refs values
 do $assert$ declare v_id uuid:='10000000-0000-4000-8000-000000000001'; v_reversal uuid:='10000000-0000-4000-8000-000000000004'; v_excess uuid:='10000000-0000-4000-8000-000000000003';
 begin
  if finance_g33.receive_adjustment(v_id,'mock','acct-a','order-a','refund-1',repeat('a',64),'refund',40,'USD')<>'received' then raise exception 'refund_receipt_failed'; end if;
+ alter table finance_g33.ledger add constraint fail_first_refund check(event_id<>'10000000-0000-4000-8000-000000000001') not valid;
+ begin
+  perform finance_g33.decide_adjustment(v_id,'99999999-9999-4999-8999-999999999999','approved','injected audit/ledger failure');
+  raise exception 'ledger_failure_not_injected';
+ exception when check_violation then null;
+ end;
+ if exists(select 1 from finance_g33.decisions where event_id=v_id) or exists(select 1 from finance_g33.ledger where event_id=v_id) then raise exception 'partial_decision_after_ledger_failure'; end if;
+ alter table finance_g33.ledger drop constraint fail_first_refund;
  if finance_g33.receive_adjustment('10000000-0000-4000-8000-000000000002','mock','acct-a','order-a','refund-1',repeat('a',64),'refund',40,'USD')<>'duplicate' then raise exception 'duplicate_event_failed'; end if;
  if finance_g33.receive_adjustment('10000000-0000-4000-8000-000000000009','mock','acct-a','order-a','refund-1',repeat('b',64),'refund',40,'USD')<>'conflict' then raise exception 'changed_digest_not_conflicted'; end if;
  if finance_g33.decide_adjustment(v_id,'99999999-9999-4999-8999-999999999999','approved','reviewed provider refund')<>'approved' then raise exception 'refund_approval_failed'; end if;
  if finance_g33.receive_adjustment(v_excess,'mock','acct-a','order-a','chargeback-1',repeat('c',64),'chargeback',70,'USD')<>'received' then raise exception 'chargeback_receipt_failed'; end if;
  if finance_g33.decide_adjustment(v_excess,'99999999-9999-4999-8999-999999999999','approved','reviewed chargeback')<>'gross_adjustment_limit_exceeded' then raise exception 'gross_cap_not_enforced'; end if;
+ if (select decision from finance_g33.decisions where event_id=v_excess)<>'rejected' then raise exception 'gross_cap_rejection_not_audited'; end if;
  if finance_g33.receive_adjustment(v_reversal,'mock','acct-a','order-a','reversal-1',repeat('d',64),'reversal',15,'USD','refund-1')<>'received' then raise exception 'reversal_receipt_failed'; end if;
  if finance_g33.decide_adjustment(v_reversal,'99999999-9999-4999-8999-999999999999','approved','reviewed refund reversal')<>'approved' then raise exception 'valid_reversal_failed'; end if;
  if finance_g33.receive_adjustment('10000000-0000-4000-8000-000000000005','mock','acct-a','order-a','reversal-2',repeat('e',64),'reversal',30,'USD','refund-1')<>'received' then raise exception 'second_reversal_receipt_failed'; end if;
