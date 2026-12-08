@@ -30,7 +30,7 @@ export function useAccounts() {
   return useQuery({
     queryKey,
     enabled,
-    queryFn: async (): Promise<AccountSummary[]> => {
+    queryFn: async ({ signal }): Promise<AccountSummary[]> => {
       if (!user) throw new Error('Необходима авторизация.');
       if (workspace.enabled) {
         requireWorkspaceScope({ userId: user.id, workspaceId });
@@ -39,6 +39,7 @@ export function useAccounts() {
         .from('accounts')
         .select('id,name,website,industry,company_size,country,city,notes,status');
       if (workspaceId) query = query.eq('workspace_id', workspaceId);
+      query = query.abortSignal(signal);
       const { data, error } = await query.order('name', { ascending: true });
       if (error) throw error;
       return (data ?? []) as AccountSummary[];
