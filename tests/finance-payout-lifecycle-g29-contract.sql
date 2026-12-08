@@ -23,8 +23,17 @@ begin
  if new.id<>old.id or new.workspace_id<>old.workspace_id or new.created_by<>old.created_by or new.currency<>old.currency then
   raise exception 'payout_identity_immutable' using errcode='23514';
  end if;
+ if old.approved_by is not null and new.approved_by is distinct from old.approved_by then raise exception 'approval_actor_immutable' using errcode='23514'; end if;
+ if old.executed_by is not null and new.executed_by is distinct from old.executed_by then raise exception 'execution_actor_immutable' using errcode='23514'; end if;
  if new.status=old.status then
-  if new.approved_by is distinct from old.approved_by or new.executed_by is distinct from old.executed_by then raise exception 'actor_fields_immutable_without_transition' using errcode='23514'; end if;
+  if new.approved_by is distinct from old.approved_by or new.executed_by is distinct from old.executed_by
+     or new.settlement_reference is distinct from old.settlement_reference
+     or new.settlement_amount is distinct from old.settlement_amount
+     or new.settled_at is distinct from old.settled_at
+     or new.failure_code is distinct from old.failure_code
+     or new.cancelled_reason_code is distinct from old.cancelled_reason_code then
+   raise exception 'payout_fields_immutable_without_transition' using errcode='23514';
+  end if;
   return new;
  end if;
  if not ((old.status='draft' and new.status in ('approved','cancelled')) or
@@ -75,6 +84,7 @@ do $$ begin
 end $$;
 update finance_g29.payouts set status='processing',executed_by='cccccccc-cccc-4ccc-8ccc-cccccccccccc' where id='aaaaaaaa-0000-4000-8000-000000000001';
 do $$ begin
+ begin update finance_g29.payouts set settlement_reference='premature' where id='aaaaaaaa-0000-4000-8000-000000000001'; raise exception 'same_state_financial_edit_not_rejected'; exception when check_violation then null; end;
  begin update finance_g29.payouts set status='paid',settlement_reference='settle-bad',settlement_amount=99,settled_at=now() where id='aaaaaaaa-0000-4000-8000-000000000001'; raise exception 'settlement_mismatch_not_rejected'; exception when check_violation then null; end;
  begin update finance_g29.payouts set status='paid',settlement_reference='settle-missing',settlement_amount=100 where id='aaaaaaaa-0000-4000-8000-000000000001'; raise exception 'missing_settled_at_not_rejected'; exception when check_violation then null; end;
 end $$;
@@ -85,8 +95,13 @@ do $$ begin
 end $$;
 alter table finance_g29.audit_events drop constraint fail_paid_audit;
 update finance_g29.payouts set status='paid',settlement_reference='settle-100',settlement_amount=100,settled_at=now() where id='aaaaaaaa-0000-4000-8000-000000000001';
-do $$ begin
+do $ begin
  if (select status from finance_g29.payouts where id='aaaaaaaa-0000-4000-8000-000000000001')<>'paid' then raise exception 'valid_settlement_not_paid'; end if;
  if (select count(*) from finance_g29.audit_events where payout_id='aaaaaaaa-0000-4000-8000-000000000001' and event_type='payout.paid')<>1 then raise exception 'paid_audit_event_missing'; end if;
-end $$;
+end $;
+update finance_g29.payouts set status='approved',approved_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' where id='bbbbbbbb-0000-4000-8000-000000000001';
+update finance_g29.payouts set status='processing',executed_by='cccccccc-cccc-4ccc-8ccc-cccccccccccc' where id='bbbbbbbb-0000-4000-8000-000000000001';
+do $ begin
+ begin update finance_g29.payouts set status='paid',settlement_reference='settle-100',settlement_amount=0,settled_at=now() where id='bbbbbbbb-0000-4000-8000-000000000001'; raise exception 'duplicate_settlement_reference_not_rejected'; exception when unique_violation then null; end;
+end $;
 rollback;
