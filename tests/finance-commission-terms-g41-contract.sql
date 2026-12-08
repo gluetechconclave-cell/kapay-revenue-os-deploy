@@ -93,28 +93,28 @@ insert into finance_g41.terms_versions(
  id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,
  minimum_basis_amount,maximum_commission_amount,adjustment_policy,created_by,approved_by,approved_at,evidence_digest
 ) values
- ('40000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',1,'approved','2026-01-01Z','percentage',12.5,'USD','sale_amount',2,100,50,'pro_rata','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('a',64)),
- ('40000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',2,'approved','2026-04-01Z','percentage',15,'USD','sale_amount',2,null,null,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('b',64)),
- ('40000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',1,'approved','2026-02-01Z','fixed',7.125,'USD','qualified_event',2,null,null,'full_on_any_adjustment','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('c',64)),
- ('40000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','20000000-0000-4000-8000-000000000001',1,'approved','2026-01-01Z','percentage',20,'EUR','sale_amount',2,null,null,'manual_review','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',now(),repeat('d',64));
+ ('40000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',1,'approved','2027-01-01Z','percentage',12.5,'USD','sale_amount',2,100,50,'pro_rata','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('a',64)),
+ ('40000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',2,'approved','2027-04-01Z','percentage',15,'USD','sale_amount',2,null,null,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('b',64)),
+ ('40000000-0000-4000-8000-000000000003','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',1,'approved','2027-02-01Z','fixed',7.125,'USD','qualified_event',2,null,null,'full_on_any_adjustment','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('c',64)),
+ ('40000000-0000-4000-8000-000000000004','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','20000000-0000-4000-8000-000000000001',1,'approved','2027-01-01Z','percentage',20,'EUR','sale_amount',2,null,null,'manual_review','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',now(),repeat('d',64));
 do $$ begin
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',99,'USD')<>0 then raise exception 'minimum_threshold_failed'; end if;
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',100,'USD')<>12.5 then raise exception 'percentage_calc_failed'; end if;
  if finance_g41.calculate('40000000-0000-4000-8000-000000000001',1000,'USD')<>50 then raise exception 'maximum_cap_failed'; end if;
  if finance_g41.calculate('40000000-0000-4000-8000-000000000003',null,'USD')<>7.13 then raise exception 'half_up_rounding_failed'; end if;
- if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-03-31Z') is distinct from '40000000-0000-4000-8000-000000000001'::uuid then raise exception 'program_scope_before_future_version_failed'; end if;
- if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-04-01Z') is distinct from '40000000-0000-4000-8000-000000000002'::uuid then raise exception 'future_effective_boundary_failed'; end if;
- if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2026-03-01Z') is distinct from '40000000-0000-4000-8000-000000000003'::uuid then raise exception 'exact_offer_scope_failed'; end if;
- if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2026-01-15Z') is not null then raise exception 'implicit_program_fallback_not_blocked'; end if;
+ if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2027-03-31Z') is distinct from '40000000-0000-4000-8000-000000000001'::uuid then raise exception 'program_scope_before_future_version_failed'; end if;
+ if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2027-04-01Z') is distinct from '40000000-0000-4000-8000-000000000002'::uuid then raise exception 'future_effective_boundary_failed'; end if;
+ if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2027-03-01Z') is distinct from '40000000-0000-4000-8000-000000000003'::uuid then raise exception 'exact_offer_scope_failed'; end if;
+ if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','2027-01-15Z') is not null then raise exception 'implicit_program_fallback_not_blocked'; end if;
  begin perform finance_g41.calculate('40000000-0000-4000-8000-000000000001',100,'EUR'); raise exception 'currency_mismatch_not_rejected'; exception when raise_exception then if sqlerrm<>'commission_currency_mismatch' then raise; end if; end;
  begin insert into finance_g41.terms_versions(id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,adjustment_policy,created_by,approved_by,approved_at,evidence_digest)
- values('40000000-0000-4000-8000-000000000005','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','20000000-0000-4000-8000-000000000001',2,'approved','2026-05-01Z','fixed',1,'USD','qualified_event',2,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('e',64));
+ values('40000000-0000-4000-8000-000000000005','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','20000000-0000-4000-8000-000000000001',2,'approved','2027-05-01Z','fixed',1,'USD','qualified_event',2,'manual_review','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',now(),repeat('e',64));
  raise exception 'cross_workspace_program_fk_not_rejected'; exception when foreign_key_violation then null; end;
 end $$;
 insert into finance_g41.revocations values
- ('50000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','40000000-0000-4000-8000-000000000002','2026-05-01Z','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','terms_expired');
+ ('50000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','40000000-0000-4000-8000-000000000002','2027-05-01Z','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','terms_expired');
 do $$ begin
- if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-05-01Z') is not null then raise exception 'revoked_latest_must_not_fallback'; end if;
+ if finance_g41.resolve('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2027-05-01Z') is not null then raise exception 'revoked_latest_must_not_fallback'; end if;
  begin update finance_g41.revocations set reason_code='mutated' where id='50000000-0000-4000-8000-000000000001'; raise exception 'revocation_mutation_allowed'; exception when check_violation then null; end;
 end $$;
 rollback;
