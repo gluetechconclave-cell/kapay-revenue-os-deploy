@@ -10,12 +10,18 @@ log_b="$(mktemp)"
 trap 'rm -f "$log_a" "$log_b"' EXIT
 
 psql -v ON_ERROR_STOP=1 <<'SQL'
-create role authenticated nologin;
-create role anon nologin;
-create schema auth;
-create schema private;
-create schema extensions;
-create extension pgcrypto with schema extensions;
+do $roles$ begin
+ create role authenticated nologin;
+exception when duplicate_object then null;
+end $roles$;
+do $roles$ begin
+ create role anon nologin;
+exception when duplicate_object then null;
+end $roles$;
+create schema if not exists auth;
+create schema if not exists private;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 create table auth.users (
   id uuid primary key,
