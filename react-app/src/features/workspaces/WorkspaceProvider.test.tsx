@@ -37,7 +37,9 @@ function renderProvider() {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <WorkspaceProvider><div>Business modules</div></WorkspaceProvider>
+      <MemoryRouter initialEntries={['/overview']}>
+        <WorkspaceProvider><div>Business modules</div></WorkspaceProvider>
+      </MemoryRouter>
     </QueryClientProvider>
   );
 }
