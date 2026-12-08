@@ -31,6 +31,7 @@ type QueryBuilder = {
   select: (...args: unknown[]) => QueryBuilder;
   eq: (...args: unknown[]) => QueryBuilder;
   order: (...args: unknown[]) => Promise<{ data: never[]; error: null }>;
+  abortSignal: (signal: AbortSignal) => QueryBuilder;
   update: (...args: unknown[]) => QueryBuilder;
   insert: (...args: unknown[]) => QueryBuilder;
   single: () => Promise<{ data: { id: string }; error: null }>;
@@ -44,6 +45,7 @@ function makeBuilder(table: string): QueryBuilder {
   };
   builder.select = (...args) => record('select', ...args);
   builder.eq = (...args) => record('eq', ...args);
+  builder.abortSignal = (signal) => record('abortSignal', signal);
   builder.order = async (...args) => {
     record('order', ...args);
     return { data: [], error: null };
