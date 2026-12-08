@@ -62,8 +62,8 @@ insert into finance_g30.terms_versions(id,workspace_id,program_id,version_no,sta
  values ('40000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',2,'draft','2026-02-01T00:00:00Z','percentage',15,'USD','sale_amount',2,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 update finance_g30.terms_versions set status='approved',approved_by='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',approved_at=now() where id='40000000-0000-4000-8000-000000000002';
 do $$ begin
- if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-01-31T23:59:59Z')<>'40000000-0000-4000-8000-000000000001' then raise exception 'prior_version_resolution_failed'; end if;
- if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-02-01T00:00:00Z')<>'40000000-0000-4000-8000-000000000002' then raise exception 'new_version_boundary_failed'; end if;
+ if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-01-31T23:59:59Z') IS DISTINCT FROM '40000000-0000-4000-8000-000000000001'::uuid then raise exception 'prior_version_resolution_failed'; end if;
+ if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-02-01T00:00:00Z') IS DISTINCT FROM '40000000-0000-4000-8000-000000000002'::uuid then raise exception 'new_version_boundary_failed'; end if;
  begin update finance_g30.terms_versions set commission_value=99 where id='40000000-0000-4000-8000-000000000002'; raise exception 'approved_terms_mutation_not_rejected'; exception when check_violation then null; end;
  begin delete from finance_g30.terms_versions where id='40000000-0000-4000-8000-000000000002'; raise exception 'approved_terms_delete_not_rejected'; exception when check_violation then null; end;
  begin insert into finance_g30.terms_versions(id,workspace_id,program_id,version_no,status,effective_from,commission_type,commission_value,currency,basis,precision,created_by,approved_by,approved_at)
@@ -72,7 +72,7 @@ do $$ begin
 end $$;
 insert into finance_g30.terms_revocations values ('50000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','40000000-0000-4000-8000-000000000002','2026-03-01T00:00:00Z','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','terms_ended');
 do $$ begin
- if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-02-28T23:59:59Z')<>'40000000-0000-4000-8000-000000000002' then raise exception 'historical_resolution_after_revocation_failed'; end if;
+ if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-02-28T23:59:59Z') IS DISTINCT FROM '40000000-0000-4000-8000-000000000002'::uuid then raise exception 'historical_resolution_after_revocation_failed'; end if;
  if finance_g30.resolve_terms('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','10000000-0000-4000-8000-000000000001',null,'2026-03-01T00:00:00Z') is not null then raise exception 'revocation_boundary_failed'; end if;
  begin update finance_g30.terms_revocations set reason_code='changed' where id='50000000-0000-4000-8000-000000000001'; raise exception 'revocation_mutation_not_rejected'; exception when check_violation then null; end;
  begin insert into finance_g30.terms_revocations values ('50000000-0000-4000-8000-000000000002','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','40000000-0000-4000-8000-000000000001','2025-12-31T23:59:59Z','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','too_early'); raise exception 'pre_effective_revocation_not_rejected'; exception when check_violation then null; end;
