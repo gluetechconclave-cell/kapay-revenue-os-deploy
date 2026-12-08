@@ -145,13 +145,23 @@ begin
   v_status_before := null;
   v_status_after := new.status;
  else
-  if new.name is not distinct from old.name
-    and new.email is not distinct from old.email
-    and new.phone is not distinct from old.phone
-    and new.notes is not distinct from old.notes
-    and new.status is not distinct from old.status
-    and (tg_table_name <> 'contacts' or new.account_id is not distinct from old.account_id) then
-   return new;
+  if tg_table_name='contacts' then
+   if new.name is not distinct from old.name
+     and new.email is not distinct from old.email
+     and new.phone is not distinct from old.phone
+     and new.notes is not distinct from old.notes
+     and new.status is not distinct from old.status
+     and new.account_id is not distinct from old.account_id then
+    return new;
+   end if;
+  else
+   if new.name is not distinct from old.name
+     and new.email is not distinct from old.email
+     and new.phone is not distinct from old.phone
+     and new.notes is not distinct from old.notes
+     and new.status is not distinct from old.status then
+    return new;
+   end if;
   end if;
   v_event_type := case tg_table_name
    when 'accounts' then 'account.updated'
