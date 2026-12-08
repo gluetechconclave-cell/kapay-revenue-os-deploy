@@ -10,13 +10,14 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import { useAuth } from '../auth/AuthProvider';
+import { hasWorkspacePermission, type WorkspacePermission, type WorkspaceRole } from './workspacePermissions';
 
 export type WorkspaceMembership = {
   workspace_id: string;
   workspace_name: string;
   workspace_kind: 'personal' | 'organization';
   owner_user_id: string;
-  role: 'owner' | 'admin' | 'manager' | 'operator' | 'analyst' | 'finance_viewer';
+  role: WorkspaceRole;
   status: 'active';
 };
 
@@ -26,6 +27,7 @@ type WorkspaceContextValue = {
   memberships: WorkspaceMembership[];
   activeWorkspace: WorkspaceMembership | null;
   setActiveWorkspaceId: (workspaceId: string) => void;
+  can: (permission: WorkspacePermission) => boolean;
 };
 
 const defaultValue: WorkspaceContextValue = {
@@ -33,7 +35,8 @@ const defaultValue: WorkspaceContextValue = {
   tenantDataReady: false,
   memberships: [],
   activeWorkspace: null,
-  setActiveWorkspaceId: () => undefined
+  setActiveWorkspaceId: () => undefined,
+  can: () => false
 };
 
 const WorkspaceContext = createContext<WorkspaceContextValue>(defaultValue);
@@ -76,13 +79,18 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     });
   }, [activeWorkspace?.workspace_id, queryClient]);
 
+  const can = useCallback((permission: WorkspacePermission) =>
+    Boolean(activeWorkspace && hasWorkspacePermission(activeWorkspace.role, permission)),
+  [activeWorkspace]);
+
   const value = useMemo<WorkspaceContextValue>(() => ({
     enabled,
     tenantDataReady,
     memberships,
     activeWorkspace,
-    setActiveWorkspaceId
-  }), [enabled, tenantDataReady, memberships, activeWorkspace, setActiveWorkspaceId]);
+    setActiveWorkspaceId,
+    can
+  }), [enabled, tenantDataReady, memberships, activeWorkspace, setActiveWorkspaceId, can]);
 
   if (enabled && user && membershipsQuery.isLoading) {
     return <main className="workspace-gate"><p role="status">Загружаем доступные рабочие области…</p></main>;
