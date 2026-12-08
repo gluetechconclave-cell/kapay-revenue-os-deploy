@@ -105,6 +105,10 @@ Deno.serve(async (req: Request) => {
   };
 
   try {
+    if (action.action === "list") {
+      const members = await rpc("list_workspace_members", { p_workspace_id: action.workspace_id });
+      return json({ ok: true, members }, 200, origin ? appOrigin : null);
+    }
     if (action.action === "invite") {
       const token = createInvitationToken();
       const tokenHash = await sha256Hex(token);
