@@ -176,7 +176,7 @@ end;
 $function$;
 
 create or replace function public.accept_workspace_invitation(p_token text)
-returns table(workspace_id uuid,role text)
+returns table(accepted_workspace_id uuid,accepted_role text)
 language plpgsql security definer set search_path = ''
 as $function$
 declare
