@@ -63,13 +63,16 @@ $assert$;
 reset role;
 
 -- A non-member cannot poison a workspace bucket by supplying its UUID.
+reset role;
+select set_config('test.workspace_id',(
+  select id::text from public.workspaces
+  where owner_user_id='11111111-1111-4111-8111-111111111111'
+),true);
 set local role authenticated;
 select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
 do $assert$
-declare v_workspace uuid;
+declare v_workspace uuid := current_setting('test.workspace_id')::uuid;
 begin
-  select id into v_workspace from public.workspaces
-  where owner_user_id='11111111-1111-4111-8111-111111111111';
   if public.consume_workspace_api_rate_limit('revoke',v_workspace) then
     raise exception 'FAIL: non-member consumed workspace quota';
   end if;
