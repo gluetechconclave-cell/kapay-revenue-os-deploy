@@ -52,6 +52,7 @@ describe('OpportunitiesPanel', () => {
   it('keeps operators read-only until opportunity assignment semantics are approved', () => {
     workspaceState.enabled = true;
     workspaceState.tenantDataReady = true;
+    workspaceState.operatorAssignmentReady = true;
     workspaceState.operatorAssignmentReady = false;
     workspaceState.can.mockImplementation(permission => permission === 'sales.write.assigned');
     useOpportunities.mockReturnValue({ data: [{ id: 'opp-1', title: 'Owned opportunity', stage: 'new', amount: 100, currency: 'USD', probability: 10, expected_close_date: null, account_id: 'account-1', contact_id: null, owner_id: 'user-a', notes: null }], isLoading: false, isError: false });
