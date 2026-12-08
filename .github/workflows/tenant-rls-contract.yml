@@ -15,6 +15,7 @@ on:
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/touchpoints-tenant-ownership-contract.sql'
+      - 'tests/touchpoints-tenant-ownership-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
