@@ -4,13 +4,13 @@
 
 ## CRM and sales controls
 
-- Accounts and contacts use `crm.write` for creation and full editing; `crm.write.assigned` additionally exposes edit controls for operators.
-- Leads and opportunities use `sales.write` for creation and full editing; `sales.write.assigned` additionally exposes edit controls for operators.
-- Operators do not receive create controls through the general CRM/sales forms. This is intentional until the real tables have a proven self-assignment mechanism and assignment-aware insert policies.
-- Assigned-only edit controls require both the role capability and the `tenantDataReady` rollout flag. Until tenant schema and assignment policies are ready, operators remain read-only in CRM/sales UI.
-- Edit submit handlers re-check create vs edit capability; a hidden or stale form cannot bypass the UI gate.
+- Accounts and contacts require full `crm.write` for both creation and editing. Operators remain read-only here because the live ownership/assignment mapping for those tables has not been proven.
+- Leads and opportunities require full `sales.write` for creation and full editing.
+- Leads and opportunities may expose edit-only controls to operators with `sales.write.assigned`, but only when the separate `operatorAssignmentReady` flag is true.
+- `operatorAssignmentReady` is true only when both `VITE_ENABLE_TENANT_DATA=true` and `VITE_ENABLE_OPERATOR_ASSIGNMENT_UI=true`. The latter is a separate rollout gate and remains disabled until real-table assignment semantics, insert/update policies and staging tests are approved.
+- Operators never receive general create controls through CRM/sales forms. This avoids assigning ownership based on untrusted browser-supplied values.
+- Edit submit handlers re-check the capability; a hidden or stale form cannot bypass the UI gate.
 - Analyst and finance_viewer remain read-only for operational records.
-- The UI does not treat the selected workspace as authorization. Membership role capability comes from WorkspaceProvider and remains only a presentation hint.
 
 ## Operations and monetization
 
@@ -20,12 +20,12 @@
 
 ## Tests
 
-- `workspaceUiAccess.test.ts` verifies legacy compatibility when workspace mode is disabled, full-write roles, assigned-only capability only after tenant readiness, read-only analyst/finance_viewer and owner/admin monetization configuration.
-- Leads/opportunities component tests verify the operator remains read-only before tenant readiness and receives edit-only controls after the readiness flag is enabled.
-- TypeScript, lint, unit, build and browser CI gates must pass on the current PR head before this package is considered verified.
+- `workspaceUiAccess.test.ts` verifies legacy compatibility when workspace mode is disabled, full-write roles, assigned-only capability only after the assignment rollout flag, read-only analyst/finance_viewer and owner/admin monetization configuration.
+- Leads/opportunities component tests verify the operator remains read-only before the dedicated assignment flag and receives edit-only controls after it is enabled.
+- Existing account/contact component tests remain full-write-only; the test suite verifies no accidental permission widening.
 
 ## Limits
 
 - This does not implement assignment selectors or prove assignment provenance on every production CRM/sales table.
-- The generic G45 SQL contract is not yet installed. Hosted Supabase RLS, real schema mapping and two-user browser tests remain release gates.
+- The generic G45 SQL contract is not installed. Hosted Supabase RLS, real schema mapping and two-user browser tests remain release gates.
 - No live schema, data, secrets, deployments, Production or paid services changed.
