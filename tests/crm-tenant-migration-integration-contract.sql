@@ -7,7 +7,30 @@ create role anon nologin nobypassrls;
 create role authenticated nologin nobypassrls;
 create schema auth;
 create schema private;
-create table auth.users (id uuid primary key);
+create table auth.users (
+  id uuid primary key,
+  raw_user_meta_data jsonb not null default '{}'::jsonb
+);
+
+-- Preserve the existing Supabase profile provisioning trigger in this fixture.
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  created_at timestamptz not null default now()
+);
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = ''
+as $profile$
+begin
+  insert into public.profiles(id,full_name)
+  values (new.id,coalesce(new.raw_user_meta_data ->> 'full_name',''))
+  on conflict (id) do nothing;
+  return new;
+end
+$profile$;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute function public.handle_new_user();
 create or replace function auth.uid()
 returns uuid language sql stable set search_path = ''
 as $function$
@@ -139,6 +162,9 @@ insert into auth.users(id) values
 
 do $signup$
 begin
+  if (select count(*) from public.profiles) <> 2 then
+    raise exception 'FAIL: existing Auth profile trigger was replaced or bypassed';
+  end if;
   if (select count(*) from public.workspaces where kind='personal') <> 2 then
     raise exception 'FAIL: signup trigger did not provision exactly two personal workspaces';
   end if;
