@@ -98,7 +98,8 @@ on:
       - 'docs/sql/WORKSPACE-IDENTITY-ROLLBACK-DRAFT-G12.sql'
       - 'docs/WORKSPACE-MIGRATION-PACKAGE-G12.md'
       - '.github/workflows/tenant-rls-contract.yml'
-  push:    branches:
+  push:
+    branches:
       - feature/tenant-data-mapping
     paths:
       - 'tests/tenant-workspace-rls-contract.sql'
