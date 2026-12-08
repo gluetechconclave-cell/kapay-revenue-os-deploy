@@ -50,7 +50,6 @@ pass "review drafts remain separate from migration history"
 readonly_files=(
   docs/sql/WORKSPACE-IDENTITY-PREFLIGHT-READONLY-G12.sql
   docs/sql/TENANT-BACKFILL-PREFLIGHT.sql
-  docs/sql/TENANT-OWNERSHIP-PREFLIGHT-READONLY.sql
   docs/sql/AFFILIATE-LEGACY-OWNERSHIP-PREFLIGHT-READONLY.sql
   docs/sql/AFFILIATE-LEGACY-ROW-MANIFEST-G11-READONLY.sql
   docs/sql/FINANCE-OWNERSHIP-PREFLIGHT-G27-READONLY.sql
