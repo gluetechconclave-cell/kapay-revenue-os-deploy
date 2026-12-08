@@ -108,3 +108,14 @@ See \`docs/CRM-AUDIT-PRODUCER-G23.md\` and \`docs/WORKSPACE-AUDIT-PRODUCER-COVER
 - An audit insert failure aborts the source mutation.
 - The fixture checks cross-workspace read denial, suspended-member denial on the next query, no browser audit writes, fixed empty search_path and trusted fixture owner.
 - No live Supabase producer is attached. Staging still must validate actual CRM columns, trigger ownership, RLS/FORCE RLS, ACLs and fresh-transaction revocation.
+
+
+## 9. G24 Sales producer contract
+
+See `docs/SALES-AUDIT-PRODUCER-G24.md` and `docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G24.md`.
+
+- Leads and opportunities have a disposable PostgreSQL 17 producer contract only.
+- Event payload is restricted to entity identity and status/stage transitions; deal amounts, currencies, titles, sources, scores, probabilities, close dates and notes are excluded.
+- Account/contact composite FKs enforce same-workspace references; workspace ownership is immutable.
+- Private-field-only edits produce a redacted event; no-op updates produce none.
+- No live Supabase trigger is attached; staging owner/RLS/revocation/failure-injection checks remain release gates.
