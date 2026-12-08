@@ -84,7 +84,7 @@ function AdvertisersPanel({ directionId }: { directionId: string }) {
     <div className="monetization-heading"><h3 id="advertisers-title">Рекламодатели</h3><span>{isLoading ? 'Загрузка…' : data.length + ' записей'}</span>{canManage && <button className="crm-action-button" type="button" onClick={() => { setEditing(null); setForm(emptyAdvertiser); setErrorText(''); }}>Добавить</button>}</div>
     {isError && <p role="alert">Нет доступа к рекламодателям или данные временно недоступны.</p>}
     <div className="monetization-table-wrap"><table className="monetization-table"><thead><tr><th>Компания</th><th>Отрасль</th><th>Страна</th><th>Контакт</th><th>Статус</th><th>Действие</th></tr></thead><tbody>
-      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.industry || '—'}</td><td>{item.country || '—'}</td><td>{item.contact_name || item.contact_email || '—'}</td><td>{item.status}</td><td>{canManage && {canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}}</td></tr>)}
+      {data.map(item => <tr key={item.id}><td className="monetization-title">{item.name}</td><td>{item.industry || '—'}</td><td>{item.country || '—'}</td><td>{item.contact_name || item.contact_email || '—'}</td><td>{item.status}</td><td>{canManage && <button className="crm-text-button" type="button" onClick={() => startEdit(item)}>Изменить</button>}</td></tr>)}
       {!isLoading && !isError && data.length === 0 && <tr><td colSpan={6}>Пока нет рекламодателей.</td></tr>}
     </tbody></table></div>
     <div className="crm-form-card" hidden={!canManage}><h4>{editing ? 'Редактирование рекламодателя' : 'Новый рекламодатель'}</h4><form onSubmit={submit}>
