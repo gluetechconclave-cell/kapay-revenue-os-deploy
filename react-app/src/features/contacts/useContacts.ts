@@ -32,7 +32,7 @@ export function useContacts() {
 
   return useQuery({
     queryKey,
-    enabled: Boolean(user),
+    enabled: Boolean(user && workspace.enabled && workspace.tenantDataReady),
     retry: false,
     queryFn: async ({ signal }): Promise<ContactSummary[]> => {
       if (!user) throw new Error('Необходима авторизация.');
