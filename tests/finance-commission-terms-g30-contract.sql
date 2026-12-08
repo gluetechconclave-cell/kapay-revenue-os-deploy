@@ -45,11 +45,14 @@ end $$;
 create trigger revocation_guard before insert or update or delete on finance_g30.terms_revocations for each row execute function finance_g30.guard_revocation();
 create function finance_g30.resolve_terms(p_workspace uuid,p_program uuid,p_offer uuid,p_occurred timestamptz)
 returns uuid language sql stable as $$
- select t.id from finance_g30.terms_versions t
- where t.workspace_id=p_workspace and t.program_id=p_program and t.offer_id is not distinct from p_offer
- and t.status='approved' and t.effective_from<=p_occurred
- and not exists(select 1 from finance_g30.terms_revocations r where r.workspace_id=t.workspace_id and r.terms_version_id=t.id and r.effective_at<=p_occurred)
- order by t.effective_from desc limit 1
+ with latest as (
+  select t.id,t.workspace_id from finance_g30.terms_versions t
+  where t.workspace_id=p_workspace and t.program_id=p_program and t.offer_id is not distinct from p_offer
+   and t.status='approved' and t.effective_from<=p_occurred
+  order by t.effective_from desc limit 1
+ )
+ select latest.id from latest
+ where not exists(select 1 from finance_g30.terms_revocations r where r.workspace_id=latest.workspace_id and r.terms_version_id=latest.id and r.effective_at<=p_occurred)
 $$;
 insert into finance_g30.workspaces values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 insert into finance_g30.programs values ('10000000-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),('20000000-0000-4000-8000-000000000001','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
