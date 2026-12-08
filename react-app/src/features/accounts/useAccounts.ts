@@ -6,6 +6,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import {
   requireCrmTenantScope,
+  requireWorkspaceScope,
   withWorkspaceId,
   workspaceQueryKey
 } from '../workspaces/workspaceDataContract';
@@ -23,7 +24,7 @@ export function useAccounts() {
   const workspace = useWorkspace();
   const workspaceId = workspace.enabled ? workspace.activeWorkspace?.workspace_id : null;
   const queryKey = workspaceId
-    ? workspaceQueryKey('accounts', requireCrmTenantScope({
+    ? workspaceQueryKey('accounts', requireWorkspaceScope({
       userId: user?.id,
       workspaceId,
       workspacesEnabled: workspace.enabled,
