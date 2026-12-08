@@ -235,6 +235,32 @@ begin
   ) then raise exception 'FAIL: invitation revocation was not recorded'; end if;
   if not exists (
     select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.invited'
+      and actor_user_id='11111111-1111-4111-8111-111111111111'
+      and subject_user_id is null and entity_table='workspace_invitations'
+  ) then raise exception 'FAIL: invitation event leaked or misattributed subject data'; end if;
+  if not exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.invitation_revoked'
+      and actor_user_id='11111111-1111-4111-8111-111111111111'
+  ) then raise exception 'FAIL: invitation revocation actor was not captured'; end if;
+  if not exists (
+    select 1 from public.workspace_audit_events
+    where workspace_id=v_workspace and event_type='member.activated'
+      and actor_user_id='11111111-1111-4111-8111-111111111111'
+      and subject_user_id='22222222-2222-4222-8222-222222222222'
+  ) then raise exception 'FAIL: activation actor/subject attribution is incorrect'; end if;
+  if has_table_privilege('authenticated','public.workspace_audit_events','INSERT')
+     or has_table_privilege('authenticated','public.workspace_audit_events','UPDATE')
+     or has_table_privilege('authenticated','public.workspace_audit_events','DELETE') then
+    raise exception 'FAIL: browser role can mutate workspace audit feed';
+  end if;
+  if has_function_privilege('authenticated','private.emit_workspace_membership_audit_event()','EXECUTE')
+     or has_function_privilege('authenticated','private.emit_workspace_invitation_audit_event()','EXECUTE') then
+    raise exception 'FAIL: browser role can directly execute trusted audit producers';
+  end if;
+  if not exists (
+    select 1 from public.workspace_audit_events
     where workspace_id=v_workspace and event_type='member.role_changed'
       and subject_user_id='22222222-2222-4222-8222-222222222222'
       and role_before='operator' and role_after='manager'
