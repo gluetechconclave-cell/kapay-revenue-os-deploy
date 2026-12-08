@@ -68,7 +68,7 @@ export default function ContactsPanel() {
           </li>
         ))}</ul>
       )}
-      {canEdit && formOpen && (
+      {canWrite && formOpen && (
         <div className="crm-form-card" role="dialog" aria-modal="true" aria-labelledby="contact-form-title">
           <h3 id="contact-form-title">{editing ? 'Редактировать контакт' : 'Новый контакт'}</h3>
           <form onSubmit={submit}>
