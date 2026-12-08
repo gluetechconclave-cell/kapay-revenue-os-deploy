@@ -114,7 +114,7 @@ select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222'
 do $assert$
 declare v_workspace uuid;
 begin
-  select workspace_id into v_workspace from public.get_my_workspace_memberships();
+  select workspace_id into v_workspace from public.get_my_workspace_memberships() where role='operator';
   begin
     perform * from public.list_workspace_members(v_workspace);
     raise exception 'FAIL: operator read member directory';
