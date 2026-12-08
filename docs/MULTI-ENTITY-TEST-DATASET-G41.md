@@ -17,7 +17,14 @@ Run `node tests/validate-workspace-multi-entity-g41.mjs`. The validator checks c
 
 The fixture is not automatically inserted into Supabase. It is intended for disposable integration tests and UI adapter tests. The existing 17-row immutable demo snapshot is not silently modified; publishing a richer demo snapshot requires a separately versioned migration and workspace-scoped assignment design.
 
-## Planned integration
+## G43 integration progress
+
+- React workspace provider tests now verify active-workspace switching, rejection of non-member workspace IDs, and cache clearing across tenant changes.
+- Query-key tests cover all 17 product categories for one shared synthetic identity across Alpha and Beta.
+- Role tests cover the six-role permission contract; event ingestion and financial posting remain separately restricted.
+- This is not yet a full component-level run of every fixture record. CRM/sales/operations/monetization/analytics integration against a shared fixture adapter remains outstanding.
+
+## Remaining integration
 
 - Feed the fixture into component-level tests for CRM, sales, operations, monetization and analytics.
 - Use Alpha/Beta identities for negative RLS tests and cross-workspace foreign-key rejection.
