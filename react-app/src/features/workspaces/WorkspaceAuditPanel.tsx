@@ -35,7 +35,8 @@ export default function WorkspaceAuditPanel() {
     staleTime: 15_000
   });
 
-  useEffect(() => { setPage(0); }, [workspaceId, selectedDomain]);
+  useEffect(() => { setPage(0); setSelectedDomain('all'); }, [workspaceId]);
+  useEffect(() => { setPage(0); }, [selectedDomain]);
 
   if (!enabled) {
     return <section className="workspace-audit"><h2>Журнал аудита</h2><p role="status">Интерфейс подготовлен, но выключен до установки таблицы workspace_audit_events, проверки RLS и запуска доверенных производителей событий в staging.</p></section>;
