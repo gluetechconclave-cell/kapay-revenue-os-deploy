@@ -84,6 +84,8 @@ on:
       - 'docs/WORKSPACE-OWNER-CONCURRENCY-G39.md'
       - 'tests/workspace-membership-owner-concurrency-g39.sh'
       - 'docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md'
+      - 'docs/FINANCE-COMMISSION-TERMS-G41.md'
+      - 'tests/finance-commission-terms-g41-contract.sql'
       - 'docs/MULTI-ENTITY-TEST-DATASET-G41.md'
       - 'tests/fixtures/workspace-multi-entity-g41.json'
       - 'tests/validate-workspace-multi-entity-g41.mjs'
@@ -183,6 +185,8 @@ on:
       - 'docs/WORKSPACE-OWNER-CONCURRENCY-G39.md'
       - 'tests/workspace-membership-owner-concurrency-g39.sh'
       - 'docs/FINANCE-COMMISSION-TERMS-CANONICAL-G40.md'
+      - 'docs/FINANCE-COMMISSION-TERMS-G41.md'
+      - 'tests/finance-commission-terms-g41-contract.sql'
       - 'docs/MULTI-ENTITY-TEST-DATASET-G41.md'
       - 'tests/fixtures/workspace-multi-entity-g41.json'
       - 'tests/validate-workspace-multi-entity-g41.mjs'
@@ -303,6 +307,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/finance-relationships-g28-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-lifecycle-g29-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-commission-terms-g30-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/finance-commission-terms-g41-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-settlement-webhook-g31-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-adjustments-g33-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-commission-adjustments-g34-contract.sql
