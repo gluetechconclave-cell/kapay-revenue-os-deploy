@@ -15,10 +15,13 @@ describe('Legal disclaimer', () => {
     expect(screen.getByText(/ответственность, которую нельзя исключить по закону/)).toBeInTheDocument();
   });
 
-  it('renders the same full notice in the global footer, initially collapsed', () => {
-    render(<LegalDisclaimer placement="footer" />);
+  it('renders the same full notice inside a semantic global footer, initially collapsed', () => {
+    const { container } = render(<LegalDisclaimer placement="footer" />);
+    const footer = container.querySelector('footer.legal-footer');
     const details = screen.getByText(/Дисклеймер · условия использования/).closest('details');
+    expect(footer).toBeInTheDocument();
     expect(details).not.toHaveAttribute('open');
     expect(details?.querySelectorAll('p')).toHaveLength(4);
+    expect(footer?.querySelector('.legal-footer-brand')).toHaveTextContent('KAPAY Revenue OS');
   });
 });
