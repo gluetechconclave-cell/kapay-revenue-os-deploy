@@ -39,6 +39,20 @@ The existing cutover review correctly notes that:
 
 The integration contract is designed for ephemeral PostgreSQL 17 and is not evidence of a live Supabase Preview run.
 
+## Follow-up verification — fail-closed CRM hooks (2026-12-08)
+
+The earlier legacy-mode risk statement below is superseded by the current branch implementation and tests. A follow-up source inspection at commit `ff3d55c550ecc13f822ade1c2742d10c5d1eaa24` confirms:
+
+- `useAccounts` and `useContacts` enable their React Query reads only when an authenticated user exists, `VITE_ENABLE_WORKSPACES=true`, and `VITE_ENABLE_TENANT_DATA=true`. Both queries require a validated active workspace and include `workspace_id` in the Supabase predicate.
+- Account/contact save mutations call `requireCrmTenantScope` before obtaining the Supabase client. If either rollout flag is unavailable, writes reject with the closed-gate message before any Supabase call.
+- `workspaceDataContract.ts` documents this as a client-side release guard, not an authorization boundary.
+- `crmWorkspaceHooks.test.tsx` and `crmTenantGate.test.tsx` assert idle/no-call behavior for reads and rejection/no-call behavior for writes when tenant rollout is disabled.
+- `ContactsPanel` currently renders full name, email, phone and job title from the contact row. This is acceptable only after the database contact-PII policy is deployed and tested; the UI's workspace filter is not sufficient protection.
+
+Accordingly, the earlier statement that the current React hooks issue unscoped legacy CRM reads when workspace mode is disabled is stale and should not be used as the current implementation description. With the checked-in production environment flags absent, CRM reads are idle and CRM writes are blocked by the hook-level guard.
+
+**Remaining Preview caution:** `react-app/.env.production` still points to the existing Production Supabase URL and publishable key. No sign-in, signup, password reset, or CRM request was performed in this audit. Keep Preview QA away from real Production identities and CRM workflows until an isolated Supabase staging project with synthetic identities is available. The public publishable key is not a service-role secret, but it does not make Production Auth a safe test environment.
+
 ## React data-access findings
 
 ### Accounts and contacts
