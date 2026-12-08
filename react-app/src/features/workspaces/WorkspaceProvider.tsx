@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren
 } from 'react';
@@ -56,6 +57,7 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
   const tenantDataReady = import.meta.env.VITE_ENABLE_TENANT_DATA === 'true';
   const operatorAssignmentReady = tenantDataReady && import.meta.env.VITE_ENABLE_OPERATOR_ASSIGNMENT_UI === 'true';
   const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
+  const workspaceSwitchSequence = useRef(0);
   const queryClient = useQueryClient();
 
   const membershipsQuery = useQuery({
@@ -76,14 +78,20 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
     ?? null;
 
   const setActiveWorkspaceId = useCallback((workspaceId: string) => {
+    // Only an active membership returned by the server may become the UI scope.
+    if (!memberships.some((membership) => membership.workspace_id === workspaceId)) return;
     if (workspaceId === activeWorkspace?.workspace_id) return;
+
+    // If a user changes selection repeatedly, only the latest request may commit.
+    const switchSequence = ++workspaceSwitchSequence.current;
     void queryClient.cancelQueries().then(() => {
+      if (switchSequence !== workspaceSwitchSequence.current) return;
       queryClient.removeQueries({
         predicate: (query) => query.queryKey[0] !== 'workspace-memberships'
       });
       setSelectedWorkspaceId(workspaceId);
     });
-  }, [activeWorkspace?.workspace_id, queryClient]);
+  }, [activeWorkspace?.workspace_id, memberships, queryClient]);
 
   const can = useCallback((permission: WorkspacePermission) =>
     Boolean(activeWorkspace && hasWorkspacePermission(activeWorkspace.role, permission)),
