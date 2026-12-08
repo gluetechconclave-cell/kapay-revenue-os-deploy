@@ -94,3 +94,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - `react-app/src/features/workspaces/WorkspaceProvider.test.tsx` verifies that switching between two memberships clears all tenant-specific cached queries while preserving the membership cache, and that an unlisted workspace cannot become active.
 - `react-app/src/features/workspaces/workspaceDataContract.test.ts` verifies separate user/workspace cache partitions for all 17 product categories.
 - This is frontend isolation defense-in-depth, not hosted RLS proof. The tenant-data rollout remains gated pending real Supabase-compatible staging tests.
+
+
+## G44 — shared identity and workspace-claim RLS contract
+
+- Added `tests/workspace-multi-membership-g44-contract.sql` and `docs/WORKSPACE-MULTI-MEMBERSHIP-G44.md`.
+- A shared synthetic user has different roles in two workspaces. The contract verifies RLS based on `auth.uid()` and private active memberships, not the client-controlled active-workspace claim.
+- It checks cross-workspace read/insert denial for a non-member, per-workspace role enforcement, immutable workspace identity and FORCE RLS.
+- Disposable contract only; hosted Supabase Auth/PostgREST validation remains a release gate.
