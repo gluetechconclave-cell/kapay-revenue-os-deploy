@@ -22,6 +22,7 @@
 ## Settlement reconciliation
 - payout currency фиксируется при создании;
 - payout allocations неизменяемы и tenant-safe;
+- actor identity, currency and payout identity are immutable; settlement/failure/cancellation evidence can be written only during the matching state transition, not as same-state edits;
 - settlement gross amount должен равняться сумме payout allocations в той же валюте;
 - settlement reference уникален в workspace scope;
 - paid требует settlement reference, settled_at, gross amount и независимого исполнителя;
