@@ -6,6 +6,10 @@
 --   3) Every in-scope row has a verified workspace_id; no NULLs or cross-workspace FK violations.
 --   4) Legacy permissive direction policies are inventoried and retained only as a
 --      secondary filter. The restrictive policies below intersect with them.
+--   5) Account notes are not field-level protected by row RLS. This draft's
+--      member SELECT on accounts exposes notes to analysts/finance_viewers;
+--      do NOT deploy until notes are classified and either moved to a separately
+--      protected relation or excluded via a reviewed column-grant/view contract.
 --
 -- Role contract:
 --   SELECT: active workspace members for non-PII CRM tables; contacts table direct SELECT only for owner/admin/manager/operator.
