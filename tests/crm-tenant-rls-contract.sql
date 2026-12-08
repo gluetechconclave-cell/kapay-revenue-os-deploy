@@ -29,6 +29,17 @@ as $$
       and wm.status = 'active'
   )
 $$;
+create function private.can_view_contact_pii(p_workspace_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $
+  select exists (
+    select 1 from private.workspace_memberships wm
+    where wm.workspace_id = p_workspace_id
+      and wm.user_id = (select auth.uid())
+      and wm.status = 'active'
+      and wm.role in ('owner', 'admin', 'manager', 'operator')
+  )
+$;
 create function private.can_write_workspace(p_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
@@ -44,6 +55,7 @@ revoke all on function private.is_workspace_member(uuid) from public;
 revoke all on function private.can_write_workspace(uuid) from public;
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
+grant execute on function private.can_view_contact_pii(uuid) to authenticated;
 
 create table private.platform_admins (user_id uuid primary key);
 create function private.is_admin()
@@ -87,7 +99,11 @@ begin
       execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
     end if;
 
-    execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))', t || '_workspace_member_select', t);
+    if t = 'contacts' then
+      execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.can_view_contact_pii(workspace_id)))', t || '_workspace_pii_select', t);
+    else
+      execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))', t || '_workspace_member_select', t);
+    end if;
     execute format('create policy %I on public.%I as restrictive for insert to authenticated with check ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_insert', t);
     execute format('create policy %I on public.%I as restrictive for update to authenticated using ((select private.can_write_workspace(workspace_id))) with check ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_update', t);
     execute format('create policy %I on public.%I as restrictive for delete to authenticated using ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_delete', t);
@@ -136,7 +152,11 @@ begin
   foreach t in array array['accounts','contacts','leads','opportunities','tasks','activities','delivery_projects']
   loop
     execute format('select count(*) from public.%I',t) into n;
-    if n <> 1 then raise exception 'FAIL: % analyst should read exactly workspace A',t; end if;
+    if t = 'contacts' then
+      if n <> 0 then raise exception 'FAIL: analyst must not read direct contact PII',t; end if;
+    elsif n <> 1 then
+      raise exception 'FAIL: % analyst should read exactly workspace A',t;
+    end if;
     begin
       execute format('insert into public.%I values (9, %L, %L)',t,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','analyst insert');
       raise exception 'FAIL: % analyst insert unexpectedly succeeded',t;
