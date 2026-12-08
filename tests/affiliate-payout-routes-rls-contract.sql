@@ -90,8 +90,25 @@ insert into public.affiliate_payout_routes(id,direction_id,label) values
  ('aaaaaaaa-0000-4000-8000-000000000001','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','D1 route'),
  ('bbbbbbbb-0000-4000-8000-000000000002','bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','D2 route');
 
--- Apply the exact review draft: SELECT remains on member policy; writes are split.
-\ir ../docs/sql/AFFILIATE-PAYOUT-ROUTES-POLICY-PERFORMANCE-DRAFT.sql
+-- Mirror the reviewed policy DDL here. The source draft ends in ROLLBACK by design,
+-- so it is not directly executable as an applied migration in this disposable test.
+create policy "DIR06 members read payout routes"
+  on public.affiliate_payout_routes
+  for select to authenticated
+  using (private.has_direction_access(direction_id));
+create policy "DIR06 editors insert payout routes"
+  on public.affiliate_payout_routes
+  for insert to authenticated
+  with check (private.can_edit_direction(direction_id));
+create policy "DIR06 editors update payout routes"
+  on public.affiliate_payout_routes
+  for update to authenticated
+  using (private.can_edit_direction(direction_id))
+  with check (private.can_edit_direction(direction_id));
+create policy "DIR06 editors delete payout routes"
+  on public.affiliate_payout_routes
+  for delete to authenticated
+  using (private.can_edit_direction(direction_id));
 
 -- Ordinary direction member: can read own direction, cannot write.
 set local role authenticated;
