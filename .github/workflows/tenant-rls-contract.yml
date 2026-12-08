@@ -67,6 +67,9 @@ on:
       - 'tests/finance-audit-producer-g26-contract.sql'
       - 'tests/finance-relationships-g28-contract.sql'
       - 'tests/finance-payout-lifecycle-g29-contract.sql'
+      - 'tests/finance-commission-terms-g30-contract.sql'
+      - 'docs/FINANCE-COMMISSION-TERMS-G30.md'
+      - 'docs/sql/FINANCE-COMMISSION-TERMS-G30-DRAFT.sql'
       - 'docs/FINANCE-PAYOUT-CONTROLS-G29.md'
       - 'docs/sql/FINANCE-PAYOUT-CONTROLS-G29-DRAFT.sql'
       - 'docs/FINANCE-RELATIONSHIPS-G28.md'
@@ -95,8 +98,7 @@ on:
       - 'docs/sql/WORKSPACE-IDENTITY-ROLLBACK-DRAFT-G12.sql'
       - 'docs/WORKSPACE-MIGRATION-PACKAGE-G12.md'
       - '.github/workflows/tenant-rls-contract.yml'
-  push:
-    branches:
+  push:    branches:
       - feature/tenant-data-mapping
     paths:
       - 'tests/tenant-workspace-rls-contract.sql'
@@ -152,6 +154,9 @@ on:
       - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G25.md'
       - 'tests/sales-audit-producer-g24-contract.sql'
       - 'tests/finance-payout-lifecycle-g29-contract.sql'
+      - 'tests/finance-commission-terms-g30-contract.sql'
+      - 'docs/FINANCE-COMMISSION-TERMS-G30.md'
+      - 'docs/sql/FINANCE-COMMISSION-TERMS-G30-DRAFT.sql'
       - 'docs/FINANCE-PAYOUT-CONTROLS-G29.md'
       - 'docs/sql/FINANCE-PAYOUT-CONTROLS-G29-DRAFT.sql'
       - 'docs/SALES-AUDIT-PRODUCER-G24.md'
@@ -233,3 +238,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/finance-ownership-g27-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-relationships-g28-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-payout-lifecycle-g29-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/finance-commission-terms-g30-contract.sql
