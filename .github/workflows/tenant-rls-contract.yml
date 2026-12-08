@@ -53,6 +53,9 @@ on:
       - 'supabase/migrations/20261207100000_user_demo_workspaces.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-CORE-DRAFT.sql'
       - 'tests/workspace-migration-release-g12-contract.sql'
+      - 'tests/workspace-membership-lifecycle-g15-contract.sql'
+      - 'docs/sql/WORKSPACE-MEMBERSHIP-LIFECYCLE-G15-DRAFT.sql'
+      - 'docs/WORKSPACE-MEMBERSHIP-LIFECYCLE-G15.md'
       - 'docs/sql/WORKSPACE-IDENTITY-PREFLIGHT-READONLY-G12.sql'
       - 'docs/sql/WORKSPACE-IDENTITY-ROLLBACK-DRAFT-G12.sql'
       - 'docs/WORKSPACE-MIGRATION-PACKAGE-G12.md'
@@ -155,6 +158,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-legacy-mapping-g10-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-legacy-governance-g11-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-migration-release-g12-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/workspace-membership-lifecycle-g15-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
