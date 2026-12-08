@@ -134,3 +134,12 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - Maps `created_by` on accounts/contacts as immutable creator provenance, not operator assignment; operators remain read-only for those relations.
 - Maps `owner_id` on leads/opportunities as candidate assignment and tests operator self-assignment, no reassignment, manager reassignment to same-workspace members and cross-workspace FK rejection.
 - Added G47 PostgreSQL contract to the isolated tenant workflow. Disposable contract only; no live migration.
+
+
+## G48 — live CRM/sales tenant RLS preflight
+
+- Added `docs/CRM-SALES-LIVE-RLS-READINESS-G48.md` and the reproducible read-only SQL `docs/sql/CRM-SALES-LIVE-RLS-PREFLIGHT-G48.sql`.
+- Current Supabase audit confirms there are no workspace tables/columns, FORCE RLS is off on the seven audited operational tables, accounts/contacts have broad authenticated SELECT policies, and leads/opportunities are direction-scoped without owner_id assignment predicates.
+- The existing three leads and three opportunities each have a non-null owner_id but only one distinct owner value; this does not establish multi-user assignment semantics.
+- Security Advisor flags leaked-password protection disabled. Private membership tables have no anon/authenticated table grants, despite the no-policy lint finding.
+- G48 is a read-only Production audit and a release NO-GO for tenant rollout; no migration was applied.
