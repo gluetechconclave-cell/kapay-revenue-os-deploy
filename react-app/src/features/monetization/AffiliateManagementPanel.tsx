@@ -165,5 +165,12 @@ function OffersManagementPanel({ directionId }: { directionId: string }) {
 }
 
 export default function AffiliateManagementPanel({ directionId }: { directionId: string }) {
+  const { enabled: workspaceMode } = useWorkspace();
+  if (workspaceMode) {
+    return <section className="monetization-panel" aria-labelledby="affiliate-registry-locked">
+      <h3 id="affiliate-registry-locked">Рекламодатели и реестр офферов</h3>
+      <p role="status">Раздел временно закрыт в режиме рабочих пространств. Для рекламодателей и офферов ещё не завершены проверка прав на исторические данные, назначение владельца и tenant-RLS. Данные не переносятся и не показываются автоматически.</p>
+    </section>;
+  }
   return <><AdvertisersPanel directionId={directionId}/><OffersManagementPanel directionId={directionId}/></>;
 }
