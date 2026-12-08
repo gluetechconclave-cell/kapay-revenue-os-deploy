@@ -34,6 +34,19 @@ async function privacySafeIpKey(ip: string): Promise<string> {
     .join("");
 }
 
+function sanitizeReferer(value: string | null): string | null {
+  if (!value || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    // Keep only origin and path. Query strings and fragments may contain
+    // session IDs, click identifiers or other sensitive tracking values.
+    return (url.origin + url.pathname).slice(0, 2048);
+  } catch {
+    return null;
+  }
+}
+
 function upstreamError(status: number): Response {
   if (status === 404) return reply("Tracking link not found", 404);
   if (status === 400) return reply("Invalid tracking link", 400);
@@ -87,8 +100,8 @@ export async function handleAffiliateClickIngress(
 
   const userAgent = request.headers.get("user-agent");
   if (userAgent) headers.set("user-agent", userAgent.slice(0, 512));
-  const referer = request.headers.get("referer");
-  if (referer && referer.length <= 2048) headers.set("referer", referer);
+  const referer = sanitizeReferer(request.headers.get("referer"));
+  if (referer) headers.set("referer", referer);
 
   let upstream: Response;
   try {
