@@ -126,3 +126,11 @@ The existing dated affiliate migrations and the pre-existing `20261207100000_use
 - Accounts/contacts remain full-write-only for CRM; leads/opportunities expose operator assigned-only edit controls only after the separate `operatorAssignmentReady` flag (tenant data + `VITE_ENABLE_OPERATOR_ASSIGNMENT_UI`). All create actions require full write. Analyst/finance viewer remain read-only.
 - Operations writes remain role-matrix controlled; monetization configuration remains owner/admin only.
 - UI is not an authorization boundary; hosted RLS validation remains mandatory.
+
+
+## G47 — CRM/sales assignment mapping
+
+- Added `docs/CRM-SALES-ASSIGNMENT-MAPPING-G47.md` and `tests/crm-sales-owner-mapping-g47-contract.sql`.
+- Maps `created_by` on accounts/contacts as immutable creator provenance, not operator assignment; operators remain read-only for those relations.
+- Maps `owner_id` on leads/opportunities as candidate assignment and tests operator self-assignment, no reassignment, manager reassignment to same-workspace members and cross-workspace FK rejection.
+- Added G47 PostgreSQL contract to the isolated tenant workflow. Disposable contract only; no live migration.
