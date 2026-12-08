@@ -30,7 +30,8 @@ vi.mock('../../integrations/supabase/client', () => ({
 type QueryBuilder = {
   select: (...args: unknown[]) => QueryBuilder;
   eq: (...args: unknown[]) => QueryBuilder;
-  order: (...args: unknown[]) => Promise<{ data: never[]; error: null }>;
+  order: (...args: unknown[]) => QueryBuilder;
+  abortSignal: (signal: AbortSignal) => Promise<{ data: never[]; error: null }>;
   update: (...args: unknown[]) => QueryBuilder;
   insert: (...args: unknown[]) => QueryBuilder;
   single: () => Promise<{ data: { id: string }; error: null }>;
@@ -44,8 +45,9 @@ function makeBuilder(table: string): QueryBuilder {
   };
   builder.select = (...args) => record('select', ...args);
   builder.eq = (...args) => record('eq', ...args);
-  builder.order = async (...args) => {
-    record('order', ...args);
+  builder.order = (...args) => record('order', ...args);
+  builder.abortSignal = async (signal) => {
+    record('abortSignal', signal);
     return { data: [], error: null };
   };
   builder.update = (...args) => record('update', ...args);
