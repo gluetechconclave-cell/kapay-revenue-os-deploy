@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useAccounts } from '../accounts/useAccounts';
 import { useContacts, useSaveContact, type ContactInput, type ContactSummary } from './useContacts';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
 
 const emptyContact: ContactInput = { full_name: '', email: '', phone: '', job_title: '', account_id: null, notes: '' };
 
 export default function ContactsPanel() {
+  const workspace = useWorkspace();
   const { data: contacts, isLoading, isError } = useContacts();
   const { data: accounts, isLoading: accountsLoading } = useAccounts();
   const saveContact = useSaveContact();
@@ -13,6 +15,26 @@ export default function ContactsPanel() {
   const [form, setForm] = useState<ContactInput>(emptyContact);
   const [formOpen, setFormOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const contactPiiRoleAllowed = ['owner', 'admin', 'manager', 'operator'].includes(
+    workspace.activeWorkspace?.role ?? ''
+  );
+  if (!workspace.enabled || !workspace.tenantDataReady) {
+    return (
+      <section className="contacts-panel" aria-labelledby="contacts-title">
+        <h2 id="contacts-title">Контакты CRM</h2>
+        <p role="status">Доступ к контактам закрыт до завершения изоляции CRM и проверки RLS.</p>
+      </section>
+    );
+  }
+  if (!contactPiiRoleAllowed) {
+    return (
+      <section className="contacts-panel" aria-labelledby="contacts-title">
+        <h2 id="contacts-title">Контакты CRM</h2>
+        <p role="status">Доступ к персональным данным контактов для этой роли не предоставлен.</p>
+      </section>
+    );
+  }
 
   const openCreate = () => { setEditing(null); setForm(emptyContact); setErrorMessage(''); setFormOpen(true); };
   const openEdit = (contact: ContactSummary) => {
