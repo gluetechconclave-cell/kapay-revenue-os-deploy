@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import WorkspaceProvider, { useWorkspace } from './WorkspaceProvider';
 
@@ -44,7 +45,7 @@ function WorkspaceProbe() {
   );
 }
 
-function renderProvider(children: React.ReactNode = <div>Business modules</div>) {
+function renderProvider(children: ReactNode = <div>Business modules</div>) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } }
   });
