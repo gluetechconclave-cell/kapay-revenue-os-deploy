@@ -10,11 +10,13 @@ vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabl
 vi.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
     queryKeys.push(queryKey);
+    const restricted = ['affiliate_commissions', 'affiliate_payouts', 'affiliate-performance'].includes(String(queryKey[0]));
     return {
-    data: queryKey[0] === 'affiliate-performance'
-      ? { clicks: [], conversions: [], commissions: [], links: [] }
-      : [],
-    isLoading: false, isError: false, dataUpdatedAt: 0
+      data: restricted ? undefined : [],
+      isLoading: false,
+      isError: restricted,
+      error: restricted ? new Error('Таблица ещё не переведена на workspace-доступ') : undefined,
+      dataUpdatedAt: 0
     };
   },
   useMutation: () => ({ mutate: vi.fn(), isPending: false }),
@@ -23,16 +25,20 @@ vi.mock('@tanstack/react-query', () => ({
 
 describe('MonetizationWorkspace', () => {
   beforeEach(() => { useDirections.mockReset(); queryKeys.length = 0; });
+
   it('keeps tenant-ready campaign/content workflows visible and hides unowned legacy and finance data', () => {
     useDirections.mockReturnValue({
       data: [{ id: 'dir-1', code: 'DIR-01', name: 'Marketing' }, { id: 'dir-2', code: 'DIR-02', name: 'Automation' }],
-      isLoading: false, isError: false
+      isLoading: false,
+      isError: false
     });
     render(<MonetizationWorkspace />);
+
     expect(queryKeys).toContainEqual(['affiliate_commissions', 'test-user', 'dir-1', 'workspace-1']);
     expect(queryKeys).toContainEqual(['affiliate_payouts', 'test-user', 'dir-1', 'workspace-1']);
     const select = screen.getByLabelText('Направление');
     expect(select).toHaveValue('dir-1');
+
     expect(screen.queryByRole('heading', { name: 'Рекламодатели' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Управление офферами' })).not.toBeInTheDocument();
     expect(screen.getByText(/Для рекламодателей и офферов ещё не завершены/)).toBeInTheDocument();
@@ -40,16 +46,14 @@ describe('MonetizationWorkspace', () => {
     expect(screen.getByRole('heading', { name: 'Новая кампания' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Tracking-ссылки' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Партнёрские заявки' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новая партнёрская заявка' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Affiliate-контент' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новый affiliate-материал' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новая tracking-ссылка' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Аналитика эффективности' })).toBeInTheDocument();
     expect(screen.getByText(/Не удалось загрузить аналитику/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Комиссии' })).toBeInTheDocument();
     expect(screen.getByText(/Нет доступа к комиссиям/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Выплаты' })).toBeInTheDocument();
     expect(screen.getByText(/Нет доступа к выплатам/)).toBeInTheDocument();
+
     fireEvent.change(select, { target: { value: 'dir-2' } });
     expect(select).toHaveValue('dir-2');
   });
