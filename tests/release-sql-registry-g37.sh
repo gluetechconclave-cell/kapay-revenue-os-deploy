@@ -64,7 +64,15 @@ for file in "${readonly_files[@]}"; do
   grep -Eiq '^[[:space:]]*rollback[[:space:]]*;' "$file" \
     || fail "read-only rollback terminator missing: $file"
 done
-pass "selected read-only preflights have read-only transaction guards and rollback"
+pass "selected read-only preflights have read-only transaction guards and safe terminators"
+
+# This older ownership inventory is SELECT-only and intentionally has no transaction control.
+select_only="docs/sql/TENANT-OWNERSHIP-PREFLIGHT-READONLY.sql"
+[[ -f "$select_only" ]] || fail "SELECT-only ownership inventory missing"
+if grep -Eiq '^[[:space:]]*(insert|update|delete|alter|drop|create|truncate|grant|revoke|begin|commit|rollback)[[:space:]]' "$select_only"; then
+  fail "SELECT-only ownership inventory contains a mutating or transaction-control statement"
+fi
+pass "SELECT-only ownership inventory contains no mutating or transaction-control statements"
 
 # G7/G30 terms proposals are intentionally not treated as additive migrations.
 grep -Eiq 'G7 and G30|G7.*G30|overlap' docs/SQL-COMPATIBILITY-AUDIT-G37.md \
