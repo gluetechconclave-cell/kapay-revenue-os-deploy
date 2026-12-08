@@ -65,9 +65,15 @@ on:
       - 'docs/OPERATIONS-AUDIT-PRODUCER-G25.md'
       - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G25.md'
       - 'tests/finance-audit-producer-g26-contract.sql'
+      - 'tests/finance-relationships-g28-contract.sql'
+      - 'docs/FINANCE-RELATIONSHIPS-G28.md'
+      - 'docs/sql/FINANCE-RELATIONSHIPS-G28-DRAFT.sql'
       - 'docs/FINANCE-AUDIT-PRODUCER-G26.md'
       - 'docs/WORKSPACE-AUDIT-PRODUCER-COVERAGE-G26.md'
       - 'tests/finance-ownership-g27-contract.sql'
+      - 'tests/finance-relationships-g28-contract.sql'
+      - 'docs/FINANCE-RELATIONSHIPS-G28.md'
+      - 'docs/sql/FINANCE-RELATIONSHIPS-G28-DRAFT.sql'
       - 'docs/FINANCE-OWNERSHIP-READINESS-G27.md'
       - 'docs/sql/FINANCE-OWNERSHIP-PREFLIGHT-G27-READONLY.sql'
       - 'tests/sales-audit-producer-g24-contract.sql'
@@ -219,3 +225,4 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/operations-audit-producer-g25-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-audit-producer-g26-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/finance-ownership-g27-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/finance-relationships-g28-contract.sql
