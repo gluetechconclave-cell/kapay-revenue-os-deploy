@@ -39,9 +39,12 @@ begin
  if tg_op='DELETE' and old.status='approved' then raise exception 'approved_terms_immutable' using errcode='23514'; end if;
  if tg_op='UPDATE' and old.status='approved' then raise exception 'approved_terms_immutable' using errcode='23514'; end if;
  if tg_op='DELETE' then return old; end if;
+ if new.status='approved' and (new.approved_by is null or new.approved_at is null or new.approved_by=new.created_by or new.effective_from<new.approved_at) then
+   raise exception 'independent_non_retroactive_approval_required' using errcode='23514';
+ end if;
  return new;
 end $$;
-create trigger g41_terms_immutable before update or delete on finance_g41.terms_versions for each row execute function finance_g41.guard_approved_terms();
+create trigger g41_terms_immutable before insert or update or delete on finance_g41.terms_versions for each row execute function finance_g41.guard_approved_terms();
 create function finance_g41.guard_revocation() returns trigger language plpgsql as $$
 declare v_effective timestamptz; v_status text;
 begin
@@ -69,12 +72,12 @@ declare t finance_g41.terms_versions%rowtype; v numeric(20,8);
 begin
  select * into t from finance_g41.terms_versions where id=p_terms and status='approved';
  if not found then raise exception 'approved_terms_required'; end if;
+ if p_currency is distinct from t.currency then raise exception 'commission_currency_mismatch'; end if;
  if t.commission_type='fixed' then
    if p_basis is not null then raise exception 'fixed_event_basis_must_be_null'; end if;
    v:=t.commission_value;
  else
    if p_basis is null or p_basis<0 then raise exception 'sale_basis_required'; end if;
-   if p_currency is distinct from t.currency then raise exception 'commission_currency_mismatch'; end if;
    if t.minimum_basis_amount is not null and p_basis<t.minimum_basis_amount then return 0; end if;
    v:=p_basis*t.commission_value/100;
  end if;
