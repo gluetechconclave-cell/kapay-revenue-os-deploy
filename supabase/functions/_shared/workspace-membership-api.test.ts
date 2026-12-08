@@ -52,3 +52,11 @@ Deno.test("invite URL uses configured HTTPS origin and fixed acceptance path", (
   try { buildInvitationUrl("http://example.test", "opaque-token"); } catch { rejected = true; }
   if (!rejected) throw new Error("non-HTTPS invitation URL accepted");
 });
+
+Deno.test("member directory request requires a valid workspace UUID", () => {
+  const parsed = parseMembershipAction({ action: "list", workspace_id: workspace });
+  if (!parsed || parsed.action !== "list") throw new Error("valid member list request rejected");
+  if (parseMembershipAction({ action: "list", workspace_id: "not-a-uuid" }) !== null) {
+    throw new Error("invalid workspace UUID accepted");
+  }
+});
