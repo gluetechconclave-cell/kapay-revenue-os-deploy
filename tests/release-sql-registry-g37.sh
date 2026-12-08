@@ -29,6 +29,7 @@ required=(
   docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-DRAFT.sql
   docs/sql/FINANCE-PAYOUT-SETTLEMENT-G31-CONCURRENCY-REFINEMENT-G32.sql
   docs/sql/RELEASE-PREFLIGHT-G36-READONLY.sql
+  docs/sql/CRM-SALES-LIVE-RLS-PREFLIGHT-G48.sql
   tests/finance-settlement-reconciliation-g35-contract.sql
 )
 
@@ -54,6 +55,7 @@ readonly_files=(
   docs/sql/AFFILIATE-LEGACY-ROW-MANIFEST-G11-READONLY.sql
   docs/sql/FINANCE-OWNERSHIP-PREFLIGHT-G27-READONLY.sql
   docs/sql/RELEASE-PREFLIGHT-G36-READONLY.sql
+  docs/sql/CRM-SALES-LIVE-RLS-PREFLIGHT-G48.sql
 )
 for file in "${readonly_files[@]}"; do
   [[ -f "$file" ]] || fail "read-only preflight missing: $file"
