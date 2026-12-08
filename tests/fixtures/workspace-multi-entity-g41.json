@@ -40,6 +40,9 @@
       ]
     }
   ],
+  "shared_memberships": [
+    {"user_key":"user-shared-analyst","workspace_keys":["ws-alpha","ws-beta"],"role":"analyst"}
+  ],
   "records": [
     {
       "category": "accounts",
