@@ -54,6 +54,20 @@ The Cloudflare Workers Builds integration for Worker script `kapay-revenue-os-de
 
 The account also contains a separate `kapay-revenue-os` Worker that was previously identified as an inactive reuse candidate. No Worker resources, routes, bindings, triggers or secrets were changed in this audit.
 
+#### Workers Builds API verification — 2026-12-08
+
+A read-only Cloudflare API inspection now confirms the exact Worker Build configuration for script `kapay-revenue-os-deploy` (script tag `f60303241c8344b49d6bd04cbe441928`):
+
+- Git source is this canonical GitHub repository; production branch is `main`.
+- Production build root is `/`, deploy command is `npx wrangler deploy`, and automatic builds are enabled.
+- Worker Previews are enabled. The preview build root is also `/`, with deploy command `npx wrangler preview`.
+- The most recent read-only inspected Production build for `main` completed successfully. This does not establish that a PR Preview is healthy.
+- The PR #21 Preview build `05a6f4d9-b2dd-450b-9d34-4e1906e8fc75` log confirms Wrangler `4.171.1` exits specifically because the configuration selected by that command has no top-level `previews` block. The older build `25e27e57-4dc8-46cd-93aa-e30cf752bd33` has the same error.
+- Read-only GitHub checks found no root-level `wrangler.toml`, `wrangler.json`, or `wrangler.jsonc` on either `main` or the inspected feature branch. The known repository config is nested at `cloudflare/admitad-sync-scheduler/wrangler.toml`; it currently has no `previews` block, has `workers_dev = false`, and keeps `SYNC_ENABLED = "false"`.
+- Cloudflare's Build API reports root `/` and does not expose a separate config-file path in the returned build settings. Therefore, although the failure is now verified end-to-end, the relationship between the root build command and the nested scheduler config is not yet proven. Do not add a new root Wrangler config or change the Cloudflare Build settings until the intended Worker entrypoint/config is reconciled with the deployed script. Such a change could alter what the Production `wrangler deploy` command deploys.
+
+No Cloudflare Build settings, Worker versions, Preview resources, deployments, routes, triggers, secrets, or environment variables were changed during this verification.
+
 ## 3. Supabase and preview safety boundary
 
 - The React branch's `react-app/.env.production` references the existing Supabase project `oliyosohbvroweyywzhf` through `VITE_SUPABASE_URL` and a publishable key. No service-role key is present in that file.
