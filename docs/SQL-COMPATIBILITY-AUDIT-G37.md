@@ -98,3 +98,11 @@ The project now also has a synthetic multi-entity test graph with two isolated w
 - An arbitrary workspace ID not present in the authenticated membership list cannot become the active workspace.
 - All 17 product-category cache keys are checked for user/workspace separation.
 - These tests protect against stale UI data and accidental cross-tenant cache reuse only. They do not authorize access: hosted RLS and server-side authorization remain mandatory. Every module-specific hook still needs end-to-end validation against the eventual staging schema.
+
+
+## G44 review — multi-workspace identity and client-claim spoofing
+
+- The active workspace ID is deliberately not an authorization input. RLS derives access from authenticated user identity and private membership records.
+- A user with valid memberships in Alpha and Beta may access both, with role capabilities evaluated independently in each workspace. A client-supplied workspace claim cannot grant access to a third workspace.
+- Workspace identity is immutable on tenant rows, even if the same user belongs to both workspaces.
+- The contract is a generic disposable RLS fixture; every final business table still needs its own tenant-safe FKs, RLS policy and hosted two-account tests.
