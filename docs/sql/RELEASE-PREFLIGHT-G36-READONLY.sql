@@ -116,7 +116,9 @@ SELECT
   CASE WHEN t.oid IS NULL THEN 'MISSING' ELSE 'PRESENT' END AS observed,
   CASE WHEN t.oid IS NULL THEN 'BLOCK' ELSE 'REVIEW' END AS assessment
 FROM (VALUES ('on_auth_user_created')) v(trigger_name)
-LEFT JOIN pg_trigger t ON t.tgname = v.trigger_name AND NOT t.tgisinternal
+LEFT JOIN pg_namespace an ON an.nspname = 'auth'
+LEFT JOIN pg_class ac ON ac.relnamespace = an.oid AND ac.relname = 'users'
+LEFT JOIN pg_trigger t ON t.tgrelid = ac.oid AND t.tgname = v.trigger_name AND NOT t.tgisinternal
 ORDER BY object_name;
 
 SELECT
