@@ -31,3 +31,10 @@ The fixture is not automatically inserted into Supabase. It is intended for disp
 - Use roles to test operator write restrictions, analyst read-only behavior and finance_viewer financial-summary boundaries.
 - Verify dashboard totals against fixture-only aggregate metrics.
 - Ensure financial actions remain unavailable even when the UI displays forecasts.
+
+
+## G44 multi-workspace membership semantics
+
+- Added a disposable SQL contract for one identity holding different roles in Alpha and Beta.
+- The test demonstrates that active workspace is only a client-side query filter. RLS uses authenticated identity plus server-owned membership rows; spoofing a workspace claim cannot grant access.
+- Workspace IDs are immutable, and each membership's role is evaluated in its own workspace.
