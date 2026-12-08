@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-const workspaceState = vi.hoisted(() => ({ enabled: false, can: vi.fn((permission: string) => !permission) }));
+const workspaceState = vi.hoisted(() => ({ enabled: false, tenantDataReady: false, can: vi.fn((permission: string) => !permission) }));
 vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => workspaceState }));
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import OpportunitiesPanel from './OpportunitiesPanel';
@@ -14,7 +14,7 @@ vi.mock('../accounts/useAccounts', () => ({ useAccounts }));
 vi.mock('../contacts/useContacts', () => ({ useContacts }));
 
 describe('OpportunitiesPanel', () => {
-  beforeEach(() => { workspaceState.enabled = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false);
+  beforeEach(() => { workspaceState.enabled = false; workspaceState.tenantDataReady = false; workspaceState.can.mockReset(); workspaceState.can.mockReturnValue(false);
     useOpportunities.mockReset();
     useAccounts.mockReset();
     useContacts.mockReset();
@@ -57,5 +57,16 @@ describe('OpportunitiesPanel', () => {
     render(<OpportunitiesPanel directionId="dir-1" />);
     expect(screen.queryByRole('button', { name: 'Добавить сделку' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Изменить' })).not.toBeInTheDocument();
+  }); 
+  it('enables operator edits only after tenant-data assignment policies are ready', () => {
+    workspaceState.enabled = true;
+    workspaceState.tenantDataReady = true;
+    workspaceState.can.mockImplementation(permission => permission === 'sales.write.assigned');
+    useOpportunities.mockReturnValue({ data: [{ id: 'opp-assigned', title: 'Owned opportunity', stage: 'new', amount: 100, currency: 'USD', probability: 10, expected_close_date: null, account_id: 'account-1', contact_id: null, owner_id: 'user-a', notes: null }], isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company' }] });
+    render(<OpportunitiesPanel directionId="dir-1" />);
+    expect(screen.queryByRole('button', { name: 'Добавить сделку' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Изменить' })).toBeInTheDocument();
   });
+
 });
