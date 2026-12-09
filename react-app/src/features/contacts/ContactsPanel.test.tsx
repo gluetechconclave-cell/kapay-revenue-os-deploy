@@ -34,7 +34,7 @@ describe('ContactsPanel', () => {
   });
 
   it('renders contacts with account names and contact details', () => {
-    useContacts.mockReturnValue({ data: [{ id: 'contact-1', full_name: 'Alex Example', email: 'alex@example.test', phone: '+10000000000', job_title: 'Marketing Lead', account_id: 'account-1', notes: null }], isLoading: false, isError: false });
+    useContacts.mockReturnValue({ data: [{ id: 'contact-1', full_name: 'Alex Example', email: 'alex@example.test', phone: '+10000000000', job_title: 'Marketing Lead', account_id: 'account-1', notes: 'PRIVATE CONTACT NOTE MUST NOT BE RENDERED' }], isLoading: false, isError: false });
     useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company' }], isLoading: false });
     render(<ContactsPanel />);
     expect(screen.getByRole('heading', { name: 'Контакты CRM' })).toBeInTheDocument();
@@ -42,6 +42,8 @@ describe('ContactsPanel', () => {
     expect(screen.getByText('Marketing Lead')).toBeInTheDocument();
     expect(screen.getByText('alex@example.test')).toBeInTheDocument();
     expect(screen.getByText('Example Company')).toBeInTheDocument();
+    expect(screen.queryByText('PRIVATE CONTACT NOTE MUST NOT BE RENDERED')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Заметки')).not.toBeInTheDocument();
   });
   it('opens and submits a contact with its company relationship', async () => {
     useContacts.mockReturnValue({ data: [], isLoading: false, isError: false });
