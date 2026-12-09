@@ -75,3 +75,12 @@ The identity/concurrency test file described above has now run on PR #21 HEAD `1
 A separate design-only contract was added at `docs/REWARDFUL-PROVIDER-LIFECYCLE-RECONCILIATION-CONTRACT-2026-12-09.md` (commit `ba72f7b05057398a893cd28bd9140762f134de4a`). It defines immutable financial facts, provider lifecycle watermark ordering, stale-event handling, deletion tombstones, paid/voided separation from KAPAY payout authorization, and required independent-session tests. It deliberately does not alter the current RPC or claim lifecycle support.
 
 The lifecycle implementation remains blocked on redacted merchant test deliveries and review of exact event/object timestamp semantics. No migration, Production SQL, webhook adapter, or deployment was performed.
+
+
+## Follow-up — lifecycle RPC draft and contract tests (2026-12-09)
+
+Added `docs/sql/REWARDFUL-PROVIDER-LIFECYCLE-RECONCILIATION-DRAFT.sql`. It adds provider event watermark columns to the target ledger and a service-role-only, row-locking reconciliation RPC. Its comparison order is provider object update timestamp, envelope event creation timestamp, then bytewise event ID. It returns explicit outcomes for stale updates, equal-watermark semantic conflicts, missing objects, and attempts to clear a deletion tombstone. Commission `paid` requires provider `paid_at`; the function does not alter KAPAY `payable_eligible`.
+
+Extended `tests/rewardful-ledger-target-contract.sql` with newer/stale/equal-watermark/tombstone/commission-paid assertions, and extended `tests/rewardful-ledger-identity-concurrency.py` with a two-session stale-vs-newer lifecycle race. The disposable concurrency setup loads the lifecycle draft. The CI workflow path filter now includes the lifecycle SQL and identity race test.
+
+Important: this is still a draft and is not wired into `ingest_rewardful_event_v1`; the future adapter must call receipt ingestion and lifecycle reconciliation in the same database transaction. No merchant payload assumptions are enabled. GitHub Actions has not yet published a run for the new connector-created head, so these new tests are pending execution; the earlier success applies only to the prior head and test set.
