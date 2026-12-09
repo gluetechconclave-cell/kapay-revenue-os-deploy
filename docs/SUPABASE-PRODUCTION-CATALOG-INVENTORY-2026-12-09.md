@@ -78,3 +78,26 @@ The read-only inventory establishes table/column/constraint/index/RLS metadata f
 - data volume and integrity checks needed for a safe rehearsal (without exporting sensitive row contents into Git).
 
 **Release posture remains NO-GO** for workspace-aware Production cutover until migration provenance is recovered and the target schema is reconciled in isolation. This inventory does not authorize or perform a Production change.
+
+## Additional recovery metadata check — 2026-12-09
+
+A second read-only catalog query extended the structural inventory:
+
+- **126 indexes** were found across the inspected application schemas; all reported `indisvalid=true` and `indisready=true` at capture time.
+- No views or materialized views were returned in `public`/`private`.
+- No sequences were returned in `public`/`private`.
+- No publication-table membership was returned by the catalog query.
+- No custom enum or domain types were returned; the earlier composite-type listing consists of PostgreSQL table row types.
+- Current table-grant summary reports `authenticated` and `service_role` privileges across 30 tables; no current `anon` table grants appeared in that summary. RLS policies remain the row-access enforcement layer and must be exported exactly before any baseline/reconciliation.
+
+### Default-privilege risk requiring separate review
+
+The catalog reports broad default privileges in schema `public` for both object creators `postgres` and `supabase_admin`:
+
+- future tables: `anon`, `authenticated`, and `service_role` are included in ACL entries with all table privileges;
+- future functions: the same roles are included with EXECUTE;
+- future sequences: the same roles are included with sequence privileges.
+
+This does **not** mean current anonymous users have table access: the current table-grant summary did not show current `anon` grants. It does mean future objects created by those owners may inherit broad grants unless explicitly revoked or the default ACLs are changed. Treat this as a security review item for new schema objects. No default privileges or grants were modified.
+
+These are catalog-level findings only. The exact ACL semantics, role inheritance, object ownership and effective privilege checks must be included in the recovery-grade export and reviewed before a migration baseline is proposed.
