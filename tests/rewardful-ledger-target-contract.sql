@@ -257,8 +257,8 @@ begin
     ) values ('rewardful','orphan-event-001','sale.refunded',
               decode(repeat('ab',32),'hex'),decode(repeat('ef',32),'hex'));
     raise exception 'orphan_event_conflict_was_accepted';
-  exception when foreign_key_violation then
-    null;
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_event_conflict_receipt_missing' then raise; end if;
   end;
 
   begin
