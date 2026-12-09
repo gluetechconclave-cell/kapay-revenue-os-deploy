@@ -5,6 +5,7 @@ on:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql'
       - 'docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'tests/affiliate-postback-concurrency-*'
       - 'tests/rewardful-ledger-target-contract.sql'
