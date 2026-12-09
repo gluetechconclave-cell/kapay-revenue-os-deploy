@@ -183,7 +183,7 @@ BEGIN
     RAISE EXCEPTION 'non-object metadata unexpectedly accepted';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
   BEGIN
-    PERFORM * FROM private.create_affiliate_click('validTid_123','{"device":"' || repeat('x',257) || '"}');
+    PERFORM * FROM private.create_affiliate_click('validTid_123', jsonb_build_object('device', repeat('x',257)));
     RAISE EXCEPTION 'oversized metadata value unexpectedly accepted';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
 
