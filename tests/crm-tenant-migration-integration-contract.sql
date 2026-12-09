@@ -161,12 +161,17 @@ values
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','Tenant A','organization','11111111-1111-4111-8111-111111111111'),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','Tenant B','organization','22222222-2222-4222-8222-222222222222');
 -- Add the analyst Auth user first so the membership FK is valid.
-insert into auth.users(id) values ('33333333-3333-4333-8333-333333333333');
+insert into auth.users(id) values
+ ('33333333-3333-4333-8333-333333333333'),
+ ('44444444-4444-4444-8444-444444444444'),
+ ('55555555-5555-4555-8555-555555555555');
 insert into private.workspace_memberships(workspace_id,user_id,role,status) values
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','owner','active'),
  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','owner','active'),
- ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','33333333-3333-4333-8333-333333333333','analyst','active');
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','33333333-3333-4333-8333-333333333333','analyst','active'),
+ ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','operator','active');
 insert into private.direction_memberships values
+ ('55555555-5555-4555-8555-555555555555','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('11111111-1111-4111-8111-111111111111','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('22222222-2222-4222-8222-222222222222','dddddddd-dddd-4ddd-8ddd-dddddddddddd',true),
  ('11111111-1111-4111-8111-111111111111','eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',true),
@@ -309,7 +314,7 @@ end
 $offers_b$;
 reset role;
 
--- Analyst can read A, but cannot write; B's records remain invisible.
+-- Analyst is a workspace member but has no direction assignment: both gates must intersect.
 set local role authenticated;
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
 do $analyst$
@@ -317,20 +322,56 @@ declare t text; n integer;
 begin
   foreach t in array array['accounts','contacts','leads','opportunities','tasks','activities','delivery_projects'] loop
     execute format('select count(*) from public.%I',t) into n;
-    if (t = 'accounts' and n <> 1)
-       or (t = 'contacts' and n <> 0)
-       or (t not in ('accounts','contacts') and n <> 0) then
-      raise exception 'FAIL: analyst visibility differs from workspace and contact-PII role policy on %',t;
+    if n <> 0 then
+      raise exception 'FAIL: workspace-only analyst bypassed direction gate on %',t;
     end if;
   end loop;
   begin
     insert into public.accounts(id,direction_id,workspace_id)
     values ('10000000-0000-4000-8000-000000000004','dddddddd-dddd-4ddd-8ddd-dddddddddddd','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
-    raise exception 'FAIL: analyst write accepted';
+    raise exception 'FAIL: workspace-only analyst write accepted';
   exception when insufficient_privilege then null;
   end;
 end
 $analyst$;
+reset role;
+
+-- Direction assignment without workspace membership must also be insufficient.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
+do $direction_only$
+declare n integer;
+begin
+  select count(*) into n from public.accounts;
+  if n <> 0 then raise exception 'FAIL: direction-only user bypassed workspace gate'; end if;
+  select count(*) into n from public.contacts;
+  if n <> 0 then raise exception 'FAIL: direction-only user bypassed workspace/PII gate'; end if;
+  begin
+    insert into public.accounts(id,direction_id,workspace_id)
+    values ('10000000-0000-4000-8000-000000000005','dddddddd-dddd-4ddd-8ddd-dddddddddddd','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    raise exception 'FAIL: direction-only user write accepted';
+  exception when insufficient_privilege then null;
+  end;
+end
+$direction_only$;
+reset role;
+
+-- Workspace operator with direction membership can write; without direction membership cannot.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','44444444-4444-4444-8444-444444444444',true);
+do $operator_no_direction$
+declare n integer;
+begin
+  select count(*) into n from public.accounts;
+  if n <> 0 then raise exception 'FAIL: workspace operator without direction membership can read accounts'; end if;
+  begin
+    insert into public.accounts(id,direction_id,workspace_id)
+    values ('10000000-0000-4000-8000-000000000006','dddddddd-dddd-4ddd-8ddd-dddddddddddd','aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+    raise exception 'FAIL: workspace operator without direction membership can insert accounts';
+  exception when insufficient_privilege then null;
+  end;
+end
+$operator_no_direction$;
 reset role;
 
 -- Suspension revokes access immediately.
