@@ -1,6 +1,9 @@
 -- Disposable PostgreSQL 17 contract model only.
 -- This is NOT a Production schema reconstruction or a deployable migration.
 BEGIN;
+CREATE ROLE fixture_anon NOLOGIN;
+CREATE ROLE fixture_authenticated NOLOGIN;
+CREATE ROLE fixture_service NOLOGIN;
 CREATE SCHEMA fixture;
 CREATE SCHEMA private;
 CREATE TABLE fixture.workspaces(id uuid PRIMARY KEY);
@@ -114,6 +117,9 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION private.create_affiliate_click(text,jsonb) FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.create_affiliate_click(text,jsonb) FROM fixture_anon, fixture_authenticated;
+GRANT USAGE ON SCHEMA private TO fixture_service;
+GRANT EXECUTE ON FUNCTION private.create_affiliate_click(text,jsonb) TO fixture_service;
 
 DO $$
 DECLARE
@@ -208,6 +214,13 @@ BEGIN
     SELECT 1 FROM fixture.affiliate_clicks
     WHERE metadata ?| ARRAY['ip','email','phone','referer','referer_query','workspace_id','direction_id']
   ) THEN RAISE EXCEPTION 'sensitive or untrusted metadata persisted'; END IF;
+
+  -- Public/browser roles cannot execute the private RPC; only the server role can.
+  IF has_function_privilege('fixture_anon','private.create_affiliate_click(text,jsonb)','EXECUTE')
+     OR has_function_privilege('fixture_authenticated','private.create_affiliate_click(text,jsonb)','EXECUTE')
+     OR NOT has_function_privilege('fixture_service','private.create_affiliate_click(text,jsonb)','EXECUTE') THEN
+    RAISE EXCEPTION 'affiliate click RPC execution grants are not least-privilege';
+  END IF;
 
   -- No implicit dedupe: retry creates a distinct event. The caller must define
   -- an idempotency nonce only if the upstream contract later requires it.
