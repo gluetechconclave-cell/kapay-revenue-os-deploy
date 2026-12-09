@@ -77,3 +77,18 @@ Do not enable public provider ingress or Production cutover until:
 4. the handler calls one atomic RPC with server-derived provider identity;
 5. schema/migration provenance is reconciled in an isolated environment;
 6. provider signature protocol is verified against authoritative provider documentation.
+
+## Harness implementation — 2026-12-09
+
+Added a disposable PostgreSQL 17 multi-session harness:
+
+- `tests/affiliate-postback-concurrency-setup.sql` creates an ephemeral schema, applies the review-only atomic RPC draft, commits fixtures, and enables only the Rewardful test provider in the disposable database.
+- `tests/affiliate-postback-concurrency.py` starts two independent `psql` processes per race. Each worker commits a readiness row, waits at a database-backed barrier for its peer, then calls the RPC on its own connection.
+- The harness sets bounded PostgreSQL `statement_timeout=20s` and `lock_timeout=10s`; subprocess and barrier waits are also bounded.
+- Existing `Affiliate postback atomic contract` workflow now runs the sequential contract, then installs the committed concurrency fixture and executes the multi-session Python harness against the same disposable PostgreSQL 17 service.
+- Scenarios cover same-event/same-digest, same-event/different-digest, distinct events targeting one conversion identity (including retry after a conversion-identity unique violation), two mutually exclusive status transitions against a pre-seeded pending conversion, and commission-insert failure with rollback followed by retry.
+- This is test-only. It does not connect to Supabase, Cloudflare, partner endpoints, or Production secrets.
+
+**Validation status at commit `c5f2cf208d891720a118824800880810aa5ebbbb`:** GitHub Actions run set was created and the dedicated Affiliate postback atomic contract workflow was still `in_progress` at the time of inspection. The harness has therefore been added but is **not yet marked passed**. Inspect the workflow job logs and fix any failures before treating concurrency as verified.
+
+The separate concurrency workflow file was removed; the harness is integrated into the existing workflow so PR validation is driven by a workflow already present on the base branch.
