@@ -478,6 +478,25 @@ begin
     raise exception 'lifecycle_sale_tombstone_was_cleared';
   end if;
 
+  -- Existing object timestamp without a persisted event watermark cannot be ordered safely.
+  update private.affiliate_provider_commissions
+  set provider_updated_at='2026-12-09T10:07:00Z'
+  where provider_commission_id='commission-contract-002';
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'commission','commission-contract-002','due',false,null,
+    '2026-12-09T10:07:00Z','2026-12-09T10:08:00Z','commission-missing-watermark'
+  ) <> 'quarantined_missing_watermark' then
+    raise exception 'lifecycle_missing_existing_watermark_not_quarantined';
+  end if;
+
+  if (select provider_state from private.affiliate_provider_commissions
+      where provider_commission_id='commission-contract-002') <> 'pending'
+     or (select provider_event_id from private.affiliate_provider_commissions
+      where provider_commission_id='commission-contract-002') is not null then
+    raise exception 'lifecycle_missing_watermark_mutated_commission';
+  end if;
+
   if private.reconcile_rewardful_provider_lifecycle_v1(
     'commission','commission-rpc-001','paid',false,
     '2026-12-09T10:10:00Z','2026-12-09T10:09:00Z',
