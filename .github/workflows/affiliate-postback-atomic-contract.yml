@@ -4,15 +4,20 @@ on:
     paths:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'tests/affiliate-postback-concurrency-*'
+      - 'tests/affiliate-postback-concurrency-*'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
+      - '.github/workflows/affiliate-postback-concurrency-contract.yml'
   push:
     branches: [main]
     paths:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'tests/affiliate-postback-concurrency-*'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
+      - '.github/workflows/affiliate-postback-concurrency-contract.yml'
 permissions:
   contents: read
 concurrency:
@@ -36,6 +41,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_affiliate_contract
       PGHOST: localhost
       PGPORT: 5432
       PGUSER: postgres
@@ -49,3 +55,7 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Run isolated atomic ingestion contract
         run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
+      - name: Install disposable concurrency fixture
+        run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/affiliate-postback-concurrency-setup.sql
+      - name: Run independent-session concurrency tests
+        run: python3 tests/affiliate-postback-concurrency.py
