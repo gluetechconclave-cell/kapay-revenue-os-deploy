@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Independent PostgreSQL sessions for Rewardful refund/commission adjustment races."""
-import os, subprocess, threading
+import os, subprocess, threading, json
 
 DSN=os.environ["REWARDFUL_CONCURRENCY_DATABASE_URL"]
 PSQL=["psql",DSN,"-X","-v","ON_ERROR_STOP=1","-Atq"]
@@ -89,16 +89,20 @@ if scalar("select count(*) from private.affiliate_commission_adjustments where c
 # locked FOR UPDATE by the RPC before adjustment triggers run; one competing
 # refund must commit and the other must be rejected by the cumulative cap.
 def rpc_adjustment(event_id, digest_byte, kind, target_id, adjustment_id, amount):
-    payload = (
-      "{'kind':'%s','%s':'%s','provider_adjustment_id':'%s',"
-      "'adjustment_type':'refund','amount_minor':'%s','currency':'USD',"
-      "'minor_unit_scale':'2'}" %
-      (kind, "provider_sale_id" if kind=="sale_adjustment" else "provider_commission_id",
-       target_id, adjustment_id, amount)
-    )
+    target_key = "provider_sale_id" if kind=="sale_adjustment" else "provider_commission_id"
+    payload = {
+      "kind": kind,
+      target_key: target_id,
+      "provider_adjustment_id": adjustment_id,
+      "adjustment_type": "refund",
+      "amount_minor": str(amount),
+      "currency": "USD",
+      "minor_unit_scale": "2"
+    }
+    payload_sql = "$rewardful_json$" + json.dumps(payload, separators=(",", ":")) + "$rewardful_json$::jsonb"
     return ("select outcome from private.ingest_rewardful_event_v1("
-      "'%s',null,'normalized.%s',decode(repeat('%s',32),'hex'),%s::jsonb);" %
-      (event_id, kind, digest_byte, payload.replace("'", '"')))
+      "'%s',null,'normalized.%s',decode(repeat('%s',32),'hex'),%s);" %
+      (event_id, kind, digest_byte, payload_sql))
 
 out,err=run_pair("rpc-sale-adjustment-race",[
     rpc_adjustment("rpc-sale-race-event-a","a","sale_adjustment","sale-rpc-race","rpc-sale-race-a",3000),
