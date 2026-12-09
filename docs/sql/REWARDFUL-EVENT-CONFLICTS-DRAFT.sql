@@ -14,7 +14,11 @@ create table if not exists private.affiliate_provider_event_conflicts (
   constraint affiliate_provider_event_conflicts_uidx
     unique(provider_id,provider_event_id,conflicting_payload_sha256),
   constraint affiliate_provider_event_conflicts_digest_diff
-    check (original_payload_sha256 <> conflicting_payload_sha256)
+    check (original_payload_sha256 <> conflicting_payload_sha256),
+  constraint affiliate_provider_event_conflicts_receipt_fk
+    foreign key(provider_id,provider_event_id)
+    references private.affiliate_provider_event_receipts_v2(provider_id,provider_event_id)
+    on delete restrict
 );
 
 create index if not exists affiliate_provider_event_conflicts_event_idx
@@ -41,3 +45,38 @@ before update or delete on private.affiliate_provider_event_conflicts
 for each row execute function private.reject_rewardful_event_conflict_mutation();
 
 revoke all on function private.reject_rewardful_event_conflict_mutation() from public,anon,authenticated;
+
+
+-- The FK proves the referenced receipt exists; this trigger additionally proves
+-- that the conflict's claimed original digest is the immutable receipt digest.
+create or replace function private.verify_rewardful_event_conflict_original_digest()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, private
+as $$
+declare v_original_digest bytea;
+begin
+  select r.payload_sha256 into v_original_digest
+  from private.affiliate_provider_event_receipts_v2 r
+  where r.provider_id=new.provider_id
+    and r.provider_event_id=new.provider_event_id
+  for key share;
+
+  if not found then
+    raise exception 'rewardful_event_conflict_receipt_missing';
+  end if;
+  if new.original_payload_sha256 is distinct from v_original_digest then
+    raise exception 'rewardful_event_conflict_original_digest_mismatch';
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists trg_rewardful_event_conflict_original_digest
+  on private.affiliate_provider_event_conflicts;
+create trigger trg_rewardful_event_conflict_original_digest
+before insert on private.affiliate_provider_event_conflicts
+for each row execute function private.verify_rewardful_event_conflict_original_digest();
+
+revoke all on function private.verify_rewardful_event_conflict_original_digest()
+  from public,anon,authenticated;
