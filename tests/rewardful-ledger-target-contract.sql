@@ -25,6 +25,7 @@ create table public.affiliate_clicks(
 \i docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql
 \i docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql
 \i docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql
+\i docs/sql/REWARDFUL-ATOMIC-EVENT-INGESTION-RPC-DRAFT.sql
 
 insert into public.workspaces(id)
 values ('10000000-0000-4000-8000-000000000001');
@@ -264,7 +265,107 @@ begin
     null;
   end;
 
-  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, durable event digest conflicts, multi-commission sale, exact cents, RLS and provider idempotency constraints';
+
+  -- Atomic RPC creates one sale and its commissions with a single receipt.
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-sale-event-001',null,'normalized.sale.created',
+      decode(repeat('11',32),'hex'),
+      jsonb_build_object(
+        'kind','sale','provider_sale_id','sale-rpc-001',
+        'provider_referral_id','referral-contract-001',
+        'amount_minor','1000','currency','USD','minor_unit_scale','2',
+        'provider_state','completed',
+        'commissions',jsonb_build_array(jsonb_build_object(
+          'provider_commission_id','commission-rpc-001','amount_minor','300',
+          'currency','USD','minor_unit_scale','2','provider_state','pending'
+        ))
+      )
+    )) <> 'processed' then raise exception 'rpc_sale_event_not_processed'; end if;
+
+  if (select count(*) from private.affiliate_provider_sales
+      where provider_sale_id='sale-rpc-001') <> 1
+     or (select count(*) from private.affiliate_provider_commissions
+      where provider_commission_id='commission-rpc-001') <> 1 then
+    raise exception 'rpc_sale_and_commission_atomic_write_missing';
+  end if;
+
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-sale-event-001',null,'normalized.sale.created',
+      decode(repeat('11',32),'hex'),
+      jsonb_build_object('kind','sale','provider_sale_id','sale-rpc-001')
+    )) <> 'duplicate' then raise exception 'rpc_exact_redelivery_not_duplicate'; end if;
+
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-sale-event-001',null,'normalized.sale.created',
+      decode(repeat('22',32),'hex'),
+      jsonb_build_object('kind','sale','provider_sale_id','tampered')
+    )) <> 'conflict' then raise exception 'rpc_digest_conflict_not_detected'; end if;
+
+  if (select count(*) from private.affiliate_provider_event_conflicts
+      where provider_event_id='rpc-sale-event-001') <> 1 then
+    raise exception 'rpc_digest_conflict_not_durable';
+  end if;
+
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-sale-no-referral-001',null,'normalized.sale.created',
+      decode(repeat('33',32),'hex'),
+      jsonb_build_object(
+        'kind','sale','provider_sale_id','sale-no-referral',
+        'provider_referral_id','not-verified','amount_minor','100',
+        'currency','USD','minor_unit_scale','2','provider_state','completed',
+        'commissions','[]'::jsonb
+      )
+    )) <> 'quarantined' then raise exception 'rpc_unverified_referral_not_quarantined'; end if;
+
+  if exists(select 1 from private.affiliate_provider_sales
+            where provider_sale_id='sale-no-referral') then
+    raise exception 'rpc_quarantine_created_partial_sale';
+  end if;
+
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-sale-refund-001',null,'normalized.sale.refunded',
+      decode(repeat('44',32),'hex'),
+      jsonb_build_object(
+        'kind','sale_adjustment','provider_sale_id','sale-rpc-001',
+        'provider_adjustment_id','sale-refund-rpc-001','adjustment_type','refund',
+        'amount_minor','100','currency','USD','minor_unit_scale','2'
+      )
+    )) <> 'processed' then raise exception 'rpc_sale_adjustment_not_processed'; end if;
+
+  if (select refund_amount_minor from private.affiliate_provider_sales
+      where provider_sale_id='sale-rpc-001') <> 100 then
+    raise exception 'rpc_sale_adjustment_snapshot_not_updated';
+  end if;
+
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-commission-adjustment-001',null,'normalized.commission.adjusted',
+      decode(repeat('55',32),'hex'),
+      jsonb_build_object(
+        'kind','commission_adjustment','provider_commission_id','commission-rpc-001',
+        'provider_adjustment_id','commission-adjustment-rpc-001',
+        'adjustment_type','reversal','amount_minor','50','currency','USD',
+        'minor_unit_scale','2','provider_state','reversed'
+      )
+    )) <> 'processed' then raise exception 'rpc_commission_adjustment_not_processed'; end if;
+
+  -- Repeated provider adjustment identity with matching financial content is
+  -- harmless and must not add a second ledger row.
+  if (select outcome from private.ingest_rewardful_event_v1(
+      'rpc-sale-refund-redelivery-001',null,'normalized.sale.refunded',
+      decode(repeat('66',32),'hex'),
+      jsonb_build_object(
+        'kind','sale_adjustment','provider_sale_id','sale-rpc-001',
+        'provider_adjustment_id','sale-refund-rpc-001','adjustment_type','refund',
+        'amount_minor','100','currency','USD','minor_unit_scale','2'
+      )
+    )) <> 'processed' then raise exception 'rpc_matching_adjustment_redelivery_failed'; end if;
+
+  if (select count(*) from private.affiliate_sale_adjustments
+      where provider_adjustment_id='sale-refund-rpc-001') <> 1 then
+    raise exception 'rpc_matching_adjustment_redelivery_double_counted';
+  end if;
+
+  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, durable event digest conflicts, multi-commission sale, exact cents, RLS and provider idempotency constraints, atomic RPC receipt and business writes, durable conflicts, quarantine and adjustment redelivery';
 end
 $assertions$;
 
