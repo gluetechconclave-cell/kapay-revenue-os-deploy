@@ -1,4 +1,5 @@
 -- End-to-end PostgreSQL integration contract for identity + CRM tenant cutover.
+-- Regression coverage: workspace membership AND row-specific direction membership must intersect.
 -- Runs ONLY in an ephemeral PostgreSQL 17 CI database. No Supabase/Production access.
 \set ON_ERROR_STOP on
 begin;
