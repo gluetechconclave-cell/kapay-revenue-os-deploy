@@ -16,7 +16,7 @@ export type ContactSummary = Pick<ContactRow,
   'id' | 'full_name' | 'email' | 'phone' | 'job_title' | 'account_id'
 >;
 export type ContactInput = Pick<Database['public']['Tables']['contacts']['Insert'],
-  'full_name' | 'email' | 'phone' | 'job_title' | 'account_id' | 'notes'
+  'full_name' | 'email' | 'phone' | 'job_title' | 'account_id'
 >;
 
 export function useContacts() {
