@@ -275,6 +275,22 @@ begin
     raise exception 'rewardful_rpc_execute_grants_not_service_only';
   end if;
 
+  begin
+    perform * from private.ingest_rewardful_event_v1(
+      'rpc-missing-kind-001',null,'normalized.unknown',
+      decode(repeat('88',32),'hex'),
+      jsonb_build_object('provider_sale_id','sale-no-kind')
+    );
+    raise exception 'rpc_missing_kind_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_ingest_unsupported_normalized_kind' then raise; end if;
+  end;
+
+  if exists(select 1 from private.affiliate_provider_event_receipts_v2
+            where provider_event_id='rpc-missing-kind-001') then
+    raise exception 'rpc_unsupported_kind_created_receipt';
+  end if;
+
   -- A failure after receipt insertion must roll back the receipt as well.
   begin
     perform * from private.ingest_rewardful_event_v1(
