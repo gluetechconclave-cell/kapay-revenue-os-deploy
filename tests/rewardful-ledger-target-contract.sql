@@ -521,6 +521,31 @@ begin
     raise exception 'lifecycle_rpc_grants_not_service_only';
   end if;
 
+  -- At an equal provider object timestamp, event.created_at outranks the
+  -- opaque event ID. A later envelope timestamp must win even when its ID
+  -- sorts lexically before the previously accepted event ID.
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-contract-001','completed',false,null,
+    '2026-12-09T11:00:00Z','2026-12-09T11:00:00Z','z-event-first'
+  ) <> 'applied' then raise exception 'lifecycle_initial_event_time_watermark_failed'; end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-contract-001','pending',false,null,
+    '2026-12-09T11:00:00Z','2026-12-09T11:01:00Z','a-event-later'
+  ) <> 'applied' then raise exception 'lifecycle_later_event_created_not_applied'; end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-contract-001','completed',false,null,
+    '2026-12-09T11:00:00Z','2026-12-09T11:00:30Z','zz-event-middle'
+  ) <> 'stale_ignored' then raise exception 'lifecycle_earlier_event_created_not_ignored'; end if;
+
+  if (select provider_state from private.affiliate_provider_sales
+      where provider_sale_id='sale-contract-001') <> 'pending'
+     or (select provider_event_id from private.affiliate_provider_sales
+      where provider_sale_id='sale-contract-001') <> 'a-event-later' then
+    raise exception 'lifecycle_event_created_watermark_did_not_converge';
+  end if;
+
   raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, durable event digest conflicts, multi-commission sale, exact cents, RLS and provider idempotency constraints, atomic RPC receipt and business writes, durable conflicts, quarantine and adjustment redelivery';
 end
 $assertions$;
