@@ -13,10 +13,10 @@ import {
 
 type AccountRow = Database['public']['Tables']['accounts']['Row'];
 export type AccountSummary = Pick<AccountRow,
-  'id' | 'name' | 'website' | 'industry' | 'company_size' | 'country' | 'city' | 'notes' | 'status'
+  'id' | 'name' | 'website' | 'industry' | 'company_size' | 'country' | 'city' | 'status'
 >;
 export type AccountInput = Pick<Database['public']['Tables']['accounts']['Insert'],
-  'name' | 'website' | 'industry' | 'company_size' | 'country' | 'city' | 'notes' | 'status'
+  'name' | 'website' | 'industry' | 'company_size' | 'country' | 'city' | 'status'
 >;
 
 export function useAccounts() {
@@ -44,7 +44,7 @@ export function useAccounts() {
       });
       const query = (getSupabaseClient() as unknown as SupabaseClient)
         .from('accounts')
-        .select('id,name,website,industry,company_size,country,city,notes,status')
+        .select('id,name,website,industry,company_size,country,city,status')
         .eq('workspace_id', scope.workspaceId)
         .order('name', { ascending: true })
         .abortSignal(signal);
