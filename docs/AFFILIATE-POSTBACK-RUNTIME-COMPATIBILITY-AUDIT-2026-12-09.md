@@ -55,3 +55,26 @@ identity should prove no duplicate financial rows and that a losing transaction
 does not leave a durable receipt. Until those tests exist, concurrency safety
 must be treated as unverified even though the unique constraints and row locks
 provide important safeguards.
+
+
+## Atomic ingestion uniqueness preflight hardening — 2026-12-09
+
+A further concurrency review identified an important prerequisite that the draft
+must verify rather than assume: the unique identity key
+`(source, external_conversion_id)` on conversions, and the unique
+`conversion_id` key on commissions. Row-level `FOR UPDATE` cannot lock a
+conversion row that does not yet exist. Under concurrent deliveries with
+different provider event IDs but the same provider conversion identity, the
+unique conversion index is the final database guard; the losing insert must
+abort its transaction so its receipt is rolled back.
+
+The atomic ingestion draft now has explicit preflight checks for both unique
+indexes, in addition to global click_ref uniqueness. If either guarantee is
+missing, the draft stops before creating the receipt ledger or RPC. This is a
+review-draft change only; no live schema was inspected or changed by this
+commit, and no claim is made that the current Production schema satisfies
+these prerequisites.
+
+The single-session CI contract uses these uniqueness constraints in its
+fixture. Dedicated two-session concurrency coverage is still outstanding;
+the preflight improvement is not a substitute for that test.
