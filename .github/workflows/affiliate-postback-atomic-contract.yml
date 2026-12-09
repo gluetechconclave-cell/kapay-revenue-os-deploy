@@ -5,7 +5,6 @@ on:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'tests/affiliate-postback-concurrency-*'
-      - 'tests/affiliate-postback-concurrency-*'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
       - '.github/workflows/affiliate-postback-concurrency-contract.yml'
