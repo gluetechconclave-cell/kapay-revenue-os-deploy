@@ -24,6 +24,7 @@ create table public.affiliate_clicks(
 \ir ../docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql
 \ir ../docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql
 \ir ../docs/sql/REWARDFUL-ATOMIC-EVENT-INGESTION-RPC-DRAFT.sql
+\ir ../docs/sql/REWARDFUL-PROVIDER-LIFECYCLE-RECONCILIATION-DRAFT.sql
 
 insert into public.workspaces values ('10000000-0000-4000-8000-000000000001');
 insert into public.directions values ('20000000-0000-4000-8000-000000000001');
