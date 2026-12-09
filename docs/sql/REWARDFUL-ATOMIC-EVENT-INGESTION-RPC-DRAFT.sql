@@ -241,7 +241,9 @@ begin
 
     select * into v_sale from private.affiliate_provider_sales s
     where s.provider_id=v_provider and s.provider_sale_id=p_normalized_event->>'provider_sale_id'
-    for key share;
+    -- Acquire the exclusive parent lock before the adjustment trigger. Taking
+    -- KEY SHARE here and upgrading in the trigger can deadlock concurrent RPCs.
+    for update;
     if not found then
       update private.affiliate_provider_event_receipts_v2
       set processing_state='quarantined',outcome_code='sale_mapping_missing',processed_at=now()
@@ -302,7 +304,8 @@ begin
     select * into v_commission from private.affiliate_provider_commissions c
     where c.provider_id=v_provider
       and c.provider_commission_id=p_normalized_event->>'provider_commission_id'
-    for key share;
+    -- Match the trigger's parent-row lock mode; serialize before INSERT.
+    for update;
     if not found then
       update private.affiliate_provider_event_receipts_v2
       set processing_state='quarantined',outcome_code='commission_mapping_missing',processed_at=now()
