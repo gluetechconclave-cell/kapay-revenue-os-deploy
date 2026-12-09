@@ -143,3 +143,22 @@ revision is pending.
 This prototype does not yet handle provider lifecycle update reconciliation,
 provider deletion events, payout transitions, manual referral capture RPC, or
 recovery after payout. Production cutover remains NO-GO.
+
+
+## Concurrency and conflict-integrity hardening — follow-up
+
+The RPC adjustment branches now acquire `FOR UPDATE` on the sale or
+commission parent row before inserting an adjustment. This matches the
+integrity trigger lock mode and avoids a lock-upgrade deadlock pattern in
+which two sessions first hold `FOR KEY SHARE` and then both attempt to
+upgrade to `FOR UPDATE`.
+
+The event-conflict table now has a restrictive foreign key to the original
+receipt identity, plus a BEFORE INSERT guard that checks
+`original_payload_sha256` against the receipt's immutable digest. Contract
+tests cover orphan conflict records and incorrect claimed original digests.
+
+The independent-session concurrency fixture now loads the actual RPC and
+tests competing sale and commission adjustment calls through that RPC, in
+addition to direct ledger-trigger races. The new revision still requires a
+fresh GitHub Actions run before these changes can be marked CI-passed.
