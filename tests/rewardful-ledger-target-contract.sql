@@ -119,6 +119,32 @@ begin
     raise exception 'sale_refund_snapshot_not_refreshed';
   end if;
 
+  -- The original sale financial basis cannot be rewritten after ingestion.
+  begin
+    update private.affiliate_provider_sales set amount_minor=99999
+    where provider_sale_id='sale-contract-001';
+    raise exception 'sale_financial_basis_mutation_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_sale_financial_basis_immutable' then raise; end if;
+  end;
+
+  -- The refund snapshot is derived only from the append-only adjustment ledger.
+  begin
+    update private.affiliate_provider_sales set refund_amount_minor=0
+    where provider_sale_id='sale-contract-001';
+    raise exception 'sale_refund_snapshot_mutation_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_sale_refund_snapshot_mismatch' then raise; end if;
+  end;
+
+  begin
+    update private.affiliate_provider_commissions set amount_minor=9999
+    where provider_commission_id='commission-contract-001';
+    raise exception 'commission_financial_basis_mutation_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_commission_financial_basis_immutable' then raise; end if;
+  end;
+
   -- Partial refunds can accumulate to, but never exceed, the sale total.
   insert into private.affiliate_sale_adjustments(
     sale_id,provider_id,provider_adjustment_id,adjustment_type,amount_minor,
@@ -211,7 +237,7 @@ begin
     null;
   end;
 
-  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, multi-commission sale, exact cents, RLS and provider idempotency constraints';
+  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, multi-commission sale, exact cents, RLS and provider idempotency constraints';
 end
 $assertions$;
 
