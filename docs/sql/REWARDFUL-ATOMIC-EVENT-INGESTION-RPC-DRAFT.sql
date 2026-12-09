@@ -55,7 +55,7 @@ begin
   -- A strict allowlist of KAPAY-normalized kinds. The edge adapter maps exact
   -- provider event names only after official docs + merchant test payload review.
   v_kind := p_normalized_event->>'kind';
-  if v_kind not in ('sale','sale_adjustment','commission_adjustment') then
+  if v_kind is null or v_kind not in ('sale','sale_adjustment','commission_adjustment') then
     raise exception 'rewardful_ingest_unsupported_normalized_kind';
   end if;
 
