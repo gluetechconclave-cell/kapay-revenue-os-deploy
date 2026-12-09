@@ -106,3 +106,40 @@ A dedicated append-only table, `private.affiliate_provider_event_conflicts`, is 
 - Obtain explicit approval before any Production schema change, secret creation, endpoint exposure, Cloudflare change or deployment.
 
 Current status remains NO-GO for Production cutover.
+
+
+## Prototype implementation added (review-only)
+
+A first PostgreSQL implementation draft now exists at
+`docs/sql/REWARDFUL-ATOMIC-EVENT-INGESTION-RPC-DRAFT.sql`.
+
+It implements a SECURITY INVOKER/service-role-only transaction boundary for
+KAPAY-normalized `sale`, `sale_adjustment` and `commission_adjustment`
+objects. It:
+- inserts and locks the event receipt;
+- treats same event ID + same digest as a duplicate;
+- durably records same event ID + different digest in the conflict ledger;
+- resolves only an already verified referral attribution and derives tenant/click
+  lineage from that trusted row;
+- inserts a sale and its commission objects in the same transaction;
+- durably quarantines missing referral/sale/commission mappings;
+- records sale and commission adjustments through their append-only ledgers;
+- treats matching repeated adjustment IDs as idempotent and quarantines
+  conflicting financial identities;
+- relies on database constraints/triggers for financial immutability and refund caps;
+- rolls back the receipt and all effects if an unexpected validation/database
+  exception escapes.
+
+The `kind` values are KAPAY adapter vocabulary, not asserted Rewardful event
+names. Exact provider event mapping, webhook signature/header, refund semantics,
+and real payload normalization remain unverified and must not be guessed.
+
+The disposable contract has been expanded to cover sale + commission atomic
+writes, exact redelivery, digest conflict durability, missing-referral quarantine,
+sale and commission adjustments, adjustment redelivery, rollback after receipt
+insert, and service-role-only function execution. CI validation for the latest
+revision is pending.
+
+This prototype does not yet handle provider lifecycle update reconciliation,
+provider deletion events, payout transitions, manual referral capture RPC, or
+recovery after payout. Production cutover remains NO-GO.
