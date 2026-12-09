@@ -101,7 +101,7 @@ def rpc_adjustment(event_id, digest_byte, kind, target_id, adjustment_id, amount
     }
     payload_sql = "$rewardful_json$" + json.dumps(payload, separators=(",", ":")) + "$rewardful_json$::jsonb"
     return ("select outcome from private.ingest_rewardful_event_v1("
-      "'%s',null,'normalized.%s',decode(repeat('%s',32),'hex'),%s);" %
+      "'%s',null,'normalized.%s',decode(repeat('%s',64),'hex'),%s);" %
       (event_id, kind, digest_byte, payload_sql))
 
 out,err=run_pair("rpc-sale-adjustment-race",[
