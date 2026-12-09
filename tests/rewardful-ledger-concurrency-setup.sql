@@ -23,6 +23,7 @@ create table public.affiliate_clicks(
 \ir ../docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql
 \ir ../docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql
 \ir ../docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql
+\ir ../docs/sql/REWARDFUL-ATOMIC-EVENT-INGESTION-RPC-DRAFT.sql
 
 insert into public.workspaces values ('10000000-0000-4000-8000-000000000001');
 insert into public.directions values ('20000000-0000-4000-8000-000000000001');
@@ -64,3 +65,47 @@ where provider_commission_id='commission-refund-race';
 create table public.rewardful_concurrency_barrier(
  case_key text not null,worker text not null,primary key(case_key,worker)
 );
+
+-- RPC race fixture: trusted referral -> click -> workspace/direction lineage.
+insert into private.affiliate_provider_referral_attributions(
+ provider_id,provider_referral_id,click_id,workspace_id,direction_id,
+ attribution_method,verification_state,verified_at
+) values (
+ 'rewardful','referral-rpc-race',
+ '30000000-0000-4000-8000-000000000001',
+ '10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000001',
+ 'server_checkout_capture','verified',now()
+);
+
+insert into private.affiliate_provider_sales(
+ provider_id,provider_sale_id,referral_attribution_id,click_id,
+ workspace_id,direction_id,amount_minor,currency,minor_unit_scale,provider_state
+) values (
+ 'rewardful','sale-rpc-race',
+ (select id from private.affiliate_provider_referral_attributions
+  where provider_referral_id='referral-rpc-race'),
+ '30000000-0000-4000-8000-000000000001',
+ '10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000001',
+ 10000,'USD',2,'completed'
+);
+
+insert into private.affiliate_sale_adjustments(
+ sale_id,provider_id,provider_adjustment_id,adjustment_type,amount_minor,
+ currency,minor_unit_scale,source_event_id
+) select id,'rewardful','sale-rpc-race-seed','refund',6000,'USD',2,'event-rpc-sale-seed'
+from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race';
+
+insert into private.affiliate_provider_commissions(
+ sale_id,provider_id,provider_commission_id,amount_minor,currency,
+ minor_unit_scale,provider_state
+) select id,'rewardful','commission-rpc-race',1000,'USD',2,'pending'
+from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race';
+
+insert into private.affiliate_commission_adjustments(
+ commission_id,provider_id,provider_adjustment_id,adjustment_type,amount_minor,
+ currency,minor_unit_scale,source_event_id
+) select id,'rewardful','commission-rpc-race-seed','refund',600,'USD',2,'event-rpc-commission-seed'
+from private.affiliate_provider_commissions
+where provider_commission_id='commission-rpc-race';
