@@ -249,6 +249,29 @@ begin
     null;
   end;
 
+  -- Conflict rows must reference a durable receipt and its exact original digest.
+  begin
+    insert into private.affiliate_provider_event_conflicts(
+      provider_id,provider_event_id,event_type,original_payload_sha256,
+      conflicting_payload_sha256
+    ) values ('rewardful','orphan-event-001','sale.refunded',
+              decode(repeat('ab',32),'hex'),decode(repeat('ef',32),'hex'));
+    raise exception 'orphan_event_conflict_was_accepted';
+  exception when foreign_key_violation then
+    null;
+  end;
+
+  begin
+    insert into private.affiliate_provider_event_conflicts(
+      provider_id,provider_event_id,event_type,original_payload_sha256,
+      conflicting_payload_sha256
+    ) values ('rewardful','event-contract-001','sale.refunded',
+              decode(repeat('ee',32),'hex'),decode(repeat('ef',32),'hex'));
+    raise exception 'mismatched_original_event_digest_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_event_conflict_original_digest_mismatch' then raise; end if;
+  end;
+
   begin
     insert into private.affiliate_provider_referral_attributions(
       provider_id,provider_referral_id,click_id,workspace_id,direction_id,
