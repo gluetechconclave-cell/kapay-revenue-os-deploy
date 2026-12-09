@@ -37,11 +37,12 @@ declare
   v_cmp integer;
   v_new_deleted boolean;
 begin
-  if p_object_kind not in ('sale','commission')
+  if p_object_kind is null or p_object_kind not in ('sale','commission')
      or p_provider_object_id is null
      or length(p_provider_object_id) not between 1 and 180
      or p_provider_state is null or length(p_provider_state) not between 1 and 120
      or p_provider_deleted is null
+     or (p_object_kind='sale' and p_paid_at is not null)
      or p_provider_updated_at is null
      or p_event_created_at is null
      or p_event_id is null or length(p_event_id) not between 1 and 180 then
