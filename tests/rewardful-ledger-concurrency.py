@@ -84,4 +84,41 @@ if success!=1 or rejected!=1:
 if scalar("select count(*) from private.affiliate_commission_adjustments where commission_id=(select id from private.affiliate_provider_commissions where provider_commission_id='commission-refund-race')")!="2":
     raise AssertionError("Expected seed plus exactly one concurrent commission adjustment")
 
-print("PASS: three independent-session Rewardful adjustment races (sale cap, duplicate provider ID, commission cap)")
+
+# Exercise the actual atomic RPC from two independent sessions. Parent rows are
+# locked FOR UPDATE by the RPC before adjustment triggers run; one competing
+# refund must commit and the other must be rejected by the cumulative cap.
+def rpc_adjustment(event_id, digest_byte, kind, target_id, adjustment_id, amount):
+    payload = (
+      "{'kind':'%s','%s':'%s','provider_adjustment_id':'%s',"
+      "'adjustment_type':'refund','amount_minor':'%s','currency':'USD',"
+      "'minor_unit_scale':'2'}" %
+      (kind, "provider_sale_id" if kind=="sale_adjustment" else "provider_commission_id",
+       target_id, adjustment_id, amount)
+    )
+    return ("select outcome from private.ingest_rewardful_event_v1("
+      "'%s',null,'normalized.%s',decode(repeat('%s',32),'hex'),%s::jsonb);" %
+      (event_id, kind, digest_byte, payload.replace("'", '"')))
+
+out,err=run_pair("rpc-sale-adjustment-race",[
+    rpc_adjustment("rpc-sale-race-event-a","a","sale_adjustment","sale-rpc-race","rpc-sale-race-a",3000),
+    rpc_adjustment("rpc-sale-race-event-b","b","sale_adjustment","sale-rpc-race","rpc-sale-race-b",3000)])
+success=sum(e is None and o=="processed" for o,e in zip(out,err))
+rejected=sum(bool(e and "rewardful_cumulative_sale_refund_exceeds_sale" in e) for e in err)
+if success!=1 or rejected!=1:
+    raise AssertionError(f"Atomic RPC sale race failed: out={out}, err={err}")
+if scalar("select refund_amount_minor from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race'")!="9000":
+    raise AssertionError("Atomic RPC sale race did not serialize to 9,000")
+
+out,err=run_pair("rpc-commission-adjustment-race",[
+    rpc_adjustment("rpc-commission-race-event-a","c","commission_adjustment","commission-rpc-race","rpc-commission-race-a",300),
+    rpc_adjustment("rpc-commission-race-event-b","d","commission_adjustment","commission-rpc-race","rpc-commission-race-b",300)])
+success=sum(e is None and o=="processed" for o,e in zip(out,err))
+rejected=sum(bool(e and "rewardful_cumulative_commission_adjustment_exceeds_commission" in e) for e in err)
+if success!=1 or rejected!=1:
+    raise AssertionError(f"Atomic RPC commission race failed: out={out}, err={err}")
+if scalar("select count(*) from private.affiliate_commission_adjustments where commission_id=(select id from private.affiliate_provider_commissions where provider_commission_id='commission-rpc-race')")!="2":
+    raise AssertionError("Atomic RPC commission race did not leave seed plus one adjustment")
+
+print("PASS: five independent-session Rewardful adjustment races including atomic RPC sale and commission lock ordering")
+
