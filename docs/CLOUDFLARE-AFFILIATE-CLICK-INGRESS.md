@@ -7,10 +7,18 @@
 - Account already has Worker script `kapay-revenue-os`: no bindings, workers.dev disabled, last deployed from dashboard template.
 - Account already has Worker script `kapay-revenue-os-deploy`: no bindings, workers.dev enabled, static assets present; appears connected to the existing app deployment path and must not be repurposed for click traffic.
 - Existing Pages project `kapay-revenue-os` is GitHub-connected; its production branch is `main`.
-- Existing React preview Pages project is configured for `migration/react-foundation`, not this feature branch.
+- Existing React preview Pages project now allows this feature branch and is isolated from Production deployments.
 - No new Worker resource or Pages project was created.
 
 The unused `kapay-revenue-os` Worker is a possible reuse candidate for ingress after owner approval and a code-level review. It was not modified.
+
+A fresh Cloudflare API inspection on 2026-12-08 confirmed:
+- `kapay-revenue-os` is a module Worker with no bindings and its workers.dev subdomain is disabled.
+- `kapay-revenue-os-deploy` currently has static assets, no modules and no bindings; workers.dev and previews are enabled. It must not be repurposed as the click-ingress Worker.
+- The repository has no `wrangler.toml/json/jsonc` under `cloudflare/affiliate-click-ingress/`; only the separate Admitad scheduler has a Wrangler config.
+- No live Cloudflare Rate Limiting binding has been attached to either existing Worker. The IDs `81260701` and `81260702` shown below are proposed identifiers in the draft, not verified provisioned resources.
+
+Consequently the click-ingress code is not yet deployable as a standalone Worker configuration. The correct next implementation step is to provision/verify two Rate Limiting namespaces and define a dedicated config/entrypoint only after the target Worker and its deployment ownership are explicitly selected. Do not guess namespace IDs or bind the ingress to the existing static-assets deployment.
 
 ## Live Supabase function discrepancy — release blocker
 
@@ -25,12 +33,12 @@ A read-only catalog query also confirmed that the live `affiliate_clicks` table 
 ## Request flow
 
 1. Visitor requests `GET /r?tid=<opaque-tracking-id>` on the future ingress Worker URL.
-2. Worker accepts only GET on `/r`, exactly one bounded `tid` parameter, and rejects duplicate/unknown route forms.
+2. Worker accepts only GET on `/r`, exactly one bounded `tid` parameter, and rejects duplicate or unexpected query parameters.
 3. Worker requires `INGRESS_ENABLED=true` and a server-only `INGRESS_TOKEN`; default configuration is disabled.
 4. Cloudflare Rate Limiting bindings apply:
-   - per-client hashed IP: 120 requests / 60 seconds;
+   - per-client HMAC-SHA-256 pseudonymous key derived from the client IP and the ingress token: 120 requests / 60 seconds;
    - per-tracking-link: 1,200 requests / 60 seconds.
-5. Worker forwards only the tracking ID, private ingress token, bounded User-Agent and Referer to the fixed Supabase function URL.
+5. Worker forwards only the tracking ID, private ingress token, bounded User-Agent and a sanitized Referer to the fixed Supabase function URL. Referer is reduced to `origin + pathname`; query strings, fragments and URL credentials are discarded. Malformed or non-HTTP(S) referrers are omitted.
 6. It never forwards Authorization, X-Forwarded-For, arbitrary query parameters, client workspace, direction, campaign, offer or destination URL.
 7. Upstream fetch uses `redirect: manual`. Worker validates that a returned Location exists and uses HTTPS before relaying the 302.
 8. Upstream errors are mapped to generic responses; internal error bodies are not passed to visitors.
@@ -70,3 +78,6 @@ Namespace IDs are proposed configuration identifiers only; no rate-limit binding
 ## Explicitly not done
 
 No Worker source was uploaded to Cloudflare, no Worker binding/secret/subdomain/route was created or changed, no Pages setting was changed, no Supabase function was replaced or disabled, no Supabase config was deployed, no DB migration was applied, and no public traffic was enabled.
+
+
+The Worker privacy contract has regression tests for query/fragment stripping, URL-credential stripping, and omission of malformed or non-HTTP(S) referrers. This is an implementation-only hardening change; it does not alter deployed Worker resources or public routing.

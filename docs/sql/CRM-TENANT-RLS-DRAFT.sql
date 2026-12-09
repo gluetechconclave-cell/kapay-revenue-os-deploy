@@ -6,9 +6,13 @@
 --   3) Every in-scope row has a verified workspace_id; no NULLs or cross-workspace FK violations.
 --   4) Legacy permissive direction policies are inventoried and retained only as a
 --      secondary filter. The restrictive policies below intersect with them.
+--   5) Account notes are not field-level protected by row RLS. This draft's
+--      member SELECT on accounts exposes notes to analysts/finance_viewers;
+--      do NOT deploy until notes are classified and either moved to a separately
+--      protected relation or excluded via a reviewed column-grant/view contract.
 --
 -- Role contract:
---   SELECT: every active workspace member.
+--   SELECT: active workspace members for non-PII CRM tables; contacts table direct SELECT only for owner/admin/manager/operator.
 --   INSERT/UPDATE/DELETE: owner, admin, manager, operator (per can_write_workspace()).
 --   analyst and finance_viewer: read-only for CRM tables.
 --   invited/suspended/revoked membership: no access.
@@ -47,10 +51,43 @@ begin
     execute format('alter table public.%I force row level security', v_table);
 
     execute format('drop policy if exists %I on public.%I', v_table || '_workspace_member_select', v_table);
-    execute format(
-      'create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))',
-      v_table || '_workspace_member_select', v_table
-    );
+    if v_table = 'contacts' then
+      -- Contact table includes email, phone, title and free-text notes.
+      -- Do not grant analysts/finance viewers direct table-level PII access.
+      execute format('drop policy if exists %I on public.%I', v_table || '_workspace_pii_select', v_table);
+      execute format(
+        'create policy %I on public.%I as restrictive for select to authenticated using ((select private.can_view_contact_pii(workspace_id)))',
+        v_table || '_workspace_pii_select', v_table
+      );
+    else
+      execute format(
+        'create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))',
+        v_table || '_workspace_member_select', v_table
+      );
+    end if;
+
+    -- accounts/contacts are direction-scoped too. Their legacy SELECT policy
+    -- is auth.uid() IS NOT NULL (not a direction gate), and legacy write
+    -- policies call can_edit_any_direction(). Add direction predicates as
+    -- restrictive gates so workspace membership alone cannot expose or mutate
+    -- rows from a direction the user is not assigned to.
+    if v_table in ('accounts', 'contacts') then
+      execute format('drop policy if exists %I on public.%I', v_table || '_direction_access_select', v_table);
+      execute format(
+        'create policy %I on public.%I as restrictive for select to authenticated using ((select private.has_direction_access(direction_id)))',
+        v_table || '_direction_access_select', v_table
+      );
+      execute format('drop policy if exists %I on public.%I', v_table || '_direction_editor_insert', v_table);
+      execute format(
+        'create policy %I on public.%I as restrictive for insert to authenticated with check ((select private.can_edit_direction(direction_id)))',
+        v_table || '_direction_editor_insert', v_table
+      );
+      execute format('drop policy if exists %I on public.%I', v_table || '_direction_editor_update', v_table);
+      execute format(
+        'create policy %I on public.%I as restrictive for update to authenticated using ((select private.can_edit_direction(direction_id))) with check ((select private.can_edit_direction(direction_id)))',
+        v_table || '_direction_editor_update', v_table
+      );
+    end if;
 
     execute format('drop policy if exists %I on public.%I', v_table || '_workspace_writer_insert', v_table);
     execute format(

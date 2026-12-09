@@ -91,6 +91,27 @@ as $function$
   );
 $function$;
 
+-- Contact records contain direct identifiers and free-text PII. Workspace
+-- membership alone is not sufficient to read them. Analysts and finance_viewers
+-- receive no direct contacts-table SELECT; a future masked directory view must
+-- be designed separately if business workflows require it.
+create or replace function private.can_view_contact_pii(p_workspace_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from private.workspace_memberships wm
+    where wm.workspace_id = p_workspace_id
+      and wm.user_id = (select auth.uid())
+      and wm.status = 'active'
+      and wm.role in ('owner', 'admin', 'manager', 'operator')
+  );
+$function$;
+
 create or replace function private.can_manage_workspace(p_workspace_id uuid)
 returns boolean
 language sql
@@ -111,9 +132,11 @@ $function$;
 revoke all on function private.is_workspace_member(uuid) from public, anon;
 revoke all on function private.can_write_workspace(uuid) from public, anon;
 revoke all on function private.can_manage_workspace(uuid) from public, anon;
+revoke all on function private.can_view_contact_pii(uuid) from public, anon;
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
 grant execute on function private.can_manage_workspace(uuid) to authenticated;
+grant execute on function private.can_view_contact_pii(uuid) to authenticated;
 
 -- A narrowly scoped API for the signed-in user to discover their own workspaces.
 -- Membership rows remain private; the function never accepts an arbitrary user ID.

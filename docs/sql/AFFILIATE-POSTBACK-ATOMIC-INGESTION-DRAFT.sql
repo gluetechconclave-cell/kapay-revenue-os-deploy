@@ -55,6 +55,32 @@ begin
   ) then
     raise exception 'affiliate_postback_click_ref_must_be_globally_unique';
   end if;
+
+  -- These uniqueness guarantees serialize concurrent provider deliveries.
+  -- Without them, SELECT ... FOR UPDATE cannot lock a conversion row that
+  -- does not exist yet, so two distinct event IDs could race to insert it.
+  if not exists (
+    select 1
+    from pg_index i
+    join pg_attribute a on a.attrelid=i.indrelid and a.attname='source'
+    join pg_attribute b on b.attrelid=i.indrelid and b.attname='external_conversion_id'
+    where i.indrelid='public.affiliate_conversions'::regclass
+      and i.indisunique and i.indpred is null and i.indnkeyatts=2
+      and i.indkey[0]=a.attnum and i.indkey[1]=b.attnum
+  ) then
+    raise exception 'affiliate_postback_conversion_identity_unique_index_required';
+  end if;
+
+  if not exists (
+    select 1
+    from pg_index i
+    join pg_attribute a on a.attrelid=i.indrelid and a.attname='conversion_id'
+    where i.indrelid='public.affiliate_commissions'::regclass
+      and i.indisunique and i.indpred is null and i.indnkeyatts=1
+      and i.indkey[0]=a.attnum
+  ) then
+    raise exception 'affiliate_postback_commission_conversion_unique_index_required';
+  end if;
 end
 $preflight$;
 

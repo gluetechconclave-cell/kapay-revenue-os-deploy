@@ -16,13 +16,13 @@ export function useActivities(directionId:string){
   const workspaceId=workspace.enabled?workspace.activeWorkspace?.workspace_id:null;
   const enabled=Boolean(user&&directionId&&(!workspace.enabled||workspaceId));
   const queryKey=workspaceId?workspaceQueryKey('activities',requireWorkspaceScope({userId:user?.id,workspaceId}),directionId):['activities',user?.id,directionId];
-  return useQuery({queryKey,enabled,queryFn:async():Promise<ActivitySummary[]>=>{
+  return useQuery({queryKey,enabled,queryFn:async({signal}):Promise<ActivitySummary[]>=>{
     if(!user)throw new Error('Необходима авторизация.');
     if(workspace.enabled)requireWorkspaceScope({userId:user.id,workspaceId});
     let query=(getSupabaseClient() as unknown as SupabaseClient).from('activities')
       .select('id,activity_type,subject,details,occurred_at,account_id,contact_id,opportunity_id').eq('direction_id',directionId);
     if(workspaceId)query=query.eq('workspace_id',workspaceId);
-    const {data,error}=await query.order('occurred_at',{ascending:false});
+    const {data,error}=await query.order('occurred_at',{ascending:false}).abortSignal(signal);
     if(error)throw error;return(data??[]) as ActivitySummary[];
   }});
 }

@@ -39,9 +39,9 @@ describe('React foundation navigation', () => {
     }
   });
 
-  it('opens the selected category workspace', () => {
+  it('opens the selected category workspace after its lazy module resolves', async () => {
     render(<MemoryRouter initialEntries={['/monetization']}><App /></MemoryRouter>);
-    expect(screen.getByRole('heading', { name: 'Монетизация' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Монетизация' })).toBeInTheDocument();
   });
 
   it('shows a workspace selector when workspace context is enabled', () => {

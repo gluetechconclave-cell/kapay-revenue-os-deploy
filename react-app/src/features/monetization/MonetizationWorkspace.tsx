@@ -3,19 +3,17 @@ import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../integrations/supabase/client';
 import type { Database } from '../../integrations/supabase/database.types';
 import { useAuth } from '../auth/AuthProvider';
-import { useWorkspace } from '../workspaces/WorkspaceProvider';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useDirections } from '../directions/useDirections';
-import AffiliateManagementPanel from './AffiliateManagementPanel';
-import AffiliateCampaignsManagement from './AffiliateCampaignsManagement';
-import AffiliatePartnerContentManagement from './AffiliatePartnerContentManagement';
-import AffiliatePerformanceAnalytics from './AffiliatePerformanceAnalytics';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
+import AffiliateEnrollmentWorkspace from './AffiliateEnrollmentWorkspace';
+import { assertAffiliateWorkspaceScope } from './affiliateWorkspaceDataContract';
 
 type Commission = Pick<Database['public']['Tables']['affiliate_commissions']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'expected_payout_at' | 'paid_at' | 'created_at'>;
 type Payout = Pick<Database['public']['Tables']['affiliate_payouts']['Row'], 'id' | 'amount' | 'currency' | 'status' | 'requested_at' | 'paid_at' | 'created_at'>;
 
 // Workspace predicates are a feature-branch safeguard; tenant-data flags stay off until the matching DB columns, RLS and composite FKs are validated.
-function useDirectionRows<T>(table: 'affiliate_offers' | 'affiliate_campaigns' | 'affiliate_commissions' | 'affiliate_payouts', directionId: string, select: string, orderColumn: string, ascending = false) {
+function useDirectionRows<T>(table: 'affiliate_commissions' | 'affiliate_payouts', directionId: string, select: string, orderColumn: string, ascending = false) {
   const { user } = useAuth();
   const { enabled: workspaceMode, activeWorkspace } = useWorkspace();
   const workspaceId = activeWorkspace?.workspace_id ?? null;
@@ -23,6 +21,7 @@ function useDirectionRows<T>(table: 'affiliate_offers' | 'affiliate_campaigns' |
     queryKey: [table, user?.id, directionId, workspaceId],
     enabled: Boolean(user && directionId && (!workspaceMode || workspaceId)),
     queryFn: async (): Promise<T[]> => {
+      assertAffiliateWorkspaceScope(table, workspaceMode, workspaceId, 'read');
       if (workspaceMode && !workspaceId) throw new Error('Не выбрана активная рабочая область.');
       let query = (getSupabaseClient() as unknown as SupabaseClient)
         .from(table)
@@ -48,7 +47,7 @@ function PanelHeading({ title, count, loading }: { title: string; count: number;
   return <div className="monetization-heading"><h3>{title}</h3><span>{loading ? 'Загрузка…' : String(count) + ' записей'}</span></div>;
 }
 
-function AffiliateCommissions({ directionId }: { directionId: string }) {
+export function AffiliateCommissions({ directionId }: { directionId: string }) {
   const { data, isLoading, isError } = useDirectionRows<Commission>('affiliate_commissions', directionId, 'id,amount,currency,status,expected_payout_at,paid_at,created_at', 'created_at');
   return <section className="monetization-panel" aria-labelledby="commissions-title">
     <div id="commissions-title"><PanelHeading title="Комиссии" count={data?.length ?? 0} loading={isLoading}/></div>
@@ -61,7 +60,7 @@ function AffiliateCommissions({ directionId }: { directionId: string }) {
   </section>;
 }
 
-function AffiliatePayouts({ directionId }: { directionId: string }) {
+export function AffiliatePayouts({ directionId }: { directionId: string }) {
   const { data, isLoading, isError } = useDirectionRows<Payout>('affiliate_payouts', directionId, 'id,amount,currency,status,requested_at,paid_at,created_at', 'created_at');
   return <section className="monetization-panel" aria-labelledby="payouts-title">
     <div id="payouts-title"><PanelHeading title="Выплаты" count={data?.length ?? 0} loading={isLoading}/></div>
@@ -75,9 +74,21 @@ function AffiliatePayouts({ directionId }: { directionId: string }) {
 }
 
 export default function MonetizationWorkspace() {
+  const { enabled: workspaceMode, tenantDataReady, activeWorkspace } = useWorkspace();
   const { data: directions, isLoading, isError } = useDirections();
   const [chosenDirectionId, setChosenDirectionId] = useState('');
   const directionId = directions?.some((direction) => direction.id === chosenDirectionId) ? chosenDirectionId : directions?.[0]?.id ?? '';
+  if (!workspaceMode || !tenantDataReady || !activeWorkspace) {
+    return <section className="monetization-workspace" aria-labelledby="monetization-title">
+      <h2 id="monetization-title">Монетизация</h2>
+      <div className="monetization-panel" role="status">
+        <h3>Модуль временно закрыт</h3>
+        <p>Управление партнёрскими предложениями, кампаниями, комиссиями и выплатами откроется после применения и проверки workspace identity, tenant RLS и enrollment-схемы.</p>
+        <p>Исторические affiliate-записи не показываются и не переназначаются автоматически: это предотвращает смешивание данных разных рабочих областей.</p>
+      </div>
+    </section>;
+  }
+
   return <section className="monetization-workspace" aria-labelledby="monetization-title">
     <div className="monetization-workspace-heading"><h2 id="monetization-title">Монетизация</h2>
       {!isLoading && !isError && !!directions?.length && <label className="lead-filter" htmlFor="monetization-direction">Направление
@@ -89,11 +100,10 @@ export default function MonetizationWorkspace() {
     {isLoading && <p role="status">Загружаем направления…</p>}
     {isError && <p role="alert">Не удалось загрузить направления для фильтра.</p>}
     {!isLoading && !isError && !directions?.length && <p>Нет доступных направлений.</p>}
-    {!!directionId && <AffiliateManagementPanel directionId={directionId}/>}
-    {!!directionId && <AffiliateCampaignsManagement directionId={directionId}/>}
-    {!!directionId && <AffiliatePartnerContentManagement directionId={directionId}/>}
-    {!!directionId && <AffiliatePerformanceAnalytics directionId={directionId}/>}
-    {!!directionId && <AffiliateCommissions directionId={directionId}/>}
-    {!!directionId && <AffiliatePayouts directionId={directionId}/>}
+    {!!directionId && <AffiliateEnrollmentWorkspace directionId={directionId}/>}
+    <section className="monetization-panel" aria-labelledby="affiliate-finance-locked-title">
+      <h3 id="affiliate-finance-locked-title">Финансовая сверка и выплаты</h3>
+      <p>Финансовые комиссии, расходы, payout routes и персональные платёжные профили останутся скрыты до отдельной проверки tenant-изоляции и разделения workspace-данных от личных финансовых реквизитов.</p>
+    </section>
   </section>;
 }

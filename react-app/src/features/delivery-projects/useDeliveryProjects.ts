@@ -16,13 +16,13 @@ export function useDeliveryProjects(directionId:string){
   const workspaceId=workspace.enabled?workspace.activeWorkspace?.workspace_id:null;
   const enabled=Boolean(user&&directionId&&(!workspace.enabled||workspaceId));
   const queryKey=workspaceId?workspaceQueryKey('delivery-projects',requireWorkspaceScope({userId:user?.id,workspaceId}),directionId):['delivery-projects',user?.id,directionId];
-  return useQuery({queryKey,enabled,queryFn:async():Promise<DeliveryProjectSummary[]>=>{
+  return useQuery({queryKey,enabled,queryFn:async({signal}):Promise<DeliveryProjectSummary[]>=>{
     if(!user)throw new Error('Необходима авторизация.');
     if(workspace.enabled)requireWorkspaceScope({userId:user.id,workspaceId});
     let query=(getSupabaseClient() as unknown as SupabaseClient).from('delivery_projects')
       .select('id,name,status,start_date,end_date,account_id,opportunity_id,notes,owner_id').eq('direction_id',directionId);
     if(workspaceId)query=query.eq('workspace_id',workspaceId);
-    const {data,error}=await query.order('start_date',{ascending:false});
+    const {data,error}=await query.order('start_date',{ascending:false}).abortSignal(signal);
     if(error)throw error;return(data??[]) as DeliveryProjectSummary[];
   }});
 }
