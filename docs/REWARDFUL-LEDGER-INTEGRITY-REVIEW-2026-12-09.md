@@ -43,3 +43,20 @@ The test is transactional and ends with ROLLBACK. CI is the execution environmen
 - Correction semantics, chargebacks, post-payout recovery balances, payout ledger and FX handling are not implemented.
 - The atomic RPC and Deno handler are not implemented.
 - This draft must not be applied to Production or a live Supabase branch.
+
+
+## Independent-session concurrency result
+
+The GitHub Actions PostgreSQL 17 job now runs a second disposable database and three independent-session races:
+- Sale refund cap: with 6,000/10,000 already refunded, two concurrent 3,000 refunds produce exactly one commit and one cap rejection; the derived snapshot is 9,000.
+- Duplicate provider adjustment identity: two concurrent deliveries with the same provider adjustment ID produce one row and one unique-key rejection.
+- Commission adjustment cap: with 600/1,000 already adjusted, two concurrent 300 adjustments produce exactly one commit and one cap rejection.
+
+Verified run: GitHub Actions run `48214910940`, job `postgres-contract`, all steps successful. Log marker:
+`PASS: three independent-session Rewardful adjustment races (sale cap, duplicate provider ID, commission cap)`.
+
+## Additional financial-basis hardening
+
+The guard draft now prevents rewriting the original provider sale/commission identity, amount, currency, or minor-unit scale. The sale refund snapshot must always equal the append-only sale adjustment ledger total; direct edits to the snapshot are rejected. Contract assertions cover these cases.
+
+These controls are still draft SQL. The concurrent tests prove the behavior in a disposable PostgreSQL 17 database only; no live database was modified.
