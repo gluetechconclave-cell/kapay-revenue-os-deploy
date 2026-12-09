@@ -93,3 +93,22 @@ These findings are separate from the migration executor failure. They should be 
 - React TypeScript, ESLint, unit tests, production build and React app quality gate passed on `52baac54b7994cd23c5b30518ce6e8d2d89b547a`. Browser tests were still running at the time of that check. The separate release browser/endpoint smoke job subsequently completed successfully.
 - No Supabase migration source has been recovered. Additional GitHub code searches for four of the missing migration identifiers returned no results. This does not rule out uninspected external backups or deployment workspaces.
 - The eight migration source files remain a hard release blocker. No migration ledger, Production schema, Auth setting, RLS policy, database data, Cloudflare Worker, DNS, secret, or Production deployment was changed.
+
+
+## Follow-up validation — 2026-12-09
+
+A fresh read-only Supabase API check confirms that the underlying provenance blocker remains unchanged:
+
+- Project `oliyosohbvroweyywzhf` is still `ACTIVE_HEALTHY`, PostgreSQL `17.12.0.002`, region `ap-southeast-1`.
+- Production migration history still contains the same 20 versions listed by Supabase.
+- The eight missing source versions listed above remain present in the remote migration ledger.
+- The only development branch remains `main`, status `MIGRATIONS_FAILED`, `with_data=false`, preview project `ACTIVE_HEALTHY`.
+- Fresh GitHub commit searches scoped to the canonical repository for `20261206063838_initial_revenue_os_core` and `20261206134645_create_affiliate_revenue_engine` returned no commits.
+
+This recheck confirms that the mismatch has not self-resolved. It does not reveal the missing SQL bodies or the exact statement that originally created the live schema. No SQL was executed against Supabase in this recheck; only project, migration-ledger and branch metadata were read.
+
+### Recovery decision
+
+Do not create a synthetic baseline migration yet. First seek the original deployment workspace/export and verified backups. If the originals cannot be recovered, the alternative must be a separately reviewed baseline/reconciliation project built from a complete catalog snapshot, with explicit mapping to the existing remote ledger and a disposable rehearsal. It must not rewrite the Production migration ledger or claim historical source recovery.
+
+**Release gate remains NO-GO.** No migration, branch reset, schema change, Auth setting, RLS policy, data, Worker, DNS, secret or deployment was modified.
