@@ -28,6 +28,9 @@ declare
   v_kind text;
   v_sale_id uuid;
   v_commission_id uuid;
+  v_adjustment_id uuid;
+  v_existing_sale_adjustment private.affiliate_sale_adjustments%rowtype;
+  v_existing_commission_adjustment private.affiliate_commission_adjustments%rowtype;
   v_attribution private.affiliate_provider_referral_attributions%rowtype;
   v_sale private.affiliate_provider_sales%rowtype;
   v_commission private.affiliate_provider_commissions%rowtype;
@@ -99,8 +102,11 @@ begin
       raise exception 'rewardful_sale_unknown_normalized_fields';
     end if;
 
-    if coalesce(jsonb_typeof(p_normalized_event->'commissions'),'array') <> 'array'
-       or jsonb_array_length(coalesce(p_normalized_event->'commissions','[]'::jsonb)) > 100 then
+    if p_normalized_event ? 'commissions'
+       and jsonb_typeof(p_normalized_event->'commissions') <> 'array' then
+      raise exception 'rewardful_sale_invalid_commissions';
+    end if;
+    if jsonb_array_length(coalesce(p_normalized_event->'commissions','[]'::jsonb)) > 100 then
       raise exception 'rewardful_sale_invalid_commissions';
     end if;
 
@@ -243,7 +249,27 @@ begin
       p_normalized_event->>'adjustment_type',(p_normalized_event->>'amount_minor')::bigint,
       p_normalized_event->>'currency',(p_normalized_event->>'minor_unit_scale')::smallint,
       p_provider_event_id,nullif(p_normalized_event->>'effective_at','')::timestamptz
-    ) on conflict(provider_id,provider_adjustment_id) do nothing;
+    ) on conflict(provider_id,provider_adjustment_id) do nothing
+    returning id into v_adjustment_id;
+
+    if v_adjustment_id is null then
+      select * into v_existing_sale_adjustment
+      from private.affiliate_sale_adjustments a
+      where a.provider_id=v_provider
+        and a.provider_adjustment_id=p_normalized_event->>'provider_adjustment_id'
+      for key share;
+      if v_existing_sale_adjustment.sale_id<>v_sale.id
+         or v_existing_sale_adjustment.adjustment_type<>p_normalized_event->>'adjustment_type'
+         or v_existing_sale_adjustment.amount_minor<>(p_normalized_event->>'amount_minor')::bigint
+         or v_existing_sale_adjustment.currency<>p_normalized_event->>'currency'
+         or v_existing_sale_adjustment.minor_unit_scale<>(p_normalized_event->>'minor_unit_scale')::smallint then
+        update private.affiliate_provider_event_receipts_v2
+        set processing_state='quarantined',outcome_code='sale_adjustment_identity_conflict',processed_at=now()
+        where id=v_receipt_id;
+        return query select 'quarantined'::text,v_receipt_id,'sale_adjustment_identity_conflict'::text;
+        return;
+      end if;
+    end if;
 
   elsif v_kind='commission_adjustment' then
     if (p_normalized_event - array[
@@ -282,7 +308,27 @@ begin
       p_normalized_event->>'currency',(p_normalized_event->>'minor_unit_scale')::smallint,
       p_normalized_event->>'provider_state',p_provider_event_id,
       nullif(p_normalized_event->>'effective_at','')::timestamptz
-    ) on conflict(provider_id,provider_adjustment_id) do nothing;
+    ) on conflict(provider_id,provider_adjustment_id) do nothing
+    returning id into v_adjustment_id;
+
+    if v_adjustment_id is null then
+      select * into v_existing_commission_adjustment
+      from private.affiliate_commission_adjustments a
+      where a.provider_id=v_provider
+        and a.provider_adjustment_id=p_normalized_event->>'provider_adjustment_id'
+      for key share;
+      if v_existing_commission_adjustment.commission_id<>v_commission.id
+         or v_existing_commission_adjustment.adjustment_type<>p_normalized_event->>'adjustment_type'
+         or v_existing_commission_adjustment.amount_minor<>(p_normalized_event->>'amount_minor')::bigint
+         or v_existing_commission_adjustment.currency<>p_normalized_event->>'currency'
+         or v_existing_commission_adjustment.minor_unit_scale<>(p_normalized_event->>'minor_unit_scale')::smallint then
+        update private.affiliate_provider_event_receipts_v2
+        set processing_state='quarantined',outcome_code='commission_adjustment_identity_conflict',processed_at=now()
+        where id=v_receipt_id;
+        return query select 'quarantined'::text,v_receipt_id,'commission_adjustment_identity_conflict'::text;
+        return;
+      end if;
+    end if;
   end if;
 
   update private.affiliate_provider_event_receipts_v2
