@@ -80,3 +80,7 @@ jobs:
         env:
           REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
         run: python3 tests/rewardful-ledger-concurrency.py
+      - name: Run Rewardful identity and idempotency races
+        env:
+          REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: python3 tests/rewardful-ledger-identity-concurrency.py
