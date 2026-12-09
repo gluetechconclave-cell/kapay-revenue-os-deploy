@@ -43,8 +43,6 @@ begin
      or p_provider_state is null or length(p_provider_state) not between 1 and 120
      or p_provider_deleted is null
      or (p_object_kind='sale' and p_paid_at is not null)
-     or p_provider_updated_at is null
-     or p_event_created_at is null
      or p_event_id is null or length(p_event_id) not between 1 and 180 then
     raise exception 'rewardful_lifecycle_invalid_input';
   end if;
@@ -91,6 +89,12 @@ begin
 
   if v_old_deleted and not p_provider_deleted then
     return 'quarantined_tombstone_restore';
+  end if;
+
+  -- Missing provider ordering timestamps cannot be repaired with local receipt time.
+  -- Return a quarantine outcome so the caller can commit the durable receipt.
+  if p_provider_updated_at is null or p_event_created_at is null then
+    return 'quarantined_missing_watermark';
   end if;
 
   -- Compare the provider object timestamp first, then envelope event time,
