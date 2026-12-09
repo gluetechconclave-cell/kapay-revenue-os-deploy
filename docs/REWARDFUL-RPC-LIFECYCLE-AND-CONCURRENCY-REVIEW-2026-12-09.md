@@ -66,3 +66,12 @@ Before writing the Deno webhook adapter:
 - GitHub Actions has not yet published a run for the current connector-created commit sequence. A rerun of an older failed job would test the older SHA and is not evidence for these changes.
 - No Supabase SQL, migration, Auth/RLS change, Production data write, Cloudflare deployment, Worker route, binding, secret, or DNS change was performed.
 - Rewardful Production cutover remains NO-GO pending migration provenance recovery, isolated tenant-aware schema validation, merchant payload confirmation, lifecycle/reconciliation tests, and explicit Production approval.
+
+
+## Follow-up — current CI evidence and lifecycle contract (2026-12-09)
+
+The identity/concurrency test file described above has now run on PR #21 HEAD `14a20b3f6c8df6b45466a92d00d27a718f124b67`. GitHub Actions run `48219022674`, job `148014149178`, completed successfully; specifically, step `Run Rewardful identity and idempotency races` completed successfully. The following PR checks also completed successfully on that head: catalogue ownership (`48219022697`), tenant RLS (`48219022671`), React quality (`48219022676`), and browser/endpoint smoke (`48219022669`). This corrects the earlier status note above, which was written before the runs finished.
+
+A separate design-only contract was added at `docs/REWARDFUL-PROVIDER-LIFECYCLE-RECONCILIATION-CONTRACT-2026-12-09.md` (commit `ba72f7b05057398a893cd28bd9140762f134de4a`). It defines immutable financial facts, provider lifecycle watermark ordering, stale-event handling, deletion tombstones, paid/voided separation from KAPAY payout authorization, and required independent-session tests. It deliberately does not alter the current RPC or claim lifecycle support.
+
+The lifecycle implementation remains blocked on redacted merchant test deliveries and review of exact event/object timestamp semantics. No migration, Production SQL, webhook adapter, or deployment was performed.
