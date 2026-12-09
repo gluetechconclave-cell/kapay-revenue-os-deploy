@@ -183,4 +183,24 @@ if scalar("select provider_state from private.affiliate_provider_sales where pro
 if scalar("select provider_updated_at::text from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race'") != "2026-12-09 12:00:00+00":
     raise AssertionError("lifecycle watermark did not converge to newest provider_updated_at")
 
-print("PASS: four independent-session Rewardful RPC identity races plus provider lifecycle ordering (sale/commission identity, adjustment identity, exact event replay, conflicting event digest)")
+# Concurrent commission lifecycle updates use the same row-lock and watermark rules.
+def lifecycle_commission(event_id, state, object_updated, event_created):
+    return (
+        "select private.reconcile_rewardful_provider_lifecycle_v1("
+        "'commission','commission-rpc-race','%s',false,null,"
+        "'%s'::timestamptz,'%s'::timestamptz,'%s');"
+        % (state, object_updated, event_created, event_id)
+    )
+
+out, err = run_pair("commission-lifecycle-order-race", [
+    lifecycle_commission("commission-life-older", "pending", "2026-12-09T11:00:00Z", "2026-12-09T11:01:00Z"),
+    lifecycle_commission("commission-life-newer", "due", "2026-12-09T12:00:00Z", "2026-12-09T12:01:00Z")
+])
+if any(error is not None for error in err):
+    raise AssertionError(f"commission lifecycle race SQL failed: out={out}, err={err}")
+if scalar("select provider_state from private.affiliate_provider_commissions where provider_commission_id='commission-rpc-race'") != "due":
+    raise AssertionError(f"stale commission lifecycle event overwrote newer state: {out}")
+if scalar("select provider_updated_at::text from private.affiliate_provider_commissions where provider_commission_id='commission-rpc-race'") != "2026-12-09 12:00:00+00":
+    raise AssertionError("commission lifecycle watermark did not converge to newest provider_updated_at")
+
+print("PASS: four independent-session Rewardful RPC identity races plus sale and commission lifecycle ordering (sale/commission identity, adjustment identity, exact event replay, conflicting event digest)")
