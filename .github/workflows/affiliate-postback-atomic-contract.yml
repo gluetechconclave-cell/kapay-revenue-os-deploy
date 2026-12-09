@@ -8,6 +8,7 @@ on:
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'tests/affiliate-postback-concurrency-*'
       - 'tests/rewardful-ledger-target-contract.sql'
+      - 'tests/rewardful-ledger-concurrency-*'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
       - '.github/workflows/affiliate-postback-concurrency-contract.yml'
@@ -65,3 +66,13 @@ jobs:
         run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/affiliate-postback-concurrency-setup.sql
       - name: Run independent-session concurrency tests
         run: python3 tests/affiliate-postback-concurrency.py
+      - name: Create isolated Rewardful concurrency database
+        run: createdb -h localhost -U postgres kapay_rewardful_concurrency
+      - name: Install Rewardful refund concurrency fixture
+        env:
+          REWARDful_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: psql "$REWARDful_CONCURRENCY_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/rewardful-ledger-concurrency-setup.sql
+      - name: Run independent-session Rewardful adjustment races
+        env:
+          REWARDful_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: python3 tests/rewardful-ledger-concurrency.py
