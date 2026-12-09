@@ -240,3 +240,66 @@ revoke all on function private.reject_rewardful_adjustment_mutation() from publi
 revoke all on function private.guard_rewardful_sale_adjustment() from public,anon,authenticated;
 revoke all on function private.refresh_rewardful_sale_refund_snapshot() from public,anon,authenticated;
 revoke all on function private.guard_rewardful_commission_adjustment() from public,anon,authenticated;
+
+
+-- Financial bases are immutable after first ingestion. Later corrections must be
+-- represented as append-only adjustment rows, not by rewriting original facts.
+create or replace function private.guard_rewardful_sale_financial_basis()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public, private
+as $$
+declare v_ledger_refund numeric;
+begin
+  if new.provider_id is distinct from old.provider_id
+     or new.provider_sale_id is distinct from old.provider_sale_id
+     or new.amount_minor is distinct from old.amount_minor
+     or new.currency is distinct from old.currency
+     or new.minor_unit_scale is distinct from old.minor_unit_scale then
+    raise exception 'rewardful_sale_financial_basis_immutable';
+  end if;
+
+  select coalesce(sum(a.amount_minor),0)::numeric into v_ledger_refund
+  from private.affiliate_sale_adjustments a
+  where a.sale_id=old.id
+    and a.adjustment_type in ('refund','reversal');
+
+  if new.refund_amount_minor::numeric is distinct from v_ledger_refund then
+    raise exception 'rewardful_sale_refund_snapshot_mismatch';
+  end if;
+  return new;
+end
+$$;
+
+create or replace function private.guard_rewardful_commission_financial_basis()
+returns trigger
+language plpgsql
+set search_path = pg_catalog, public, private
+as $$
+begin
+  if new.provider_id is distinct from old.provider_id
+     or new.provider_commission_id is distinct from old.provider_commission_id
+     or new.amount_minor is distinct from old.amount_minor
+     or new.currency is distinct from old.currency
+     or new.minor_unit_scale is distinct from old.minor_unit_scale
+     or new.sale_id is distinct from old.sale_id then
+    raise exception 'rewardful_commission_financial_basis_immutable';
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists trg_rewardful_sale_financial_basis
+  on private.affiliate_provider_sales;
+create trigger trg_rewardful_sale_financial_basis
+before update on private.affiliate_provider_sales
+for each row execute function private.guard_rewardful_sale_financial_basis();
+
+drop trigger if exists trg_rewardful_commission_financial_basis
+  on private.affiliate_provider_commissions;
+create trigger trg_rewardful_commission_financial_basis
+before update on private.affiliate_provider_commissions
+for each row execute function private.guard_rewardful_commission_financial_basis();
+
+revoke all on function private.guard_rewardful_sale_financial_basis() from public,anon,authenticated;
+revoke all on function private.guard_rewardful_commission_financial_basis() from public,anon,authenticated;
