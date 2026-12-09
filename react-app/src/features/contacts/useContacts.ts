@@ -13,7 +13,7 @@ import {
 
 type ContactRow = Database['public']['Tables']['contacts']['Row'];
 export type ContactSummary = Pick<ContactRow,
-  'id' | 'full_name' | 'email' | 'phone' | 'job_title' | 'account_id' | 'notes'
+  'id' | 'full_name' | 'email' | 'phone' | 'job_title' | 'account_id'
 >;
 export type ContactInput = Pick<Database['public']['Tables']['contacts']['Insert'],
   'full_name' | 'email' | 'phone' | 'job_title' | 'account_id' | 'notes'
@@ -44,7 +44,7 @@ export function useContacts() {
       });
       const query = (getSupabaseClient() as unknown as SupabaseClient)
         .from('contacts')
-        .select('id,full_name,email,phone,job_title,account_id,notes')
+        .select('id,full_name,email,phone,job_title,account_id')
         .eq('workspace_id', scope.workspaceId)
         .order('full_name', { ascending: true })
         .abortSignal(signal);
