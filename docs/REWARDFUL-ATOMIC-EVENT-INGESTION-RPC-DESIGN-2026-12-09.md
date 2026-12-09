@@ -75,7 +75,7 @@ The final function must have a fixed `search_path`, be SECURITY DEFINER only if 
 | Transient DB/lock/serialization error | full transaction rollback | non-2xx for provider retry |
 | Invalid signature/body/envelope | no receipt or business writes | 4xx |
 
-A dedicated append-only event-conflict table is required before implementing the conflict acknowledgement row above.
+A dedicated append-only table, `private.affiliate_provider_event_conflicts`, is now drafted in `docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql`; the contract test checks unique conflict digest identity and immutability. The atomic RPC must insert into this table before returning a durable conflict acknowledgement.
 
 ## Required tests before handler integration
 
