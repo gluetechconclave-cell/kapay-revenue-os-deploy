@@ -62,14 +62,11 @@ begin
   if not exists (
     select 1
     from pg_index i
+    join pg_attribute a on a.attrelid=i.indrelid and a.attname='source'
+    join pg_attribute b on b.attrelid=i.indrelid and b.attname='external_conversion_id'
     where i.indrelid='public.affiliate_conversions'::regclass
       and i.indisunique and i.indpred is null and i.indnkeyatts=2
-      and (
-        select array_agg(a.attname order by k.ordinality)
-        from unnest(i.indkey) with ordinality as k(attnum,ordinality)
-        join pg_attribute a on a.attrelid=i.indrelid and a.attnum=k.attnum
-        where k.ordinality<=i.indnkeyatts
-      ) = array['source','external_conversion_id']::name[]
+      and i.indkey[0]=a.attnum and i.indkey[1]=b.attnum
   ) then
     raise exception 'affiliate_postback_conversion_identity_unique_index_required';
   end if;
@@ -77,14 +74,10 @@ begin
   if not exists (
     select 1
     from pg_index i
+    join pg_attribute a on a.attrelid=i.indrelid and a.attname='conversion_id'
     where i.indrelid='public.affiliate_commissions'::regclass
       and i.indisunique and i.indpred is null and i.indnkeyatts=1
-      and (
-        select array_agg(a.attname order by k.ordinality)
-        from unnest(i.indkey) with ordinality as k(attnum,ordinality)
-        join pg_attribute a on a.attrelid=i.indrelid and a.attnum=k.attnum
-        where k.ordinality<=i.indnkeyatts
-      ) = array['conversion_id']::name[]
+      and i.indkey[0]=a.attnum
   ) then
     raise exception 'affiliate_postback_commission_conversion_unique_index_required';
   end if;
