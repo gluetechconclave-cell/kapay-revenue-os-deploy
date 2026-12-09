@@ -24,6 +24,23 @@ create table if not exists private.affiliate_provider_event_conflicts (
 create index if not exists affiliate_provider_event_conflicts_event_idx
   on private.affiliate_provider_event_conflicts(provider_id,provider_event_id,first_seen_at desc);
 
+-- Keep reruns safe when this review draft was installed before the FK was added.
+do $fk$
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conrelid='private.affiliate_provider_event_conflicts'::regclass
+      and conname='affiliate_provider_event_conflicts_receipt_fk'
+  ) then
+    alter table private.affiliate_provider_event_conflicts
+      add constraint affiliate_provider_event_conflicts_receipt_fk
+      foreign key(provider_id,provider_event_id)
+      references private.affiliate_provider_event_receipts_v2(provider_id,provider_event_id)
+      on delete restrict;
+  end if;
+end
+$fk$;
+
 alter table private.affiliate_provider_event_conflicts enable row level security;
 alter table private.affiliate_provider_event_conflicts force row level security;
 revoke all on table private.affiliate_provider_event_conflicts from public,anon,authenticated;
