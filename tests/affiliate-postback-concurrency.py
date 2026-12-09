@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Independent-session PostgreSQL 17 concurrency tests for the draft postback RPC."""
-import os, subprocess, sys, threading, time
+import os, subprocess, threading
+
+os.environ.setdefault("PGOPTIONS", "-c statement_timeout=20s -c lock_timeout=10s")
 
 DSN = os.environ.get("DATABASE_URL")
 if not DSN:
