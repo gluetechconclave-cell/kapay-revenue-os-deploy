@@ -24,6 +24,7 @@ create table public.affiliate_clicks(
 
 \i docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql
 \i docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql
+\i docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql
 
 insert into public.workspaces(id)
 values ('10000000-0000-4000-8000-000000000001');
@@ -100,6 +101,12 @@ insert into private.affiliate_sale_adjustments(
 insert into private.affiliate_provider_event_receipts_v2(
   provider_id,provider_event_id,event_type,payload_sha256
 ) values ('rewardful','event-contract-001','sale.refunded',decode(repeat('ab',32),'hex'));
+
+insert into private.affiliate_provider_event_conflicts(
+  provider_id,provider_event_id,event_type,original_payload_sha256,
+  conflicting_payload_sha256
+) values ('rewardful','event-contract-001','sale.refunded',
+          decode(repeat('ab',32),'hex'),decode(repeat('cd',32),'hex'));
 
 do $assertions$
 declare
@@ -213,6 +220,26 @@ begin
   ) then raise exception 'sales_ledger_rls_force_not_enabled'; end if;
 
   begin
+    insert into private.affiliate_provider_event_conflicts(
+      provider_id,provider_event_id,event_type,original_payload_sha256,
+      conflicting_payload_sha256
+    ) values ('rewardful','event-contract-001','sale.refunded',
+              decode(repeat('ab',32),'hex'),decode(repeat('cd',32),'hex'));
+    raise exception 'duplicate_event_digest_conflict_was_accepted';
+  exception when unique_violation then
+    null;
+  end;
+
+  begin
+    update private.affiliate_provider_event_conflicts
+    set provider_request_id='mutated'
+    where provider_event_id='event-contract-001';
+    raise exception 'event_digest_conflict_mutation_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_event_conflicts_are_append_only' then raise; end if;
+  end;
+
+  begin
     insert into private.affiliate_provider_event_receipts_v2(
       provider_id,provider_event_id,event_type,payload_sha256
     ) values ('rewardful','event-contract-001','sale.refunded',decode(repeat('cd',32),'hex'));
@@ -237,7 +264,7 @@ begin
     null;
   end;
 
-  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, multi-commission sale, exact cents, RLS and provider idempotency constraints';
+  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, durable event digest conflicts, multi-commission sale, exact cents, RLS and provider idempotency constraints';
 end
 $assertions$;
 
