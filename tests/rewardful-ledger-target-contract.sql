@@ -435,6 +435,72 @@ begin
     raise exception 'rpc_matching_adjustment_redelivery_double_counted';
   end if;
 
+
+  -- Lifecycle reconciliation: newer updates apply, stale updates are ignored,
+  -- equal timestamps use deterministic event-ID ordering, and conflicts quarantine.
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-rpc-001','completed',false,null,
+    '2026-12-09T10:00:00Z','2026-12-09T10:01:00Z','sale-life-b'
+  ) <> 'applied' then raise exception 'lifecycle_newer_sale_update_not_applied'; end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-rpc-001','pending',false,null,
+    '2026-12-09T09:59:00Z','2026-12-09T10:02:00Z','sale-life-z'
+  ) <> 'stale_ignored' then raise exception 'lifecycle_stale_sale_update_not_ignored'; end if;
+
+  if (select provider_state from private.affiliate_provider_sales
+      where provider_sale_id='sale-rpc-001') <> 'completed' then
+    raise exception 'lifecycle_stale_event_overwrote_newer_sale_state';
+  end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-rpc-001','pending',false,null,
+    '2026-12-09T10:00:00Z','2026-12-09T10:01:00Z','sale-life-a'
+  ) <> 'stale_ignored' then raise exception 'lifecycle_equal_timestamp_tie_break_failed'; end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-rpc-001','pending',false,null,
+    '2026-12-09T10:00:00Z','2026-12-09T10:01:00Z','sale-life-b'
+  ) <> 'quarantined_same_watermark_conflict' then
+    raise exception 'lifecycle_same_watermark_conflict_not_quarantined';
+  end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-rpc-001','deleted',true,null,
+    '2026-12-09T10:03:00Z','2026-12-09T10:04:00Z','sale-life-delete'
+  ) <> 'applied' then raise exception 'lifecycle_sale_tombstone_not_applied'; end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-rpc-001','completed',false,null,
+    '2026-12-09T10:05:00Z','2026-12-09T10:06:00Z','sale-life-restore'
+  ) <> 'quarantined_tombstone_restore' then
+    raise exception 'lifecycle_sale_tombstone_was_cleared';
+  end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'commission','commission-rpc-001','paid',false,
+    '2026-12-09T10:10:00Z','2026-12-09T10:09:00Z',
+    '2026-12-09T10:11:00Z','commission-life-paid'
+  ) <> 'applied' then raise exception 'lifecycle_commission_paid_not_applied'; end if;
+
+  if (select provider_state from private.affiliate_provider_commissions
+      where provider_commission_id='commission-rpc-001') <> 'paid'
+     or (select paid_at from private.affiliate_provider_commissions
+      where provider_commission_id='commission-rpc-001') is null
+     or (select payable_eligible from private.affiliate_provider_commissions
+      where provider_commission_id='commission-rpc-001') then
+    raise exception 'lifecycle_provider_paid_leaked_into_internal_payout';
+  end if;
+
+  if has_function_privilege('anon',
+       'private.reconcile_rewardful_provider_lifecycle_v1(text,text,text,boolean,timestamp with time zone,timestamp with time zone,timestamp with time zone,text)','EXECUTE')
+     or has_function_privilege('authenticated',
+       'private.reconcile_rewardful_provider_lifecycle_v1(text,text,text,boolean,timestamp with time zone,timestamp with time zone,timestamp with time zone,text)','EXECUTE')
+     or not has_function_privilege('service_role',
+       'private.reconcile_rewardful_provider_lifecycle_v1(text,text,text,boolean,timestamp with time zone,timestamp with time zone,timestamp with time zone,text)','EXECUTE') then
+    raise exception 'lifecycle_rpc_grants_not_service_only';
+  end if;
+
   raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, durable event digest conflicts, multi-commission sale, exact cents, RLS and provider idempotency constraints, atomic RPC receipt and business writes, durable conflicts, quarantine and adjustment redelivery';
 end
 $assertions$;
