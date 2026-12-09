@@ -100,14 +100,14 @@ def rpc_adjustment(event_id, digest_nibble, adjustment_id):
 # Two distinct event IDs describe the same sale and same commission object.
 # Both deliveries must be processed without duplicate business rows.
 out, err = run_pair("same-sale-object-different-events", [
-    rpc_sale("sale-object-event-a", "a", "sale-rpc-race", "commission-rpc-race"),
-    rpc_sale("sale-object-event-b", "b", "sale-rpc-race", "commission-rpc-race")
+    rpc_sale("sale-object-event-a", "a", "sale-identity-race", "commission-identity-race"),
+    rpc_sale("sale-object-event-b", "b", "sale-identity-race", "commission-identity-race")
 ])
 if any(error is not None for error in err) or out != ["processed", "processed"]:
     raise AssertionError(f"same sale/commission identity race failed: out={out}, err={err}")
-if scalar("select count(*) from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race'") != "1":
+if scalar("select count(*) from private.affiliate_provider_sales where provider_sale_id='sale-identity-race'") != "1":
     raise AssertionError("same provider sale identity created duplicate sale rows")
-if scalar("select count(*) from private.affiliate_provider_commissions where provider_commission_id='commission-rpc-race'") != "1":
+if scalar("select count(*) from private.affiliate_provider_commissions where provider_commission_id='commission-identity-race'") != "1":
     raise AssertionError("same provider commission identity created duplicate commission rows")
 
 # Two event IDs carry the same provider adjustment identity and exact content.
