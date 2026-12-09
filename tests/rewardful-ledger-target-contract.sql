@@ -23,6 +23,7 @@ create table public.affiliate_clicks(
 );
 
 \i docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql
+\i docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql
 
 insert into public.workspaces(id)
 values ('10000000-0000-4000-8000-000000000001');
@@ -47,6 +48,10 @@ insert into private.affiliate_provider_referral_attributions(
   '20000000-0000-4000-8000-000000000001',
   'server_checkout_capture','pending'
 );
+
+update private.affiliate_provider_referral_attributions
+set verification_state='verified',verified_at=now()
+where provider_id='rewardful' and provider_referral_id='referral-contract-001';
 
 insert into private.affiliate_provider_sales(
   id,provider_id,provider_sale_id,referral_attribution_id,click_id,
@@ -84,6 +89,14 @@ select id,'rewardful','refund-contract-001','refund',125,'USD',2,'event-contract
 from private.affiliate_provider_commissions
 where provider_commission_id='commission-contract-001';
 
+insert into private.affiliate_sale_adjustments(
+  sale_id,provider_id,provider_adjustment_id,adjustment_type,amount_minor,
+  currency,minor_unit_scale,source_event_id
+) values (
+  '50000000-0000-4000-8000-000000000001',
+  'rewardful','sale-refund-contract-001','refund',3000,'USD',2,'event-sale-refund-001'
+);
+
 insert into private.affiliate_provider_event_receipts_v2(
   provider_id,provider_event_id,event_type,payload_sha256
 ) values ('rewardful','event-contract-001','sale.refunded',decode(repeat('ab',32),'hex'));
@@ -100,6 +113,72 @@ begin
 
   select 12345::numeric / 100::numeric into v_amount;
   if v_amount <> 123.45::numeric then raise exception 'integer_minor_unit_conversion_failed'; end if;
+
+  if (select refund_amount_minor from private.affiliate_provider_sales
+      where provider_sale_id='sale-contract-001') <> 3000 then
+    raise exception 'sale_refund_snapshot_not_refreshed';
+  end if;
+
+  -- Partial refunds can accumulate to, but never exceed, the sale total.
+  insert into private.affiliate_sale_adjustments(
+    sale_id,provider_id,provider_adjustment_id,adjustment_type,amount_minor,
+    currency,minor_unit_scale,source_event_id
+  ) values (
+    '50000000-0000-4000-8000-000000000001',
+    'rewardful','sale-refund-contract-002','refund',9345,'USD',2,'event-sale-refund-002'
+  );
+  if (select refund_amount_minor from private.affiliate_provider_sales
+      where provider_sale_id='sale-contract-001') <> 12345 then
+    raise exception 'cumulative_sale_refund_snapshot_wrong';
+  end if;
+
+  begin
+    insert into private.affiliate_sale_adjustments(
+      sale_id,provider_id,provider_adjustment_id,adjustment_type,amount_minor,
+      currency,minor_unit_scale,source_event_id
+    ) values (
+      '50000000-0000-4000-8000-000000000001',
+      'rewardful','sale-refund-overflow','refund',1,'USD',2,'event-sale-refund-overflow'
+    );
+    raise exception 'sale_refund_overflow_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_cumulative_sale_refund_exceeds_sale' then raise; end if;
+  end;
+
+  begin
+    update private.affiliate_sale_adjustments set amount_minor=2999
+    where provider_adjustment_id='sale-refund-contract-001';
+    raise exception 'sale_adjustment_mutation_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_adjustments_are_append_only' then raise; end if;
+  end;
+
+  begin
+    insert into private.affiliate_commission_adjustments(
+      commission_id,provider_id,provider_adjustment_id,adjustment_type,
+      amount_minor,currency,minor_unit_scale,source_event_id
+    ) select id,'rewardful','commission-overflow','reversal',876,'USD',2,'event-overflow'
+      from private.affiliate_provider_commissions
+      where provider_commission_id='commission-contract-001';
+    raise exception 'commission_adjustment_overflow_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_cumulative_commission_adjustment_exceeds_commission' then raise; end if;
+  end;
+
+  begin
+    insert into private.affiliate_provider_sales(
+      provider_id,provider_sale_id,referral_attribution_id,click_id,
+      workspace_id,direction_id,amount_minor,currency,minor_unit_scale,provider_state
+    ) values (
+      'rewardful','sale-wrong-tenant','40000000-0000-4000-8000-000000000001',
+      '30000000-0000-4000-8000-000000000001',
+      '10000000-0000-4000-8000-000000000099',
+      '20000000-0000-4000-8000-000000000001',100,'USD',2,'completed'
+    );
+    raise exception 'cross_workspace_sale_lineage_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_sale_click_lineage_mismatch' then raise; end if;
+  end;
 
   if not exists (
     select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace
@@ -132,7 +211,7 @@ begin
     null;
   end;
 
-  raise notice 'PASS: Rewardful ledger schema, multi-commission sale, immutable adjustment, exact cents, RLS and provider idempotency constraints';
+  raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, multi-commission sale, exact cents, RLS and provider idempotency constraints';
 end
 $assertions$;
 
