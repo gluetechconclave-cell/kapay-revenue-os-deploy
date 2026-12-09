@@ -31,7 +31,7 @@ insert into private.affiliate_provider_sales(
  amount_minor,currency,minor_unit_scale,provider_state
 ) values (
  'rewardful','sale-refund-race',
- '30000000-0000-4000-8000-000000000001',
+ null,
  '10000000-0000-4000-8000-000000000001',
  '20000000-0000-4000-8000-000000000001',
  10000,'USD',2,'completed'
