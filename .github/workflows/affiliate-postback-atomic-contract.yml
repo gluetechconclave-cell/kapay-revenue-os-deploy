@@ -12,6 +12,7 @@ on:
       - 'tests/affiliate-postback-concurrency-*'
       - 'tests/rewardful-ledger-target-contract.sql'
       - 'tests/rewardful-ledger-concurrency-*'
+      - 'tests/rewardful-ledger-target-contract.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
       - '.github/workflows/affiliate-postback-concurrency-contract.yml'
