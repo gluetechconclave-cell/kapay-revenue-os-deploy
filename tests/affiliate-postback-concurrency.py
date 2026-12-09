@@ -20,16 +20,27 @@ def call_sql(event, digest, conversion, status="pending", commission="12.00", am
 def run_pair(case, calls):
     outputs = [None, None]
     errors = [None, None]
+    def psql(sql, timeout=20):
+        return subprocess.run(PSQL + ["-c", sql], text=True, capture_output=True, timeout=timeout)
     def worker(i):
-        gate = (f"insert into public.concurrency_barrier values ('{case}','w{i}'); "
-                f"do $$ declare until_at timestamptz := clock_timestamp()+interval '15 seconds'; "
-                f"begin loop exit when (select count(*) from public.concurrency_barrier where case_key='{case}')=2; "
-                f"if clock_timestamp()>until_at then raise exception 'barrier_timeout'; end if; "
-                f"perform pg_sleep(0.005); end loop; end $$; ")
-        result = subprocess.run(PSQL + ["-c", ROLE + gate + calls[i]], text=True, capture_output=True, timeout=25)
-        outputs[i] = result.stdout.strip()
-        errors[i] = result.stderr.strip() if result.returncode else None
-    threads = [threading.Thread(target=worker,args=(i,)) for i in range(2)]
+        # Each barrier stage is a separate psql invocation, so the ready row
+        # commits before the worker waits for its peer.
+        ready=psql(f"insert into public.concurrency_barrier values ('{case}','w{i}')")
+        if ready.returncode:
+            errors[i]=ready.stderr.strip()
+            return
+        gate=(f"do $$ declare until_at timestamptz := clock_timestamp()+interval '15 seconds'; "
+              f"begin loop exit when (select count(*) from public.concurrency_barrier where case_key='{case}')=2; "
+              f"if clock_timestamp()>until_at then raise exception 'barrier_timeout'; end if; "
+              f"perform pg_sleep(0.005); end loop; end $$;")
+        waited=psql(gate)
+        if waited.returncode:
+            errors[i]=waited.stderr.strip()
+            return
+        result=psql(ROLE+calls[i],timeout=25)
+        outputs[i]=result.stdout.strip()
+        errors[i]=result.stderr.strip() if result.returncode else None
+    threads=[threading.Thread(target=worker,args=(i,)) for i in range(2)]
     for t in threads: t.start()
     for t in threads: t.join()
     return outputs, errors
@@ -70,9 +81,9 @@ out,err=run_pair("distinct-events-same-conversion",[
     call_sql("evt-conv-identity-a","44","conv-identity"),
     call_sql("evt-conv-identity-b","44","conv-identity")])
 for i,e in enumerate(err):
-    if e and "23505" not in e:
+    if e and "affiliate_conversions_source_external_conversion_id_key" not in e:
         raise AssertionError("Unexpected SQL error in identity race: "+e)
-    if e and "23505" in e:
+    if e and "affiliate_conversions_source_external_conversion_id_key" in e:
         retry=subprocess.run(PSQL+["-c",ROLE+call_sql(
             "evt-conv-identity-"+("a" if i==0 else "b"),"44","conv-identity")],
             text=True,capture_output=True,timeout=20)
