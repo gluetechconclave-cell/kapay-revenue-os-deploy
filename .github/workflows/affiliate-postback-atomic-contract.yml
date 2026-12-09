@@ -70,9 +70,9 @@ jobs:
         run: createdb -h localhost -U postgres kapay_rewardful_concurrency
       - name: Install Rewardful refund concurrency fixture
         env:
-          REWARDful_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
-        run: psql "$REWARDful_CONCURRENCY_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/rewardful-ledger-concurrency-setup.sql
+          REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: psql "$REWARDFUL_CONCURRENCY_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/rewardful-ledger-concurrency-setup.sql
       - name: Run independent-session Rewardful adjustment races
         env:
-          REWARDful_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+          REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
         run: python3 tests/rewardful-ledger-concurrency.py
