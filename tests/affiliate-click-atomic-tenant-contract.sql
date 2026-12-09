@@ -71,7 +71,7 @@ BEGIN
   IF p_metadata IS NULL OR jsonb_typeof(p_metadata) <> 'object'
      OR octet_length(p_metadata::text) > 2048
      OR EXISTS (
-       SELECT 1 FROM jsonb_each(p_metadata) AS item(key, value)
+       SELECT 1 FROM jsonb_each(CASE WHEN jsonb_typeof(p_metadata) = 'object' THEN p_metadata ELSE '{}'::jsonb END) AS item(key, value)
        WHERE item.key NOT IN ('device','country','referrer_host','landing_path')
           OR jsonb_typeof(item.value) <> 'string'
           OR length(item.value #>> '{}') > 256
@@ -177,6 +177,14 @@ BEGIN
   BEGIN
     PERFORM * FROM private.create_affiliate_click('validTid_123','{"unreviewed":"value"}');
     RAISE EXCEPTION 'unreviewed metadata key unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+  BEGIN
+    PERFORM * FROM private.create_affiliate_click('validTid_123','["mobile"]');
+    RAISE EXCEPTION 'non-object metadata unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+  BEGIN
+    PERFORM * FROM private.create_affiliate_click('validTid_123','{"device":"' || repeat('x',257) || '"}');
+    RAISE EXCEPTION 'oversized metadata value unexpectedly accepted';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
 
   INSERT INTO fixture.affiliate_tracking_links VALUES
