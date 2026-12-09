@@ -3,8 +3,10 @@ on:
   pull_request:
     paths:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'tests/affiliate-postback-concurrency-*'
+      - 'tests/rewardful-ledger-target-contract.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
       - '.github/workflows/affiliate-postback-concurrency-contract.yml'
@@ -12,8 +14,10 @@ on:
     branches: [main]
     paths:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'tests/affiliate-postback-concurrency-*'
+      - 'tests/rewardful-ledger-target-contract.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
       - '.github/workflows/affiliate-postback-concurrency-contract.yml'
@@ -54,6 +58,8 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Run isolated atomic ingestion contract
         run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
+      - name: Run isolated Rewardful ledger target schema contract
+        run: psql -v ON_ERROR_STOP=1 -f tests/rewardful-ledger-target-contract.sql
       - name: Install disposable concurrency fixture
         run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/affiliate-postback-concurrency-setup.sql
       - name: Run independent-session concurrency tests
