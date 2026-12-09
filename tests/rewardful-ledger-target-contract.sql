@@ -266,6 +266,37 @@ begin
   end;
 
 
+  if not has_function_privilege('service_role',
+       'private.ingest_rewardful_event_v1(text,text,text,bytea,jsonb)','EXECUTE')
+     or has_function_privilege('anon',
+       'private.ingest_rewardful_event_v1(text,text,text,bytea,jsonb)','EXECUTE')
+     or has_function_privilege('authenticated',
+       'private.ingest_rewardful_event_v1(text,text,text,bytea,jsonb)','EXECUTE') then
+    raise exception 'rewardful_rpc_execute_grants_not_service_only';
+  end if;
+
+  -- A failure after receipt insertion must roll back the receipt as well.
+  begin
+    perform * from private.ingest_rewardful_event_v1(
+      'rpc-rollback-event-001',null,'normalized.sale.created',
+      decode(repeat('77',32),'hex'),
+      jsonb_build_object(
+        'kind','sale','provider_sale_id','sale-invalid-financial',
+        'provider_referral_id','referral-contract-001',
+        'currency','USD','minor_unit_scale','2','provider_state','completed',
+        'commissions','[]'::jsonb
+      )
+    );
+    raise exception 'rpc_invalid_sale_was_accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'rewardful_sale_invalid_financial_fields' then raise; end if;
+  end;
+
+  if exists(select 1 from private.affiliate_provider_event_receipts_v2
+            where provider_event_id='rpc-rollback-event-001') then
+    raise exception 'rpc_failure_did_not_rollback_receipt';
+  end if;
+
   -- Atomic RPC creates one sale and its commissions with a single receipt.
   if (select outcome from private.ingest_rewardful_event_v1(
       'rpc-sale-event-001',null,'normalized.sale.created',
