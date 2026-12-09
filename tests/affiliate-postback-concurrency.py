@@ -6,7 +6,7 @@ DSN = os.environ.get("DATABASE_URL")
 if not DSN:
     # GitHub Actions service-container defaults.
     DSN = "postgresql://postgres:postgres@localhost:5432/kapay_affiliate_concurrency"
-PSQL = ["psql", DSN, "-X", "-v", "ON_ERROR_STOP=1", "-Atq"]
+PSQL = ["psql", DSN, "-X", "-v", "ON_ERROR_STOP=1", "-v", "VERBOSITY=verbose", "-Atq"]
 ROLE = "set role service_role; "
 CLICK = "concurrency-click"
 TS = "2026-12-08T10:00:00Z"
@@ -95,6 +95,10 @@ assert scalar("select count(*) from public.affiliate_commissions c join public.a
 assert scalar("select count(*) from private.affiliate_provider_event_receipts where provider_event_id in ('evt-conv-identity-a','evt-conv-identity-b') and state='processed'")=="2"
 
 # 4. Two valid but mutually exclusive transitions race from pending.
+# Seed the existing conversion first so this specifically tests row-lock serialization.
+seed=subprocess.run(PSQL+["-c",ROLE+call_sql("evt-conv-status-seed","54","conv-status")],text=True,capture_output=True,timeout=20)
+if seed.returncode or not seed.stdout.strip().startswith("accepted|"):
+    raise AssertionError("Could not seed pending conversion for transition race: "+seed.stderr)
 # Row locking must allow one transition and reject the stale competing transition.
 out,err=run_pair("status-transition-race",[
     call_sql("evt-conv-status-approved","55","conv-status","approved"),
