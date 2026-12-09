@@ -34,3 +34,24 @@ The PostgreSQL contract currently covers first delivery, exact duplicate, change
 ## Release gate
 
 **NO-GO for public provider onboarding and Production postback cutover.** Required first: recover/reconcile migration provenance, create a disposable workspace-aware schema, validate the atomic SQL there, wire the versioned signed POST adapter, run handler + concurrency tests, and complete provider test delivery. No Production schema, function, secret, webhook, or deployment was changed during this audit.
+
+
+## CI evidence update — 2026-12-09
+
+The isolated PostgreSQL atomic ingestion contract completed successfully on commit
+`06c053f6033ae37dce8687c93c56dfe8824e3aaf` (GitHub Actions run
+`48204266057`, job `postgres-contract`). All 10 workflow runs associated with
+that PR head completed with `success`, including Tenant RLS, affiliate click,
+affiliate enrollment, catalogue ownership, React quality gates, JavaScript
+validation and release smoke tests.
+
+This validates the checked-in single-session contract suite at that commit. It
+does **not** validate parallel database sessions, the deployed Edge Function
+adapter, provider signature wiring, Production schema compatibility, or a
+Production release. A dedicated concurrency test remains outstanding. In
+particular, same-event deliveries should prove one `accepted` plus one
+`duplicate`; concurrent distinct event IDs for the same provider conversion
+identity should prove no duplicate financial rows and that a losing transaction
+does not leave a durable receipt. Until those tests exist, concurrency safety
+must be treated as unverified even though the unique constraints and row locks
+provide important safeguards.
