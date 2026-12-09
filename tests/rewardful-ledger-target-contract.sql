@@ -546,6 +546,29 @@ begin
     raise exception 'lifecycle_event_created_watermark_did_not_converge';
   end if;
 
+  -- Missing incoming ordering timestamps must quarantine lifecycle mutation
+  -- while allowing the outer receipt transaction to commit its quarantine.
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-contract-001','completed',false,null,
+    null,'2026-12-09T11:02:00Z','missing-object-updated-at'
+  ) <> 'quarantined_missing_watermark' then
+    raise exception 'lifecycle_missing_object_updated_at_not_quarantined';
+  end if;
+
+  if private.reconcile_rewardful_provider_lifecycle_v1(
+    'sale','sale-contract-001','completed',false,null,
+    '2026-12-09T11:02:00Z',null,'missing-event-created-at'
+  ) <> 'quarantined_missing_watermark' then
+    raise exception 'lifecycle_missing_event_created_at_not_quarantined';
+  end if;
+
+  if (select provider_state from private.affiliate_provider_sales
+      where provider_sale_id='sale-contract-001') <> 'pending'
+     or (select provider_event_id from private.affiliate_provider_sales
+      where provider_sale_id='sale-contract-001') <> 'a-event-later' then
+    raise exception 'lifecycle_missing_incoming_timestamp_mutated_sale';
+  end if;
+
   raise notice 'PASS: Rewardful ledger schema, tenant lineage, serialized refund bounds, append-only adjustments, immutable financial bases, durable event digest conflicts, multi-commission sale, exact cents, RLS and provider idempotency constraints, atomic RPC receipt and business writes, durable conflicts, quarantine and adjustment redelivery';
 end
 $assertions$;
