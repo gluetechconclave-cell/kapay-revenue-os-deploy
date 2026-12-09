@@ -67,7 +67,12 @@ BEGIN
   END IF;
   IF p_metadata IS NULL OR jsonb_typeof(p_metadata) <> 'object'
      OR octet_length(p_metadata::text) > 2048
-     OR p_metadata ?| ARRAY['workspace_id','direction_id','campaign_id','offer_id','destination_url','tracking_link_id'] THEN
+     OR EXISTS (
+       SELECT 1 FROM jsonb_each(p_metadata) AS item(key, value)
+       WHERE item.key NOT IN ('device','country','referrer_host','landing_path')
+          OR jsonb_typeof(item.value) <> 'string'
+          OR length(item.value #>> '{}') > 256
+     ) THEN
     RAISE EXCEPTION 'invalid_click_metadata' USING ERRCODE='22023';
   END IF;
   SELECT l.* INTO v_link
@@ -148,6 +153,24 @@ BEGIN
       'validTid_123','{"workspace_id":"10000000-0000-0000-0000-000000000002"}'
     );
     RAISE EXCEPTION 'forged workspace metadata unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+
+  -- Metadata is allowlisted; IP, contact details, raw referrer and unknown keys are rejected.
+  BEGIN
+    PERFORM * FROM private.create_affiliate_click('validTid_123','{"ip":"203.0.113.4"}');
+    RAISE EXCEPTION 'raw IP metadata unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+  BEGIN
+    PERFORM * FROM private.create_affiliate_click('validTid_123','{"email":"person@example.test"}');
+    RAISE EXCEPTION 'contact metadata unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+  BEGIN
+    PERFORM * FROM private.create_affiliate_click('validTid_123','{"referer":"https://example.test/path?secret=x"}');
+    RAISE EXCEPTION 'raw referrer metadata unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
+  BEGIN
+    PERFORM * FROM private.create_affiliate_click('validTid_123','{"unreviewed":"value"}');
+    RAISE EXCEPTION 'unreviewed metadata key unexpectedly accepted';
   EXCEPTION WHEN SQLSTATE '22023' THEN NULL; END;
 
   INSERT INTO fixture.affiliate_tracking_links VALUES
