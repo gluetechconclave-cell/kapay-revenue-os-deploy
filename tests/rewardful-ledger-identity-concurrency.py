@@ -161,4 +161,26 @@ if any(error is not None for error in err) or sorted(out) != ["conflict", "proce
 if scalar("select count(*) from private.affiliate_provider_event_conflicts where provider_event_id='same-event-conflicting-id'") != "1":
     raise AssertionError("concurrent event digest conflict was not durably recorded")
 
-print("PASS: four independent-session Rewardful RPC identity races (sale/commission identity, adjustment identity, exact event replay, conflicting event digest)")
+
+# Concurrent provider lifecycle updates: the final row must hold the maximal
+# provider_updated_at watermark regardless of which independent session wins.
+def lifecycle_sale(event_id, state, object_updated, event_created):
+    return (
+        "select private.reconcile_rewardful_provider_lifecycle_v1("
+        "'sale','sale-rpc-race','%s',false,null,"
+        "'%s'::timestamptz,'%s'::timestamptz,'%s');"
+        % (state, object_updated, event_created, event_id)
+    )
+
+out, err = run_pair("sale-lifecycle-order-race", [
+    lifecycle_sale("sale-life-older", "older_state", "2026-12-09T11:00:00Z", "2026-12-09T11:01:00Z"),
+    lifecycle_sale("sale-life-newer", "newer_state", "2026-12-09T12:00:00Z", "2026-12-09T12:01:00Z")
+])
+if any(error is not None for error in err):
+    raise AssertionError(f"lifecycle race SQL failed: out={out}, err={err}")
+if scalar("select provider_state from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race'") != "newer_state":
+    raise AssertionError(f"stale lifecycle event overwrote newer state: {out}")
+if scalar("select provider_updated_at::text from private.affiliate_provider_sales where provider_sale_id='sale-rpc-race'") != "2026-12-09 12:00:00+00":
+    raise AssertionError("lifecycle watermark did not converge to newest provider_updated_at")
+
+print("PASS: four independent-session Rewardful RPC identity races plus provider lifecycle ordering (sale/commission identity, adjustment identity, exact event replay, conflicting event digest)")
