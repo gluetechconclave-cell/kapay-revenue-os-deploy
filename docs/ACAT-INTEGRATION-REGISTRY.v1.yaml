@@ -1,0 +1,360 @@
+# ACAT Integration Registry — v1
+# Status values are evidence-based; presence in this file is not proof of live connectivity.
+# Last inventory: 2026-12-14
+# Change policy: update this registry in a feature branch; production approval is a separate decision.
+
+registry:
+  id: acat.integration-registry
+  version: 1
+  owner: project-owner
+  source_of_truth: this_file
+  status_vocabulary:
+    - discovered
+    - configured
+    - connected
+    - tested
+    - production_approved
+    - degraded
+    - retired
+  invariants:
+    - one_business_fact_one_system_of_record
+    - least_privilege
+    - no_secret_values_in_registry
+    - no_paid_fallback_without_explicit_approval
+    - no_production_action_without_explicit_approval
+    - idempotency_for_financial_and_conversion_events
+    - every_external_action_has_correlation_id_and_audit_record
+
+integrations:
+  - id: github.source
+    provider: GitHub
+    role: canonical_source_and_ci
+    status: connected
+    environment: repository
+    resource: gluetechconclave-cell/kapay-revenue-os-deploy
+    capabilities:
+      - source_control
+      - pull_request_review
+      - workflow_checks
+      - release_metadata
+    evidence:
+      - repository_read_and_branch_write_via_connected_github_app
+      - existing_workflows_and_stacked_pull_requests_inspected
+    permissions_policy:
+      - read_repository_by_default
+      - write_only_to_feature_branches_for_documentation_or_approved_changes
+      - never_merge_or_change_protection_without_explicit_approval
+    health_check: fetch_repository_and_branch_head
+    risk: medium
+
+  - id: cloudflare.pages.production
+    provider: Cloudflare Pages
+    role: production_web_hosting
+    status: configured
+    environment: production
+    resource: kapay-revenue-os
+    source_repository: gluetechconclave-cell/kapay-revenue-os-deploy
+    production_branch: main
+    capabilities:
+      - static_web_hosting
+      - production_deployment
+      - preview_deployment
+    evidence:
+      - pages_source_and_branch_inspected_read_only
+      - successful_historical_production_deployments_observed
+    permissions_policy:
+      - read_deployment_metadata
+      - production_deploy_requires_explicit_approval
+    health_check: verify_latest_deployment_and_public_smoke_route
+    risk: high
+
+  - id: cloudflare.pages.react_preview
+    provider: Cloudflare Pages
+    role: isolated_react_preview
+    status: configured
+    environment: preview
+    resource: kapay-revenue-os-react-preview
+    source_repository: gluetechconclave-cell/kapay-revenue-os-deploy
+    root_directory: react-app
+    build_command: npm ci && npm run build
+    output_directory: dist
+    production_deployments: disabled
+    capabilities:
+      - preview_hosting
+      - react_build_validation
+    evidence:
+      - preview_configuration_and_historical_successful_previews_inspected
+    permissions_policy:
+      - preview_only
+      - production_enablement_requires_explicit_approval
+    health_check: verify_preview_deployment_and_browser_smoke
+    risk: medium
+
+  - id: cloudflare.workers
+    provider: Cloudflare Workers
+    role: edge_and_automation_satellites
+    status: discovered
+    environment: mixed
+    resources:
+      - acat-github-observer
+      - kapay-revenue-os-deploy
+      - autonomous-crypto-agi-trader
+      - saas-admin-template
+    capabilities:
+      - edge_execution
+      - scheduled_execution_where_configured
+      - workflow_orchestration_where_bound
+    evidence:
+      - four_deployed_workers_and_bounded_configuration_diagrams_inspected
+      - only_saas_admin_template_has_confirmed_D1_and_Workflow_bindings_in_bounded_scan
+    permissions_policy:
+      - do_not_connect_workers_without_verified_call_path_and_contract
+      - keep_trading_logs_redacted
+      - keep_saas_admin_template_data_plane_isolated_until_ownership_review
+    health_check: inspect_deployment_settings_bindings_routes_triggers_and_logs
+    risk: high
+
+  - id: supabase.primary
+    provider: Supabase
+    role: primary_database_auth_and_edge_functions
+    status: configured
+    environment: production
+    resource: project:oliyosohbvroweyywzhf
+    capabilities:
+      - postgres_system_of_record
+      - authentication
+      - edge_functions
+      - affiliate_event_storage
+    evidence:
+      - project_active_healthy_on_postgresql_17
+      - affiliate_click_v1_and_postback_v2_discovered
+      - production_RLS_access_matrix_gap_documented
+      - development_branch_main_migrations_failed
+    permissions_policy:
+      - publishable_key_only_in_browser
+      - service_role_and_secrets_server_side_only
+      - no_schema_RLS_auth_or_secret_mutation_without_explicit_approval
+      - no_multi_tenant_release_until_RLS_matrix_tests_pass
+    health_check: project_health_advisor_function_versions_and_RLS_contracts
+    risk: critical
+
+  - id: affiliate.admitad
+    provider: Admitad Publisher API
+    role: affiliate_action_sync
+    status: discovered
+    environment: disabled_by_default
+    capabilities:
+      - OAuth2_statistics_polling
+      - action_revision_sync
+      - SubID4_click_attribution
+    implementation_refs:
+      - PR_16_catalogue_and_workspace_ownership
+      - PR_17_enrollment_aware_postback_contract
+      - PR_18_atomic_enrollment_attribution
+      - PR_19_admitad_publisher_adapter
+      - PR_20_admitad_sync_runtime
+      - PR_21_workspace_enrollment_ui
+    evidence:
+      - provider_adapter_and_sync_runtime_exist_in_open_draft_PR_stack
+      - no_provider_credentials_or_live_API_activation_confirmed
+    permissions_policy:
+      - minimum_statistics_scope
+      - provider_disabled_until_staging_verification
+      - no_payout_or_settlement_action
+    health_check: disabled_state_and_sandbox_contract_tests
+    risk: high
+
+  - id: automation.n8n
+    provider: n8n
+    role: workflow_orchestration_candidate
+    status: discovered
+    environment: unverified
+    capabilities:
+      - scheduled_workflows
+      - webhook_orchestration
+      - connector_bridging
+    evidence:
+      - architecture_candidate_only_no_verified_existing_runtime
+    permissions_policy:
+      - inventory_existing_instance_before_setup
+      - no_paid_hosting_or_plan_upgrade
+    health_check: verify_instance_owner_version_and_workflow_inventory
+    risk: medium
+
+  - id: automation.apps_script
+    provider: Google Apps Script
+    role: lightweight_google_workspace_automation_candidate
+    status: discovered
+    environment: unverified
+    capabilities:
+      - scheduled_jobs
+      - google_workspace_automation
+    evidence:
+      - project_documentation_contains_setup_artifact
+      - live_deployment_and_authorization_not_confirmed
+    permissions_policy:
+      - minimum_google_scopes
+      - owner_approval_for_external_sends_and_data_mutations
+    health_check: inspect_projects_deployments_and_authorized_scopes
+    risk: medium
+
+  - id: messaging.telegram
+    provider: Telegram Bot API
+    role: owner_notifications_and_approval_inbox
+    status: discovered
+    environment: unverified
+    capabilities:
+      - operational_notifications
+      - approval_requests
+    evidence:
+      - lead_capture_and_notification_design_exists
+      - active_bot_token_webhook_and_chat_allowlist_not_confirmed
+    permissions_policy:
+      - token_server_side_only
+      - allowlisted_chat_ids
+      - no_secrets_or_sensitive_customer_data_in_messages
+    health_check: authenticated_get_me_and_allowlisted_test_message
+    risk: medium
+
+  - id: google.workspace
+    provider: Google Sheets and Drive APIs
+    role: controlled_import_export_and_operator_views
+    status: discovered
+    environment: unverified
+    capabilities:
+      - controlled_export
+      - reporting_views
+      - document_storage
+    evidence:
+      - Apps_Script_setup_artifact_exists
+      - live_OAuth_connection_and_scopes_not_confirmed
+    permissions_policy:
+      - Supabase_remains_system_of_record
+      - no_second_CRM_or_database
+      - minimum_file_and_sheet_scopes
+    health_check: read_only_list_and_test_export_in_sandbox
+    risk: medium
+
+  - id: ai.provider-gateway
+    provider: AI model providers
+    role: model_routing_and_task_execution
+    status: discovered
+    environment: unverified
+    capabilities:
+      - classification
+      - research_synthesis
+      - drafting
+      - structured_extraction
+      - evaluation
+    evidence:
+      - target_architecture_only_no_unified_gateway_or_provider_connection_confirmed
+    permissions_policy:
+      - free_tier_first
+      - hard_budget_and_token_limits
+      - no_silent_paid_fallback
+      - redact_secrets_credentials_and_personal_data
+      - human_approval_before_publish_or_external_action
+    health_check: provider_ping_and_fixed_eval_suite
+    risk: high
+
+  - id: research.exa_tinyfish
+    provider: Exa and TinyFish
+    role: external_research_and_browser_automation
+    status: connected
+    environment: tool_connector
+    capabilities:
+      - web_research
+      - source_discovery
+      - controlled_browser_workflows_where_authorized
+    evidence:
+      - connected_tool_surfaces_available_in_assistant_runtime
+    permissions_policy:
+      - respect_site_access_controls_and_terms
+      - browser_actions_must_be_user_directed_and_authorized
+      - store_source_url_retrieval_time_and_confidence
+    health_check: bounded_read_only_research_task
+    risk: medium
+
+event_contract:
+  required_fields:
+    - event_id
+    - event_type
+    - schema_version
+    - occurred_at
+    - received_at
+    - source
+    - environment
+    - correlation_id
+    - idempotency_key
+    - actor
+    - resource_ref
+    - sensitivity
+    - approval_state
+  lifecycle:
+    - receive
+    - validate_schema
+    - authenticate_source
+    - authorize_action
+    - deduplicate
+    - route
+    - execute
+    - verify_result
+    - audit
+  retry:
+    transient_only: true
+    bounded_attempts: true
+    dead_letter_after_budget: true
+    never_retry_non_idempotent_financial_action: true
+
+provider_adapter_contract:
+  required_methods:
+    - health_check
+    - validate
+    - execute
+    - normalize_error
+  required_metadata:
+    - provider
+    - capability
+    - version
+    - environment
+    - data_classification
+    - permission_scopes
+    - timeout_ms
+    - rate_limit
+    - retry_budget
+    - idempotency_strategy
+    - evidence
+    - owner
+  rules:
+    - adapter_must_not_expand_own_permissions
+    - provider_specific_authentication_and_signature_verification
+    - normalized_errors_must_not_leak_secrets
+    - capability_activation_requires_environment_specific_approval
+
+evolution_loop:
+  stages:
+    - observe
+    - compare_alternatives
+    - design
+    - test_in_isolation
+    - evaluate_security_cost_latency_quality
+    - approve
+    - release
+    - monitor
+    - document_learning
+  parallel_branches:
+    A: minimal_risk_and_cost
+    B: maximum_safe_automation
+    C: scale_and_extensibility
+  replication_policy:
+    replicate:
+      - reviewed_adapter_code
+      - versioned_schemas
+      - contract_tests
+      - runbooks
+    never_replicate:
+      - credentials
+      - production_secrets
+      - customer_data
+      - unverified_configuration
+      - production_state
