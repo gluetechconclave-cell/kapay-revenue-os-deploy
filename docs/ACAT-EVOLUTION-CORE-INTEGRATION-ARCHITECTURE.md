@@ -294,3 +294,63 @@ Read-only проверка последних открытых PR показал
 - В проектной истории уже есть тесты и отдельные PR для provider-specific signature verification и atomic conversion/commission write. Live `affiliate-postback` v2 остаётся действующей версией; новый verifier пока не означает, что он подключён к live handler.
 
 **Следствие для Evolution Core:** сначала интегрировать и упорядочить уже созданные ветки/контракты, затем закрыть staging/RLS/release blockers. Не создавать вторую очередь, второй ingress Worker, второй scheduler или альтернативный CRM слой без доказанной необходимости.
+
+
+## 16. Cloudflare Workers topology — read-only snapshot 2026-12-14
+
+The Cloudflare Workers architecture diagrams were retrieved for all four deployed Workers. This is configuration discovery, not proof of live traffic or application-level correctness.
+
+- `acat-github-observer`: deployed version at 100%; logs and traces enabled; workers.dev endpoint is disabled. No explicit service/resource binding or active public entry point was discovered in the bounded scan.
+- `kapay-revenue-os-deploy`: deployed version at 100%; workers.dev endpoint enabled; preview endpoint enabled; logs enabled, traces disabled. No explicit service/resource binding was discovered in the bounded scan.
+- `autonomous-crypto-agi-trader`: deployed version at 100%; workers.dev endpoint enabled; logs and traces disabled. No explicit service/resource binding was discovered in the bounded scan.
+- `saas-admin-template`: deployed version at 100%; workers.dev and preview enabled; logs enabled. Explicit resource bindings: D1 database `admin-db` via `DB`, and Cloudflare Workflow `saas-admin-template-customer-workflow` via `CUSTOMER_WORKFLOW`.
+
+The `saas-admin-template` D1 database and Workflow are not automatically part of KAPAY Revenue OS. Do not merge these resources into the KAPAY data plane until their ownership, code references, purpose and data boundaries are verified.
+
+### Worker integration decisions
+
+1. Treat each Worker as an independent satellite until its purpose and dependencies are verified from source, deployed settings and observed traffic.
+2. Do not connect the four Workers to one another merely to create a visual mesh. Add service bindings only for a concrete use case and a reviewed contract.
+3. Keep the GitHub observer non-public unless a deliberate authenticated callback endpoint is required. The current workers.dev disabled state is a useful exposure boundary.
+4. Before enabling logs/traces on the trading Worker, review payload redaction and retention; do not enable verbose logging if requests may contain credentials, exchange data or user identifiers.
+5. For `kapay-revenue-os-deploy`, establish whether this Worker is still required alongside the two Pages deployments. Its workers.dev and preview endpoints are enabled, but this does not prove that Pages routes traffic through it.
+6. Keep `saas-admin-template` isolated from KAPAY CRM and affiliate data unless a documented integration requires it. D1 is not a substitute for the existing Supabase system of record.
+
+## 17. Open pull-request stack — dependency and readiness snapshot
+
+The repository currently has 15 open PRs in the connector's returned list; all 15 are Draft. The work is substantial and should be treated as an existing product roadmap, not discarded or reimplemented.
+
+- PRs #16–#21 form a related affiliate/workspace sequence covering catalogue ownership, postback v2, tracking, provider sync, Admitad runtime and workspace UI.
+- PR #21 targets the PR #20 branch rather than `main`; this is a stacked dependency and must be reviewed in order.
+- PR #13 is reported as not mergeable in the current snapshot; it must not be treated as release-ready.
+- PRs #8–#11 cover React migration, demo workspace, tenant/RLS and compliance foundations.
+- PR #2 covers lead capture with Turnstile and Telegram.
+- PR #6 covers responsive workspace navigation.
+
+Draft status means work is not approved for production. Mergeability metadata is not a substitute for review, CI, security tests or checking the exact base/head commits. No PR was marked ready, merged, rebased or otherwise modified during this audit.
+
+## 18. Integration status vocabulary
+
+Use these explicit states in the registry:
+
+- `discovered`: resource found in an account/repository.
+- `configured`: configuration/binding is present.
+- `connected`: credentials or service link exist and are authorized.
+- `tested`: a controlled test succeeded against the intended environment.
+- `production_approved`: owner approved the exact capability and environment.
+- `degraded`: resource exists but a dependency, health check or release gate is failing.
+- `retired`: explicitly decommissioned after dependency and rollback review.
+
+A deployed Worker is not automatically a connected KAPAY integration. A configured Pages source is not automatically an end-to-end verified release. A generated TypeScript schema is not automatically synchronized with the application code.
+
+## 19. Immediate next actions
+
+1. Map source and ownership for each of the four Workers; inspect Wrangler config, bindings and caller references.
+2. Resolve the PR #16–#21 stack order and verify exact base/head SHAs and required checks before any merge.
+3. Restore a safe Supabase staging path. Do not use production Auth for signup, password reset or tenant-enrollment testing.
+4. Close the CRM RLS access-matrix gap with two-workspace and unauthorized-user tests before multi-tenant production.
+5. Resolve the Wrangler Preview configuration issue in an isolated branch and verify that production deploy command remains unchanged.
+6. Establish a signed, replay-resistant affiliate ingress contract and align it with live schema before enabling the click ingress Worker.
+7. Select a single orchestration path per business process; reuse existing Workers/Workflows or Supabase Edge Functions when fit, and only introduce n8n/Apps Script after inventory proves a gap.
+
+**Audit boundary:** all steps above were read-only discovery and documentation. No Worker, Pages, GitHub PR, Supabase migration, RLS policy, credential, webhook or production setting was changed.
