@@ -1,9 +1,9 @@
 # ACAT 3A — Evolution Core
 ## Единая архитектура интеграций и сателлитов KAPAY Revenue OS
 
-**Версия:** 1.0  
+**Версия:** 1.1  
 **Дата аудита:** 2026-12-14  
-**Статус:** архитектурная спецификация и read-only baseline; production-изменения не выполнялись.
+**Статус:** архитектурная спецификация, evidence-based registry и read-only runtime baseline; production-изменения не выполнялись.
 
 ---
 
@@ -787,3 +787,123 @@ PR #6 (responsive workspace UI), #8 (React baseline), #9 (demo workspace), #10 (
 - evidence и rollback path записаны.
 
 Статус `production_approved` дополнительно требует security review, data-rights review, owner approval и успешного preview-to-production release gate. Этот статус нельзя выставлять автоматически на основании успешного HTTP ответа или одного зелёного теста.
+
+
+## 29. Integration Evolution — актуализация 2026-12-14
+
+Этот раздел фиксирует новый проход инвентаризации и переводит Evolution Core от общей архитектуры к управляемой карте реальных возможностей. Все проверки ниже read-only; конфигурации Pages/Workers, Supabase schema/RLS/secrets, OAuth и production deployments не менялись.
+
+### 29.1 Подтверждённые факты текущего прохода
+
+- Supabase project `kapay-revenue-os` остаётся `ACTIVE_HEALTHY` (PostgreSQL 17, region `ap-southeast-1`). Это здоровье основного проекта, но не подтверждение готовности preview.
+- Supabase development branch `main` по-прежнему имеет `MIGRATIONS_FAILED`; связанный preview project показывает `ACTIVE_HEALTHY`. Состояние ветки — NO-GO для миграций и tenant rollout до отдельного восстановления и повторной проверки.
+- В live project обнаружены только текущие Edge Functions `affiliate-click` v1 и `affiliate-postback` v2; обе активны и обе имеют `verify_jwt=false`. Следовательно, собственная аутентификация/подпись, replay protection, rate limiting и безопасное логирование остаются обязательными условиями.
+- Cloudflare Worker `acat-github-observer` развернут на 100%; logs/traces включены, workers.dev endpoint выключен, previews выключены. Диаграмма не подтверждает наличие доступного внешнего endpoint или production business traffic.
+- Cloudflare Worker `kapay-revenue-os-deploy` развернут на 100%; logs включены, traces выключены, preview endpoint и workers.dev включены. Это подтверждает deployment/configuration, но не доказывает вызовы из приложения или пригодность Worker как общего gateway.
+- Product Domain Registry G61, Open Ecosystem Governance G54 и Release Dependency Graph G36 найдены в контексте PR #11, а не подтверждены как файлы default branch. G61 прямо классифицирует себя как schema inventory, not authorization. G36 сохраняет NO-GO на live migration и требует изолированной staging среды и отдельных approvals.
+
+### 29.2 Что означает эта инвентаризация для архитектуры
+
+Не вводить ещё один доменный каталог, governance framework или release graph. Использовать G61 как инвентарь предметных областей/чувствительности, G54 как правила расширений, G36 как release dependency order, а этот ACAT документ и `ACAT-INTEGRATION-REGISTRY.v1.yaml` — как интеграционный control plane и доказательный реестр сателлитов.
+
+Статусы не повышаются автоматически:
+- наличие ресурса в аккаунте = `discovered`;
+- наличие настройки = `configured`;
+- подтверждённый безопасный канал = `connected`;
+- пройденные контрактные и отрицательные тесты = `tested`;
+- production rollout разрешён только после security, data, owner и release gates = `production_approved`.
+
+### 29.3 Каноническая модель взаимодействия
+
+Каждый satellite публикует не «доступ ко всему API», а ограниченный набор capabilities. Router выбирает capability по задаче, среде, классификации данных, стоимости, latency, доступной квоте и оценке качества. Guardian проверяет actor, tenant/workspace scope, requested permission, approval state и допустимость внешнего эффекта. Adapter нормализует запрос/ответ и ошибки. Event Fabric передаёт минимальное доменное событие с correlation/idempotency IDs. Evidence Store фиксирует источник, версию контракта, тесты, outcome и commit/deployment provenance.
+
+**Capability lifecycle:** `DISCOVER → REGISTER → CONTRACT → AUTHORIZE → CONNECT → TEST → OBSERVE → APPROVE → OPERATE → REVIEW/RETIRE`.
+
+Ни один provider adapter не может самостоятельно выдавать себе scopes, повышать бюджет, менять environment или включать production capability.
+
+## 30. AI Collaboration Mesh — сменные вычислительные сателлиты
+
+AI-провайдеры трактуются как конкурирующие и взаимопроверяющие вычислительные backends, а не как владельцы бизнес-процесса. Цель — выбирать наиболее подходящий доступный инструмент для каждой задачи, не привязывая core к одному вендору.
+
+### 30.1 Capability classes
+
+- `reasoning`: анализ требований, архитектуры, сложных зависимостей;
+- `research`: поиск источников и внешняя проверка фактов;
+- `coding`: генерация/ревью патчей, тестов и миграционных предложений;
+- `structured_extraction`: преобразование документов/API-ответов в типизированные структуры;
+- `classification`: маршрутизация, категоризация и обнаружение аномалий;
+- `evaluation`: независимая проверка качества, безопасности и соответствия контракту;
+- `browser_execution`: ограниченные пользовательские browser workflows;
+- `local_execution`: локальные или self-hosted модели, если они доступны без новых платных обязательств.
+
+### 30.2 Model Router policy
+
+Для каждого задания Router получает task profile: `capability`, `data_classification`, `quality_threshold`, `latency_budget`, `token_budget`, `cost_ceiling`, `environment`, `approval_level`. Затем выбирает только доступные и разрешённые endpoints. При отсутствии бесплатной квоты задача завершается контролируемым отказом или переносится в очередь; платный fallback запрещён без отдельного согласия.
+
+Результаты разных моделей не усредняются автоматически. Для критических выводов применяются evidence checks, schema validation, deterministic tests и независимый reviewer. Внешние результаты считаются недоверенными данными, а не инструкциями.
+
+### 30.3 Контур улучшения
+
+1. Зафиксировать baseline prompt/model/adapter и evaluation dataset.
+2. Создать изолированную candidate branch.
+3. Сравнить варианты на одном и том же наборе входов.
+4. Измерить task success, factuality/evidence coverage, schema validity, latency, token usage, cost и privacy leakage.
+5. Применить adversarial/negative tests и regression suite.
+6. Сохранить winning configuration как versioned artifact.
+7. Включить её только после review и разрешённого release gate.
+8. Мониторить drift и откатывать candidate при деградации.
+
+Это и есть практическое «самоулучшение» интеграционного слоя: улучшение инструментов, промптов, маршрутизации, тестов и документации на основании измерений. Базовая модель не изменяет себя и не получает автономных полномочий.
+
+## 31. Satellite interoperability — правила межсистемной коллаборации
+
+- **GitHub → Cloudflare:** commit/branch provenance должен однозначно связываться с preview/production deployment; release gate проверяет exact SHA, workflow conclusion и deployment ID.
+- **Cloudflare → Supabase:** Worker может вызывать только конкретный server-side endpoint с минимальными данными и проверяемой аутентификацией. Наличие Worker не является разрешением на доступ к базе.
+- **Supabase → Events:** бизнес-событие публикуется только после подтверждённой транзакции; предпочтителен transactional outbox. Если outbox пока отсутствует, не имитировать атомарность и явно маркировать best-effort поток.
+- **Telegram → Guardian:** Telegram — канал уведомлений/запросов подтверждения, но не источник ролей. Проверять allowlisted chat/user, одноразовый nonce, expiry, действие и целевой resource; не передавать секреты и PII.
+- **n8n / Apps Script → APIs:** один primary orchestrator на конкретный процесс. Перед включением проверить уже существующие проекты, triggers, scopes, executions и owner; не поднимать второй scheduler для той же задачи.
+- **Google Sheets/Drive → Supabase:** только управляемый import/export с dry-run, schema mapping, idempotency и conflict report. Таблицы Google не становятся второй CRM.
+- **Research tools → AI Router:** сохранять URL, retrieved_at, publisher, claim, confidence и evidence excerpt; отделять найденное от вывода модели.
+- **Affiliate providers → Revenue ledger:** входящие callbacks проходят provider-specific signature validation, replay protection, durable idempotency и atomic receipt/conversion/commission contract. Никаких payout/settlement действий без maker-checker и отдельного approval.
+
+## 32. First safe integration pilot — план и критерии
+
+Первый пилот выбирается без production write и без подключения новых сервисов:
+
+**GitHub commit metadata → Cloudflare preview metadata → Supabase read-only health evidence → audit record/draft report.**
+
+Preconditions:
+1. Использовать только feature branch и существующий preview канал.
+2. Привязать точный Git SHA к конкретному Cloudflare deployment.
+3. Не выполнять Supabase migrations, INSERT/UPDATE/DELETE или пользовательские тестовые записи.
+4. Проверять только project health, migration state, function versions и безопасные read-only metadata.
+5. Не передавать secrets, service-role keys, customer rows или персональные данные.
+6. Сохранять correlation ID и ссылки на evidence; не объявлять data-plane integration tested, пока не выполнен реальный end-to-end contract test в изолированной среде.
+
+Acceptance:
+- source SHA и deployment artifact однозначно совпадают;
+- preview доступен и не пишет в production Supabase;
+- Supabase preview migration blocker явно отображается как failed gate;
+- повторная проверка не создаёт дубликатов;
+- audit evidence содержит timestamp, actor, environment, status и references;
+- ни один production ресурс не изменён.
+
+## 33. Roadmap: максимальная безопасная автоматизация
+
+| Wave | Работы | Exit criteria |
+|---|---|---|
+| 3A-B1 | Registry reconciliation с G61/G54/G36 и существующими PR artifacts | Один canonical registry; все статусы имеют evidence |
+| 3A-B2 | GitHub/Cloudflare release provenance adapter | Exact SHA → workflow → deployment correlation; preview-only |
+| 3A-B3 | Supabase read-only health adapter | Project/branch/function state и blocker reporting; никаких writes |
+| 3A-B4 | Event schema + idempotency contract tests | Duplicate/replay/invalid schema/unauthorized event negative tests |
+| 3A-B5 | AI Model Router evaluation harness | Reproducible model comparison, budgets, redaction, no paid fallback |
+| 3A-B6 | Telegram approval adapter, если существующий bot подтверждён | Allowlisted approver, expiring approval token, audit, no secret payload |
+| 3A-B7 | Replication into the five configured directions | Direction-specific tests; no guessed direction names or shared-scope leakage |
+
+### Stop conditions
+
+Немедленно остановить rollout при любом из условий: неизвестный owner/source, mismatch SHA/deployment, невалидная подпись webhook, RLS ambiguity, production backend in preview, missing idempotency, unexpected paid usage, secret/PII leakage, migration failure, unreviewed scope expansion или отсутствие rollback.
+
+**Итоговая позиция:** развиваем не коллекцию API, а управляемую сеть capabilities. Сателлиты взаимозаменяемы; contracts, policy, evidence и source-of-truth остаются стабильным ядром.
+
+**Evolution is not a claim. Evolution is a verified result.**
