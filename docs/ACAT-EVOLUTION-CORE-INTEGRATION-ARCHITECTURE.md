@@ -1042,3 +1042,99 @@ PR #21 source audit фиксирует, что React rollout flags должны 
 
 **Итог:** source-to-preview delivery chain теперь доказана на конкретном commit. Следующий технический bottleneck — не новый API gateway, а безопасная и воспроизводимая Supabase staging/migration provenance, после чего можно проводить end-to-end тесты без риска для Production.
 
+
+
+## 26. Runtime connectivity audit — read-only evidence, 2026-12-14
+
+### 26.1 Scope and evidence boundary
+
+This checkpoint was collected from the connected Cloudflare, Supabase and GitHub APIs. It is a configuration/source inspection, not a synthetic claim of end-to-end traffic. Cloudflare Worker architecture discovery returned complete coverage for the inspected categories except email triggers (unsupported by the discovery interface). A missing binding or route means no such configured relationship was discovered; it does not prove that application code never makes outbound HTTPS requests.
+
+No Worker, Pages, Supabase, GitHub, DNS, secret, OAuth, route, schedule, database, RLS or production setting was changed by this audit.
+
+### 26.2 Cloudflare Workers — deployed configuration
+
+Four deployed Workers were found in the existing account:
+
+| Worker | Runtime evidence | Integration interpretation |
+|---|---|---|
+| `kapay-revenue-os-deploy` | Workers.dev enabled; preview enabled; no configured bindings, secret bindings or Cron schedules returned; logs enabled, traces disabled, query-string redaction disabled | The deployed edge/static-assets surface is present, but no Cloudflare service binding to Supabase or another Worker is configured. Supabase connectivity, if used, must be verified in application code and runtime logs. |
+| `acat-github-observer` | Workers.dev disabled; no bindings, secrets or Cron schedules; tags `acat`, `observer`, `read-only`; logs and traces enabled; query-string redaction enabled | Deployed observer, but no Cloudflare resource or service binding is configured. A deployment is not proof of an active GitHub polling loop or event subscription. |
+| `autonomous-crypto-agi-trader` | Workers.dev enabled; no bindings, secrets or Cron schedules; logs and traces disabled | No scheduled execution or resource binding was discovered. Do not infer live exchange/API connectivity from the Worker name or deployment alone. |
+| `saas-admin-template` | Workers.dev and preview enabled; D1 binding `DB` → `admin-db`; Workflow binding `CUSTOMER_WORKFLOW`; secret binding name `API_TOKEN`; plain-text binding `EXAMPLE_VALUE` | This is a separate D1/Workflow satellite. Its ownership, data boundary and source relationship must be established before any reuse by KAPAY. Do not copy its D1 database, Workflow or secret. |
+
+No configured Worker routes, custom domains, Cron schedules, outgoing/incoming service bindings or queue relationships were returned for the inspected Workers. The account-level routes endpoint queried in this checkpoint returned 404; therefore route absence is not asserted solely from that endpoint. Per-Worker architecture discovery also reported no route relationships.
+
+**Configuration hygiene:** the KAPAY Worker currently has `redact_query_string: false`; review whether query parameters can contain identifiers or tokens before enabling broader log/trace collection. The trader Worker has logs/traces disabled; keep them disabled until a redaction policy for exchange credentials, account identifiers and order payloads is approved.
+
+### 26.3 Supabase — deployed Edge Function contracts
+
+The existing project `kapay-revenue-os` is `ACTIVE_HEALTHY` (Postgres 17, region `ap-southeast-1`). The deployed functions are:
+
+- `affiliate-click`, ACTIVE v1, `verify_jwt=false`.
+- `affiliate-postback`, ACTIVE v2, `verify_jwt=false`.
+
+Both functions use `SUPABASE_URL` and the `default` entry of `SUPABASE_SECRET_KEYS` from Supabase Function Secrets, then call Supabase REST/PostgREST directly using the `apikey` header. This is a real deployed dependency on Supabase, but it is not a Cloudflare Worker service binding. Secret values were not read or copied.
+
+#### affiliate-click v1 — findings
+
+- Public GET endpoint; browser Origin is checked when present, but an absent Origin is accepted. CORS/Origin checks are not authentication.
+- Resolves an active tracking link, writes an `affiliate_clicks` row and returns a 302 redirect.
+- The destination is required to be HTTPS and may not contain URL credentials; no destination-domain allowlist was observed in the deployed source.
+- Click records use a new random click reference; repeated requests are not deduplicated.
+- No rate-limit, bot-challenge or signed request check was observed in the function source.
+
+This may be an intentional public click-tracking design, but it needs abuse controls before wider traffic exposure. Consider domain allowlists or advertiser-owned destination verification, rate limiting, bot filtering, request-size/parameter bounds and privacy-aware retention. Do not treat Origin validation as an access-control boundary.
+
+#### affiliate-postback v2 — findings
+
+- Mutating conversion and commission writes are performed through GET query parameters.
+- A static `AFFILIATE_POSTBACK_TOKEN` is accepted in either the Authorization header **or the URL query parameter** `token`.
+- The source validates the token before processing, and uses PostgREST upsert conflict keys for conversion and commission idempotency.
+- No provider-specific HMAC signature, signed timestamp/nonce or replay-window verification was observed in this deployed source.
+- Query-string credentials can leak into access logs, analytics, copied URLs or referrer metadata. GET semantics also make a state-changing callback easier to trigger or cache incorrectly.
+
+**Priority remediation proposal (not applied):** migrate provider callbacks to POST; require provider-specific HMAC/signature verification with timestamp tolerance and replay protection; reject query-string credentials; use per-provider secrets and key rotation; preserve the existing idempotency constraints; add bounded retries and a dead-letter/audit path. Validate the replacement against staging and synthetic signed fixtures before any live cutover.
+
+### 26.4 GitHub ↔ Cloudflare delivery evidence
+
+The source repository remains `gluetechconclave-cell/kapay-revenue-os-deploy`, default branch `main`. The repository tree includes the application entry point, Supabase Edge Function source and migrations; no root `wrangler.toml` or `wrangler.jsonc` was present in the inspected main tree.
+
+PR #22 generated two distinct Cloudflare signals:
+- Cloudflare Pages preview for `kapay-revenue-os` reported successful deployment for commit `5d67d11`.
+- Cloudflare Workers Builds reported a failed build for `kapay-revenue-os-deploy` for the same commit, with deployment state `Not deployed`.
+
+These are different delivery paths. A successful Pages preview does not prove that the Worker build succeeded, and a failed Worker build does not invalidate the separate Pages preview. Do not change root build configuration or Wrangler preview/deploy commands until the exact Workers Build root/config and failure logs are reviewed.
+
+PR #22 remains Draft and unmerged. Its successful offline registry/harness checks establish structural contract validity only; they do not establish live provider connectivity or production readiness.
+
+### 26.5 Security and release gates
+
+The Supabase security check currently reports leaked-password protection disabled (warning). This is an Auth hardening item; enabling it is a separate Auth setting change and was not performed.
+
+Existing release blockers remain:
+- CRM `accounts`/`contacts` tenant isolation and RLS mismatch require a proven ownership matrix and negative multi-user tests.
+- Supabase development branch migration state previously reported `MIGRATIONS_FAILED`; do not use it as a trusted staging gate until repaired and revalidated.
+- The click-ingress PR contract remains incompatible with the live `affiliate-click` v1 and current schema; do not route production traffic to it.
+- Affiliate provider enrollment, OAuth, webhook signatures and credentials remain unverified until a controlled provider-specific test proves them.
+
+### 26.6 Next integration sequence
+
+1. **Secure the existing affiliate boundary:** design POST + HMAC + replay protection for postbacks and abuse controls for public click intake. Preserve current database idempotency and do not deploy until staging tests pass.
+2. **Resolve the delivery split:** inspect Cloudflare Workers Build failure logs and project root/config; preserve the known-good Pages pipeline.
+3. **Prove application-level calls:** map the KAPAY frontend and Worker source to exact Supabase endpoints, origins, headers and function versions; correlate with sanitized Supabase logs. A configured account is not a tested connection.
+4. **Separate satellites:** document `saas-admin-template` and trader ownership, data boundaries, API scopes and intended lifecycle before considering any adapter reuse.
+5. **Add observability safely:** correlation IDs, structured event names, redaction, bounded retries and health checks; no verbose financial or credential traces.
+6. **Only then** promote verified adapters into the shared Integration Registry and Q-Branch test suite.
+
+### 26.7 Engineering position — collaboration over duplication
+
+The strongest form of AI collaboration is to let each provider do the work it is best suited for while keeping policy, identity, event contracts and audit under project control. GitHub is the change/evidence ledger; Cloudflare is the edge and delivery plane; Supabase is the identity/data plane; research providers contribute sourced intelligence; workflow services handle durable orchestration; Telegram is a human notification channel; AI providers are replaceable reasoning/generation adapters.
+
+The system should not bind its core business logic to one vendor, one model or one API. It should negotiate through versioned contracts, least-privilege capabilities and measurable service-level evidence. Parallel branches are useful for comparing alternatives; only tested, reviewed and approved outcomes are replicated. No provider is granted more authority merely because it offers a convenient API.
+
+This is the project's practical meaning of “quantum collaboration” and “self-improvement”: explore multiple implementation paths in isolation, compare them against the same evidence, preserve the winning contract and tests, and discard unsafe or unproven branches. It is an engineering feedback loop, not autonomous model self-modification.
+
+**OBSERVE → MAP → CONTRACT → TEST → VERIFY → APPROVE → RELEASE → LEARN**
+
+**Evolution is not a claim. Evolution is a verified result.**
