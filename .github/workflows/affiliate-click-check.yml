@@ -3,9 +3,10 @@ on:
   pull_request:
     paths:
       - 'supabase/functions/affiliate-click/**'
+      - 'supabase/functions/_shared/affiliate-click-core.ts'
       - '.github/workflows/affiliate-click-check.yml'
   push:
-    branches: [main]
+    branches: [main, feature/admitad-sync-runtime-v1]
     paths:
       - 'supabase/functions/affiliate-click/**'
       - '.github/workflows/affiliate-click-check.yml'
@@ -18,4 +19,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type check
-        run: deno check supabase/functions/affiliate-click/index.ts
+        run: deno check supabase/functions/affiliate-click/index.ts supabase/functions/_shared/affiliate-click-core.ts supabase/functions/affiliate-click/affiliate-click-core.test.ts
+      - name: Unit tests
+        run: deno test supabase/functions/affiliate-click/affiliate-click-core.test.ts
