@@ -49,8 +49,8 @@ integrations:
 
   - id: cloudflare.pages.production
     provider: Cloudflare Pages
-    role: production_web_hosting
-    status: configured
+    role: production_web_hosting_and_preview_delivery
+    status: tested
     environment: production
     resource: kapay-revenue-os
     source_repository: gluetechconclave-cell/kapay-revenue-os-deploy
@@ -62,6 +62,8 @@ integrations:
     evidence:
       - pages_source_and_branch_inspected_read_only
       - successful_historical_production_deployments_observed
+      - exact_commit_5df335db6b8fd1655485e3cb01497fc015ceff0e_passed_two_github_actions_workflows
+      - exact_same_commit_deployed_successfully_to_pages_preview_deployment_382bce89-5502-4749-8c80-ee14281fe563
     permissions_policy:
       - read_deployment_metadata
       - production_deploy_requires_explicit_approval
@@ -71,7 +73,7 @@ integrations:
   - id: cloudflare.pages.react_preview
     provider: Cloudflare Pages
     role: isolated_react_preview
-    status: configured
+    status: degraded
     environment: preview
     resource: kapay-revenue-os-react-preview
     source_repository: gluetechconclave-cell/kapay-revenue-os-deploy
@@ -84,9 +86,13 @@ integrations:
       - react_build_validation
     evidence:
       - preview_configuration_and_historical_successful_previews_inspected
+      - docs_branch_not_in_preview_branch_allowlist
+      - latest_docs_branch_deployments_skipped_with_branch_config
+      - no_react_build_or_deploy_was_run_for_docs_branch
     permissions_policy:
       - preview_only
       - production_enablement_requires_explicit_approval
+      - do_not_expand_branch_allowlist_as_a_workaround_for_supabase_staging_failure
     health_check: verify_preview_deployment_and_browser_smoke
     risk: medium
 
@@ -127,9 +133,14 @@ integrations:
       - affiliate_event_storage
     evidence:
       - project_active_healthy_on_postgresql_17
-      - affiliate_click_v1_and_postback_v2_discovered
+      - production_migration_ledger_contains_20_versions
+      - affiliate_click_v1_and_postback_v2_active_and_live_source_read
+      - both_functions_have_verify_jwt_false_and_implement_custom_authentication
+      - affiliate_click_writes_click_events_and_is_not_safe_for_production_smoke_tests
+      - affiliate_postback_accepts_bearer_header_and_query_token_fallback
       - production_RLS_access_matrix_gap_documented
       - development_branch_main_migrations_failed
+      - isolated_end_to_end_data_plane_test_not_run
     permissions_policy:
       - publishable_key_only_in_browser
       - service_role_and_secrets_server_side_only
@@ -551,3 +562,58 @@ runtime_observations:
     do_not_activate_admitad_without_credentials_scope_terms_and_staging_approval: true
     no_paid_fallback_without_explicit_approval: true
     no_production_deploy_merge_or_data_mutation_without_explicit_approval: true
+
+
+pilot_checkpoint:
+  verified_at: "2026-12-14"
+  mode: read_only
+  github:
+    commit: "5df335db6b8fd1655485e3cb01497fc015ceff0e"
+    workflows:
+      - name: "ACAT integration registry validation"
+        conclusion: success
+      - name: "Validate application JavaScript"
+        conclusion: success
+  cloudflare_pages:
+    source_to_preview:
+      project: kapay-revenue-os
+      deployment_id: "382bce89-5502-4749-8c80-ee14281fe563"
+      commit: "5df335db6b8fd1655485e3cb01497fc015ceff0e"
+      status: success
+      url: "https://382bce89.kapay-revenue-os.pages.dev"
+    react_preview:
+      project: kapay-revenue-os-react-preview
+      branch_allowlist:
+        - "migration/react-foundation"
+        - "feature/affiliate-catalog-ownership-v1"
+        - "feature/affiliate-workspace-ui-v1"
+      docs_branch_result: skipped
+      skip_reason: branch_config
+      production_deployments_enabled: false
+  supabase:
+    project_status: ACTIVE_HEALTHY
+    postgres: 17
+    production_migration_ledger_versions: 20
+    development_branch_status: MIGRATIONS_FAILED
+    edge_functions:
+      - name: affiliate-click
+        version: 1
+        verify_jwt: false
+        write_path: affiliate_clicks
+        production_smoke_test: prohibited
+      - name: affiliate-postback
+        version: 2
+        verify_jwt: false
+        auth: bearer_token_with_query_fallback
+        write_paths:
+          - affiliate_conversions
+          - affiliate_commissions
+        production_smoke_test: prohibited
+    release_gate: no_go_for_migrations_and_tenant_rollout
+  pilot_result:
+    github_actions_to_pages_preview: pass
+    react_preview_branch_policy: blocked
+    supabase_read_only_metadata: pass
+    supabase_migration_readiness: fail
+    isolated_ui_api_db_e2e: not_tested
+    production_data_mutations: none
