@@ -1149,3 +1149,36 @@ A second read-only inspection of the two existing Pages projects confirmed their
 - No source-control settings were changed. Do not broaden the React preview allowlist or enable its production deployments as part of an integration audit.
 
 **Operational conclusion:** GitHub → primary Pages Preview is confirmed by a real deployment for the current documentation commit. React Preview is deliberately branch-restricted. Workers Builds is a separate pipeline and had a failed build signal for the earlier PR #22 commit; inspect its failure logs/config before changing any Wrangler or build settings.
+
+
+## 27. Capability mesh and assistant/project boundary
+
+The companion specification `docs/ACAT-3A4-CAPABILITY-MESH-AND-TOOL-SURFACE-BOUNDARIES.md` defines how ACAT can use the assistant's available specialist tools without confusing them with KAPAY's deployed runtime integrations.
+
+Three planes are now explicit:
+
+1. **Assistant control plane:** tools available to the assistant for research, source inspection and authorized connector operations.
+2. **Project runtime plane:** the GitHub repository, Cloudflare Pages/Workers and Supabase resources actually configured for KAPAY.
+3. **Governance plane:** registry, versioned contracts, evidence, approvals and release policy.
+
+A connector available to the assistant is not automatically a project API connection. Its credentials, browser session, permissions or tool results must never be copied into project runtime implicitly. Crypto market-data tools remain isolated to the separate trading satellite; they do not gain access to KAPAY CRM, affiliate finance or customer data.
+
+### 27.1 Capability-first routing
+
+The integration router should select by stable capability identifiers (for example `research.search`, `deployment.preview`, `database.read_metadata`, `messaging.notify_owner`, `ai.extract_structured`) and a versioned adapter manifest, not by hard-coded vendor identity.
+
+Each decision records provider and adapter version, environment, secret reference (never its value), allowed scopes, data classification, hard budget ceiling, timeout, rate limit, retry/idempotency policy, fallback allowlist, evidence reference and approval state.
+
+### 27.2 Provider selection and evolution
+
+Compare providers on fixed evaluation sets for quality, schema conformance, latency, availability, privacy, retention, quota, cost, permission model and portability. A fallback is permitted only when pre-approved for the same capability, data class and environment. No silent paid fallback.
+
+The system improves through versioned prompts, adapters, schemas, tests, routing rules and runbooks. "Quantum branches" means isolated candidate implementations compared against common evidence; "replication" means copying reviewed code/contracts/tests, never secrets or production state.
+
+### 27.3 Existing work takes precedence over parallel builds
+
+The existing Draft PR stack already contains substantial click-ingress, provider-signature, atomic-postback, Rewardful-ledger, Admitad and tenant/RLS artifacts. PR #13/#21 and PR #19/#20 have shared-file overlaps; PR #16–#21 form a dependency chain; PR #22 is a separate documentation branch based on `main`.
+
+Therefore, no second event bus, affiliate gateway, provider ledger or tenant registry is to be created. Reconcile existing branch bases, heads, shared files and migration prerequisites before implementation. The new capability-mesh specification is a governance layer and does not activate any provider.
+
+**Maturity rule:** discovered → configured → connected → contract-tested → preview-verified → production-approved. Each transition requires evidence, not inference.
