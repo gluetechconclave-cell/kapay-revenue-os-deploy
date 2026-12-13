@@ -122,3 +122,17 @@ This checkpoint changed only two CI workflow files on the existing PR #19 featur
 6. Keep production deployment gated until CRM/RLS and affiliate event security prerequisites are independently verified.
 
 **Engineering principle:** a migration ledger is history, not source code; a passing descendant is not proof of an ancestor's readiness; and a provider connection is not production authority.
+
+
+## 7. CI recheck result — corrected PR #19 head
+
+After the two workflow-only corrections, all checks for PR #19 head `3b2e9a158df64b444fb20595ff9ed91bb8520b57` completed successfully:
+
+| Check | Run | Result |
+|---|---:|---|
+| Validate application JavaScript | 49180449072 | SUCCESS |
+| Affiliate click function check | 49180449057 | SUCCESS |
+| Affiliate postback function check | 49180449583 | SUCCESS |
+| Affiliate enrollment postback contract | 49180449078 | SUCCESS |
+
+PR #19 remains Draft, open, unmerged and mergeable. The workflow correction validates the PR #19 dependency layer; it does not remove the need for PR #20 to validate its own Admitad runtime and state-contract files. It also does not resolve the independent eight-file migration provenance gap.
