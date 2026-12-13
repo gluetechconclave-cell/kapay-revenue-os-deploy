@@ -907,3 +907,31 @@ Acceptance:
 **Итоговая позиция:** развиваем не коллекцию API, а управляемую сеть capabilities. Сателлиты взаимозаменяемы; contracts, policy, evidence и source-of-truth остаются стабильным ядром.
 
 **Evolution is not a claim. Evolution is a verified result.**
+
+
+## 22. Additional satellites discovered in the existing implementation stack
+
+A deeper review of PR #11, #13, #20 and #21 exposed additional integrations that must be represented in the registry. These are existing draft implementations/contracts, not live production connections.
+
+### Affiliate provider and ingestion satellites
+
+- **Admitad sync runtime:** PR #20 adds a Supabase Edge Function for provider polling, cursor state and bounded batch ingestion, plus a Cloudflare Cron Worker. The scheduler documents `SYNC_ENABLED=false`, no public HTTP endpoint, and header-only sync authentication as safe defaults. No deployed schedule, secret configuration or live OAuth connection was confirmed.
+- **Rewardful:** PR #21 contains provider schema evidence, webhook mapping, atomic ingestion and ledger/concurrency contracts. This is a distinct provider adapter and financial event source; it must not be treated as live until signature, replay, identity, refund/reversal and idempotency tests pass in staging.
+- **Affiliate click ingress:** PR #13 and its follow-up work contain a Cloudflare Worker ingress with rate limiting and redirect relay. PR #21's compatibility audits identify a mismatch with the currently deployed `affiliate-click` v1 schema/handler. Keep ingress disabled and unrouted until the request contract, authorization and database schema are aligned.
+- **Workspace membership API:** PR #11 contains a Supabase membership function and API tests. Membership is an authorization boundary, not merely a UI helper; it must be tested against cross-workspace and wrong-direction access.
+
+### Application and data boundaries
+
+- **React/Vite application:** the existing `react-app` and Cloudflare preview form the emerging workspace UI. PR #21 includes a large Draft UI/data-access change set. The browser may use only the Supabase publishable key; provider credentials and privileged database keys remain server-side.
+- **Supabase remains the system of record:** CRM, workspace identity, affiliate enrollment, clicks, conversions and financial ledger facts must not be duplicated into Sheets or a separate D1 database.
+- **Cloudflare remains an edge/orchestration layer:** Workers and Cron triggers should invoke narrowly scoped backend capabilities. They must not become a second business database or bypass Supabase tenant authorization.
+
+### Newly confirmed release boundaries
+
+1. PR #20's scheduled Admitad polling is a candidate implementation, not an activated integration. Keep the scheduler and provider disabled until staging verification and credential approval.
+2. Rewardful ingestion is a separate provider adapter; do not reuse Admitad assumptions for signatures, event identity, refunds or lifecycle.
+3. Affiliate click ingress is a critical integration boundary. No route, DNS, Worker binding or live function change until the compatibility audit is closed.
+4. Workspace membership and CRM RLS are critical tenant boundaries. A UI-level workspace selector is never an authorization mechanism.
+5. The React preview must remain isolated from production release until the current branch's access-control tests, production data source configuration and deployment behavior are reviewed.
+
+The companion registry now includes these satellites as explicit records with their current evidence, status, health checks and permission limits.
