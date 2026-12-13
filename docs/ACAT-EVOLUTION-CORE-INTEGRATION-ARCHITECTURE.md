@@ -1182,3 +1182,22 @@ The existing Draft PR stack already contains substantial click-ingress, provider
 Therefore, no second event bus, affiliate gateway, provider ledger or tenant registry is to be created. Reconcile existing branch bases, heads, shared files and migration prerequisites before implementation. The new capability-mesh specification is a governance layer and does not activate any provider.
 
 **Maturity rule:** discovered → configured → connected → contract-tested → preview-verified → production-approved. Each transition requires evidence, not inference.
+
+
+## 28. PR stack reconciliation and migration provenance
+
+The detailed checkpoint is recorded in `docs/ACAT-3A5-PR-STACK-AND-MIGRATION-PROVENANCE-RECONCILIATION.md`.
+
+### 28.1 Corrected PR #19 CI dependency scope
+
+PR #19's failed postback type-check and enrollment SQL contract were caused by workflows invoking files that are introduced by descendant PR #20. The PR #19 branch workflows have been corrected to test only artifacts available at that dependency layer. On corrected head `3b2e9a158df64b444fb20595ff9ed91bb8520b57`, all four checks succeeded: application JavaScript, affiliate click, affiliate postback and enrollment contract. PR #19 remains Draft and unmerged. PR #20 retains responsibility for its own Admitad runtime/scheduler and publisher-state test.
+
+### 28.2 Migration provenance discrepancy
+
+Supabase reports 20 applied migration ledger records. The canonical repository `main` migration directory contains 12 SQL files; the inspected PR #21 stack branch contains 13. Eight live migration versions have no matching source file in either inspected tree. The versions and recovery protocol are listed in the 3A.5 companion audit.
+
+This is a source-history reproducibility gap, not proof of live schema corruption. Do not fabricate historical migrations, mark versions applied to hide drift, or reset/rebase the development branch blindly. Recover original SQL and provenance first; otherwise plan a separately versioned forward-only reconciliation after review.
+
+### 28.3 Release gate
+
+A green PR #19 check set proves only the PR #19 code layer and its fixtures. It does not approve PR #20/#21, establish migration reproducibility, repair CRM RLS, authorize affiliate provider credentials or permit production deployment.
