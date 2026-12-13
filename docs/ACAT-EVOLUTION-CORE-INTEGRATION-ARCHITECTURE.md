@@ -973,3 +973,72 @@ The offline contract harness has now run successfully in GitHub Actions on the c
 - Existing application JavaScript validation: [run 49175334330](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49175334330) — **success**.
 
 The ACAT job completed both registry validation and the offline tests for event envelopes, replay/idempotency conflicts, scoped capability authorization, production approval, bounded transient retries and credential redaction. This is a local contract-level gate, not a live-provider connectivity test.
+
+
+## 34. Runtime integration pilot — проверка фактической связки
+
+**Дата проверки:** 2026-12-14. **Режим:** read-only. **Production writes:** отсутствуют.
+
+### 34.1 GitHub Actions → Cloudflare Pages Preview: PASS
+
+Для commit `5df335db6b8fd1655485e3cb01497fc015ceff0e` получены два завершённых GitHub Actions run:
+- `ACAT integration registry validation` — `completed / success`;
+- `Validate application JavaScript` — `completed / success`.
+
+Cloudflare Pages project `kapay-revenue-os` получил preview deployment из той же ветки `docs/acat-evolution-core-2026-12-14` и точного SHA `5df335db6b8fd1655485e3cb01497fc015ceff0e`. Deployment `382bce89-5502-4749-8c80-ee14281fe563` завершил стадии queue → initialize → clone → build → deploy со статусом `success`.
+
+Это первая фактически подтверждённая связь source → CI → preview artifact. Это не production release и не подтверждение backend data-plane integration.
+
+### 34.2 React Preview: branch policy mismatch
+
+Pages project `kapay-revenue-os-react-preview` настроен на ветки:
+- `migration/react-foundation`;
+- `feature/affiliate-catalog-ownership-v1`;
+- `feature/affiliate-workspace-ui-v1`.
+
+Наша документационная ветка не входит в allowlist. Её deployment был помечен `skipped` с причиной `branch_config`; стадии build/deploy не запускались. Поэтому React Preview не является валидным preview target для произвольных feature/docs branches. Это не ошибка сборки React и не повод автоматически расширять allowlist. Изменение branch policy требует отдельного решения; production deployments у React Preview остаются выключенными.
+
+### 34.3 Supabase: metadata health PASS, migration gate FAIL
+
+Read-only API вернул:
+- основной project `ACTIVE_HEALTHY`, PostgreSQL 17, region `ap-southeast-1`;
+- development branch `main` — `MIGRATIONS_FAILED`, preview project внутри ветки — `ACTIVE_HEALTHY`;
+- production migration ledger содержит 20 версий;
+- live Edge Functions: `affiliate-click` v1 и `affiliate-postback` v2, обе `ACTIVE`, обе `verify_jwt=false`.
+
+Из этого следует, что project metadata доступна, но migration/reproducibility gate не пройден. Нельзя считать наличие preview project доказательством корректно применённой схемы.
+
+### 34.4 Подтверждённые риски действующих affiliate endpoints
+
+Read-only inspection live function source выявил следующие свойства текущего runtime:
+- `affiliate-click` принимает GET без пользовательской аутентификации и записывает click через server-side secret key. Origin/CORS allowlist ограничивает браузерные вызовы, но не аутентифицирует произвольный server-to-server клиент.
+- `affiliate-postback` принимает общий bearer token, но сохраняет fallback чтения токена из query parameter. Оба endpoint работают при `verify_jwt=false`; это осознанный webhook-style режим, но он требует собственной строгой защиты.
+- Click endpoint выполняет запись в `affiliate_clicks`; postback endpoint пишет conversion/commission. Поэтому никакие smoke tests не должны вызывать их на production: даже «тестовый» запрос может создать реальные бизнес-события.
+- Production secrets используются только внутри Edge Functions; не копировать их в Registry, Worker bindings, CI output, браузерные env или документацию.
+
+Следующие security gates: provider-specific signatures или ограниченный HMAC contract, timestamp/replay protection, request rate limiting, строгая source allowlist, durable idempotency, secret rotation и redacted audit. Для provider networks, которым необходим query macro, использовать отдельный provider adapter с log scrubbing; не отключать совместимость вслепую.
+
+### 34.5 React Preview / Production data boundary
+
+PR #21 source audit фиксирует, что React rollout flags должны оставаться выключенными до готовности workspace identity и tenant RLS. Тот же audit выявил риск использования Production Supabase URL/publishable key в React Preview и широкие CRM SELECT policies для accounts/contacts. Это source-audit finding, а не утверждение о выполненном browser exploit. Текущая Cloudflare Pages API-выдача показывает пустую карту env vars, поэтому фактические build-time values не следует считать повторно подтверждёнными этим API snapshot.
+
+До отдельного изолированного Supabase Preview с тестовыми пользователями:
+- не включать React Preview sign-in и CRM QA на Production;
+- не включать `VITE_ENABLE_WORKSPACES` или `VITE_ENABLE_TENANT_DATA`;
+- не выполнять тестовые записи в production;
+- не расширять React Preview branch allowlist как обход migration blocker.
+
+### 34.6 Pilot outcome
+
+| Segment | Result | Meaning |
+|---|---|---|
+| GitHub commit → Actions | PASS | Два workflow успешно завершились на exact SHA |
+| GitHub commit → main Pages preview | PASS | Preview deployment exact SHA завершён успешно |
+| React Pages preview | BLOCKED BY CONFIG | Ветка не входит в allowlist; deployment skipped |
+| Supabase project metadata | PASS | Основной project доступен для read-only metadata |
+| Supabase migration readiness | FAIL / NO-GO | Development branch migrations failed |
+| Production Edge Function write-path tests | NOT RUN | Запрещены в этом read-only пилоте |
+| End-to-end UI → API → isolated DB | NOT TESTED | Нет подтверждённой чистой staging среды |
+
+**Итог:** source-to-preview delivery chain теперь доказана на конкретном commit. Следующий технический bottleneck — не новый API gateway, а безопасная и воспроизводимая Supabase staging/migration provenance, после чего можно проводить end-to-end тесты без риска для Production.
+
