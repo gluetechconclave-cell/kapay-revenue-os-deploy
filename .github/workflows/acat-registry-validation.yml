@@ -5,6 +5,7 @@ on:
     paths:
       - "docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"
       - "scripts/validate-acat-registry.rb"
+      - "scripts/acat-contract-harness.rb"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -19,3 +20,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate registry structure and contracts
         run: ruby scripts/validate-acat-registry.rb
+      - name: Run offline event and provider contract tests
+        run: ruby scripts/acat-contract-harness.rb
