@@ -358,3 +358,62 @@ evolution_loop:
       - customer_data
       - unverified_configuration
       - production_state
+
+
+# Runtime observations are snapshots, not perpetual health guarantees.
+runtime_observations:
+  verified_at: "2026-12-14"
+  scope: read_only
+  supabase:
+    project_status: ACTIVE_HEALTHY
+    database_engine: PostgreSQL_17
+    development_branch:
+      name: main
+      status: MIGRATIONS_FAILED
+      preview_project_status: ACTIVE_HEALTHY
+      release_gate: blocked
+    edge_functions:
+      - name: affiliate-click
+        version: 1
+        status: ACTIVE
+        verify_jwt: false
+      - name: affiliate-postback
+        version: 2
+        status: ACTIVE
+        verify_jwt: false
+    policy: no_migration_or_RLS_change_without_explicit_owner_approval
+  cloudflare_workers:
+    - name: acat-github-observer
+      deployment: 100_percent
+      logs: enabled
+      traces: enabled
+      workers_dev: disabled
+      previews: disabled
+      status: discovered
+      note: deployment does_not_prove_business_traffic_or_app_call_path
+    - name: kapay-revenue-os-deploy
+      deployment: 100_percent
+      logs: enabled
+      traces: disabled
+      workers_dev: enabled
+      previews: enabled
+      status: discovered
+      note: endpoint_availability_does_not_prove_authorized_application_integration
+  domain_governance_artifacts:
+    product_domain_registry_g61:
+      location: pull_request_11
+      default_branch_presence: unconfirmed
+      classification: schema_inventory_not_authorization
+    open_ecosystem_governance_g54:
+      location: pull_request_11
+      default_branch_presence: unconfirmed
+    release_dependency_graph_g36:
+      location: pull_request_11
+      default_branch_presence: unconfirmed
+      release_decision: NO_GO_for_live_migration_and_staging_cutover
+  integration_policy:
+    do_not_create_parallel_domain_registry: true
+    reuse_existing_artifacts_after_review: true
+    do_not_activate_admitad_without_credentials_scope_terms_and_staging_approval: true
+    no_paid_fallback_without_explicit_approval: true
+    no_production_deploy_merge_or_data_mutation_without_explicit_approval: true
