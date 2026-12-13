@@ -280,3 +280,17 @@ Evolution Core должен быть не «ещё одним AI-сервисо�
 **OBSERVE → UNDERSTAND → DESIGN → TEST → VERIFY → APPROVE → RELEASE → LEARN**
 
 **Evolution is not a claim. Evolution is a verified result.**
+
+
+## 15. Дополнительные release blockers из открытого PR-стека
+
+Read-only проверка последних открытых PR показала, что в репозитории уже ведётся существенная работа по affiliate ingress, provider signature verification, atomic postback ingestion, Admitad sync и workspace enrollment. Эти ветки — часть существующего проекта, а не повод строить параллельные реализации.
+
+- PR #21 и PR #20 находятся в Draft; PR #21 прямо зависит от предыдущих PR-веток. Другие связанные PR также остаются незамёрдженными. Перед новым кодом нужно разобрать стек зависимостей и выбрать актуальную последовательность review/merge.
+- В описании PR #21 зафиксировано, что React Preview использует production Supabase URL и publishable key; Supabase Preview branch не готов. В текущем read-only запросе единственная Supabase development branch `main` имеет `MIGRATIONS_FAILED`, при этом её preview project сообщает `ACTIVE_HEALTHY`. Это NO-GO для staging migrations и tenant-data rollout до восстановления и повторной проверки branch.
+- В PR #21 зафиксирован material RLS mismatch для CRM: текущие SELECT policies на accounts/contacts дают доступ всем authenticated users вместо ожидаемой owner/creator/admin/assigned-direction матрицы. Contacts включают персональные данные. Не включать многопользовательский production release до согласованной access matrix и реальных multi-user RLS tests.
+- В PR #21 и предыдущих release notes отмечена ошибка Cloudflare Workers Builds: `npx wrangler preview` падает из-за отсутствующего `previews` block в выбранной Wrangler config. Не добавлять root Wrangler config и не менять Build settings, пока не подтверждён фактический config path и влияние на production `npx wrangler deploy`.
+- Ветка affiliate click ingress уже содержит тестируемую реализацию Worker/Edge Function, но она несовместима с live `affiliate-click` v1 и текущей схемой БД. Не включать ingress, не менять routes/bindings/secrets и не деплоить handler до согласованного staging schema + signed/authorized ingress contract.
+- В проектной истории уже есть тесты и отдельные PR для provider-specific signature verification и atomic conversion/commission write. Live `affiliate-postback` v2 остаётся действующей версией; новый verifier пока не означает, что он подключён к live handler.
+
+**Следствие для Evolution Core:** сначала интегрировать и упорядочить уже созданные ветки/контракты, затем закрыть staging/RLS/release blockers. Не создавать вторую очередь, второй ingress Worker, второй scheduler или альтернативный CRM слой без доказанной необходимости.
