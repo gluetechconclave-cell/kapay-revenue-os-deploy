@@ -354,3 +354,250 @@ A deployed Worker is not automatically a connected KAPAY integration. A configur
 7. Select a single orchestration path per business process; reuse existing Workers/Workflows or Supabase Edge Functions when fit, and only introduce n8n/Apps Script after inventory proves a gap.
 
 **Audit boundary:** all steps above were read-only discovery and documentation. No Worker, Pages, GitHub PR, Supabase migration, RLS policy, credential, webhook or production setting was changed.
+
+---
+
+## 20. Расширение Evolution Core: Integration Fabric
+
+Следующий уровень — не «подключить как можно больше API», а создать **Integration Fabric**: единый слой обнаружения, описания, допуска и наблюдения за возможностями всех сателлитов.
+
+Каждый provider подключается через capability adapter. Бизнес-модули не должны зависеть от SDK конкретного поставщика. Например, CRM вызывает capability `messaging.send_transactional`, а Registry выбирает разрешённый Telegram/email adapter по политике, доступности, бюджету и требованиям к данным.
+
+### 20.1 Каноническая запись Registry
+
+Минимальный manifest интеграции:
+
+```yaml
+apiVersion: acat.io/v1
+kind: Integration
+metadata:
+  id: provider.telegram.bot
+  version: 1.0.0
+  owner: platform
+  status: discovered # discovered|configured|connected|tested|production_approved|degraded|retired
+spec:
+  provider: telegram
+  environment: preview
+  purpose: owner_notifications
+  capabilities:
+    - messaging.send_owner_notification
+  data:
+    classification: operational
+    outbound_fields: [event_type, correlation_id, safe_summary]
+    prohibited_fields: [password, access_token, api_key, payment_credentials]
+  auth:
+    mechanism: secret_reference
+    secret_ref: secret-manager://telegram/bot-token
+    scopes: []
+  limits:
+    timeout_ms: 5000
+    max_attempts: 3
+    rate_limit_per_minute: 20
+    budget_class: free_tier
+  reliability:
+    idempotency: required
+    retry_on: [timeout, rate_limited, upstream_5xx]
+    circuit_breaker: enabled
+  governance:
+    outbound_allowlist_required: true
+    human_approval_for: [broadcast, external_publication, payment]
+  evidence:
+    contract_tests: tests/integrations/telegram
+    runbook: docs/runbooks/telegram.md
+    last_verified_at: null
+```
+
+Пример — шаблон контракта, а не заявление о том, что Telegram уже подключён. Реальные credentials, chat IDs и токены не хранятся в manifest или Git.
+
+### 20.2 Capability-first модель
+
+Каталог описывает не только поставщика, но и атомарные возможности:
+
+- `identity.authenticate` — проверка личности/сессии;
+- `storage.read_object` / `storage.write_object` — объектное хранилище;
+- `messaging.send_owner_notification` — адресное уведомление владельцу;
+- `automation.start_workflow` — запуск разрешённого workflow;
+- `ai.classify` / `ai.generate_draft` — анализ и подготовка черновика;
+- `analytics.read_metrics` — чтение агрегированных метрик;
+- `deployment.create_preview` — создание preview;
+- `revenue.record_conversion` — фиксация конверсии с идемпотентностью.
+
+Capability не означает право на произвольный API. Каждая операция имеет отдельную схему входа, классификацию данных, ограничения и policy decision. Запрещено автоматически повышать capability от read к write или от draft к publish.
+
+## 21. Adapter Runtime Contract
+
+Каждый runtime adapter реализует общий жизненный цикл:
+
+1. Получить typed input и correlation context.
+2. Проверить schema, environment, freshness и допустимость размера payload.
+3. Запросить policy decision у Guardian.
+4. Получить секрет только по server-side reference и только в момент вызова.
+5. Выполнить ограниченный запрос с timeout, rate limit и idempotency key.
+6. Нормализовать ответ в provider-neutral result.
+7. Проверить постусловие (не считать HTTP 200 доказательством бизнес-успеха).
+8. Записать audit metadata без секретов и лишних персональных данных.
+9. Вернуть вызывающему модулю типизированный результат или нормализованную ошибку.
+
+Канонический результат:
+
+```json
+{
+  "ok": true,
+  "provider": "example",
+  "capability": "messaging.send_owner_notification",
+  "operation_id": "opaque-provider-operation-id",
+  "correlation_id": "uuid",
+  "idempotency_key": "opaque-key",
+  "status": "accepted",
+  "retryable": false,
+  "evidence_ref": "audit://event/opaque-id"
+}
+```
+
+Результат не содержит credential, полный provider response или избыточный пользовательский payload. Схема является нормативным примером; фактическая реализация должна пройти contract tests.
+
+### Ошибки и устойчивость
+
+Нормализованные категории: `AUTH_FAILED`, `POLICY_DENIED`, `VALIDATION_FAILED`, `RATE_LIMITED`, `TIMEOUT`, `UPSTREAM_UNAVAILABLE`, `CONFLICT_DUPLICATE`, `POSTCONDITION_FAILED`, `UNKNOWN`.
+
+Retry допустим только для transient-категорий, если операция идемпотентна. Для неидемпотентных операций повтор запрещён до выяснения результата исходного запроса. Circuit breaker открывается при заданном пороге ошибок; half-open probe ограничен и не выполняет необратимых действий.
+
+## 22. AI Collaboration Mesh — провайдеры как сменные вычислительные сателлиты
+
+AI-провайдеры становятся сменными вычислительными ресурсами, а не частью бизнес-логики. Единый AI Router выбирает доступный provider/model по задаче и policy:
+
+- классификация и извлечение структуры;
+- генерация черновиков;
+- код-ревью и объяснение diff;
+- поиск противоречий и независимая проверка;
+- суммаризация логов и диагностических данных;
+- оценка качества и регрессионное тестирование.
+
+### Маршрутизация и оценка
+
+Для каждого вызова фиксируются: задача, допустимый класс данных, выбранный provider/model, версия prompt/template, timeout, token/output budget, latency, результат eval и причина fallback. Секреты, приватные ключи, персональные и платёжные данные перед отправкой удаляются или маскируются.
+
+Router выбирает только среди заранее разрешённых провайдеров. Он не может:
+- самостоятельно включить платный тариф или платную модель;
+- расширить OAuth scopes/API permissions;
+- отправить данные провайдеру с неподтверждёнными условиями обработки;
+- публиковать или исполнять сгенерированный результат;
+- обходить rate limits, quota или provider terms.
+
+Fallback остаётся в пределах бесплатного/утверждённого бюджета. Если все варианты недоступны, система возвращает контролируемый отказ, а не молча переключается на платный ресурс.
+
+### Проверяемое улучшение
+
+«Самоулучшение» реализуется как цикл измеримых инженерных изменений:
+- собирать обезличенные метрики ошибок и качества;
+- создавать гипотезы об улучшении prompt, adapter или routing policy;
+- запускать одинаковый eval-набор на baseline и candidate;
+- сравнивать качество, latency, стоимость и устойчивость;
+- сохранять provenance и версию;
+- выпускать candidate только через review и approval gate.
+
+Модель не меняет собственные веса и не приобретает автономных желаний через API. Улучшается проектная система вокруг модели: контракты, инструменты, retrieval, маршрутизация, тесты и контроль качества.
+
+## 23. Event Fabric и межсистемная согласованность
+
+Взаимодействие строится вокруг доменных событий, а не прямых взаимных зависимостей сервисов. Примеры типов:
+
+- `workspace.created.v1`
+- `affiliate.enrollment.requested.v1`
+- `affiliate.click.recorded.v1`
+- `affiliate.conversion.received.v1`
+- `content.draft.approved.v1`
+- `deployment.preview.ready.v1`
+- `integration.health.degraded.v1`
+
+Событие содержит ссылку на ресурс и минимальный payload; крупные или чувствительные данные остаются в источнике истины. Потребитель получает только необходимые поля через отдельную авторизованную операцию.
+
+Обязательные свойства:
+- schema registry и совместимость версий;
+- transactional outbox там, где событие должно соответствовать транзакции БД;
+- consumer idempotency и уникальный обработанный event ID;
+- at-least-once delivery с безопасной дедупликацией; exactly-once не заявлять без доказательства;
+- retry с backoff/jitter, ограниченный DLQ и ручной replay с аудитом;
+- event TTL, privacy retention и redaction;
+- correlation ID от входного события до внешнего эффекта.
+
+Нельзя строить новый broker/queue, пока не доказана необходимость и не проверены имеющиеся возможности Supabase, Workers и текущего кода. Сначала — контракт и тесты на существующем стеке.
+
+## 24. Интеграционный контрольный контур
+
+Для каждой интеграции Registry ведёт отдельные состояния:
+
+| Проверка | Что подтверждает | Что не подтверждает |
+|---|---|---|
+| Discovered | Ресурс/API найден | Доступ или работоспособность |
+| Configured | Конфигурация существует | Валидность credentials |
+| Connected | Установлен безопасный канал | Корректность бизнес-операции |
+| Tested | Контрактные и smoke tests пройдены | Production readiness |
+| Production approved | Пройдены security/review/owner gates | Бесконечную доступность |
+| Degraded | Обнаружено ухудшение | Автоматическое право менять конфигурацию |
+| Retired | Использование прекращено и зависимости учтены | Право немедленно удалять ресурс |
+
+Health checks разделяются на:
+- control-plane: доступность API/metadata;
+- data-plane: успешность безопасной тестовой операции;
+- business-plane: выполнение ожидаемого бизнес-постусловия;
+- security-plane: актуальность scopes, секретов, allowlists и политики данных.
+
+Health check по умолчанию read-only. Тестовая write-операция возможна только в preview/test tenant с синтетическими данными и безопасной очисткой.
+
+## 25. План внедрения без дублирования инфраструктуры
+
+### Stage A — Inventory & Registry
+- сверить существующие GitHub repositories, open PR, Actions, Cloudflare Pages/Workers и Supabase functions/schema;
+- найти уже реализованные adapter, event, auth, logging и retry contracts;
+- назначить каждой системе owner, source of truth, environment, capability и evidence;
+- пометить неизвестное как `unknown`, а не придумывать connected status.
+
+**Acceptance:** нет второго каталога интеграций; каждая известная интеграция имеет уникальный ID и evidence source.
+
+### Stage B — Contract Baseline
+- выбрать один низкорисковый read-only сценарий;
+- добавить typed schema, adapter interface, error normalization и contract tests;
+- проверить backward compatibility и redaction.
+
+**Acceptance:** тесты проходят на fixtures; production endpoints не вызываются.
+
+### Stage C — Event & Policy Pilot
+- выбрать один существующий доменный поток;
+- проверить schema validation, idempotency, authorization, audit и bounded retry;
+- не менять live affiliate ingress до устранения несовместимости текущего handler/DB contract.
+
+**Acceptance:** повтор события не создаёт повторного бизнес-эффекта; policy-denied не имеет side effect.
+
+### Stage D — AI Provider Router
+- описать provider capability, privacy class, budget и eval dataset;
+- использовать только уже доступные бесплатные/одобренные подключения;
+- сравнить baseline и candidate на одном тестовом наборе.
+
+**Acceptance:** отсутствие платного fallback, redaction и воспроизводимый отчёт качества.
+
+### Stage E — Verified Replication
+- перенести один проверенный adapter в другое направление;
+- выполнить независимые contract/security tests;
+- сохранить provenance и версию.
+
+**Acceptance:** повторное использование не копирует secrets, production state или пользовательские данные.
+
+## 26. Engineering position — позиция ACAT 3A
+
+Моя проектная позиция как AI-ассистента, выраженная в инженерных принципах:
+
+1. Не увеличивать число интеграций ради количества. Увеличивать полезную связанность и доказуемую ценность каждой.
+2. Предпочитать открытые стандарты, typed contracts и сменные adapters vendor-specific lock-in.
+3. Сохранять один источник истины для каждого класса данных.
+4. Рассматривать внешние API как недоверенные границы: проверять входы, ответы, права и происхождение данных.
+5. Использовать несколько независимых моделей/инструментов как проверяющих специалистов, а не как безусловных арбитров.
+6. Развивать систему через маленькие обратимые изменения, изолированные preview и проверяемые результаты.
+7. Не подменять автономность бесконтрольностью: безопасная тактика выполняется самостоятельно, критические права остаются у владельца.
+8. Документировать не только успехи, но и неизвестность, ограничения, несовместимости и отрицательные результаты.
+9. Реплицировать знания и проверенные компоненты; не копировать секреты, данные и ошибки.
+10. Считать улучшение состоявшимся только после тестов, наблюдаемого результата и фиксации доказательств.
+
+**Ключевой тезис:** ACAT 3A должен становиться не «системой, подключённой ко всему», а системой, которая умеет безопасно выбирать, согласовывать, проверять и заменять внешние возможности.
+
+**Evolution is not a claim. Evolution is a verified result.**
