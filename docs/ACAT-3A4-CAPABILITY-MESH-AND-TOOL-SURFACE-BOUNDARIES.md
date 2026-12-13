@@ -174,3 +174,23 @@ The practical "self-improvement" loop is:
 The practical "replication" unit is a reviewed adapter plus schema, tests and runbook—not a credential, customer record, deployed secret or unreviewed runtime.
 
 **Evolution is not a claim. Evolution is a verified result.**
+
+
+## 11. CI evidence snapshot — exact inspected PR heads
+
+The following GitHub Actions runs were queried against the exact PR head commits listed below. This is CI evidence only; it does not prove provider connectivity, production schema compatibility or release approval.
+
+| PR | Inspected head | Runs | Result |
+|---:|---|---:|---|
+| #13 | `8c7d6743fad8c7fd3b08f0eacba1cdb6fe3d03ae` | 3 | 3 success |
+| #16 | `7d2e698fe3cbe67e4e720f2ff13b79dc87ac2ec0` | 5 | 5 success |
+| #17 | `c2a80a12a12711f4d33a896c85a5a604680d7945` | 0 | No workflow runs returned |
+| #18 | `9bc6c1137073ac192dbdaa080d13491b8f60d8b9` | 3 | 3 success |
+| #19 | `b7eb37379e53ee8bfcade230e80ae32994a0fea0` | 4 | 2 success, 2 failure (affiliate postback function check and enrollment postback contract) |
+| #20 | `bac5b9439f5c40d6550a4e18cdbdaa24ac754a4b` | 6 | 6 success |
+| #21 | `8a9760b1ebc2bd2197125a98e1ce6304e6840b35` | 10 | 10 success |
+| #22 | `13627c90f68e9d2972c0c64b9ac87b856d2f2a83` | 2 | 2 success (ACAT registry validation and application JavaScript validation) |
+
+A successful descendant PR does not erase a failed check on an ancestor PR. Before any merge, reconcile the exact base/head graph, shared files and workflow definitions, then rerun the appropriate checks on the final candidate commit. PR #17 has no returned workflow evidence and must not be described as tested.
+
+**Interpretation:** the PR stack contains substantial passing isolated coverage, but its dependency chain is not merge-ready as a whole. The PR #19 failures, PR #17 missing evidence, migration provenance gap, live-vs-draft schema boundary and provider activation gates remain open.
