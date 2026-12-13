@@ -617,3 +617,61 @@ pilot_checkpoint:
     supabase_migration_readiness: fail
     isolated_ui_api_db_e2e: not_tested
     production_data_mutations: none
+
+# ACAT 3A.3 — integration guardian checkpoint (2026-12-14)
+# This section extends the evidence snapshot; it does not grant production approval.
+integration_guardian_checkpoint:
+  verified_at: "2026-12-14"
+  mode: read_only_runtime_audit_plus_documentation
+  evidence_documents:
+    collaboration_manifesto: "docs/ACAT-EVOLUTION-CORE-COLLABORATION-MANIFESTO.v1.md"
+    runtime_audit: "docs/ACAT-3A3-INTEGRATION-GUARDIAN-RUNTIME-AUDIT.md"
+    pr_reuse_dependency_map: "docs/ACAT-3A3-EXISTING-PR-REUSE-AND-DEPENDENCY-MAP.md"
+  source_reuse:
+    migration_provenance_audit_in_pr_21: true
+    migration_recovery_register_in_pr_21: true
+    affiliate_postback_atomic_contract_in_pr_21: true
+    affiliate_click_ingress_compatibility_audit_in_pr_21: true
+    no_parallel_registry_or_event_bus_created: true
+  migration_provenance:
+    production_ledger_versions: 20
+    canonical_repository_migration_files: 13
+    applied_versions_without_tracked_source: 8
+    repository_only_unapplied_migration: "20261207100000_user_demo_workspaces"
+    development_branch: main
+    development_branch_status: MIGRATIONS_FAILED
+    release_gate: NO_GO
+    recovery_policy: recover_original_sources_or_review_a_new_baseline; never_fabricate_historical_sql
+  affiliate_data_plane:
+    affiliate_click:
+      live_version: 1
+      platform_verify_jwt: false
+      risk: unauthenticated_public_write_surface_requires_trusted_ingress_contract
+      production_test: prohibited
+    affiliate_postback:
+      live_version: 2
+      platform_verify_jwt: false
+      risk:
+        - query_string_token_fallback
+        - GET_side_effects
+        - conversion_and_commission_not_one_atomic_transaction
+      target: provider_specific_signed_POST_and_atomic_database_ingestion
+      production_test: prohibited
+  pr_reconciliation:
+    existing_prs: [11, 13, 14, 16, 17, 18, 19, 20, 21]
+    overlaps:
+      - "PR_13_and_PR_21_share_affiliate_click_ingress_worker_and_tests"
+      - "PR_19_and_PR_20_share_Admitad_mapper_and_workflows"
+    policy: reconcile_base_head_and_shared_files_before_any_merge
+  ci:
+    latest_documentation_commit: "b1ae215c9c50afd23874614c947f88313a93e320"
+    push_workflow_runs_found: 0
+    interpretation: no_matching_push_runs_returned; validation_not_claimed
+  approval_gates:
+    - migration_recovery_execution
+    - schema_or_RLS_changes
+    - edge_function_replacement
+    - secrets_or_OAuth_scope_changes
+    - provider_activation
+    - production_routes_or_deployments
+    - PR_merge
