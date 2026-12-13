@@ -1,0 +1,282 @@
+# ACAT 3A — Evolution Core
+## Единая архитектура интеграций и сателлитов KAPAY Revenue OS
+
+**Версия:** 1.0  
+**Дата аудита:** 2026-12-14  
+**Статус:** архитектурная спецификация и read-only baseline; production-изменения не выполнялись.
+
+---
+
+## 1. Миссия
+
+Evolution Core превращает набор отдельных сервисов в согласованную экосистему. Каждый внешний ресурс рассматривается как специализированный сателлит: он предоставляет ограниченную способность через API/адаптер, получает только необходимые данные и действует в рамках общей политики доступа, событий, наблюдаемости и подтверждений.
+
+Цель — повысить связность систем, не создавая монолит и не дублируя уже работающие ресурсы.
+
+**Принцип:** один бизнес-факт — один источник истины; одна интеграция — один зарегистрированный контракт; одно критическое действие — проверяемое разрешение и аудит.
+
+## 2. Текущая подтверждённая инфраструктура
+
+### GitHub
+
+Владелец: `gluetechconclave-cell`.
+
+- `kapay-revenue-os-deploy` — полноценный исходный репозиторий, к которому подключены оба Cloudflare Pages проекта. В нём обнаружены `index.html`, `payments.html`, `react-app/`, `supabase/`, `tests/`, `docs/` и четыре workflow:
+  - `affiliate-click-check.yml`
+  - `affiliate-postback-check.yml`
+  - `release-smoke.yml`
+  - `validate-inline-js.yml`
+- `kapay-revenue-os` — отдельный небольшой starter-репозиторий; в ветке `main` обнаружены только `README.md` и `index.html`. Он не является источником текущих Pages-публикаций.
+- GitHub App connector имеет установку на аккаунте владельца с выбором всех репозиториев. Это подтверждает доступ коннектора, но не означает, что все сторонние OAuth-интеграции подключены.
+
+**Архитектурное решение:** считать `kapay-revenue-os-deploy` фактическим source repository для существующих Pages-проектов. `kapay-revenue-os` сохранить как отдельный starter/эксперимент до принятия отдельного решения о его назначении. Не объединять и не удалять репозитории автоматически.
+
+### Cloudflare
+
+В доступном аккаунте обнаружены:
+
+- Pages `kapay-revenue-os`: source `gluetechconclave-cell/kapay-revenue-os-deploy`, production branch `main`, production deployments включены, preview deployments включены для всех веток. Последние проверенные production deployments завершались успешно; последний из проверенных создан 2026-12-08.
+- Pages `kapay-revenue-os-react-preview`: тот же source repository, root `react-app`, build `npm ci && npm run build`, output `dist`, production deployments отключены, preview ограничены тремя именованными ветками. Последние проверенные preview deployments завершались успешно. Исторические production-записи имеют статус `idle`; это не следует трактовать как активный production.
+- Workers: `acat-github-observer`, `autonomous-crypto-agi-trader`, `kapay-revenue-os-deploy`, `saas-admin-template`.
+- Workers subdomain: `gluetechconclave`.
+- В аккаунте при read-only запросе не обнаружено Cloudflare DNS zones. Pages работают на доменах `*.pages.dev`.
+
+Наличие Worker или Pages-проекта само по себе не доказывает, что он используется приложением. Перед изменением проверять bindings, routes, triggers, deployment history и вызовы из кода.
+
+### Supabase
+
+- Проект `kapay-revenue-os`, ref `oliyosohbvroweyywzhf`, region `ap-southeast-1`, PostgreSQL 17, статус `ACTIVE_HEALTHY`.
+- Supabase — основной operational datastore и Auth.
+- Обнаружены CRM-таблицы, пять коммерческих направлений и affiliate revenue engine.
+- Активны Edge Functions `affiliate-click` (version 1) и `affiliate-postback` (version 2); у обеих `verify_jwt=false`, поэтому безопасность обеспечивается собственной логикой функций и секретами, а не Supabase JWT middleware.
+- В публичном frontend используется publishable key. Service-role/secret key не должен попадать в браузер.
+
+**Повторно выявленные Advisor findings:**
+1. Leaked Password Protection выключена (warning).
+2. Несколько permissive SELECT policies на `public.affiliate_payout_routes` (warning).
+3. RLS включён без policies на `private.direction_memberships` и `private.user_roles` (info; оценивать с учётом того, что private schema не является публичным Data API).
+4. Два foreign key в `public.user_affiliate_payout_profiles` без covering index (info).
+5. 54 unused-index finding (info); не удалять индексы без анализа периода и реальной нагрузки.
+
+### Важные наблюдения по Edge Functions
+
+- `affiliate-click` валидирует tracking ID, ищет активную ссылку, принимает только HTTPS destination и записывает click перед redirect. Origin allowlist — дополнительный браузерный контроль, но не механизм аутентификации server-to-server вызовов.
+- `affiliate-postback` проверяет общий token и использует уникальность `source + external_conversion_id` для идемпотентности conversion. Токен допускается как в Authorization header, так и в query parameter. Query-string secrets могут попадать в access logs, историю URL и стороннюю телеметрию.
+- Не менять формат входящих postback без проверки требований каждого affiliate network. Целевое состояние — header-only secret там, где сеть это поддерживает; для сетей с query macros — отдельный адаптер, ограничение логирования и план ротации.
+
+## 3. Целевая архитектура
+
+```text
+                    ACAT 3A / EVOLUTION CORE
+              Guardian · Policy · Registry · Audit
+                              |
+                 Integration Gateway / Router
+                              |
+         +--------------------+--------------------+
+         |                    |                    |
+      GitHub               Cloudflare            Supabase
+   source + CI          Pages + Workers        DB + Auth
+         |                    |                    |
+         +------------- Event Contracts -----------+
+                              |
+             Automation / AI / Messaging Satellites
+             n8n · Apps Script · Telegram · AI APIs
+             Google Sheets/Drive · Analytics · Search
+```
+
+Evolution Core — прежде всего архитектурный контрольный слой. Он не требует отдельного постоянно работающего сервера на первом этапе. Registry и контракты могут начинаться с versioned-файлов в репозитории; event processing реализуется существующими Supabase Edge Functions и/или уже имеющимися Workers только после проверки их назначения.
+
+### Основные модули
+
+1. **Integration Registry** — каталог систем, адаптеров, владельцев, назначений, окружений, разрешённых scopes, лимитов, SLA и health checks.
+2. **Adapter Contract** — общий интерфейс для внешних систем.
+3. **Event Router** — маршрутизация событий, проверка схемы, дедупликация и retry policy.
+4. **Policy Guardian** — least privilege, allowlists, approval gates и запрет несанкционированных действий.
+5. **Observability** — correlation ID, health, latency, error rate, retry/dead-letter, audit trail.
+6. **Q-Branch Lab** — параллельное сравнение архитектурных вариантов в изолированных ветках/preview, без параллельных production-изменений.
+7. **Verified Replication** — перенос проверенных контрактов, адаптеров, тестов и документации в другие направления проекта.
+
+## 4. Контракт интеграционного адаптера
+
+Каждый адаптер обязан описывать:
+
+- `id`, `name`, `version`, `provider`, `owner`, `environment`;
+- `purpose` и список предоставляемых capabilities;
+- `data_in` / `data_out` и классификацию чувствительности;
+- требуемые OAuth scopes / API permissions;
+- `health_check()`;
+- `validate(input)`;
+- `execute(input, context)`;
+- `normalize_error(error)`;
+- timeout, retry budget, rate limit и idempotency key;
+- ссылки на тесты, runbook и дату последней проверки.
+
+Адаптер не может самостоятельно расширять свои permissions. Новая capability или scope требует отдельного review.
+
+## 5. Единый жизненный цикл события
+
+```text
+RECEIVE
+  -> VALIDATE SCHEMA
+  -> AUTHENTICATE SOURCE
+  -> AUTHORIZE ACTION
+  -> DEDUPLICATE
+  -> ROUTE
+  -> EXECUTE
+  -> VERIFY RESULT
+  -> AUDIT
+```
+
+Обязательные поля события:
+
+- `event_id` — уникальный ID;
+- `event_type` и `schema_version`;
+- `occurred_at` и `received_at`;
+- `source` и `environment`;
+- `correlation_id` и `idempotency_key`;
+- `actor` / `initiator`;
+- `resource_ref`;
+- `payload` — только минимально необходимые данные;
+- `sensitivity` и `approval_state`.
+
+Ошибки делятся на transient, permanent, auth, validation и policy-denied. Retry разрешён только для transient failures и только при наличии безопасной идемпотентности. После исчерпания retry budget событие переводится в dead-letter состояние и поднимает уведомление.
+
+## 6. Политика безопасности и подтверждений
+
+**Автоматически разрешено:** read-only discovery, health checks, сбор метаданных, локальные/preview проверки, создание черновиков и внутренних задач, документирование, тестовые события без реальных денег и внешних обязательств.
+
+**Требует явного подтверждения владельца:** production deploy, merge в защищённую ветку, изменение DNS, OAuth scopes, доступов, RLS/policies, секретов, webhook endpoints, платежи, payout, покупка тарифов, регистрация у партнёров, публикация контента, массовые рассылки, удаление или необратимое изменение данных.
+
+Обязательные технические меры:
+
+- минимальные scopes и отдельные credentials для dev/preview/prod;
+- секреты только в secret manager, никогда в frontend, Git history, логах и prompt-контексте;
+- подпись webhook, timestamp tolerance и replay protection, когда это поддерживается источником;
+- schema validation и строгая allowlist входящих событий;
+- rate limits, timeouts, ограниченные retries и circuit breaker;
+- idempotency на всех денежных и конверсионных операциях;
+- RLS для пользовательских данных и запрет использовать user-editable metadata как источник ролей;
+- audit log без паролей, токенов, финансовых реквизитов и лишних персональных данных;
+- проверка восстановления и rollback до production rollout.
+
+## 7. Принципы коллаборации с AI-провайдерами
+
+AI-провайдеры подключаются через provider adapter, а не напрямую из бизнес-логики. Каждый вызов должен иметь назначение, модель/провайдера, лимит токенов/стоимости, timeout, fallback, критерий качества и redaction policy.
+
+- Использовать существующие бесплатные лимиты, где это возможно; платные модели и превышение бесплатных лимитов не включать без согласия.
+- Не отправлять секреты, пароли, ключи, персональные и платёжные данные.
+- Разделять генерацию черновика и утверждение/публикацию результата.
+- Сравнивать несколько моделей/стратегий на одном наборе тестов; фиксировать стоимость, latency, accuracy и отказоустойчивость.
+- Fallback не должен молча менять модель на платную.
+- Не заявлять, что AI самостоятельно изменил свои веса, сознание или базовую модель. Самоулучшение здесь — проверяемое улучшение промптов, адаптеров, тестов, маршрутизации и документации.
+
+## 8. Q-Branch и проверенная репликация
+
+«Квантовый формат» — инженерная метафора для параллельного рассмотрения альтернатив:
+
+- Branch A: минимальный риск и стоимость;
+- Branch B: высокая автоматизация;
+- Branch C: масштабирование и расширяемость.
+
+Варианты оцениваются по безопасности, совместимости, стоимости, сложности сопровождения, latency и обратимости. Победитель не попадает в production автоматически: сначала тесты, review, preview deployment, approval и rollout.
+
+Репликация означает повторное использование проверенного адаптера/контракта в другом направлении проекта. Реплицируются код, schema, tests и runbooks; не реплицируются секреты, пользовательские данные, непроверенные конфиги и production state.
+
+## 9. Приоритетная карта интеграций
+
+| Приоритет | Система | Роль | Целевой способ взаимодействия |
+|---|---|---|---|
+| P0 | GitHub | Код, review, CI | Pull request checks, release metadata, branch protections |
+| P0 | Cloudflare Pages | Preview/production hosting | Явная связь repo/branch, deployment verification, rollback |
+| P0 | Cloudflare Workers | Edge adapters / webhooks | Только подтверждённые capabilities и bindings |
+| P0 | Supabase | Database/Auth/Edge Functions | Typed contracts, RLS, migrations, logs, idempotency |
+| P1 | n8n или Apps Script | Оркестрация бизнес-процессов | Выбрать один primary scheduler/orchestrator для каждого потока |
+| P1 | Telegram | Оповещения владельца | Server-side bot adapter, allowlisted chat, no secrets in messages |
+| P1 | AI providers | Анализ/генерация/классификация | Unified AI adapter, budgets, fallback policy |
+| P2 | Google Sheets/Drive | Обмен/экспорт и ручные операционные представления | Не создавать вторую CRM/БД |
+| P2 | Analytics/Search | Измерения и обратная связь | Read-only import, event dictionary, privacy filtering |
+| P2 | Exa/TinyFish и другие research tools | Внешнее исследование | Источник, дата, confidence, проверка человеком |
+
+Наличие в этом списке не означает, что интеграция уже подключена. Для каждой системы отдельно фиксируется статус: discovered, connected, configured, tested, production-approved.
+
+## 10. Release-процесс
+
+1. Изменение создаётся в feature branch.
+2. GitHub Actions выполняет соответствующие проверки.
+3. Supabase migrations проверяются на совместимость и обратимость; production migration не запускается из произвольного workflow.
+4. Cloudflare Pages создаёт preview deployment из согласованной ветки.
+5. Выполняются browser/API smoke tests и проверка связки UI → API → DB.
+6. Guardian проверяет diff, секреты, permissions и approval state.
+7. Владелец утверждает production release.
+8. Выполняется публикация.
+9. Проверяются production URL, health, logs и ключевой пользовательский сценарий.
+10. Результат, commit SHA, deployment ID и rollback path заносятся в release log.
+
+Текущая настройка `kapay-revenue-os` Pages автоматически публикует push в `main`. `kapay-revenue-os-react-preview` оставлен как preview-канал без автоматической production-публикации. Не включать production для React preview до отдельного решения о миграции основного интерфейса.
+
+## 11. План внедрения
+
+### Этап A — Baseline и карта зависимостей
+- Зафиксировать source-of-truth repository.
+- Инвентаризировать Pages deployments, Workers bindings/routes/triggers и Supabase dependencies.
+- Уточнить назначение двух Pages проектов и четырёх Workers.
+- Сверить существующие GitHub workflows и их фактические результаты.
+
+### Этап B — Registry и контракты
+- Добавить versioned Integration Registry.
+- Описать схемы событий и adapter contract.
+- Сопоставить существующие Supabase функции и Cloudflare Workers с контрактами.
+- Не создавать новую инфраструктуру, если текущие ресурсы покрывают задачу.
+
+### Этап C — Безопасный event layer
+- Выбрать единственную очередь/механизм для каждого event flow.
+- Внедрить schema validation, correlation ID, idempotency, bounded retries и dead-letter handling.
+- Начать с безопасного потока: health event → audit record → owner notification.
+
+### Этап D — Priority adapters
+- GitHub release/CI adapter.
+- Cloudflare Pages deployment verification adapter.
+- Supabase health/schema/function adapter.
+- Telegram alert adapter.
+- AI provider adapter с free-tier budget guard.
+
+### Этап E — Guardian и наблюдаемость
+- Единый журнал событий и критических решений.
+- Метрики latency, failure rate, duplicate events, retry exhaustion и cost per 1,000 operations.
+- Approval gates для внешних/денежных/production действий.
+
+### Этап F — Q-Branch и replication
+- Изолированные эксперименты в ветках/preview.
+- Сравнение вариантов по единой матрице.
+- Перенос только протестированных модулей в другие направления.
+
+## 12. Метрики зрелости
+
+- 100% интеграций имеют owner, purpose, permissions, environment и health check.
+- 100% критических событий имеют event ID, correlation ID и audit record.
+- 0 секретов в Git, frontend и логах.
+- 0 неутверждённых production deploy, платежей, payout и destructive actions.
+- Доля успешных health checks, error rate, p95 latency.
+- Duplicate-event rate и retry/dead-letter rate.
+- Cost per 1,000 operations; платный fallback = 0 без approval.
+- Время обнаружения и восстановления отказа.
+
+## 13. Текущие ограничения и открытые проверки
+
+- В Cloudflare API read-only baseline не обнаружены DNS zones; custom domain/DNS topology требует отдельной проверки.
+- Фактические bindings, routes, triggers и код всех четырёх Workers ещё не проверены в рамках этой спецификации.
+- GitHub workflow-файлы обнаружены, но фактические последние run statuses требуют отдельного подтверждения.
+- Не подтверждено, что n8n, Telegram, Google APIs, GA4, Search Console и внешние AI API подключены к приложению.
+- Supabase Advisor findings не исправлялись.
+- Не проверено end-to-end поведение affiliate click → redirect → postback → conversion → commission на тестовом событии.
+- Production resource changes, deployments, migrations, permission changes и secret rotation в ходе аудита не выполнялись.
+
+## 14. Авторская инженерная позиция
+
+Evolution Core должен быть не «ещё одним AI-сервисом», а дисциплиной взаимодействия всех сервисов. Его ценность — не количество подключённых API, а качество контрактов, прозрачность решений, обратимость изменений и измеримая надёжность.
+
+Лучшее воплощение AI в сторонних сервисах — не копирование одной модели везде, а распределение сильных сторон: поиск для исследования, GitHub для контроля изменений, Cloudflare для edge/runtime и доставки, Supabase для данных и авторизации, workflow engine для долговременных процессов, Telegram для человеческого контроля. Все они работают как взаимодополняющие инструменты под единым policy layer.
+
+**OBSERVE → UNDERSTAND → DESIGN → TEST → VERIFY → APPROVE → RELEASE → LEARN**
+
+**Evolution is not a claim. Evolution is a verified result.**
