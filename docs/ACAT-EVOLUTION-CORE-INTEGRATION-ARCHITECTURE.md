@@ -601,3 +601,33 @@ Health check по умолчанию read-only. Тестовая write-опер�
 **Ключевой тезис:** ACAT 3A должен становиться не «системой, подключённой ко всему», а системой, которая умеет безопасно выбирать, согласовывать, проверять и заменять внешние возможности.
 
 **Evolution is not a claim. Evolution is a verified result.**
+
+
+## 20. Machine-readable Integration Registry and capability governance
+
+The companion registry is `docs/ACAT-INTEGRATION-REGISTRY.v1.yaml`. It is the evidence-based inventory for provider identity, capability, environment, status, evidence, permission boundaries, health checks and risk. It is deliberately versioned in the same feature branch as this architecture.
+
+### Registry rules
+
+- A provider's presence in the registry does not mean that credentials are connected or that the capability is enabled.
+- Status is evidence-based. `discovered`, `configured`, `connected`, `tested` and `production_approved` are distinct states; never skip a state because a dashboard shows a deployed resource.
+- Each integration exposes narrow capabilities, not unrestricted provider access.
+- Every capability declares data classification, permission scopes, timeout, rate limit, retry budget, idempotency strategy and a health check.
+- Provider-specific authentication, signature verification and error normalization remain inside the adapter.
+- The registry stores evidence and references, never token values, credentials or customer payloads.
+- One source of truth per business fact. Google Sheets is an operator/reporting surface, not a second CRM; Supabase remains the operational data store unless an approved architecture decision changes that boundary.
+- A connector being available to the assistant runtime is not proof that the application backend has a production connection to that provider.
+
+### AI collaboration and model routing
+
+AI capabilities are treated as interchangeable, measurable providers behind a common adapter contract. Routing decisions consider task quality, context fit, latency, privacy class, availability and free-tier budget. A fallback must be explicit and must not silently select a paid provider. Prompts, schemas, evaluation datasets, routing rules and adapters may be improved through versioned changes; model weights or the underlying assistant are not self-modified by this workflow.
+
+### Parallel design and verified replication
+
+The phrase "quantum replication" is used as an engineering metaphor: maintain multiple isolated candidate designs, evaluate them against the same acceptance criteria, and promote only the verified winner. Reuse reviewed adapters, schemas, tests and runbooks across project directions. Never copy secrets, personal data, unverified configuration or production state.
+
+### Current inventory caveats
+
+The registry distinguishes confirmed infrastructure from candidates. GitHub repository access and research tool surfaces are available; Cloudflare Pages are configured; Supabase project health is confirmed but production data-access and staging blockers remain; Workers are discovered but not automatically interconnected. Admitad implementation exists in a Draft PR chain but remains disabled pending staging and provider verification. n8n, Apps Script, Telegram Bot API, Google Workspace OAuth and a unified AI provider gateway are candidates until their live runtime, scopes and end-to-end tests are independently confirmed.
+
+**Evolution rule:** no integration is promoted because it is fashionable, available or easy to connect. It is promoted only when its capability solves a verified need, has a bounded contract, passes tests, respects budget and security policy, and has a rollback path.
