@@ -631,3 +631,29 @@ The phrase "quantum replication" is used as an engineering metaphor: maintain mu
 The registry distinguishes confirmed infrastructure from candidates. GitHub repository access and research tool surfaces are available; Cloudflare Pages are configured; Supabase project health is confirmed but production data-access and staging blockers remain; Workers are discovered but not automatically interconnected. Admitad implementation exists in a Draft PR chain but remains disabled pending staging and provider verification. n8n, Apps Script, Telegram Bot API, Google Workspace OAuth and a unified AI provider gateway are candidates until their live runtime, scopes and end-to-end tests are independently confirmed.
 
 **Evolution rule:** no integration is promoted because it is fashionable, available or easy to connect. It is promoted only when its capability solves a verified need, has a bounded contract, passes tests, respects budget and security policy, and has a rollback path.
+
+
+## 21. Affiliate integration stack — live ref verification 2026-12-14
+
+The current branch heads were read directly from Git refs. The dependency chain is aligned at the time of this check:
+
+```text
+PR #16 catalogue ownership
+  -> PR #17 enrollment-aware postback contract
+    -> PR #18 enrollment attribution + atomic ingestion
+      -> PR #19 Admitad Publisher API adapter
+        -> PR #20 sync runtime + cursor/batch ingestion
+          -> PR #21 workspace UI
+```
+
+Verified current branch heads:
+- PR #16 `feature/affiliate-catalog-ownership-v1`: `7d2e698fe3cbe67e4e720f2ff13b79dc87ac2ec0`
+- PR #17 `feature/affiliate-enrollment-postback-v2`: `c2a80a12a12711f4d33a896c85a5a604680d7945`
+- PR #18 `feature/affiliate-enrollment-attribution-v1`: `9bc6c1137073ac192dbdaa080d13491b8f60d8b9`
+- PR #19 `feature/admitad-publisher-sync-v1`: `b7eb37379e53ee8bfcade230e80ae32994a0fea0`
+- PR #20 `feature/admitad-sync-runtime-v1`: `bac5b9439f5c40d6550a4e18cdbdaa24ac754a4b`
+- PR #21 `feature/affiliate-workspace-ui-v1`: `8a9760b1ebc2bd2197125a98e1ce6304e6840b35`
+
+Each downstream branch currently points to the preceding dependency branch's current head. All six PRs remain open Drafts. The combined commit-status endpoint returned no status entries for these six heads in this inspection; therefore CI must be re-queried through workflow runs/check-runs before review or merge. Historical successful run links recorded in PR descriptions are evidence of earlier commits only, not proof that the current branch heads passed.
+
+**Decision:** preserve this stack and review it in dependency order. Do not retarget, merge, mark ready, or activate the provider as part of registry work.
