@@ -275,6 +275,140 @@ integrations:
     health_check: bounded_read_only_research_task
     risk: medium
 
+  - id: affiliate.rewardful
+    provider: Rewardful
+    role: affiliate_conversion_and_financial_event_source
+    status: discovered
+    environment: disabled_by_default
+    capabilities:
+      - signed_webhook_ingestion
+      - event_normalization
+      - refund_and_reversal_reconciliation
+      - immutable_ledger_attribution
+    implementation_refs:
+      - PR_21_rewardful_ledger_and_atomic_ingestion_contracts
+    evidence:
+      - provider_specific_schema_and_webhook_contract_audits_exist_in_open_Draft_PR_21
+      - isolated_ledger_and_concurrency_contracts_exist_in_Draft_PR_21
+      - no_live_webhook_subscription_or_credentials_confirmed
+    permissions_policy:
+      - verify_provider_signature_before_processing
+      - enforce_event_idempotency_and_conflict_detection
+      - no_payout_or_settlement_without_separate_approval
+      - keep_provider_disabled_until_staging_and_schema_verification
+    health_check: sandbox_signature_idempotency_refund_and_replay_contract
+    risk: high
+
+  - id: cloudflare.affiliate_click_ingress
+    provider: Cloudflare Workers
+    role: trusted_affiliate_click_ingress
+    status: discovered
+    environment: disabled_pending_compatibility
+    capabilities:
+      - rate_limited_click_ingress
+      - opaque_tracking_id_validation
+      - redirect_relay
+    implementation_refs:
+      - PR_13_trusted_click_ingress
+      - PR_21_ingress_compatibility_audit
+    evidence:
+      - worker_source_and_tests_exist_in_open_Draft_PR_stack
+      - PR_21_documents_schema_compatibility_gap_with_live_affiliate_click_v1
+    permissions_policy:
+      - do_not_enable_or_route_traffic_until_schema_and_auth_contracts_match
+      - no_client_supplied_tenant_or_financial_identity
+      - rate_limit_and_fail_closed
+    health_check: schema_compatibility_and_signed_ingress_contract_tests
+    risk: critical
+
+  - id: cloudflare.admitad_sync_scheduler
+    provider: Cloudflare Workers Cron
+    role: scheduled_admitad_sync_trigger
+    status: discovered
+    environment: disabled_by_default
+    capabilities:
+      - scheduled_edge_trigger
+      - authenticated_supabase_function_invocation
+    implementation_refs:
+      - PR_20_admitad_sync_runtime
+    evidence:
+      - scheduler_source_and_unit_tests_exist_in_open_Draft_PR_20
+      - SYNC_ENABLED_false_and_workers_dev_false_are_documented_defaults
+      - no_deployed_cron_or_secret_configuration_confirmed
+    permissions_policy:
+      - no_public_http_endpoint
+      - token_header_only
+      - enable_only_after_staging_and_provider_approval
+      - no_provider_credentials_in_repository
+    health_check: dry_run_cron_invocation_and_server_side_auth_test
+    risk: high
+
+  - id: supabase.admitad_sync
+    provider: Supabase Edge Functions
+    role: provider_action_polling_and_normalization
+    status: discovered
+    environment: disabled_pending_staging
+    capabilities:
+      - OAuth2_publisher_API_polling
+      - cursor_based_incremental_sync
+      - action_revision_deduplication
+      - normalized_conversion_ingestion
+    implementation_refs:
+      - PR_19_admitad_publisher_adapter
+      - PR_20_admitad_sync_runtime
+    evidence:
+      - edge_function_source_and_state_contract_exist_in_open_Draft_PR_stack
+      - no_live_provider_OAuth_or_function_deployment_confirmed
+    permissions_policy:
+      - server_side_credentials_only
+      - minimum_provider_scope
+      - bounded_batches_and_rate_limits
+      - disabled_until_staging_replay_and_idempotency_tests_pass
+    health_check: mocked_provider_cursor_replay_and_staging_contract
+    risk: high
+
+  - id: supabase.workspace_membership
+    provider: Supabase Edge Functions
+    role: tenant_membership_and_authorized_workspace_access
+    status: discovered
+    environment: draft
+    capabilities:
+      - membership_lookup
+      - role_and_direction_scope_validation
+      - workspace_api_authorization
+    implementation_refs:
+      - PR_11_tenant_ownership_and_RLS_contracts
+    evidence:
+      - workspace_membership_function_and_api_contract_tests_exist_in_open_Draft_PR_11
+      - production_RLS_and_staging_readiness_remain_release_gates
+    permissions_policy:
+      - derive_membership_from_authenticated_identity
+      - no_client_supplied_role_escalation
+      - require_two_workspace_and_unauthorized_user_tests
+    health_check: authenticated_membership_and_cross_tenant_denial_contract
+    risk: critical
+
+  - id: app.react_frontend
+    provider: React and Vite
+    role: application_user_interface
+    status: configured
+    environment: preview
+    resource: react-app
+    capabilities:
+      - workspace_ui
+      - tenant_scoped_data_access
+      - affiliate_enrollment_ui
+    evidence:
+      - react_app_and_quality_workflow_exist_in_repository
+      - cloudflare_react_preview_is_configured
+      - PR_21_contains_substantial_Draft_UI_and_data_access_changes
+    permissions_policy:
+      - publishable_supabase_key_only
+      - no_service_role_or_provider_secret_in_browser
+      - production_release_blocked_until_RLS_access_matrix_is_verified
+    health_check: typecheck_lint_unit_build_and_two_workspace_browser_tests
+    risk: high
+
 event_contract:
   required_fields:
     - event_id
