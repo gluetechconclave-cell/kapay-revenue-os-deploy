@@ -657,3 +657,133 @@ Verified current branch heads:
 Each downstream branch currently points to the preceding dependency branch's current head. All six PRs remain open Drafts. The combined commit-status endpoint returned no status entries for these six heads in this inspection; therefore CI must be re-queried through workflow runs/check-runs before review or merge. Historical successful run links recorded in PR descriptions are evidence of earlier commits only, not proof that the current branch heads passed.
 
 **Decision:** preserve this stack and review it in dependency order. Do not retarget, merge, mark ready, or activate the provider as part of registry work.
+
+---
+
+## 27. Stage A — повторная инвентаризация PR и существующих контрактов (2026-12-14)
+
+Проверка выполнена через GitHub connector в read-only режиме. Зафиксированы только факты, полученные из списка PR и файловых manifest. Отсутствие результата API не трактуется как доказательство отсутствия ресурса.
+
+### 27.1 Найденные существующие компоненты — повторно не создавать
+
+В открытых PR и их changed-file manifests уже присутствуют следующие интеграционные артефакты:
+
+| Область | Существующие артефакты | Архитектурное решение |
+|---|---|---|
+| Product/domain registry | `tests/fixtures/product-domain-registry-g61.json`, `tests/validate-product-domain-registry-g61.mjs` (PR #11) | Расширять существующий domain registry, не заводить второй |
+| Release dependency graph | `docs/RELEASE-DEPENDENCY-GRAPH-G36.md` (PR #11) | Сверить с Evolution Core и переиспользовать |
+| Open ecosystem governance | `docs/OPEN-ECOSYSTEM-GOVERNANCE-G54.md` (PR #11) | Использовать как существующий governance baseline |
+| E2E acceptance | `docs/INTEGRATION-E2E-ACCEPTANCE-G52.md` (PR #11) | Расширить интеграционными acceptance criteria |
+| Affiliate catalogue/workspace | PR #16: ownership ADR, draft SQL, PostgreSQL contract tests | Это основа enrollment boundary |
+| Affiliate postback v2 | PR #17: protocol/security contract; PR #18: atomic tracking/postback SQL + tests | Сохранить зависимость от catalogue/workspace model |
+| Admitad adapter | PR #19: mapper + tests + provider decision; PR #20: sync runtime, cursor/state SQL, scheduler Worker | Не создавать второй Admitad mapper или scheduler |
+| Workspace UI/ingress | PR #21: React workspace, Cloudflare ingress, Supabase/CRM/RLS audit artifacts | Не включать до проверки всей связанной security boundary |
+
+Важно: перечисленные файлы принадлежат открытым PR и не подтверждены как часть `main`. Их существование не означает, что они уже доступны production runtime.
+
+### 27.2 Фактический overlap между PR
+
+Changed-file manifests выявили важные пересечения:
+
+- PR #19 и #20 изменяют одни и те же `affiliate-click-check.yml`, `affiliate-enrollment-postback-contract.yml`, `affiliate-postback-check.yml`, `admitad-action-mapper.ts` и его tests.
+- PR #20 и #21 оба затрагивают `affiliate-click-core.ts` и `affiliate-click-core.test.ts`; PR #21 дополнительно содержит Cloudflare ingress Worker.
+- PR #13 и #21 оба меняют `cloudflare/affiliate-click-ingress/worker.ts`, его tests, `supabase/config.toml` и affiliate-click core. Это потенциальный конфликт не только текста файлов, но и runtime contract.
+- PR #16 — базовая модель catalogue/workspace ownership; PR #17 опирается на неё; PR #18 реализует следующий слой enrollment-aware tracking/postback. PR #19–#20 добавляют provider-specific Admitad ingestion. PR #21 собирает UI и ingress, но не может считаться готовым только потому, что его файлы объединены.
+
+**Вывод:** PR нельзя сливать в порядке «по номеру» без exact base/head SHA, актуального diff, migration provenance и повторного CI на финальном head. Нужен dependency-aware integration train.
+
+### 27.3 Review и открытые security замечания
+
+На момент проверки:
+- Для PR #16–#21 и #13 опубликованных review submissions не обнаружено.
+- Для PR #11 найден review COMMENTED с дополнительными замечаниями по membership status, creator provenance, operator SELECT scope, self-assignment tests и запрету непредусмотренного DELETE через FOR ALL policies.
+- Inline review threads в проверенных PR не возвращены.
+- Это не доказывает отсутствие всех обсуждений: проверены только доступные review submissions и review threads.
+
+Замечания PR #11 остаются security acceptance criteria до включения tenant/workspace write paths. Особенно важно не считать FK на membership достаточным доказательством active membership.
+
+### 27.4 Release blockers, которые остаются активными
+
+1. Supabase preview/migration state ранее показывал `MIGRATIONS_FAILED`; до нового read-only подтверждения staging не готов для миграционного rollout.
+2. React Preview использовал production Supabase URL и publishable key; поэтому тесты, способные менять данные, должны быть запрещены на preview до выделения безопасного backend/test tenant.
+3. CRM `accounts`/`contacts` access matrix и RLS mismatch — блокер multi-user production rollout.
+4. Live `affiliate-click` v1 и proposed ingress/tenant-aware contracts не должны считаться совместимыми без доказанного end-to-end contract.
+5. PR #13 и #21 пересекаются по ingress; выбрать одну каноническую реализацию после contract review, не активировать обе.
+6. Admitad PR #19/#20 содержат provider integration code, но provider remains disabled until credentials, scope, provider terms, staging and reconciliation gates are approved.
+7. CI status по exact current head SHA для всех PR в этом проходе не был подтверждён; отсутствие workflow run data нельзя считать успешным CI.
+
+### 27.5 Рекомендуемый integration train
+
+Последовательность для review и подготовки, не команда на merge:
+
+1. **Security/domain foundation:** PR #10, #11, #16 и существующие governance/domain/release artifacts. Закрыть review comments и согласовать единую ownership/access matrix.
+2. **Affiliate protocol:** PR #17 и #18; подтвердить raw-body signature, replay protection, immutable attribution chain, atomic receipt/conversion/commission и idempotency.
+3. **Provider adapter:** PR #19; отдельно подтвердить Admitad API semantics, scopes, cursor, revision mapping, source rights и timezone handling.
+4. **Provider runtime:** PR #20; проверить scheduler trigger, secret references, bounded polling, cursor monotonicity, quarantine и rollback; оставить provider disabled.
+5. **UI/ingress integration:** PR #21 только после утверждения DB/API contracts и выбора ingress path; сначала preview с изолированным backend.
+6. **Ingress consolidation:** PR #13 против PR #21 — провести diff-level reconciliation и сохранить один проверенный путь.
+7. **Production release:** только после отдельного owner approval, migration recovery, hosted RLS tests, E2E tests и deployment verification.
+
+PR #6 (responsive workspace UI), #8 (React baseline), #9 (demo workspace), #10 (compliance), #11 (tenant/RLS), #2 (Turnstile/Telegram lead capture) должны оцениваться в общей release dependency graph, а не как независимые кнопки «merge».
+
+---
+
+## 28. Registry integration policy — правило принятия новых сателлитов
+
+С учётом уже существующих domain registry, ecosystem governance и release graph, новый Integration Registry должен быть логическим расширением текущих артефактов. До отдельного доказательства необходимости запрещено заводить параллельный каталог.
+
+### 28.1 Минимальные поля регистрации
+
+Каждый интеграционный объект обязан иметь:
+- стабильный integration ID и version;
+- canonical provider и owner;
+- purpose + capabilities;
+- source of truth и направление data flow;
+- environment и текущий status;
+- data classification и retention;
+- auth mechanism + scopes, но только secret reference, никогда само значение секрета;
+- rate/timeout/retry/idempotency contract;
+- webhook signature/replay model, если применимо;
+- health/evidence references;
+- cost class (free, approved-paid, unknown) и quota owner;
+- failure mode, fallback и kill-switch;
+- review date и deprecation plan.
+
+### 28.2 Новые сателлиты: admission gate
+
+Новый внешний сервис принимается только если:
+1. Есть конкретная capability, которой нет у действующего компонента либо доказано преимущество замены.
+2. Проверены terms, data residency/processing, API limits, source rights и бесплатная квота.
+3. Указан минимальный набор scopes и классификация передаваемых данных.
+4. Есть sandbox/preview или fixture-driven contract tests.
+5. Есть rollback/disable path и owner.
+6. Установлены метрики качества, доступности и стоимости.
+7. Он не дублирует уже работающий GitHub, Cloudflare, Supabase или другой approved adapter.
+
+### 28.3 Provider portfolio — рекомендуемая специализация
+
+- GitHub — source of truth кода, review, CI и release provenance.
+- Cloudflare — edge, hosting, routing и bounded compute.
+- Supabase — operational database, Auth, RLS и server-side functions.
+- Telegram — адресные owner alerts и ручные approvals, не хранилище состояния.
+- n8n/Apps Script — orchestration только после инвентаризации уже существующих workflow; один primary orchestrator на конкретный процесс.
+- Google Sheets/Drive — контролируемый экспорт и операционные представления, не вторая CRM/БД.
+- AI providers — сменные вычислительные adapters для разных задач; никакого прямого доступа к production secrets и без права самостоятельного deploy.
+- Exa/TinyFish и research services — поиск и browser research с provenance; внешние страницы и результаты считаются недоверенным вводом.
+- Analytics — агрегированные события и KPI; не копировать без необходимости PII и финансовые реквизиты.
+
+Наличие сервиса в portfolio — архитектурная роль, а не утверждение о подключённом аккаунте или активном API.
+
+### 28.4 Definition of Done для каждой интеграции
+
+Интеграция может получить `tested` только если:
+- schema/contract tests проходят;
+- auth, authorization и scope boundary проверены отрицательными тестами;
+- timeout, rate limit, retry и duplicate event проверены;
+- секреты/PII отсутствуют в logs и test artifacts;
+- postcondition подтверждает бизнес-результат;
+- failure и recovery сценарии проверены;
+- CI привязан к exact commit SHA;
+- evidence и rollback path записаны.
+
+Статус `production_approved` дополнительно требует security review, data-rights review, owner approval и успешного preview-to-production release gate. Этот статус нельзя выставлять автоматически на основании успешного HTTP ответа или одного зелёного теста.
