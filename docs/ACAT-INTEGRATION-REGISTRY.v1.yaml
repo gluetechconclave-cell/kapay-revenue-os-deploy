@@ -675,3 +675,31 @@ integration_guardian_checkpoint:
     - provider_activation
     - production_routes_or_deployments
     - PR_merge
+
+# ACAT 3A.4 — unified contract harness checkpoint (2026-12-14)
+integration_contract_checkpoint:
+  verified_at: "2026-12-14"
+  mode: "PR_content_review_and_documentation"
+  evidence_document: "docs/ACAT-3A4-UNIFIED-CONTRACT-HARNESS-AND-COLLABORATION-BLUEPRINT.md"
+  reviewed_draft_prs:
+    - 14
+    - 17
+    - 18
+    - 21
+  findings:
+    pr_14: "Rewardful HMAC verifier and isolated tests exist; not wired to live handler; durable replay protection remains external"
+    pr_17: "Canonical postback v2 protocol contract; depends on workspace-aware schema"
+    pr_18: "Atomic enrollment SQL contract exists; preflight requires schema not confirmed in live database"
+    pr_21: "Broad tenant, atomic ledger, Rewardful concurrency and click-ingress test suites already exist"
+  decision:
+    - reuse_existing_contracts_and_test_suites
+    - do_not_create_parallel_affiliate_gateway_or_contract_harness
+    - reconcile_PR_13_PR_14_PR_17_PR_18_PR_21_dependencies_before_promotion
+  ci:
+    documentation_commit: "996a5c80c6fadb5df1ac9a46cd21c89ec96f3c2d"
+    push_workflow_runs_found: 0
+    combined_statuses_found: 0
+    interpretation: "no_matching_checks_returned; validation_not_claimed"
+  production_mutations: none
+  provider_activation: none
+  merge_or_retarget: none
