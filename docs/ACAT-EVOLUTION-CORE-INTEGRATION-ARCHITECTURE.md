@@ -935,3 +935,16 @@ A deeper review of PR #11, #13, #20 and #21 exposed additional integrations that
 5. The React preview must remain isolated from production release until the current branch's access-control tests, production data source configuration and deployment behavior are reviewed.
 
 The companion registry now includes these satellites as explicit records with their current evidence, status, health checks and permission limits.
+
+
+## 23. Registry validation gate — execution evidence
+
+The registry validation workflow was executed on PR #22 after the registry was expanded to include the affiliate, Rewardful, Admitad scheduler, workspace membership and React preview satellites.
+
+- Workflow: `ACAT integration registry validation`
+- Run: [49175102759](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49175102759)
+- Result: **success**
+- Validated: YAML parsing, registry metadata/version, unique integration IDs, required fields, allowed lifecycle states, non-empty capabilities/evidence/permission policies, event envelope fields and adapter methods.
+- The repository's JavaScript validation workflow also completed successfully on the same head commit: [49175102667](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49175102667).
+
+This proves the registry is syntactically valid and conforms to the current structural contract. It does not prove that discovered external providers are connected, that production endpoints are healthy, or that the application is release-ready.
