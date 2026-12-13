@@ -136,3 +136,17 @@ After the two workflow-only corrections, all checks for PR #19 head `3b2e9a158df
 | Affiliate enrollment postback contract | 49180449078 | SUCCESS |
 
 PR #19 remains Draft, open, unmerged and mergeable. The workflow correction validates the PR #19 dependency layer; it does not remove the need for PR #20 to validate its own Admitad runtime and state-contract files. It also does not resolve the independent eight-file migration provenance gap.
+
+
+## 8. Supabase security/performance advisory snapshot
+
+A fresh project issue scan completed all three check groups (security, performance, health) and returned two warning-level findings:
+
+1. **Leaked Password Protection Disabled** — Auth setting. Supabase recommends checking compromised passwords through HaveIBeenPwned. Remediation guidance: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection. No Auth setting was changed.
+2. **Multiple Permissive Policies** — `public.affiliate_payout_routes`, role `authenticated`, action SELECT. The linter identifies both `DIR06 editors manage payout routes` and `DIR06 members read payout routes`. This is a policy/performance review item; do not collapse policies without proving equivalent authorization semantics.
+
+The Edge Function inventory independently confirms only two active functions in the inspected project:
+- `affiliate-click`, version 1, `verify_jwt=false`;
+- `affiliate-postback`, version 2, `verify_jwt=false`.
+
+This confirms the earlier runtime inventory, but does not authenticate provider webhooks or establish production safety. Both functions require their own source-level authorization review because platform JWT verification is disabled. No function was redeployed or modified.
