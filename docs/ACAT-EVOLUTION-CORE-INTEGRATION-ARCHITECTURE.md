@@ -1201,3 +1201,12 @@ This is a source-history reproducibility gap, not proof of live schema corruptio
 ### 28.3 Release gate
 
 A green PR #19 check set proves only the PR #19 code layer and its fixtures. It does not approve PR #20/#21, establish migration reproducibility, repair CRM RLS, authorize affiliate provider credentials or permit production deployment.
+
+
+## 29. Supabase advisory and live Edge Function inventory
+
+A fresh Supabase project issue scan completed security, performance and health checks and returned two warning-level findings:
+- Auth leaked-password protection is disabled. Review the documented Auth setting; no change was made.
+- `public.affiliate_payout_routes` has multiple permissive SELECT policies for `authenticated` (`DIR06 editors manage payout routes` and `DIR06 members read payout routes`). Review performance while preserving exact access semantics.
+
+The live Edge Function inventory contains only `affiliate-click` v1 and `affiliate-postback` v2, both ACTIVE with `verify_jwt=false`. Therefore each endpoint's internal authentication, authorization, signature and replay controls must be independently verified. No redeploy or configuration change was performed. Full evidence is in the 3A.5 reconciliation report.
