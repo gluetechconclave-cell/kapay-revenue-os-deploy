@@ -963,3 +963,13 @@ Coverage:
 - redaction of bearer tokens and API-key-like values from normalized errors.
 
 The registry validation workflow runs both the YAML registry validator and this contract harness on pull requests touching the registry, workflow or harness. These tests establish local contract behavior; they do not certify provider connectivity, remote credentials, endpoint uptime or production authorization.
+
+
+## 25. Contract harness CI evidence
+
+The offline contract harness has now run successfully in GitHub Actions on the current PR head.
+
+- ACAT registry + offline contract harness: [run 49175334328](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49175334328) — **success**.
+- Existing application JavaScript validation: [run 49175334330](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49175334330) — **success**.
+
+The ACAT job completed both registry validation and the offline tests for event envelopes, replay/idempotency conflicts, scoped capability authorization, production approval, bounded transient retries and credential redaction. This is a local contract-level gate, not a live-provider connectivity test.
