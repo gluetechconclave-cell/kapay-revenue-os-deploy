@@ -948,3 +948,18 @@ The registry validation workflow was executed on PR #22 after the registry was e
 - The repository's JavaScript validation workflow also completed successfully on the same head commit: [49175102667](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49175102667).
 
 This proves the registry is syntactically valid and conforms to the current structural contract. It does not prove that discovered external providers are connected, that production endpoints are healthy, or that the application is release-ready.
+
+
+## 24. Offline integration contract harness
+
+The repository now contains `scripts/acat-contract-harness.rb`, an isolated Ruby-standard-library test harness for integration invariants. It uses synthetic events only and makes no outbound provider calls.
+
+Coverage:
+- required event envelope and correlation metadata;
+- idempotent replay acceptance and conflicting-payload rejection;
+- explicit capability scope checks;
+- mandatory production approval for production capabilities;
+- bounded retries for transient failures only;
+- redaction of bearer tokens and API-key-like values from normalized errors.
+
+The registry validation workflow runs both the YAML registry validator and this contract harness on pull requests touching the registry, workflow or harness. These tests establish local contract behavior; they do not certify provider connectivity, remote credentials, endpoint uptime or production authorization.
