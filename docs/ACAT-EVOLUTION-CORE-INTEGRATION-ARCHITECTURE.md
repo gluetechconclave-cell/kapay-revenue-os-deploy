@@ -1138,3 +1138,14 @@ This is the project's practical meaning of “quantum collaboration” and “se
 **OBSERVE → MAP → CONTRACT → TEST → VERIFY → APPROVE → RELEASE → LEARN**
 
 **Evolution is not a claim. Evolution is a verified result.**
+
+
+### 26.8 Pages source-control policy — confirmed after the audit commit
+
+A second read-only inspection of the two existing Pages projects confirmed their GitHub integration settings and the deployment triggered by this audit's documentation commit `65487d748bec4eda5ccc9c537797216ce096338a`.
+
+- **`kapay-revenue-os`:** source is GitHub repository `gluetechconclave-cell/kapay-revenue-os-deploy`; production branch is `main`; production deployments are enabled; preview deployment setting is `all`; path include is `*`. The audit documentation commit produced a successful Pages Preview deployment `122fe163-ac1a-45d4-b94c-82b8ea05d206` at `https://122fe163.kapay-revenue-os.pages.dev`. This confirms the existing GitHub → Pages Preview path is active. It does not mean the documentation branch was published to Production.
+- **`kapay-revenue-os-react-preview`:** same source repository; build root `react-app`; command `npm ci && npm run build`; output `dist`; production deployments are disabled; preview setting is `custom` with an explicit branch allowlist. The current ACAT documentation branch is not in that allowlist and its deployment was correctly marked `skipped` with reason `branch_config`. This is an intentional boundary, not a build failure.
+- No source-control settings were changed. Do not broaden the React preview allowlist or enable its production deployments as part of an integration audit.
+
+**Operational conclusion:** GitHub → primary Pages Preview is confirmed by a real deployment for the current documentation commit. React Preview is deliberately branch-restricted. Workers Builds is a separate pipeline and had a failed build signal for the earlier PR #22 commit; inspect its failure logs/config before changing any Wrangler or build settings.
