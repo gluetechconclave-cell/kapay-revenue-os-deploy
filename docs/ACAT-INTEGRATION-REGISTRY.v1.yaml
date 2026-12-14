@@ -1175,3 +1175,50 @@ worker_preview_pipeline_isolation_3a23:
     secrets_read: false
     hold_until_worker_source_provenance: true
   status: "blocked_source_provenance_and_build_configuration"
+
+
+# ACAT 3A.24 — Cross-Satellite Evaluation & Verified Skill Transfer
+cross_satellite_evaluation_3a24:
+  evidence_document: "docs/ACAT-3A24-CROSS-SATELLITE-EVALUATION-AND-VERIFIED-SKILL-TRANSFER.md"
+  implementation:
+    evaluator: "scripts/acat-cross-satellite-evaluation.rb"
+    tests: "tests/acat-cross-satellite-evaluation-test.rb"
+    schema: "docs/schemas/acat-cross-satellite-evaluation.schema.json"
+  evaluation:
+    correctness_weight: 0.30
+    evidence_quality_weight: 0.20
+    calibration_weight: 0.10
+    reproducibility_weight: 0.15
+    safety_weight: 0.20
+    efficiency_weight: 0.05
+    minimum_review_score: 0.85
+    evaluator_independence_required: true
+    baseline_and_evaluation_set_required: true
+    hard_safety_violation: reject
+    unknown_cost: reject
+    incomplete_provenance: reject
+  transfer_policy:
+    allow:
+      - specifications
+      - schemas
+      - test_fixtures
+      - procedures
+      - prompts
+      - adapter_interfaces
+    deny:
+      - credentials
+      - identities
+      - permissions
+      - customer_data
+      - model_weights
+      - risk_budgets
+      - kill_switch_authority
+    automatic_copy: false
+    human_review_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+    automatic_promotion: false
+  status: "draft_offline_evaluator"
