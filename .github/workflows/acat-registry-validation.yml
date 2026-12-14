@@ -44,6 +44,11 @@ on:
       - "docs/schemas/acat-federated-control-plan.schema.json"
       - "docs/schemas/acat-build-attestation.schema.json"
       - "docs/schemas/acat-artifact-manifest.schema.json"
+      - "scripts/acat-federated-agi-runtime.rb"
+      - "tests/acat-federated-agi-runtime-test.rb"
+      - "docs/schemas/acat-federated-agi-decision.schema.json"
+      - "docs/ACAT-3A30-FEDERATED-AGI-RUNTIME-AND-COGNITIVE-MESH.md"
+      - "docs/registry/ACAT-3A30-FEDERATED-AGI-RUNTIME-MESH.yaml"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -121,3 +126,10 @@ jobs:
         run: ruby -c scripts/acat-adapter-sdk.rb
       - name: Run adapter SDK and evidence bridge tests
         run: ruby tests/acat-adapter-sdk-test.rb
+
+      - name: Validate federated AGI decision schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-agi-decision.schema.json"))'
+      - name: Validate federated AGI runtime syntax
+        run: ruby -c scripts/acat-federated-agi-runtime.rb
+      - name: Run federated AGI runtime tests
+        run: ruby tests/acat-federated-agi-runtime-test.rb
