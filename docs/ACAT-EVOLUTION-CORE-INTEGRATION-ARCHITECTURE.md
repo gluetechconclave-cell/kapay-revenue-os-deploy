@@ -1485,7 +1485,7 @@ Output is a deterministic, schema-versioned decision report with coverage, fresh
 
 ### Autonomy boundary
 
-The evaluator is offline and deterministic. It does not call GitHub, Cloudflare or Supabase; does not write to the database; does not deploy; does not create tickets or alerts; and cannot promote code. Every recommendation includes `automatic_action=false`; human review is mandatory.
+The evaluator is offline and deterministic. It checks the expected repository for each event and recomputes the SHA-256 identity of snapshots and events; this detects content tampering but is not a cryptographic proof of provider authenticity. Source authenticity still depends on the authorized GitHub event-delivery boundary. It does not call GitHub, Cloudflare or Supabase; does not write to the database; does not deploy; does not create tickets or alerts; and cannot promote code. Every recommendation includes `automatic_action=false`; human review is mandatory.
 
 ### Verification and next step
 
