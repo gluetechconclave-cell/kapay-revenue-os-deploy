@@ -68,3 +68,25 @@ This stage ends at evidence normalization and health scoring. It does not activa
 ## Next integration targets
 
 GitHub, Cloudflare and Supabase are the first-party evidence sources. Exa/TinyFish, n8n/Apps Script, AI model providers and affiliate networks are capability candidates only until each has fresh authorization and execution evidence. Never label them connected based solely on architecture documentation.
+
+## Additional Cloudflare read-only observations — 2026-12-14
+
+Cloudflare API inventory returned two Pages projects and four Worker script names:
+- Pages `kapay-revenue-os`: production branch `main`, API-reported root `/`, empty build command, destination `.`; latest deployment was a Preview deployment on commit `5c580b6409d696e87aa5d11c2cb55a5af4be9959`, stage reported `active`.
+- Pages `kapay-revenue-os-react-preview`: root `react-app`, build command `npm ci && npm run build`, output `dist`; latest deployment stage reported `idle`.
+- Worker inventory: `acat-github-observer`, `autonomous-crypto-agi-trader`, `kapay-revenue-os-deploy`, `saas-admin-template`. Inventory does not establish source ownership or authorize reuse.
+- Worker `kapay-revenue-os-deploy`: five latest deployment records inspected; newest deployment was created 2026-12-08 and sourced via Wrangler, with one version receiving 100% traffic. This does not identify the Git source commit.
+- Worker observability settings: logs enabled and persisted; query-string redaction reported `false`; traces disabled. Query-string redaction is a security review item because URL parameters can contain sensitive values. No log payloads or secrets were fetched and no settings were changed.
+
+The API-reported Pages root `/` conflicts with the earlier documented `react-app` assumption for the main Pages project. Treat this as configuration drift requiring a controlled reconciliation, not as permission to edit the project. The separate React Preview project is still configured with `react-app`.
+
+## Open risk register
+
+1. **Worker source lineage:** deployed Worker source and canonical repository/commit remain unproven.
+2. **Worker PR Preview:** CI job is currently running; prior attempts failed due to missing Wrangler preview configuration. Do not claim repaired until a successful exact-HEAD Worker preview is observed.
+3. **Pages root drift:** main Pages API reports root `/` and no build command; compare against intended production artifact before changing.
+4. **Log privacy:** Worker observability reports persistent invocation logs and `redact_query_string=false`; review whether URL parameters may carry tokens or personal data. Do not enable more verbose logs.
+5. **Supabase CRM RLS:** enabled RLS is not proof of correct row-level isolation; known accounts/contacts ownership and SELECT-policy gaps remain a production blocker.
+6. **Edge Function ingress:** `affiliate-click` v1 and `affiliate-postback` v2 report `verify_jwt=false`; review each public ingress contract, token validation and replay/idempotency boundaries separately.
+
+No configuration or runtime changes were performed during these observations.
