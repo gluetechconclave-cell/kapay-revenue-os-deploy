@@ -137,5 +137,20 @@ class ACATEvidenceDecisionTest < Minitest::Test
     b = ACAT::EvidenceDecision.evaluate(input)
     assert_equal a["report_id"], b["report_id"]
   end
+
+  def test_tampered_snapshot_is_rejected
+    data = input
+    data["snapshot"]["evidence"][0]["facts"]["unexpected"] = "tamper"
+    assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }
+  end
+
+  def test_tampered_event_is_rejected
+    data = input
+    e = event
+    e["state"] = "failure"
+    data["events"] = [e]
+    assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }
+  end
+
 end
 
