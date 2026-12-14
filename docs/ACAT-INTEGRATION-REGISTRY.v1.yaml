@@ -1280,3 +1280,47 @@ federated_cognitive_consensus_gateway_3a28:
   approval:
     human_review_required: true
     production_requires_explicit_owner_approval: true
+
+
+# ACAT 3A.29 — Federated Adapter SDK & Live Evidence Bridge
+federated_adapter_sdk_evidence_bridge_3a29:
+  evidence_document: "docs/ACAT-3A29-FEDERATED-ADAPTER-SDK-AND-LIVE-EVIDENCE-BRIDGE.md"
+  implementation:
+    sdk: "scripts/acat-adapter-sdk.rb"
+    tests: "tests/acat-adapter-sdk-test.rb"
+    adapter_manifest_schema: "docs/schemas/acat-provider-adapter-manifest.schema.json"
+    evidence_schema: "docs/schemas/acat-live-evidence-observation.schema.json"
+    normalizer: "scripts/acat-capability-adapter.rb"
+  contract:
+    adapter_contract: "acat.provider_adapter"
+    adapter_version: "1.0.0"
+    access_mode: "read"
+    read_only: true
+    cost_classes: [free, existing_quota]
+    evidence_max_age_seconds: 86400
+    error_normalization: "category_only_no_raw_message"
+    evidence_state: "observed_only"
+  evidence_bridge:
+    source_authentication: "external_authorized_control_plane"
+    provider_resource_binding: true
+    source_request_correlation: true
+    freshness_validation: true
+    allowlisted_payload_normalization: true
+    sha256_is_integrity_only: true
+    promotion_from_http_success: false
+  q_branch:
+    variants: [lean, integrity, resilient]
+    shared_synthetic_fixtures: true
+    credential_or_customer_data_replication: false
+  execution:
+    network_access: false
+    provider_invocation: false
+    credential_access: false
+    database_writes: false
+    external_writes: false
+    production_mutations: false
+    paid_fallback: false
+  status: "offline_contract_candidate_pending_exact_head_ci"
+  approval:
+    live_adapter_activation_requires_separate_owner_approval: true
+    production_requires_explicit_owner_approval: true
