@@ -22,6 +22,7 @@ module ACAT
     }.freeze
     FAILURE_STATES = %w[failure timed_out cancelled action_required startup_failure error inactive].freeze
     EVENT_KINDS = %w[workflow_run check_run deployment_status workflow_dispatch].freeze
+    REPOSITORY_PATTERN = /\A[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\z/
 
     class ContractError < StandardError; end
     module_function
@@ -58,6 +59,10 @@ module ACAT
         raise ContractError, "evaluated_at must be ISO-8601"
       end
 
+      expected_repository = input["expected_repository"]
+      unless expected_repository.is_a?(String) && expected_repository.match?(REPOSITORY_PATTERN)
+        raise ContractError, "expected_repository is required and must be owner/repository"
+      end
       max_age_hours = Integer(input.fetch("max_age_hours", DEFAULT_MAX_AGE_HOURS))
       raise ContractError, "max_age_hours must be between 1 and 720" unless (1..720).cover?(max_age_hours)
       max_age_seconds = max_age_hours * 3600
@@ -143,6 +148,10 @@ module ACAT
         seen_events[event_id] = true
         event_identity = %w[schema version event_name repository kind source_id state facts].to_h { |key| [key, event[key]] }
         raise ContractError, "event digest mismatch" unless event_id == "sha256:#{digest(event_identity)}"
+        event_repository = event["repository"]
+        raise ContractError, "event repository is required" unless event_repository.is_a?(String)
+        raise ContractError, "event repository mismatch" unless event_repository.casecmp?(expected_repository)
+        raise ContractError, "event source_id is required" unless event["source_id"].is_a?(String) && !event["source_id"].empty?
         event_time = parse_time(event["observed_at"], "event.observed_at", evaluated_at)
         state = event["state"]
         raise ContractError, "event state must be a string" unless state.is_a?(String) && !state.empty?
@@ -210,6 +219,7 @@ module ACAT
         "schema" => SCHEMA,
         "version" => VERSION,
         "evaluated_at" => evaluated_at.iso8601,
+        "expected_repository" => expected_repository,
         "snapshot_id" => snapshot_id,
         "decision_status" => decision_status,
         "evidence_status" => evidence_status,
