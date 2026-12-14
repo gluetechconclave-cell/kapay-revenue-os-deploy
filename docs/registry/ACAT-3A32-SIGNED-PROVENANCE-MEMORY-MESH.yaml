@@ -1,0 +1,42 @@
+apiVersion: acat.io/v1
+kind: IntegrationCapability
+metadata:
+  id: acat.signed-provenance-memory-mesh
+  stage: 3A.32
+  status: draft
+spec:
+  purpose: Verify evidence origin and preserve a tamper-evident history of sanitized observations.
+  providers:
+    allowlist: [github, cloudflare, supabase]
+  capabilities:
+    - detached-ed25519-signature-verification
+    - append-only-hash-chain-validation
+    - evidence-digest-linkage
+    - key-id-and-rotation-metadata
+    - cross-provider-drift-inputs
+  trust:
+    signature_algorithm: ED25519
+    digest_algorithm: SHA-256
+    trust_roots: externally_supplied_public_keys
+    key_custody: external-kms-or-hardware-backed-store
+    private_keys_in_repository: false
+    private_keys_in_ci: false
+  storage:
+    mode: append_only_candidate
+    persistence_enabled: false
+    retention_policy: approval_required
+    pii: prohibited
+    secrets: prohibited
+    raw_provider_payloads: prohibited
+  execution:
+    network: false
+    provider_calls: false
+    writes: false
+    scheduled_polling: false
+    production_mutations: false
+    paid_fallback: false
+  evidence:
+    state: candidate
+    source_authentication: detached_signature_plus_trusted_key
+    chain_integrity: hash_linked
+    sha256_alone_is_authentication: false
