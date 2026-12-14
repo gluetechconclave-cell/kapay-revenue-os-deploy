@@ -23,6 +23,11 @@ on:
       - "scripts/acat-worker-provenance-audit.rb"
       - "scripts/acat-artifact-federation.rb"
       - "scripts/acat-build-attestation.rb"
+      - "scripts/acat-adapter-sdk.rb"
+      - "tests/acat-adapter-sdk-test.rb"
+      - "docs/schemas/acat-provider-adapter-manifest.schema.json"
+      - "docs/schemas/acat-live-evidence-observation.schema.json"
+      - "docs/ACAT-3A29-FEDERATED-ADAPTER-SDK-AND-LIVE-EVIDENCE-BRIDGE.md"
       - "scripts/acat-federated-control-plane.rb"
       - "scripts/acat-cognitive-routing-consensus.rb"
       - "tests/acat-cognitive-routing-consensus-test.rb"
@@ -107,3 +112,12 @@ jobs:
         run: ruby -c scripts/acat-verified-execution-gateway.rb
       - name: Run verified execution gateway tests
         run: ruby tests/acat-verified-execution-gateway-test.rb
+
+      - name: Validate provider adapter manifest schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-provider-adapter-manifest.schema.json"))'
+      - name: Validate live evidence observation schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-live-evidence-observation.schema.json"))'
+      - name: Validate adapter SDK syntax
+        run: ruby -c scripts/acat-adapter-sdk.rb
+      - name: Run adapter SDK and evidence bridge tests
+        run: ruby tests/acat-adapter-sdk-test.rb
