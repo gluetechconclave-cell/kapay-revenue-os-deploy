@@ -1,0 +1,31 @@
+name: ACAT runtime authorization gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-runtime-authorization-gate.rb'
+      - 'tests/acat-runtime-authorization-gate-test.rb'
+      - 'tests/fixtures/acat-runtime-authorization-valid.json'
+      - 'docs/schemas/acat-runtime-authorization-gate.schema.json'
+      - 'docs/ACAT-3A36-*'
+      - '.github/workflows/acat-runtime-authorization-gate.yml'
+  push:
+    branches: ['feature/acat-3a36-runtime-authorization-revocation-mesh']
+permissions:
+  contents: read
+jobs:
+  runtime-authorization-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-runtime-authorization-gate.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-runtime-authorization-gate-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-runtime-authorization-gate.schema.json"))'
+      - name: Evaluate valid contract fixture
+        run: |
+          ruby -rjson -e 'f=JSON.parse(File.read("tests/fixtures/acat-runtime-authorization-valid.json")); require_relative "scripts/acat-runtime-authorization-gate"; f["request"].delete("request_digest"); f["request"]["request_digest"]=ACAT::RuntimeAuthorizationGate.digest(f["request"]); puts JSON.pretty_generate(f)' > /tmp/acat-valid.json
+          ruby scripts/acat-runtime-authorization-gate.rb /tmp/acat-valid.json > /tmp/acat-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-report.json")); abort "fixture not shadow-eligible" unless r["decision"]=="allow_shadow" && r.dig("execution","execution_authorized")==false'
