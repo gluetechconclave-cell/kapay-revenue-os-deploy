@@ -1269,4 +1269,4 @@ live_capability_evidence_health_mesh_3a28:
     credential_access: false
     production_mutation: false
     paid_fallback: false
-  status: "offline_evidence_contract_ci_pending"
+  status: "offline_evidence_contract_ci_pending"\n  latest_readonly_observations:\n    github_pr_47_ci: "success"\n    supabase_project: "ACTIVE_HEALTHY"\n    supabase_migration_count: 20\n    supabase_edge_functions: ["affiliate-click:v1", "affiliate-postback:v2"]\n    cloudflare_pages_projects: 2\n    cloudflare_worker_scripts: 4\n    worker_query_string_redaction: false\n    worker_source_lineage: "unresolved"\n    worker_git_pr_preview: "pending"\n  release_blockers: [worker_source_lineage, pages_root_drift, worker_log_privacy_review, crm_rls, edge_ingress_auth]
