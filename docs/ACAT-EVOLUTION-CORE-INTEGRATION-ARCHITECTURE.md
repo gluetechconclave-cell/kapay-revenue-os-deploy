@@ -1365,3 +1365,14 @@ The target architecture keeps assistant control, project runtime and governance 
 “Self-improvement” is operationalized as a reproducible observe/diagnose/design/test/compare/review/release loop. “Quantum replication” is a set of isolated Q-Branches using identical synthetic fixtures and acceptance gates. Neither phrase means model self-copying, credential replication or autonomous production authority.
 
 The live Supabase development branch main remains MIGRATIONS_FAILED and existing CRM RLS/affiliate ingress risks remain open. Persistent implementation is explicitly blocked until migration provenance, ownership model, RLS negative tests, concurrency/fencing tests, crash injection and rollback evidence are complete. No production migration or release is authorized by this stage.
+
+
+## 42. ACAT 3A.23 — Worker Preview Pipeline Isolation
+
+3A.23 audits the Cloudflare Workers Builds Git integration independently from the existing Pages project and deployed Worker. The repository tree contains the React application, Supabase functions and ACAT tooling, but no Wrangler configuration or Worker entrypoint. The Worker Builds configuration points at the repository root, has automatic builds enabled, places \`npx wrangler preview\` in production settings, disables Workers Builds previews and has no separate preview configuration. The build log confirms Wrangler 4.173.1 stops because the repository lacks a Wrangler \`previews\` block.
+
+The deployed Worker remains a separate existing artifact. Its version-preview endpoint is distinct from Git-integration PR previews; one being available does not prove the other is configured. Pages Preview success likewise does not certify Worker build or deployment success.
+
+The fail-closed audit \`scripts/acat-deployment-surface-audit.rb\` validates sanitized evidence for source/config presence, build-root separation, preview enablement/configuration and production-vs-preview command separation. It is offline and never calls provider APIs. The current evidence must remain blocked until the authoritative Worker source and entrypoint are recovered. No root-level placeholder Wrangler file is added, no duplicate Worker is created, and no Cloudflare build setting, binding, route, secret or production deployment is changed.
+
+Target architecture: Pages keeps the existing React root; the Worker uses one authoritative source root with its own Wrangler config and preview settings; production uses a distinct deploy command and approval gate. Supabase remains the data/auth plane. External API adapters retain least-privilege capabilities. This is a source-of-truth and environment-isolation repair, not a blanket integration of credentials.
