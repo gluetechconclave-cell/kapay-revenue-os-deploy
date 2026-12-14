@@ -1,0 +1,27 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://kapay-revenue-os.example/schemas/acat-signed-provenance-ledger.schema.json",
+  "title":"ACAT Signed Provenance Ledger",
+  "type":"object","additionalProperties":false,
+  "required":["contract","version","entries"],
+  "properties":{
+    "contract":{"const":"acat.signed_provenance_ledger"},
+    "version":{"const":1},
+    "entries":{"type":"array","minItems":1,"items":{
+      "type":"object","additionalProperties":false,
+      "required":["sequence","observed_at","provider","resource","evidence_digest","previous_entry_digest","signer","entry_digest"],
+      "properties":{
+        "sequence":{"type":"integer","minimum":1},
+        "observed_at":{"type":"string","format":"date-time"},
+        "provider":{"enum":["github","cloudflare","supabase"]},
+        "resource":{"type":"string","minLength":1,"maxLength":256},
+        "evidence_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+        "previous_entry_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+        "signer":{"type":"object","additionalProperties":false,"required":["key_id","algorithm","signature"],
+          "properties":{"key_id":{"type":"string","minLength":1,"maxLength":128},
+            "algorithm":{"const":"ED25519"},"signature":{"type":"string","minLength":1,"contentEncoding":"base64"}}},
+        "entry_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}
+      }
+    }}
+  }
+}
