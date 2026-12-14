@@ -20,7 +20,9 @@ on:
       - "scripts/acat-evidence-drift.rb"
       - "tests/acat-evidence-drift-test.rb"
       - "scripts/acat-evidence-federation.rb"
+      - "scripts/acat-worker-provenance-audit.rb"
       - "tests/acat-evidence-federation-test.rb"
+      - "tests/acat-worker-provenance-audit-test.rb"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -53,3 +55,7 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json")); JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"))'
       - name: Run offline evidence federation tests
         run: ruby tests/acat-evidence-federation-test.rb
+      - name: Validate Worker provenance audit syntax
+        run: ruby -c scripts/acat-worker-provenance-audit.rb
+      - name: Run Worker provenance audit tests
+        run: ruby tests/acat-worker-provenance-audit-test.rb
