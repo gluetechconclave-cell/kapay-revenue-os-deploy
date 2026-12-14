@@ -1221,4 +1221,5 @@ evidence_to_decision_evaluator_3a17:
     database_writes: false
     production_mutations: false
     human_review_required: true
-  status: "offline_prototype_ci_pending"
+  status: "offline_prototype_ci_verified_draft"
+  ci: "see exact-head checks on Draft PR #28; evaluator 13 tests/25 assertions; committed 3A.15 snapshot integrity and monitor evaluation passed"
