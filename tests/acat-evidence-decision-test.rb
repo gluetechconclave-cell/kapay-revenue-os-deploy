@@ -21,8 +21,18 @@ class ACATEvidenceDecisionTest < Minitest::Test
     {
       "schema" => "acat.evidence_federation_snapshot", "version" => 1,
       "generated_at" => "2026-12-14T07:00:00Z",
+      "providers" => evidence.map { |item| item["provider"] }.uniq.sort,
       "snapshot_id" => SNAPSHOT_ID, "evidence" => evidence
+    }.tap { |value| seal_snapshot(value) }
+  end
+
+  def seal_snapshot(value)
+    identity = {
+      "schema" => value["schema"], "version" => value["version"],
+      "generated_at" => value["generated_at"], "providers" => value["providers"],
+      "evidence" => value["evidence"]
     }
+    value["snapshot_id"] = "sha256:" + ACAT::EvidenceDecision.digest(identity)
   end
 
   def event(state: "success", id: "b")
@@ -33,7 +43,13 @@ class ACATEvidenceDecisionTest < Minitest::Test
       "facts" => { "source_timestamp" => "2026-12-14T07:59:00Z" },
       "observed_at" => "2026-12-14T08:00:00Z",
       "event_id" => "sha256:" + (id * 64)[0, 64]
-    }
+    }.tap { |value| seal_event(value) }
+  end
+
+  def seal_event(value)
+    keys = %w[schema version event_name repository kind source_id state facts]
+    identity = keys.to_h { |key| [key, value[key]] }
+    value["event_id"] = "sha256:" + ACAT::EvidenceDecision.digest(identity)
   end
 
   def input
@@ -51,6 +67,8 @@ class ACATEvidenceDecisionTest < Minitest::Test
   def test_missing_provider_resources_are_unknown_not_healthy
     data = input
     data["snapshot"]["evidence"].reject! { |item| item["provider"] == "supabase" }
+    data["snapshot"]["providers"] = %w[cloudflare github]
+    seal_snapshot(data["snapshot"])
     report = ACAT::EvidenceDecision.evaluate(data)
     assert_equal "unknown", report["decision_status"]
     assert_equal "partial", report["evidence_status"]
@@ -60,6 +78,7 @@ class ACATEvidenceDecisionTest < Minitest::Test
   def test_stale_evidence_requires_refresh_recommendation
     data = input
     data["snapshot"]["evidence"][0]["observed_at"] = "2026-12-10T00:00:00Z"
+    seal_snapshot(data["snapshot"])
     report = ACAT::EvidenceDecision.evaluate(data)
     assert_equal "action_required", report["decision_status"]
     assert_equal "stale", report["evidence_status"]
@@ -102,6 +121,7 @@ class ACATEvidenceDecisionTest < Minitest::Test
     data = input
     e = event
     e["facts"]["source_timestamp"] = "2026-12-14T08:00:01Z"
+    seal_event(e)
     data["events"] = [e]
     assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }
   end
@@ -118,3 +138,4 @@ class ACATEvidenceDecisionTest < Minitest::Test
     assert_equal a["report_id"], b["report_id"]
   end
 end
+
