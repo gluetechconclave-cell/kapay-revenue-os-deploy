@@ -25,7 +25,7 @@ module ACAT
         raise ContractError, "signing key must be Ed25519" unless key.oid == ALGORITHM
         signature = Base64.strict_decode64(signer.fetch("signature"))
         raise ContractError, "signature verification failed" unless key.verify(nil, signature, canonical_json(signing_payload(entry)))
-        calculated = "sha256:#{Digest::SHA256.hexdigest(canonical_json(entry))}"
+        calculated = "sha256:#{Digest::SHA256.hexdigest(canonical_json(entry.reject { |key, _| key == "entry_digest" }))}"
         raise ContractError, "entry digest mismatch" unless entry["entry_digest"] == calculated
         previous = calculated
         { "sequence" => entry["sequence"], "entry_digest" => calculated, "signature" => "verified" }
