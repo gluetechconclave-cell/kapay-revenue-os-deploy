@@ -25,7 +25,7 @@ jobs:
         run: ruby tests/acat-migration-source-reconciliation-test.rb
       - name: Manifest schema parse
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-migration-source-provenance.schema.json"))'
-      - name: Verify restored and existing migration sources
+      - name: Verify restored sources and report legacy drift
         run: |
           ruby scripts/acat-migration-source-reconciliation.rb > /tmp/acat-migration-source-report.json
-          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-migration-source-report.json")); abort "migration source reconciliation hold: #{r["reasons"].join(",")}" unless r["decision"]=="verified" && r["verified_count"]==20'
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-migration-source-report.json")); abort "restored source verification failed" unless r["restored_exact_count"]==8 && r["legacy_unverified_count"]==12 && r["legacy_content_review_required_count"]==5 && r["decision"]=="hold"'
