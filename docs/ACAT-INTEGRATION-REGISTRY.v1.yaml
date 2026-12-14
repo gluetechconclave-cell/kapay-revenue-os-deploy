@@ -1309,3 +1309,27 @@ cognitive_capability_graph_3a26:
       - no_cost_latency_or_availability_claim_without_fresh_source_bound_evidence
     health_check: ruby_tests_and_schema_validation_in_github_actions
     risk: medium
+
+  - id: acat.adaptive-trust-calibration
+    provider: ACAT internal evaluator
+    role: assess assessor-history quality, evidence-source overlap and confidence calibration
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - detect_shared_evidence_sources
+      - estimate_conservative_independent_assessor_quorum
+      - gate_on_historical_assessor_accuracy
+      - report_sampled_brier_score
+      - fail_closed_on_unknown_or_insufficient_trust
+    evidence:
+      - implementation_and_unit_tests_in_Draft_PR_3A28
+      - consumes_source_bound_evidence_and_assessor_history_as_explicit_inputs
+      - deterministic_report_digest_and_correlated_source_smoke_check
+    permissions_policy:
+      - offline_only_no_provider_calls_or_credentials
+      - no_automatic_trust_promotion_or_route_selection
+      - human_review_required
+      - source_id_disjointness_is_proxy_not_proof_of_independence
+      - insufficient_calibration_sample_must_be_reported_uncalibrated
+    health_check: ruby_tests_schema_parse_and_correlated_source_smoke
+    risk: medium
