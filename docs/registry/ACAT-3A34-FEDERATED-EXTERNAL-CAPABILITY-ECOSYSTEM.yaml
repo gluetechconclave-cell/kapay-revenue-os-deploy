@@ -1,0 +1,72 @@
+schema_version: "1.0"
+stage: "3A.34"
+title: "Federated External Capability Ecosystem"
+status: "draft_candidate"
+execution: "not_executed"
+mutations: false
+production_approval: false
+policy:
+  default_mode: "read_only"
+  free_tier_first: true
+  paid_actions_require_approval: true
+  unknown_cost: "deny_unattended"
+  unknown_scope: "deny"
+  stale_evidence: "unknown"
+  provider_self_attestation: false
+  secrets_in_registry: false
+providers:
+  - id: "exa"
+    domain: "research_discovery"
+    capabilities: ["search", "content_discovery"]
+    posture: "candidate_read_only"
+    connection_status: "not_asserted"
+  - id: "tinyfish"
+    domain: "browser_workflows"
+    capabilities: ["user_directed_navigation", "structured_extraction"]
+    posture: "approval_gated"
+    connection_status: "not_asserted"
+  - id: "posthog"
+    domain: "product_analytics"
+    capabilities: ["events_read", "insights_read", "errors_read"]
+    posture: "candidate_read_only"
+    connection_status: "not_asserted"
+  - id: "vercel"
+    domain: "app_delivery"
+    capabilities: ["deployment_metadata_read", "build_evidence_read"]
+    posture: "candidate_read_only"
+    connection_status: "not_asserted"
+  - id: "cloudflare"
+    domain: "app_delivery"
+    capabilities: ["pages_metadata_read", "worker_metadata_read", "runtime_health_read"]
+    posture: "candidate_read_only"
+    connection_status: "observed_in_prior_stage"
+  - id: "supabase"
+    domain: "data_identity"
+    capabilities: ["schema_read", "migration_metadata_read", "edge_function_metadata_read"]
+    posture: "candidate_read_only"
+    connection_status: "observed_in_prior_stage"
+  - id: "n8n"
+    domain: "workflow_automation"
+    capabilities: ["workflow_metadata_read", "task_orchestration_candidate"]
+    posture: "disabled_pending_authorization"
+    connection_status: "not_asserted"
+  - id: "apps_script"
+    domain: "workflow_automation"
+    capabilities: ["script_metadata_read", "task_orchestration_candidate"]
+    posture: "disabled_pending_authorization"
+    connection_status: "not_asserted"
+  - id: "telegram"
+    domain: "messaging"
+    capabilities: ["bot_updates_read", "notification_candidate"]
+    posture: "outbound_requires_approval"
+    connection_status: "not_asserted"
+  - id: "admitad"
+    domain: "monetization"
+    capabilities: ["offers_read", "conversion_metadata_read"]
+    posture: "contract_only"
+    connection_status: "not_asserted"
+  - id: "rewardful"
+    domain: "monetization"
+    capabilities: ["referral_metadata_read", "conversion_metadata_read"]
+    posture: "contract_only"
+    connection_status: "not_asserted"
