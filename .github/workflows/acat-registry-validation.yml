@@ -61,3 +61,5 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-event-observation.schema.json"))'
       - name: Run offline event observer contract tests
         run: ruby tests/acat-event-observer-test.rb
+      - name: Parse event observer workflow YAML
+        run: ruby -ryaml -e 'YAML.load_file(".github/workflows/acat-event-observer.yml")'
