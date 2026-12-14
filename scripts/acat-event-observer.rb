@@ -88,6 +88,7 @@ module ACAT
         raise ContractError, "workflow is not allowlisted" unless WORKFLOW_ALLOWLIST.include?(facts["workflow_name"])
         facts["workflow_event"] = safe_text(run["event"], "workflow_run.event")
         facts["run_attempt"] = Integer(run["run_attempt"] || 1)
+        raise ContractError, "run_attempt must be positive" unless facts["run_attempt"].positive?
         facts["head_sha"] = sha(run["head_sha"], "workflow_run.head_sha")
         facts["head_branch"] = safe_text(run["head_branch"], "workflow_run.head_branch")
         timestamp = source_timestamp(run["completed_at"], observed)
