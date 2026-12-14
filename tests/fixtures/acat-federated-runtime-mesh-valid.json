@@ -1,0 +1,41 @@
+{
+  "evaluation_time": "2026-12-14T10:00:00Z",
+  "event": {
+    "event_id": "evt-001",
+    "correlation_id": "corr-001",
+    "idempotency_key": "idem-001",
+    "source_satellite": "research",
+    "target_satellite": "analysis",
+    "capability": "summarize",
+    "payload": "{\"task\":\"summarize\",\"input_ref\":\"ev-42\"}",
+    "payload_sha256": "sha256:2323e35586e4f10ddf7f081302367ab412be4112b765fbc7a07d1cae882a5d55",
+    "issued_at": "2026-12-14T09:59:00Z",
+    "expires_at": "2026-12-14T10:02:00Z",
+    "classification": "internal",
+    "requested_scopes": [
+      "read_evidence"
+    ],
+    "estimated_cost_units": 2,
+    "signature_attestation": {
+      "status": "verified",
+      "verifier_id": "gateway-v1",
+      "verified_payload_sha256": "sha256:2323e35586e4f10ddf7f081302367ab412be4112b765fbc7a07d1cae882a5d55"
+    }
+  },
+  "adapter": {
+    "adapter_id": "analysis",
+    "provider": "internal",
+    "status": "verified",
+    "capabilities": [
+      "summarize"
+    ],
+    "allowed_scopes": [
+      "read_evidence"
+    ]
+  },
+  "policy": {
+    "max_payload_bytes": 4096,
+    "max_ttl_seconds": 300,
+    "max_cost_units": 5
+  }
+}
