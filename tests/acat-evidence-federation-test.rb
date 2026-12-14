@@ -2,6 +2,7 @@
 
 require "minitest/autorun"
 require "json"
+require "digest"
 require_relative "../scripts/acat-evidence-federation"
 
 class ACATEvidenceFederationTest < Minitest::Test
@@ -65,4 +66,19 @@ class ACATEvidenceFederationTest < Minitest::Test
     assert_equal 0, result["coverage"]["provider_count"]
     assert_equal [], result["providers"]
   end
+
+  def test_committed_snapshot_has_valid_nested_and_outer_digests
+    path = File.expand_path("../docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json", __dir__)
+    snapshot = JSON.parse(File.read(path))
+    snapshot.fetch("evidence").each do |entry|
+      identity = entry.reject { |key, _| key == "evidence_digest" }
+      expected = "sha256:#{Digest::SHA256.hexdigest(ACATEvidenceFederation.canonical(identity))}"
+      assert_equal expected, entry["evidence_digest"]
+    end
+    identity = snapshot.reject { |key, _| %w[snapshot_id coverage execution].include?(key) }
+    expected = "sha256:#{Digest::SHA256.hexdigest(ACATEvidenceFederation.canonical(identity))}"
+    assert_equal expected, snapshot["snapshot_id"]
+    assert_equal 9, snapshot.dig("coverage", "observation_count")
+  end
+
 end
