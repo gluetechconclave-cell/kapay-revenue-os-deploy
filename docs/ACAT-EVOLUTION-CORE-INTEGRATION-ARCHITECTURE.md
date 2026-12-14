@@ -1210,3 +1210,14 @@ A fresh Supabase project issue scan completed security, performance and health c
 - `public.affiliate_payout_routes` has multiple permissive SELECT policies for `authenticated` (`DIR06 editors manage payout routes` and `DIR06 members read payout routes`). Review performance while preserving exact access semantics.
 
 The live Edge Function inventory contains only `affiliate-click` v1 and `affiliate-postback` v2, both ACTIVE with `verify_jwt=false`. Therefore each endpoint's internal authentication, authorization, signature and replay controls must be independently verified. No redeploy or configuration change was performed. Full evidence is in the 3A.5 reconciliation report.
+
+
+## 30. ACAT 3A.7 — Migration recovery, CRM authorization and click-ingress reconciliation
+
+Detailed evidence: `docs/ACAT-3A7-MIGRATION-RECOVERY-CRM-AUTH-AND-CLICK-INGRESS.md`.
+
+- Live Supabase migration ledger: 20 applied records. Eight source files identified in 3A.5 remain unrecovered in inspected main/PR #21 trees. GitHub code search was incomplete; absence from indexed search is not proof of no historical blob. No migration was fabricated, applied or marked as reconciled.
+- Live `accounts` and `contacts` metadata has no direct `workspace_id` or `direction_id`. The inspected CRM additive draft adds workspace but not direction ownership, while its RLS draft references `direction_id`. **NO-GO** for applying that RLS draft as written or enabling multi-user CRM production. UI containment is not database authorization; legacy notes require database-level protection.
+- PR #13 remains Draft/open/unmerged, `mergeable=false`, based on `feature/tenant-data-mapping`. Its proposed `?tid=` + ingress-token contract does not match live `affiliate-click` v1; live click table also lacks the proposed `tracking_link_id`. **NO-GO** for Worker deployment or route activation until ancestry, schema and handler contract are reconciled.
+- Current Supabase warning scan reports leaked-password protection disabled. No Auth setting was changed.
+- No production schema/data/Auth/function/Worker/route/secret/webhook changes were made. PR #13 and PR #22 remain unmerged.
