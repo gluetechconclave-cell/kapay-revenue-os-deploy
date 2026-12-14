@@ -40,4 +40,4 @@ s=fixture;s["satellites"][0]["expires_at"]="2026-12-14T09:00:00Z"
 check("expired authorization holds",E.evaluate(s)["decision"]=="hold")
 s=fixture;s["satellites"][0]["action_class"]="execute"
 check("execution class requires separate gate",E.evaluate(s)["decision"]=="hold")
-puts "12 tests, 12 assertions"
+puts "14 tests, 14 assertions"
