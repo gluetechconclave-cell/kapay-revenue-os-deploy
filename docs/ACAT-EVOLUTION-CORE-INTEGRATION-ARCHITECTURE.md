@@ -177,7 +177,6 @@ AI-провайдеры подключаются через provider adapter, а
 - Branch A: минимальный риск и стоимость;
 - Branch B: высокая автоматизация;
 - Branch C: масштабирование и расширяемость.
-
 Варианты оцениваются по безопасности, совместимости, стоимости, сложности сопровождения, latency и обратимости. Победитель не попадает в production автоматически: сначала тесты, review, preview deployment, approval и rollout.
 
 Репликация означает повторное использование проверенного адаптера/контракта в другом направлении проекта. Реплицируются код, schema, tests и runbooks; не реплицируются секреты, пользовательские данные, непроверенные конфиги и production state.
@@ -358,7 +357,6 @@ A deployed Worker is not automatically a connected KAPAY integration. A configur
 ---
 
 ## 20. Расширение Evolution Core: Integration Fabric
-
 Следующий уровень — не «подключить как можно больше API», а создать **Integration Fabric**: единый слой обнаружения, описания, допуска и наблюдения за возможностями всех сателлитов.
 
 Каждый provider подключается через capability adapter. Бизнес-модули не должны зависеть от SDK конкретного поставщика. Например, CRM вызывает capability `messaging.send_transactional`, а Registry выбирает разрешённый Telegram/email adapter по политике, доступности, бюджету и требованиям к данным.
@@ -537,8 +535,7 @@ Fallback остаётся в пределах бесплатного/утвер�
 | Degraded | Обнаружено ухудшение | Автоматическое право менять конфигурацию |
 | Retired | Использование прекращено и зависимости учтены | Право немедленно удалять ресурс |
 
-Health checks разделяются на:
-- control-plane: доступность API/metadata;
+Health checks разделяются на:- control-plane: доступность API/metadata;
 - data-plane: успешность безопасной тестовой операции;
 - business-plane: выполнение ожидаемого бизнес-постусловия;
 - security-plane: актуальность scopes, секретов, allowlists и политики данных.
@@ -717,8 +714,7 @@ Changed-file manifests выявили важные пересечения:
 Последовательность для review и подготовки, не команда на merge:
 
 1. **Security/domain foundation:** PR #10, #11, #16 и существующие governance/domain/release artifacts. Закрыть review comments и согласовать единую ownership/access matrix.
-2. **Affiliate protocol:** PR #17 и #18; подтвердить raw-body signature, replay protection, immutable attribution chain, atomic receipt/conversion/commission и idempotency.
-3. **Provider adapter:** PR #19; отдельно подтвердить Admitad API semantics, scopes, cursor, revision mapping, source rights и timezone handling.
+2. **Affiliate protocol:** PR #17 и #18; подтвердить raw-body signature, replay protection, immutable attribution chain, atomic receipt/conversion/commission и idempotency.3. **Provider adapter:** PR #19; отдельно подтвердить Admitad API semantics, scopes, cursor, revision mapping, source rights и timezone handling.
 4. **Provider runtime:** PR #20; проверить scheduler trigger, secret references, bounded polling, cursor monotonicity, quarantine и rollback; оставить provider disabled.
 5. **UI/ingress integration:** PR #21 только после утверждения DB/API contracts и выбора ingress path; сначала preview с изолированным backend.
 6. **Ingress consolidation:** PR #13 против PR #21 — провести diff-level reconciliation и сохранить один проверенный путь.
@@ -897,8 +893,7 @@ Acceptance:
 | 3A-B3 | Supabase read-only health adapter | Project/branch/function state и blocker reporting; никаких writes |
 | 3A-B4 | Event schema + idempotency contract tests | Duplicate/replay/invalid schema/unauthorized event negative tests |
 | 3A-B5 | AI Model Router evaluation harness | Reproducible model comparison, budgets, redaction, no paid fallback |
-| 3A-B6 | Telegram approval adapter, если существующий bot подтверждён | Allowlisted approver, expiring approval token, audit, no secret payload |
-| 3A-B7 | Replication into the five configured directions | Direction-specific tests; no guessed direction names or shared-scope leakage |
+| 3A-B6 | Telegram approval adapter, если существующий bot подтверждён | Allowlisted approver, expiring approval token, audit, no secret payload || 3A-B7 | Replication into the five configured directions | Direction-specific tests; no guessed direction names or shared-scope leakage |
 
 ### Stop conditions
 
@@ -1077,7 +1072,6 @@ The existing project `kapay-revenue-os` is `ACTIVE_HEALTHY` (Postgres 17, region
 Both functions use `SUPABASE_URL` and the `default` entry of `SUPABASE_SECRET_KEYS` from Supabase Function Secrets, then call Supabase REST/PostgREST directly using the `apikey` header. This is a real deployed dependency on Supabase, but it is not a Cloudflare Worker service binding. Secret values were not read or copied.
 
 #### affiliate-click v1 — findings
-
 - Public GET endpoint; browser Origin is checked when present, but an absent Origin is accepted. CORS/Origin checks are not authentication.
 - Resolves an active tracking link, writes an `affiliate_clicks` row and returns a 302 redirect.
 - The destination is required to be HTTPS and may not contain URL credentials; no destination-domain allowlist was observed in the deployed source.
@@ -1245,3 +1239,17 @@ Read-only snapshot 2026-12-14 повторно подтвердил четыре
 GitHub PR #13 и #20 остаются non-mergeable; PR #16–#19 и #21 mergeable, но Draft и не одобрены к merge. PR #18 atomic postback SQL требует workspace-aware schema, не подтверждённую в live DB. PR #20 scheduler code не доказывает deployed cron/secrets/OAuth. PR #22 остаётся Draft.
 
 Никакие production изменения не выполнялись. Следующий приоритет — migration provenance, CRM authorization matrix, negative RLS tests и согласование click/postback контрактов; не расширение числа интеграций.
+
+## 35. ACAT 3A.10 — Integration Trust & Recovery Lab
+
+Полный evidence log и acceptance matrix: `docs/ACAT-3A10-INTEGRATION-TRUST-AND-RECOVERY-LAB.md`.
+
+3A.10 повторно сверил live Supabase columns, migrations, branch status и issue scan. CRM `accounts/contacts` по-прежнему не имеют workspace/direction ownership columns; их SELECT policy допускает любого authenticated user. `leads/opportunities` уже имеют direction/owner fields. CRM multi-tenant production остаётся NO-GO.
+
+Affiliate schema содержит `affiliate_clicks.direction_id/click_ref`, `affiliate_conversions.direction_id/click_id`, `affiliate_commissions.direction_id/conversion_id`. Это полезные связи для reconciliation, но не доказывает атомарность postback. Live write-path smoke tests не выполнялись, поскольку они способны создавать реальные события.
+
+Повторный Supabase issue scan завершён; warnings остаются: leaked-password protection disabled и multiple permissive SELECT policies на `affiliate_payout_routes`. Development branch `main` остаётся `MIGRATIONS_FAILED`; migration ledger — 20 записей. Исторические source gaps не маскировать и migration ledger не редактировать.
+
+PR #13 и #20 остаются Draft/non-mergeable; PR #18 — Draft/mergeable, но его atomic contract остаётся staging-only до доказанной совместимости схемы. PR #22 остаётся Draft/open/unmerged.
+
+**Решение 3A.10:** следующий кодовый пилот должен быть read-only capability и offline/synthetic fixtures. Любые CRM RLS, financial postback, provider scheduler и ingress changes остаются заблокированными до прохождения gates и отдельного approval.
