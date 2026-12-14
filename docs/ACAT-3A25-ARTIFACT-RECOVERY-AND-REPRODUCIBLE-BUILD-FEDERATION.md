@@ -15,8 +15,7 @@ The manifest generator records, for each regular file:
 - byte length;
 - SHA-256 digest.
 
-The envelope binds:
-- artifact label;
+The envelope records the artifact label as descriptive metadata. The content digest deliberately excludes this label so independent Q-Branches can be compared fairly. The digest binds:
 - exact full source commit SHA (40 or 64 hexadecimal characters);
 - file count and total bytes;
 - deterministic sorted file list;
