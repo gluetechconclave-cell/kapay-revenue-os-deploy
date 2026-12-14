@@ -1249,3 +1249,33 @@ Affiliate schema содержит `affiliate_clicks.direction_id/click_ref`, `af
 PR #13 и #20 остаются Draft/non-mergeable; PR #18 — Draft/mergeable, но его atomic contract остаётся staging-only до доказанной совместимости схемы. PR #22 остаётся Draft/open/unmerged.
 
 **Решение 3A.10:** следующий кодовый пилот должен быть read-only capability и offline/synthetic fixtures. Любые CRM RLS, financial postback, provider scheduler и ingress changes остаются заблокированными до прохождения gates и отдельного approval.
+
+
+## 36. ACAT 3A.11 — Capability Federation & Adaptive Integrations
+
+Evidence document: `docs/ACAT-3A11-CAPABILITY-FEDERATION-AND-ADAPTIVE-INTEGRATIONS.md`.
+
+3A.11 adds the first executable read-only evidence normalizer:
+- `scripts/acat-capability-adapter.rb`;
+- `tests/acat-capability-adapter-test.rb`;
+- `docs/schemas/acat-capability-evidence.schema.json`.
+
+The adapter accepts provider snapshots from the authorized control plane and normalizes only allowlisted metadata into `acat.capability_evidence@1`. It performs no network calls, has no credential access and cannot mutate provider resources. Canonical JSON + SHA-256 provide a stable evidence fingerprint. Unknown fields, credentials, connection strings, source code and unapproved personal data are excluded.
+
+Supported resource contracts v1:
+- GitHub repository and workflow run metadata;
+- Cloudflare Worker and Pages deployment metadata;
+- Supabase project, schema, Edge Function and migration metadata.
+
+The common lifecycle is `DISCOVERED → OBSERVED → CONFIGURED → CONNECTED → TESTED → PRODUCTION_APPROVED`. The normalizer emits only `observed`; higher states require separate authenticated handshakes, contract tests, owner/security review and release evidence. A green CI or active deployment does not imply production approval.
+
+Live read-only inspection reconfirmed:
+- GitHub source and workflow path remain in the existing repository and documentation branch;
+- Cloudflare diagrams were reviewed for four existing Workers; diagrams are configuration evidence, not proof of traffic;
+- Supabase project is `ACTIVE_HEALTHY`, PostgreSQL major 17, with 20 migration ledger entries; dev branch `main` remains `MIGRATIONS_FAILED`;
+- `affiliate-click` v1 and `affiliate-postback` v2 remain active with `verify_jwt=false`; public ingress/write-path behavior is not promoted;
+- leaked-password protection and multiple permissive SELECT policy warnings remain open.
+
+The assistant collaboration layer is defined as a capability planner, provider/tool router, evidence normalizer, evaluator and documentation agent. It does not own provider accounts, credentials or production authority. “Quantum replication” is implemented as isolated candidate branches with common fixtures and gates; only reviewed, tested behavior may be promoted. No model self-copying or base-model modification is implied.
+
+No production schema, RLS, Auth, Edge Function, Worker, route, cron, secret, OAuth, webhook or paid-resource changes were made in 3A.11.
