@@ -78,7 +78,7 @@ module ACAT
         {"capability_id"=>id,"eligible"=>eligible.call(id),"reasons"=>reasons.uniq,"requires"=>(dependencies[id] || []).sort}
       end
       report = {
-        "schema"=>"acat.cognitive_capability_graph","version"=>1,
+        "schema"=>"acat.cognitive_capability_graph","version"=>1,"evaluation_time"=>as_of,
         "capabilities"=>results,
         "summary"=>{"total"=>results.length,"eligible"=>results.count { |r| r["eligible"] }},
         "authority"=>{"derived_view_only"=>true,"human_review_required"=>true,"automatic_promotion"=>false,"route_execution"=>false,"authority_transfer"=>false},
