@@ -9,11 +9,11 @@
 
 Eight existing Draft PRs were inspected at their current head SHA. GitHub Actions workflow runs were queried for each exact head commit using the `pull_request` event. Seven PRs have successful completed runs; PR #17 has no matching run in the queried result. PR #13 and #20 are currently reported as `mergeable: false`.
 
-The Admitad branch names form a linear-looking stack (#18 → #19 → #20 → #21), but the current base SHA values show two ancestry discontinuities:
-- PR #19 base SHA `dca2b85a728114ef19f6b0a573fbc702f710bf60` differs from PR #18 head SHA `9bc6c1137073ac192dbdaa080d13491b8f60d8b9`.
-- PR #20 base SHA `1f5aa628c2a13bb9e6834feb750b3bc4167a1f1f` differs from PR #19 head SHA `3b2e9a158df64b444fb20595ff9ed91bb8520b57`.
+The Admitad branch names form a linear-looking stack (#18 → #19 → #20 → #21), but the current base SHA values show two expected stacked-base lag conditions (not proven ancestry breaks):
+- PR #19 base SHA `dca2b85a728114ef19f6b0a573fbc702f710bf60` is behind PR #18 head SHA by two commits `9bc6c1137073ac192dbdaa080d13491b8f60d8b9`.
+- PR #20 base SHA `1f5aa628c2a13bb9e6834feb750b3bc4167a1f1f` is behind PR #19 head SHA by five commits `3b2e9a158df64b444fb20595ff9ed91bb8520b57`.
 
-Do not infer that these are safe to rebase or retarget. They may represent updated base branch heads, intentional intermediate commits, or stale PR metadata; inspect commit ancestry and full diffs before any stack operation.
+Do not infer that these are safe to rebase or retarget. Commit comparison confirms that each base SHA is an ancestor behind the preceding PR head: PR #19 base is behind PR #18 head by 2 commits; PR #20 base is behind PR #19 head by 5 commits. This is consistent with an intentionally stacked PR chain awaiting upstream merges, not proof of an ancestry break. Preserve the stack; do not retarget or rebase automatically.
 
 ## Current PR snapshot
 
@@ -81,3 +81,12 @@ Do not resolve overlaps by copying one branch over another. Review exact patches
 **GO for further read-only ancestry inspection, patch comparison, offline test planning, and documentation.**
 
 A green test run is evidence about one commit and one test suite. It is not production approval, provider authorization, tenant-isolation proof, or permission to merge.
+
+
+## Follow-up ancestry comparison (exact commit refs)
+
+GitHub compare results:
+- PR #18 head `9bc6c1137073ac192dbdaa080d13491b8f60d8b9` vs PR #19 base `dca2b85a728114ef19f6b0a573fbc702f710bf60`: base branch is behind the preceding PR head by **2 commits**; compare status `behind`, `ahead_by=0`, `behind_by=2`.
+- PR #19 head `3b2e9a158df64b444fb20595ff9ed91bb8520b57` vs PR #20 base `1f5aa628c2a13bb9e6834feb750b3bc4167a1f1f`: base branch is behind the preceding PR head by **5 commits**; compare status `behind`, `ahead_by=0`, `behind_by=5`.
+
+Interpretation: these are expected stacked-PR dependencies waiting for upstream PRs to merge. They are not, by themselves, a broken commit ancestry. Keep PRs stacked and Draft; do not rebase or retarget to hide the lag. Merge order still requires explicit owner approval and the blockers recorded above.
