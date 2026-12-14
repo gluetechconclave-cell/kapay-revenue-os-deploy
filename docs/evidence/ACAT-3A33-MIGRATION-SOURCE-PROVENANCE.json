@@ -65,7 +65,8 @@
       "path": "supabase/migrations/20261206140202_add_affiliate_click_id_parameter.sql",
       "sha256": "sha256:4910b9490856601209d8a960de8ffdf20e9ccec9c11b35b65ca53b3521169cdf",
       "sql_bytes": 394,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "content_difference_requires_review"
     },
     {
       "version": "20261206140300",
@@ -73,7 +74,8 @@
       "path": "supabase/migrations/20261206140300_drop_duplicate_affiliate_click_ref_index.sql",
       "sha256": "sha256:22c61479cfae0f9b6d5c089f8cc49c99232de6f3e447ef5b2c42bdf748bd2198",
       "sql_bytes": 60,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     },
     {
       "version": "20261206141050",
@@ -81,7 +83,8 @@
       "path": "supabase/migrations/20261206141050_affiliate_postback_idempotency.sql",
       "sha256": "sha256:702fd87be815c1df356280198b083e6c3aa98841249dc3048b13b742f6a14e62",
       "sql_bytes": 380,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "content_difference_requires_review"
     },
     {
       "version": "20261206141106",
@@ -89,7 +92,8 @@
       "path": "supabase/migrations/20261206141106_affiliate_commission_conversion_unique.sql",
       "sha256": "sha256:621051160405840bfb4c16a95ebb37d1cb407fc4eeaff452ecc998fb4df8d556",
       "sql_bytes": 187,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     },
     {
       "version": "20261206150920",
@@ -97,7 +101,8 @@
       "path": "supabase/migrations/20261206150920_create_affiliate_applications_registry.sql",
       "sha256": "sha256:5e89289840873c4481fc95103a850dfa4da6eb1a5e124fa12be905fb3cd79633",
       "sql_bytes": 2972,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "content_difference_requires_review"
     },
     {
       "version": "20261206152526",
@@ -121,7 +126,8 @@
       "path": "supabase/migrations/20261206162400_index_tasks_opportunity_fk.sql",
       "sha256": "sha256:83d69695271f671106c83e07f8719aaf29d21166fa4a84bdf9c07705348b3481",
       "sql_bytes": 88,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     },
     {
       "version": "20261206163622",
@@ -129,7 +135,8 @@
       "path": "supabase/migrations/20261206163622_revoke_anon_access_affiliate_tables.sql",
       "sha256": "sha256:4312a6be544dfec26b527dca964fc4f53ae60684e39869a8a566cfe373f9a02b",
       "sql_bytes": 897,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "content_difference_requires_review"
     },
     {
       "version": "20261206164200",
@@ -137,7 +144,8 @@
       "path": "supabase/migrations/20261206164200_restrict_private_helper_function_execute.sql",
       "sha256": "sha256:902aa69a9b30c4835f968cff903d4b7fefe80eaeb99c7dbaf094769e9164c8a7",
       "sql_bytes": 600,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     },
     {
       "version": "20261206165714",
@@ -145,7 +153,8 @@
       "path": "supabase/migrations/20261206165714_create_user_financial_profile_and_payout_routes.sql",
       "sha256": "sha256:f44b566717c3d082867e0e9a5a10e73851ec7c09cbcd82f3fb3b9f508a0b7d49",
       "sql_bytes": 9112,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "content_difference_requires_review"
     },
     {
       "version": "20261206170700",
@@ -153,7 +162,8 @@
       "path": "supabase/migrations/20261206170700_create_user_affiliate_payout_profiles.sql",
       "sha256": "sha256:f8cd7803f8bb29f4166214cd1ec293fc8cb357c850d1fbc2f33304a130d0740a",
       "sql_bytes": 2071,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     },
     {
       "version": "20261206170926",
@@ -161,7 +171,8 @@
       "path": "supabase/migrations/20261206170926_add_unique_user_partner_payout_profiles.sql",
       "sha256": "sha256:7deb83634e7532afc61ab696997b43cb6ffa49c49d2fef9e3d4a18047bdd9710",
       "sql_bytes": 367,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     },
     {
       "version": "20261206171051",
@@ -169,7 +180,8 @@
       "path": "supabase/migrations/20261206171051_scope_affiliate_payout_instrument_to_owner.sql",
       "sha256": "sha256:42ef52f8dedf353d838113a3ac45c26680d6b4b166caded25b6877d44036c54d",
       "sql_bytes": 517,
-      "source_status": "existing_repository_source"
+      "source_status": "existing_repository_source_unverified",
+      "review_status": "format_or_comment_only_candidate"
     }
   ]
 }
