@@ -44,7 +44,11 @@ class ACATLiveReadOnlyFederationTest < Minitest::Test
     bad=observation("github",{"facts"=>{"api_key"=>"do-not-include"}})
     assert_raises(ACAT::LiveReadOnlyFederation::ContractError){run_mesh(snapshot([bad]))}
   end
-  def test_nested_unlisted_fact_is_rejected\n    bad=observation("github",{"facts"=>{"metadata"=>{"token"=>"secret"}}})\n    assert_raises(ACAT::LiveReadOnlyFederation::ContractError){run_mesh(snapshot([bad]))}\n  end\n  def test_duplicate_provider_is_allowed_for_distinct_resources
+  def test_nested_unlisted_fact_is_rejected
+    bad=observation("github",{"facts"=>{"metadata"=>{"token"=>"secret"}}})
+    assert_raises(ACAT::LiveReadOnlyFederation::ContractError){run_mesh(snapshot([bad]))}
+  end
+  def test_duplicate_provider_is_allowed_for_distinct_resources
     r=run_mesh(snapshot([observation("github"),observation("github",{"resource"=>"workflow"})]))
     assert_equal 2,r["observation_count"]
     assert_equal ["github"],r["providers_observed"]
