@@ -1043,3 +1043,37 @@ evidence_drift_observatory_3a14:
   status: "offline_prototype_ci_pending"
   production_mutations: none
   provider_activation: none
+
+
+# ACAT 3A.15 — Authorized Evidence Federation (2026-12-14)
+authorized_evidence_federation_3a15:
+  evidence_document: "docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md"
+  implementation:
+    normalizer: "scripts/acat-evidence-federation.rb"
+    tests: "tests/acat-evidence-federation-test.rb"
+    output_schema: "docs/schemas/acat-evidence-federation-snapshot.schema.json"
+    collection_mode: "authorized_read_only_sources_then_offline_normalization"
+    supported_providers: [github, cloudflare, supabase]
+    raw_payload_retention: false
+    credential_access_in_repository: false
+    pii_retention: false
+    network_access_in_normalizer: false
+  evidence_semantics:
+    partial_coverage: "unknown_not_empty"
+    unauthorized_source: "unknown_not_absent"
+    stale_or_future_evidence: reject
+    duplicate_provider_resource: reject
+    lifecycle_promotion: "human_review_required"
+  governance:
+    automatic_reconnect: false
+    automatic_scope_expansion: false
+    automatic_failover: false
+    automatic_paid_fallback: false
+    production_mutations: false
+  ci:
+    schema_syntax_validation: enabled
+    offline_federation_tests: enabled
+  status: "prototype_committed_ci_pending"
+  live_snapshot_artifact: "not_committed"
+  production_mutations: none
+  provider_activation: none
