@@ -83,3 +83,17 @@ Retention proposal (not activated): keep compact daily snapshots for 30 days and
 ## Next evolution
 
 3A.16 — Event-triggered Evidence Refresh & Health SLOs: connect already existing GitHub events and Cloudflare deployment events to snapshot refresh; add source freshness objectives, partial-coverage states, backoff and alert routing. Supabase remains read-only until migration and CRM authorization blockers are resolved.
+
+
+## Verification correction — 2026-12-14
+
+The branch already contains the federation normalizer, schema and eight offline tests, but the workflow did not yet invoke the new test or parse the new schema. The 3A.15 PR must therefore remain unverified until its exact head has a successful CI run. A GitHub commit status response with zero statuses is `pending`, not success.
+
+Fresh read-only checks in the current coordination pass:
+- GitHub PR #23 is open, Draft and unmerged; its current head is `75eca1a3240fed80969d0f4b7b41e917be3d2736`.
+- The 3A.15 branch is six commits ahead of that exact PR #23 head and has no associated pull request yet.
+- Supabase `kapay-revenue-os` is `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, with 20 migration ledger entries; active Edge Functions remain `affiliate-click` v1 and `affiliate-postback` v2, both `verify_jwt=false`.
+- Supabase checks currently report leaked-password protection disabled and multiple permissive authenticated SELECT policies on `public.affiliate_payout_routes`.
+- Cloudflare connector identity is available, but Pages/Workers resource inventory was not re-read during this pass; those resource claims above remain previously recorded evidence and require a fresh snapshot before promotion.
+
+No production resources, database schema, RLS policies, secrets, OAuth scopes, routes, bindings, schedules, deployments or provider state were changed.
