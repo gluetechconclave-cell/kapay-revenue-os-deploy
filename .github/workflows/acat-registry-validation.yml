@@ -8,6 +8,9 @@ on:
       - "scripts/acat-contract-harness.rb"
       - "scripts/acat-capability-adapter.rb"
       - "tests/acat-capability-adapter-test.rb"
+      - "scripts/acat-adaptive-orchestrator.rb"
+      - "tests/acat-adaptive-orchestrator-test.rb"
+      - "docs/schemas/acat-adaptive-plan.schema.json"
       - "docs/schemas/acat-capability-evidence.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
@@ -29,3 +32,7 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-capability-evidence.schema.json"))'
       - name: Run capability evidence adapter tests
         run: ruby tests/acat-capability-adapter-test.rb
+      - name: Validate adaptive plan JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-adaptive-plan.schema.json"))'
+      - name: Run offline adaptive orchestrator tests
+        run: ruby tests/acat-adaptive-orchestrator-test.rb
