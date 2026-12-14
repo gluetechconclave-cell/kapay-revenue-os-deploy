@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"ACAT Federated Capability Gateway Plan",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract","version","environment","routes","summary","execution","digest"],
+  "properties":{
+    "contract":{"const":"acat.capability_gateway_plan"},
+    "version":{"const":"1.0.0"},
+    "environment":{"enum":["development","preview","test"]},
+    "routes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["task_id","capability","write","decision","selected_provider","candidates","human_approval_required","execution_status"],"properties":{"task_id":{"type":"string"},"capability":{"type":"string"},"write":{"type":"boolean"},"decision":{"enum":["proposed","approval_required","unavailable"]},"selected_provider":{"type":["string","null"]},"candidates":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["provider_id","cost_class","evidence_age_seconds","latency_ms"],"properties":{"provider_id":{"type":"string"},"cost_class":{"enum":["free","existing_quota"]},"evidence_age_seconds":{"type":"integer","minimum":0},"latency_ms":{"type":"number","minimum":0}}}},"human_approval_required":{"type":"boolean"},"execution_status":{"const":"not_executed"}}}},
+    "summary":{"type":"object","additionalProperties":false,"required":["tasks_total","proposed","approval_required","unavailable"],"properties":{"tasks_total":{"type":"integer","minimum":0},"proposed":{"type":"integer","minimum":0},"approval_required":{"type":"integer","minimum":0},"unavailable":{"type":"integer","minimum":0}}},
+    "execution":{"type":"object","additionalProperties":false,"required":["provider_invoked","network_access","credential_access","external_write","production_mutation","paid_fallback"],"properties":{"provider_invoked":{"const":false},"network_access":{"const":false},"credential_access":{"const":false},"external_write":{"const":false},"production_mutation":{"const":false},"paid_fallback":{"const":false}}},
+    "digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+  }
+}
