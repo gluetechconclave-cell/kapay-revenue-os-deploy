@@ -1,0 +1,23 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:acat:schema:live-evidence-observation:v1",
+  "title":"ACAT Live Evidence Observation",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract","version","adapter_id","adapter_version","provider","resource","source_request_id","observed_at","age_seconds","freshness","status","normalized_evidence","evidence_digest"],
+  "properties":{
+    "contract":{"const":"acat.live_evidence_observation"},
+    "version":{"const":1},
+    "adapter_id":{"type":"string","minLength":1},
+    "adapter_version":{"const":"1.0.0"},
+    "provider":{"type":"string","minLength":1},
+    "resource":{"type":"string","minLength":1},
+    "source_request_id":{"type":"string","minLength":1},
+    "observed_at":{"type":"string","format":"date-time"},
+    "age_seconds":{"type":"integer","minimum":0},
+    "freshness":{"const":"fresh"},
+    "status":{"const":"observed"},
+    "normalized_evidence":{"$ref":"acat-capability-evidence.schema.json"},
+    "evidence_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+  }
+}
