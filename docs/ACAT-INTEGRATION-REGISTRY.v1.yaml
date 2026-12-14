@@ -899,3 +899,58 @@ capability_federation_3a11:
     - no_production_writes_or_secret_changes
     - no_adapter_status_promotion_without_evidence
     - no_paid_fallback_without_explicit_approval
+
+
+# ACAT 3A.12 — Adaptive Integration Orchestration & Evidence Intelligence (2026-12-14)
+adaptive_orchestration_3a12:
+  verified_at: "2026-12-14"
+  evidence_document: "docs/ACAT-3A12-ADAPTIVE-INTEGRATION-ORCHESTRATION-AND-EVIDENCE-INTELLIGENCE.md"
+  mode: "read_only_provider_revalidation_plus_architecture_documentation"
+  runtime_deployed: false
+  orchestration_contract:
+    planner: "capability_dependency_graph"
+    router: "provider_neutral_deterministic_policy_scoring"
+    policy_guardian: "least_privilege_tenant_data_budget_and_approval_gates"
+    event_semantics: "at_least_once_with_durable_idempotency_for_financial_actions"
+    evidence: "3a11_normalizer_plus_freshness_digest_and_drift_contract"
+    observability: "redacted_health_latency_error_retry_cost_and_provenance"
+  provider_capabilities:
+    github: [source_control, pull_request_review, workflow_evidence]
+    cloudflare: [edge_compute, pages_preview, worker_metadata]
+    supabase: [system_of_record, authentication, edge_functions, migration_evidence]
+    exa_tinyfish: [external_research, controlled_browser_workflows]
+    n8n_apps_script: [workflow_automation_candidates]
+    telegram: [owner_notifications, approval_inbox_candidate]
+    google_workspace: [controlled_export, operator_views]
+    ai_providers: [classification, research, drafting, evaluation]
+    admitad_rewardful: [affiliate_sync_candidates_disabled_pending_staging]
+  live_revalidation:
+    supabase:
+      project_status: ACTIVE_HEALTHY
+      postgres_version: "17.12.0.002"
+      migration_ledger_count: 20
+      edge_functions:
+        affiliate_click: {version: 1, status: ACTIVE, verify_jwt: false}
+        affiliate_postback: {version: 2, status: ACTIVE, verify_jwt: false}
+      note: "function inventory re-read; no invocation or mutation"
+    github:
+      repository: "gluetechconclave-cell/kapay-revenue-os-deploy"
+      branch: "docs/acat-evolution-core-2026-12-14"
+      pr_22: {state: open, draft: true, merged: false, mergeable: true}
+    cloudflare:
+      worker_architecture: "four previously inspected diagrams; no new route or binding changes"
+      production_mutations: none
+  q_branch_policy:
+    variants: [lean, resilient, scale]
+    shared_synthetic_fixtures: true
+    credentials_or_customer_data_replication: false
+    promotion_requires: [contract_tests, security_review, exact_sha_ci, owner_approval]
+  gates:
+    - no_implicit_provider_fallback
+    - no_paid_fallback_without_explicit_cost_approval
+    - no_credential_or_sensitive_payload_in_evidence
+    - no_production_mutation_without_resource_specific_approval
+    - no_provider_activation_without_staging_contract_evidence
+    - no_status_promotion_from_http_success_or_ci_alone
+  production_mutations: none
+  runtime_deployed: false
