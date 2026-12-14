@@ -1080,7 +1080,6 @@ authorized_evidence_federation_3a15:
     automatic_paid_fallback: false
     human_review_required: true
   status: "offline_prototype_ci_verified"
-  exact_head: "cdbd158d7b92458f8807d4e10ec7e154acc25bc8"
-  ci: "exact head cdbd158d: 3 workflows success; re-run after registry reconciliation"
+  ci: "exact-head workflow checks are authoritative in the PR; do not pin a mutable SHA here"
   production_mutations: none
   provider_activation: none
