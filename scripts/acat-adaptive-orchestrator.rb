@@ -134,6 +134,7 @@ module ACAT
     private_class_method :topological_order
 
     def parse_time(value, field)
+      return value.utc if value.is_a?(Time)
       raise ContractError, "#{field} must be ISO-8601" unless value.is_a?(String)
       Time.iso8601(value).utc
     rescue ArgumentError
