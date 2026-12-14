@@ -37,6 +37,10 @@ on:
       - "scripts/acat-satellite-contracts.rb"
       - "tests/acat-satellite-contracts-test.rb"
       - "docs/ACAT-3A19-COGNITIVE-SATELLITE-CONTRACTS.md"
+      - "docs/ACAT-3A20-FEDERATION-ORCHESTRATOR-DRY-RUN-INTELLIGENCE.md"
+      - "docs/schemas/acat-federation-dry-run.schema.json"
+      - "scripts/acat-federation-orchestrator.rb"
+      - "tests/acat-federation-orchestrator-test.rb"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
