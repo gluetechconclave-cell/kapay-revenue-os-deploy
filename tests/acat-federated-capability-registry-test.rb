@@ -3,7 +3,7 @@ require "yaml"
 require "minitest/autorun"
 
 class AcatFederatedCapabilityRegistryTest < Minitest::Test
-  ROOT = File.expand_path("../..", __dir__)
+  ROOT = File.expand_path("..", __dir__)
   REGISTRY = File.join(ROOT, "docs/registry/ACAT-3A34-FEDERATED-EXTERNAL-CAPABILITY-ECOSYSTEM.yaml")
   SCHEMA = File.join(ROOT, "docs/schemas/acat-federated-capability.schema.json")
 
