@@ -2,7 +2,7 @@
 require "json";require_relative "../scripts/acat-transactional-runtime-readiness-gate";E=ACAT::RuntimeReadinessGate
 def fixture
  v=%w[20261206063838 20261206063848 20261206063906 20261206063918 20261206134645 20261206135321 20261206140202 20261206140300 20261206141050 20261206141106 20261206150920 20261206152526 20261206160503 20261206162400 20261206163622 20261206164200 20261206165714 20261206170700 20261206170926 20261206171051]
- {"repository_migration_versions"=>v,"database_migration_versions"=>v,"private_rls_findings"=>[],"migration_ledger_verified"=>true,"stage_3a31_evidence"=>"passed","known_non_atomic_write_paths"=>0,"runtime_schema_reviewed"=>true,"rls_matrix_reviewed"=>true,"isolated_shadow_approval"=>true,"independent_kill_switch_verified"=>true,"budget_ceiling_defined"=>true,"retention_policy_defined"=>true}
+ {"repository_migration_versions"=>v.dup,"database_migration_versions"=>v.dup,"private_rls_findings"=>[],"migration_ledger_verified"=>true,"stage_3a31_evidence"=>"passed","known_non_atomic_write_paths"=>0,"runtime_schema_reviewed"=>true,"rls_matrix_reviewed"=>true,"isolated_shadow_approval"=>true,"independent_kill_switch_verified"=>true,"budget_ceiling_defined"=>true,"retention_policy_defined"=>true}
 end
 def check(n,v);raise "FAIL #{n}" unless v;puts "PASS #{n}";end
 r=E.evaluate(fixture);check("all gates pass to design review",r["decision"]=="eligible_for_isolated_shadow_design_review")
