@@ -44,7 +44,8 @@ module ACAT
         "total_size_bytes" => entries.sum { |entry| entry["size_bytes"] },
         "files" => entries
       }
-      payload["manifest_sha256"] = Digest::SHA256.hexdigest(canonical_json(payload))
+      digest_payload = payload.reject { |key, _| key == "artifact_label" }
+      payload["manifest_sha256"] = Digest::SHA256.hexdigest(canonical_json(digest_payload))
       payload
     end
 
@@ -66,7 +67,7 @@ module ACAT
       raise ArgumentError, "file_count mismatch" unless manifest["file_count"] == manifest["files"].length
       raise ArgumentError, "total_size_bytes mismatch" unless manifest["total_size_bytes"] == manifest["files"].sum { |f| f["size_bytes"] }
       supplied = manifest["manifest_sha256"]
-      unsigned = manifest.reject { |key, _| key == "manifest_sha256" }
+      unsigned = manifest.reject { |key, _| %w[manifest_sha256 artifact_label].include?(key) }
       expected = Digest::SHA256.hexdigest(canonical_json(unsigned))
       raise ArgumentError, "manifest digest mismatch" unless supplied == expected
       true
