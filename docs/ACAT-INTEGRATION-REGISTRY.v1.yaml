@@ -1244,3 +1244,40 @@ federated_integration_control_plane_3a27:
   approval:
     write_tasks_require_separate_workflow: true
     production_requires_explicit_owner_approval: true
+
+# ACAT 3A.28 — Live Capability Evidence & Integration Health Mesh
+live_capability_evidence_health_mesh_3a28:
+  evidence_document: "docs/ACAT-3A28-LIVE-CAPABILITY-EVIDENCE-AND-INTEGRATION-HEALTH-MESH.md"
+  implementation:
+    normalizer: "scripts/acat-evidence-health-mesh.rb"
+    tests: "tests/acat-evidence-health-mesh-test.rb"
+    schema: "docs/schemas/acat-capability-observation.schema.json"
+  evidence:
+    allowlisted_providers: [github, cloudflare, supabase, exa, tinyfish, n8n, apps_script, ai_provider, affiliate_network]
+    freshness_window_seconds: 86400
+    canonical_digest: sha256
+    secret_and_customer_data_excluded: true
+    provider_connection_status_inferred: false
+  health:
+    dimensions: [inventory, freshness, contract_integrity, authorization, reachability, functional_verification, release_readiness]
+    health_is_not_release_authority: true
+  q_branch:
+    variants: [freshness, integrity, resilience]
+    synthetic_fixtures_only: true
+  execution:
+    provider_invocation_by_normalizer: false
+    credential_access: false
+    production_mutation: false
+    paid_fallback: false
+  status: "offline_evidence_contract_ci_pending"
+  latest_readonly_observations:
+    github_pr_47_ci: "success"
+    supabase_project: "ACTIVE_HEALTHY"
+    supabase_migration_count: 20
+    supabase_edge_functions: ["affiliate-click:v1", "affiliate-postback:v2"]
+    cloudflare_pages_projects: 2
+    cloudflare_worker_scripts: 4
+    worker_query_string_redaction: false
+    worker_source_lineage: "unresolved"
+    worker_git_pr_preview: "pending"
+  release_blockers: [worker_source_lineage, pages_root_drift, worker_log_privacy_review, crm_rls, edge_ingress_auth]

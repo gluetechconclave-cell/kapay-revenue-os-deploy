@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Capability Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "version",
+    "provider",
+    "resource",
+    "observed_state",
+    "evidence_at",
+    "freshness",
+    "capabilities",
+    "scopes",
+    "read_only",
+    "cost_class",
+    "metadata",
+    "observation_sha256"
+  ],
+  "properties": {
+    "contract": {
+      "const": "acat.capability_observation"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "provider": {
+      "enum": [
+        "github",
+        "cloudflare",
+        "supabase",
+        "exa",
+        "tinyfish",
+        "n8n",
+        "apps_script",
+        "ai_provider",
+        "affiliate_network"
+      ]
+    },
+    "resource": {
+      "enum": [
+        "repository",
+        "workflow_run",
+        "pull_request",
+        "pages_project",
+        "pages_deployment",
+        "worker",
+        "worker_script",
+        "project",
+        "schema",
+        "migration",
+        "edge_function",
+        "api_capability",
+        "workflow",
+        "model",
+        "integration"
+      ]
+    },
+    "observed_state": {
+      "enum": [
+        "observed",
+        "active",
+        "inactive",
+        "failed",
+        "unknown"
+      ]
+    },
+    "evidence_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "freshness": {
+      "enum": [
+        "fresh",
+        "stale",
+        "future_dated"
+      ]
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "read_only": {
+      "type": "boolean"
+    },
+    "cost_class": {
+      "enum": [
+        "free",
+        "existing_quota",
+        "unknown"
+      ]
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "observation_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
