@@ -55,6 +55,9 @@ Deno.test("rejects wrong path, non-GET and duplicate or malformed tracking IDs",
   assertEquals((await handleAffiliateClickIngress(
     request("https://ingress.example/r?tid=bad"), env(),
   )).status, 400);
+  assertEquals((await handleAffiliateClickIngress(
+    request("https://ingress.example/r?tid=0123456789abcdef&utm_source=unexpected"), env(),
+  )).status, 400);
 });
 
 Deno.test("rate-limited client receives 429 and no upstream request", async () => {
@@ -99,10 +102,51 @@ Deno.test("forwards only opaque tracking ID, ingress token and bounded metadata;
   const forwarded = new Headers(captured.init?.headers);
   assertEquals(forwarded.get("x-kapay-ingress-token"), "test-only-ingress-token");
   assertEquals(forwarded.get("user-agent"), "test-agent");
-  assertEquals(forwarded.get("referer"), "https://publisher.example/story?secret=discarded");
+  assertEquals(forwarded.get("referer"), "https://publisher.example/story");
   assertEquals(forwarded.get("authorization"), null);
   assertEquals(forwarded.get("x-forwarded-for"), null);
   assertEquals(captured.init?.redirect, "manual");
+});
+
+Deno.test("strips query, fragment and URL credentials from forwarded referrer", async () => {
+  const captured: { headers?: Headers } = {};
+  const req = new Request("https://ingress.example/r?tid=0123456789abcdef", {
+    headers: {
+      "cf-connecting-ip": "203.0.113.10",
+      "referer": "https://user:password@publisher.example/story?session=secret#private",
+    },
+  });
+  const response = await handleAffiliateClickIngress(
+    req,
+    env(),
+    async (_input, init) => {
+      captured.headers = new Headers(init?.headers);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "https://merchant.example/" },
+      });
+    },
+  );
+  assertEquals(response.status, 302);
+  assertEquals(captured.headers?.get("referer"), "https://publisher.example/story");
+});
+
+Deno.test("omits malformed or non-HTTP referrers", async () => {
+  for (const referer of ["not a url", "javascript:alert(1)", "data:text/plain,secret"]) {
+    const req = new Request("https://ingress.example/r?tid=0123456789abcdef", {
+      headers: { "cf-connecting-ip": "203.0.113.10", referer },
+    });
+    let forwarded: Headers | undefined;
+    const response = await handleAffiliateClickIngress(req, env(), async (_input, init) => {
+      forwarded = new Headers(init?.headers);
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "https://merchant.example/" },
+      });
+    });
+    assertEquals(response.status, 302);
+    assertEquals(forwarded?.get("referer"), null);
+  }
 });
 
 Deno.test("upstream errors are mapped to safe responses", async () => {
@@ -136,4 +180,27 @@ Deno.test("requires Cloudflare client IP metadata and does not forward it", asyn
     req, env(), async () => new Response(null, { status: 302 }),
   );
   assertEquals(response.status, 503);
+});
+
+Deno.test("uses keyed client rate-limit identifiers instead of raw IP addresses", async () => {
+  const keys: string[] = [];
+  const capture: RateLimitBinding = {
+    limit: async ({ key }) => {
+      keys.push(key);
+      return { success: true };
+    },
+  };
+  const response = await handleAffiliateClickIngress(
+    request(),
+    env({ CLIENT_RATE_LIMITER: capture, LINK_RATE_LIMITER: capture }),
+    async () => new Response(null, {
+      status: 302,
+      headers: { Location: "https://merchant.example/" },
+    }),
+  );
+  assertEquals(response.status, 302);
+  assertEquals(keys.length, 2);
+  assertEquals(keys[0].length, 64);
+  assertEquals(keys[0].includes("203.0.113.10"), false);
+  assertEquals(keys[0] === keys[1], false);
 });

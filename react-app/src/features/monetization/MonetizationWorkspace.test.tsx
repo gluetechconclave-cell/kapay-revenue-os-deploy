@@ -6,7 +6,8 @@ const useDirections = vi.hoisted(() => vi.fn());
 const queryKeys = vi.hoisted(() => [] as unknown[][]);
 vi.mock('../directions/useDirections', () => ({ useDirections }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ user: { id: 'test-user' } }) }));
-vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, activeWorkspace: { workspace_id: 'workspace-1' } }) }));
+vi.mock('../../integrations/supabase/client', () => ({ getSupabaseClient: () => ({}) }));
+vi.mock('../workspaces/WorkspaceProvider', () => ({ useWorkspace: () => ({ enabled: true, tenantDataReady: true, activeWorkspace: { workspace_id: 'workspace-1', workspace_name: 'Workspace One' } }) }));
 vi.mock('@tanstack/react-query', () => ({
   useQuery: ({ queryKey }: { queryKey: unknown[] }) => {
     queryKeys.push(queryKey);
@@ -23,32 +24,26 @@ vi.mock('@tanstack/react-query', () => ({
 
 describe('MonetizationWorkspace', () => {
   beforeEach(() => { useDirections.mockReset(); queryKeys.length = 0; });
-  it('shares one direction across affiliate workflows, analytics, commissions and payouts', () => {
+  it('uses workspace enrollment and keeps legacy affiliate tables out of the active UI', () => {
     useDirections.mockReturnValue({
       data: [{ id: 'dir-1', code: 'DIR-01', name: 'Marketing' }, { id: 'dir-2', code: 'DIR-02', name: 'Automation' }],
       isLoading: false, isError: false
     });
     render(<MonetizationWorkspace />);
-    expect(queryKeys).toContainEqual(['affiliate_commissions', 'test-user', 'dir-1', 'workspace-1']);
-    expect(queryKeys).toContainEqual(['affiliate_payouts', 'test-user', 'dir-1', 'workspace-1']);
     const select = screen.getByLabelText('Направление');
     expect(select).toHaveValue('dir-1');
-    expect(screen.getByRole('heading', { name: 'Рекламодатели' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Управление офферами' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новый рекламодатель' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новый оффер' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Рекламные кампании' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новая кампания' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Tracking-ссылки' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Партнёрские заявки' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новая партнёрская заявка' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Affiliate-контент' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новый affiliate-материал' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Новая tracking-ссылка' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Аналитика эффективности' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Комиссии' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Выплаты' })).toBeInTheDocument();
-    expect(screen.getByText('Событий клика пока нет.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Партнёрская монетизация' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Проверенный каталог' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Подключения рабочего пространства' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Кампании' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tracking links' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Партнёрские заявки' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Affiliate-контент' })).not.toBeInTheDocument();
+    expect(queryKeys.some((key) => key.includes('affiliate_offers') || key.includes('affiliate_applications'))).toBe(false);
+    expect(screen.getByRole('heading', { name: 'Финансовая сверка и выплаты' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Аналитика эффективности' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Комиссии' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Выплаты' })).not.toBeInTheDocument();
     fireEvent.change(select, { target: { value: 'dir-2' } });
     expect(select).toHaveValue('dir-2');
   });

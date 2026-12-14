@@ -8,6 +8,11 @@ export type WorkspaceScope = {
   workspaceId: string;
 };
 
+export type CrmTenantGateInput = WorkspaceScopeInput & {
+  workspacesEnabled: boolean;
+  tenantDataReady: boolean;
+};
+
 /**
  * Resolve the minimum trusted client context required before a tenant query.
  * Database RLS remains the authorization boundary; this prevents accidental
@@ -21,6 +26,19 @@ export function requireWorkspaceScope(input: WorkspaceScopeInput): WorkspaceScop
     throw new Error('Не выбрана активная рабочая область.');
   }
   return { userId: input.userId, workspaceId: input.workspaceId };
+}
+
+/**
+ * CRM contains contact PII. Never use its legacy unscoped read/write path from
+ * the React app. Both workspace identity and the explicit tenant-data rollout
+ * gate must be enabled before a CRM request can be made. RLS remains the
+ * authorization boundary; this is a fail-closed client-side release guard.
+ */
+export function requireCrmTenantScope(input: CrmTenantGateInput): WorkspaceScope {
+  if (!input.workspacesEnabled || !input.tenantDataReady) {
+    throw new Error('Доступ к CRM закрыт до завершения изоляции данных.');
+  }
+  return requireWorkspaceScope(input);
 }
 
 /**

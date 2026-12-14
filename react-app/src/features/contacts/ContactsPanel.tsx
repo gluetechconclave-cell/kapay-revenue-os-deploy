@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { useAccounts } from '../accounts/useAccounts';
 import { useContacts, useSaveContact, type ContactInput, type ContactSummary } from './useContacts';
+import { useWorkspace } from '../workspaces/WorkspaceProvider';
 
-const emptyContact: ContactInput = { full_name: '', email: '', phone: '', job_title: '', account_id: null, notes: '' };
+const emptyContact: ContactInput = { full_name: '', email: '', phone: '', job_title: '', account_id: null };
 
 export default function ContactsPanel() {
+  const workspace = useWorkspace();
   const { data: contacts, isLoading, isError } = useContacts();
   const { data: accounts, isLoading: accountsLoading } = useAccounts();
   const saveContact = useSaveContact();
@@ -14,10 +16,30 @@ export default function ContactsPanel() {
   const [formOpen, setFormOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const contactPiiRoleAllowed = ['owner', 'admin', 'manager', 'operator'].includes(
+    workspace.activeWorkspace?.role ?? ''
+  );
+  if (!workspace.enabled || !workspace.tenantDataReady) {
+    return (
+      <section className="contacts-panel" aria-labelledby="contacts-title">
+        <h2 id="contacts-title">Контакты CRM</h2>
+        <p role="status">Доступ к контактам закрыт до завершения изоляции CRM и проверки RLS.</p>
+      </section>
+    );
+  }
+  if (!contactPiiRoleAllowed) {
+    return (
+      <section className="contacts-panel" aria-labelledby="contacts-title">
+        <h2 id="contacts-title">Контакты CRM</h2>
+        <p role="status">Доступ к персональным данным контактов для этой роли не предоставлен.</p>
+      </section>
+    );
+  }
+
   const openCreate = () => { setEditing(null); setForm(emptyContact); setErrorMessage(''); setFormOpen(true); };
   const openEdit = (contact: ContactSummary) => {
     setEditing(contact);
-    setForm({ full_name: contact.full_name, email: contact.email ?? '', phone: contact.phone ?? '', job_title: contact.job_title ?? '', account_id: contact.account_id, notes: contact.notes ?? '' });
+    setForm({ full_name: contact.full_name, email: contact.email ?? '', phone: contact.phone ?? '', job_title: contact.job_title ?? '', account_id: contact.account_id });
     setErrorMessage('');
     setFormOpen(true);
   };
@@ -34,8 +56,7 @@ export default function ContactsPanel() {
         email: form.email?.trim() || null,
         phone: form.phone?.trim() || null,
         job_title: form.job_title?.trim() || null,
-        account_id: form.account_id || null,
-        notes: form.notes?.trim() || null
+        account_id: form.account_id || null
       } });
       closeForm();
     } catch {
@@ -72,7 +93,6 @@ export default function ContactsPanel() {
             <label>Телефон<input type="tel" maxLength={40} value={form.phone ?? ''} onChange={(e) => updateField('phone', e.target.value)} /></label>
             <label>Должность<input maxLength={150} value={form.job_title ?? ''} onChange={(e) => updateField('job_title', e.target.value)} /></label>
             <label>Компания<select value={form.account_id ?? ''} onChange={(e) => updateField('account_id', e.target.value || null)}><option value="">Без компании</option>{(accounts ?? []).map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select></label>
-            <label>Заметки<textarea rows={3} maxLength={5000} value={form.notes ?? ''} onChange={(e) => updateField('notes', e.target.value)} /></label>
             {errorMessage && <p role="alert">{errorMessage}</p>}
             <div className="crm-form-actions"><button type="button" className="secondary-button" onClick={closeForm}>Отмена</button><button type="submit" disabled={saveContact.isPending || !form.full_name.trim()}>{saveContact.isPending ? 'Сохраняем…' : 'Сохранить'}</button></div>
           </form>

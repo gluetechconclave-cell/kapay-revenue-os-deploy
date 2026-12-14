@@ -30,15 +30,15 @@ const memberships = [
   }
 ];
 
-function renderProvider() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } }
-  });
-  return render(
+function renderProvider(queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: false } }
+})) {
+  const view = render(
     <QueryClientProvider client={queryClient}>
       <WorkspaceProvider><div>Business modules</div></WorkspaceProvider>
     </QueryClientProvider>
   );
+  return { ...view, queryClient };
 }
 
 describe('WorkspaceProvider rollout gate', () => {
@@ -46,7 +46,9 @@ describe('WorkspaceProvider rollout gate', () => {
     vi.stubEnv('VITE_ENABLE_WORKSPACES', 'false');
     vi.stubEnv('VITE_ENABLE_TENANT_DATA', 'false');
     rpc.mockReset();
-    rpc.mockResolvedValue({ data: memberships, error: null });
+    rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({ data: memberships, error: null })
+    });
   });
 
   afterEach(() => {
@@ -71,6 +73,27 @@ describe('WorkspaceProvider rollout gate', () => {
     await waitFor(() => expect(screen.getByRole('combobox')).toHaveValue('workspace-b'));
   });
 
+  it('clears workspace-scoped cached data before switching the active workspace', async () => {
+    vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } }
+    });
+    queryClient.setQueryData(['crm-contacts', 'workspace-a'], [{ id: 'private-contact-a' }]);
+    const view = renderProvider(queryClient);
+
+    expect(await screen.findByRole('heading', { name: 'Контекст рабочей области подключён' })).toBeInTheDocument();
+    expect(queryClient.getQueryData(['crm-contacts', 'workspace-a'])).toEqual([{ id: 'private-contact-a' }]);
+
+    fireEvent.change(screen.getByLabelText('Рабочая область'), { target: { value: 'workspace-b' } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('combobox')).toHaveValue('workspace-b');
+      expect(queryClient.getQueryData(['crm-contacts', 'workspace-a'])).toBeUndefined();
+    });
+    expect(queryClient.getQueryData(['workspace-memberships', 'user-a'])).toEqual(memberships);
+    view.unmount();
+  });
+
   it('renders business modules only when both workspace and tenant-data flags are enabled', async () => {
     vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
     vi.stubEnv('VITE_ENABLE_TENANT_DATA', 'true');
@@ -82,7 +105,9 @@ describe('WorkspaceProvider rollout gate', () => {
 
   it('fails closed when membership lookup fails', async () => {
     vi.stubEnv('VITE_ENABLE_WORKSPACES', 'true');
-    rpc.mockResolvedValue({ data: null, error: new Error('RPC unavailable') });
+    rpc.mockReturnValue({
+      abortSignal: vi.fn().mockResolvedValue({ data: null, error: new Error('RPC unavailable') })
+    });
     renderProvider();
 
     expect(await screen.findByRole('heading', { name: 'Рабочие области пока недоступны' })).toBeInTheDocument();

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   assertAffiliateWorkspaceScope,
+  assertAffiliateCatalogRead,
   isAffiliateTableBrowserWritable,
   isAffiliateTableWorkspaceScoped
 } from './affiliateWorkspaceDataContract';
@@ -8,6 +9,7 @@ import {
 describe('affiliate workspace data contract', () => {
   it('allows tenant-scoped campaign, content, tracking and event reads', () => {
     for (const table of [
+      'affiliate_workspace_offers',
       'affiliate_campaigns',
       'affiliate_content',
       'affiliate_tracking_links',
@@ -28,10 +30,18 @@ describe('affiliate workspace data contract', () => {
   });
 
   it('allows browser writes only to workspace-owned operational tables', () => {
-    for (const table of ['affiliate_campaigns', 'affiliate_content', 'affiliate_tracking_links']) {
+    for (const table of ['affiliate_workspace_offers', 'affiliate_campaigns', 'affiliate_content', 'affiliate_tracking_links']) {
       expect(isAffiliateTableBrowserWritable(table)).toBe(true);
       expect(() => assertAffiliateWorkspaceScope(table, true, 'workspace-a', 'write')).not.toThrow();
     }
+  });
+
+  it('keeps the shared catalogue read-only and outside tenant row filtering', () => {
+    expect(isAffiliateTableWorkspaceScoped('affiliate_catalog_offers')).toBe(false);
+    expect(isAffiliateTableBrowserWritable('affiliate_catalog_offers')).toBe(false);
+    expect(() => assertAffiliateCatalogRead('affiliate_catalog_offers', 'read')).not.toThrow();
+    expect(() => assertAffiliateCatalogRead('affiliate_catalog_offers', 'write'))
+      .toThrow('доступен только для чтения');
   });
 
   it('does not change legacy single-direction mode', () => {

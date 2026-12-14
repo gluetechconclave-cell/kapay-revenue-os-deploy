@@ -62,12 +62,30 @@ create table if not exists public.affiliate_workspace_offers (
   updated_at timestamptz not null default now(),
   constraint affiliate_workspace_offers_workspace_id_id_uidx unique(workspace_id,id),
   constraint affiliate_workspace_offers_workspace_direction_id_id_uidx unique(workspace_id,direction_id,id),
-  constraint affiliate_workspace_offers_catalog_once_uidx unique(workspace_id,catalog_offer_id),
+  constraint affiliate_workspace_offers_workspace_direction_catalog_uidx unique(workspace_id,direction_id,catalog_offer_id),
   constraint affiliate_workspace_offers_snapshot_nonblank check (length(btrim(offer_name_snapshot)) between 1 and 240),
   constraint affiliate_workspace_offers_approved_consistency check (
     enrollment_status <> 'approved' or (approved_at is not null and terms_accepted_at is not null)
   )
 );
+
+-- Upgrade path for installations that applied the earlier draft's workspace-wide
+-- uniqueness key. The same offer may be enrolled separately in different directions.
+alter table public.affiliate_workspace_offers
+  drop constraint if exists affiliate_workspace_offers_catalog_once_uidx;
+do $catalog_unique$
+begin
+  if not exists(
+    select 1 from pg_constraint
+    where conname='affiliate_workspace_offers_workspace_direction_catalog_uidx'
+      and conrelid='public.affiliate_workspace_offers'::regclass
+  ) then
+    alter table public.affiliate_workspace_offers
+      add constraint affiliate_workspace_offers_workspace_direction_catalog_uidx
+      unique(workspace_id,direction_id,catalog_offer_id);
+  end if;
+end
+$catalog_unique$;
 
 -- Additive campaign binding. Legacy offer_id remains untouched for historical reads.
 alter table public.affiliate_campaigns add column if not exists workspace_offer_id uuid;

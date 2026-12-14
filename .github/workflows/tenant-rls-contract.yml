@@ -1,9 +1,12 @@
 name: Tenant RLS contract tests
 # Integration gate: applies workspace, CRM, touchpoints and affiliate tracking/event review drafts in ephemeral PostgreSQL 17 (including append-only server-ingested events and direction-validated offer attribution).
+# CRM regression gate asserts workspace membership AND row-specific direction membership for accounts/contacts.
 on:
   pull_request:
     paths:
       - 'tests/tenant-workspace-rls-contract.sql'
+      - 'tests/default-privileges-hardening-contract.sql'
+      - 'docs/sql/DEFAULT-PRIVILEGES-HARDENING-DRAFT.sql'
       - 'tests/tenant-signup-provisioning-contract.sql'
       - 'tests/workspace-identity-core-contract.sql'
       - 'tests/workspace-tenant-relational-contract.sql'
@@ -14,12 +17,19 @@ on:
       - 'tests/tenant-explicit-legacy-mapping-contract.sql'
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
+      - 'tests/touchpoints-tenant-ownership-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
+      - 'tests/account-private-notes-tenant-contract.sql'
+      - 'tests/affiliate-payout-routes-rls-contract.sql'
+      - 'docs/sql/ACCOUNT-PRIVATE-NOTES-TENANT-DRAFT.sql'
+      - 'docs/sql/OFFERS-DELIVERY-PROJECT-TENANT-DRAFT.sql'
+      - 'docs/OFFERS-AND-DELIVERY-PROJECT-TENANT-OWNERSHIP-AUDIT-2026-12-08.md'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
       - 'tests/affiliate-catalog-workspace-contract.sql'
       - 'docs/sql/AFFILIATE-CATALOG-WORKSPACE-ENROLLMENT-DRAFT.sql'
       - 'docs/AFFILIATE-CATALOG-OWNERSHIP.md'
+      - 'tests/affiliate-click-atomic-tenant-contract.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
@@ -56,6 +66,10 @@ on:
       - 'tests/crm-tenant-relational-contract.sql'
       - 'tests/crm-tenant-rls-contract.sql'
       - 'tests/crm-tenant-migration-integration-contract.sql'
+      - 'tests/account-private-notes-tenant-contract.sql'
+      - 'docs/sql/ACCOUNT-PRIVATE-NOTES-TENANT-DRAFT.sql'
+      - 'docs/sql/OFFERS-DELIVERY-PROJECT-TENANT-DRAFT.sql'
+      - 'docs/OFFERS-AND-DELIVERY-PROJECT-TENANT-OWNERSHIP-AUDIT-2026-12-08.md'
       - 'tests/affiliate-campaign-content-tenant-contract.sql'
       - 'tests/affiliate-tracking-events-tenant-contract.sql'
       - 'tests/affiliate-catalog-workspace-contract.sql'
@@ -113,6 +127,7 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Run isolated tenant RLS contract
         run: |
+          psql -v ON_ERROR_STOP=1 -f tests/default-privileges-hardening-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-workspace-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/tenant-signup-provisioning-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/workspace-identity-core-contract.sql
@@ -124,8 +139,12 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/tenant-explicit-legacy-mapping-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-relational-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-rls-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/touchpoints-tenant-ownership-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/crm-tenant-migration-integration-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/account-private-notes-tenant-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-payout-routes-rls-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-campaign-content-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-tracking-events-tenant-contract.sql
+          psql -v ON_ERROR_STOP=1 -f tests/affiliate-click-atomic-tenant-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
           psql -v ON_ERROR_STOP=1 -f tests/affiliate-catalog-workspace-contract.sql

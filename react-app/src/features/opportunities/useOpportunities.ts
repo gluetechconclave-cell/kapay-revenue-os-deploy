@@ -26,14 +26,14 @@ export function useOpportunities(directionId: string) {
   return useQuery({
     queryKey,
     enabled,
-    queryFn: async (): Promise<OpportunitySummary[]> => {
+    queryFn: async ({ signal }): Promise<OpportunitySummary[]> => {
       if (!user) throw new Error('Необходима авторизация.');
       if (workspace.enabled) requireWorkspaceScope({ userId: user.id, workspaceId });
       let query = (getSupabaseClient() as unknown as SupabaseClient).from('opportunities')
         .select('id,title,stage,amount,currency,probability,expected_close_date,account_id,contact_id,owner_id,notes')
         .eq('direction_id', directionId);
       if (workspaceId) query = query.eq('workspace_id', workspaceId);
-      const { data, error } = await query.order('expected_close_date', { ascending: true });
+      const { data, error } = await query.order('expected_close_date', { ascending: true }).abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as OpportunitySummary[];
     }

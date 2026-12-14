@@ -52,9 +52,9 @@ export default function WorkspaceProvider({ children }: PropsWithChildren) {
   const membershipsQuery = useQuery({
     queryKey: ['workspace-memberships', user?.id],
     enabled: Boolean(enabled && user),
-    queryFn: async (): Promise<WorkspaceMembership[]> => {
+    queryFn: async ({ signal }): Promise<WorkspaceMembership[]> => {
       const client = getSupabaseClient() as unknown as SupabaseClient;
-      const { data, error } = await client.rpc('get_my_workspace_memberships');
+      const { data, error } = await client.rpc('get_my_workspace_memberships').abortSignal(signal);
       if (error) throw error;
       return (data ?? []) as unknown as WorkspaceMembership[];
     },

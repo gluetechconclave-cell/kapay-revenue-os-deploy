@@ -5,7 +5,7 @@ const statusLabels: Record<string, string> = {
   prospect: 'Потенциальный', active: 'Активный', inactive: 'Неактивный', former: 'Бывший'
 };
 const emptyAccount: AccountInput = {
-  name: '', website: '', industry: '', company_size: '', country: '', city: '', notes: '', status: 'prospect'
+  name: '', website: '', industry: '', company_size: '', country: '', city: '', status: 'prospect'
 };
 
 export default function AccountsPanel() {
@@ -19,7 +19,7 @@ export default function AccountsPanel() {
   const openCreate = () => { setEditing(null); setForm(emptyAccount); setErrorMessage(''); setFormOpen(true); };
   const openEdit = (account: AccountSummary) => {
     setEditing(account);
-    setForm({ name: account.name, website: account.website ?? '', industry: account.industry ?? '', company_size: account.company_size ?? '', country: account.country ?? '', city: account.city ?? '', notes: account.notes ?? '', status: account.status });
+    setForm({ name: account.name, website: account.website ?? '', industry: account.industry ?? '', company_size: account.company_size ?? '', country: account.country ?? '', city: account.city ?? '', status: account.status });
     setErrorMessage('');
     setFormOpen(true);
   };
@@ -37,8 +37,7 @@ export default function AccountsPanel() {
         industry: form.industry?.trim() || null,
         company_size: form.company_size?.trim() || null,
         country: form.country?.trim() || null,
-        city: form.city?.trim() || null,
-        notes: form.notes?.trim() || null
+        city: form.city?.trim() || null
       } });
       closeForm();
     } catch {
@@ -82,7 +81,6 @@ export default function AccountsPanel() {
             <label>Страна<input maxLength={100} value={form.country ?? ''} onChange={(e) => updateField('country', e.target.value)} /></label>
             <label>Город<input maxLength={100} value={form.city ?? ''} onChange={(e) => updateField('city', e.target.value)} /></label>
             <label>Статус<select value={form.status ?? 'prospect'} onChange={(e) => updateField('status', e.target.value)}><option value="prospect">Потенциальный</option><option value="active">Активный</option><option value="inactive">Неактивный</option><option value="former">Бывший</option></select></label>
-            <label>Заметки<textarea rows={3} maxLength={5000} value={form.notes ?? ''} onChange={(e) => updateField('notes', e.target.value)} /></label>
             {errorMessage && <p role="alert">{errorMessage}</p>}
             <div className="crm-form-actions"><button type="button" className="secondary-button" onClick={closeForm}>Отмена</button><button type="submit" disabled={saveAccount.isPending || !form.name.trim()}>{saveAccount.isPending ? 'Сохраняем…' : 'Сохранить'}</button></div>
           </form>

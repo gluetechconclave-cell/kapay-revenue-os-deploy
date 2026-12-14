@@ -29,6 +29,17 @@ as $$
       and wm.status = 'active'
   )
 $$;
+create function private.can_view_contact_pii(p_workspace_id uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $contact_pii$
+  select exists (
+    select 1 from private.workspace_memberships wm
+    where wm.workspace_id = p_workspace_id
+      and wm.user_id = (select auth.uid())
+      and wm.status = 'active'
+      and wm.role in ('owner', 'admin', 'manager', 'operator')
+  )
+$contact_pii$;
 create function private.can_write_workspace(p_workspace_id uuid)
 returns boolean language sql stable security definer set search_path = ''
 as $$
@@ -42,8 +53,10 @@ as $$
 $$;
 revoke all on function private.is_workspace_member(uuid) from public;
 revoke all on function private.can_write_workspace(uuid) from public;
+revoke all on function private.can_view_contact_pii(uuid) from public;
 grant execute on function private.is_workspace_member(uuid) to authenticated;
 grant execute on function private.can_write_workspace(uuid) to authenticated;
+grant execute on function private.can_view_contact_pii(uuid) to authenticated;
 
 create table private.platform_admins (user_id uuid primary key);
 create function private.is_admin()
@@ -58,7 +71,8 @@ insert into private.workspace_memberships values
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','11111111-1111-4111-8111-111111111111','owner','active'),
 ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb','22222222-2222-4222-8222-222222222222','owner','active'),
 ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','33333333-3333-4333-8333-333333333333','analyst','active'),
-('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','manager','active');
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','44444444-4444-4444-8444-444444444444','manager','active'),
+('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','55555555-5555-4555-8555-555555555555','finance_viewer','active');
 insert into private.platform_admins values ('11111111-1111-4111-8111-111111111111');
 
 do $setup$
@@ -87,7 +101,11 @@ begin
       execute format('create policy %I on public.%I as permissive for all to authenticated using (true) with check (true)', t || '_legacy_permissive_contract', t);
     end if;
 
-    execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))', t || '_workspace_member_select', t);
+    if t = 'contacts' then
+      execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.can_view_contact_pii(workspace_id)))', t || '_workspace_pii_select', t);
+    else
+      execute format('create policy %I on public.%I as restrictive for select to authenticated using ((select private.is_workspace_member(workspace_id)))', t || '_workspace_member_select', t);
+    end if;
     execute format('create policy %I on public.%I as restrictive for insert to authenticated with check ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_insert', t);
     execute format('create policy %I on public.%I as restrictive for update to authenticated using ((select private.can_write_workspace(workspace_id))) with check ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_update', t);
     execute format('create policy %I on public.%I as restrictive for delete to authenticated using ((select private.can_write_workspace(workspace_id)))', t || '_workspace_writer_delete', t);
@@ -136,7 +154,11 @@ begin
   foreach t in array array['accounts','contacts','leads','opportunities','tasks','activities','delivery_projects']
   loop
     execute format('select count(*) from public.%I',t) into n;
-    if n <> 1 then raise exception 'FAIL: % analyst should read exactly workspace A',t; end if;
+    if t = 'contacts' then
+      if n <> 0 then raise exception 'FAIL: analyst must not read direct contact PII'; end if;
+    elsif n <> 1 then
+      raise exception 'FAIL: % analyst should read exactly workspace A',t;
+    end if;
     begin
       execute format('insert into public.%I values (9, %L, %L)',t,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','analyst insert');
       raise exception 'FAIL: % analyst insert unexpectedly succeeded',t;
@@ -145,11 +167,39 @@ begin
     execute format('select count(*) from public.%I where id=1 and payload=%L',t,'analyst update') into n;
     if n <> 0 then raise exception 'FAIL: % analyst update unexpectedly succeeded',t; end if;
     execute format('delete from public.%I where id=1',t);
-    execute format('select count(*) from public.%I where id=1',t) into n;
-    if n <> 1 then raise exception 'FAIL: % analyst delete unexpectedly succeeded',t; end if;
+    -- Contact rows are intentionally invisible to analysts, so their own
+    -- SELECT cannot verify whether DELETE changed the underlying row.
+    if t <> 'contacts' then
+      execute format('select count(*) from public.%I where id=1',t) into n;
+      if n <> 1 then raise exception 'FAIL: % analyst delete unexpectedly succeeded',t; end if;
+    end if;
   end loop;
 end
 $analyst$;
+reset role;
+
+-- Verify the hidden contact row with the privileged contract runner, not as
+-- the analyst whose SELECT policy deliberately masks it.
+do $analyst_delete_check$
+begin
+  if (select count(*) from public.contacts where id=1) <> 1 then
+    raise exception 'FAIL: analyst DELETE changed the hidden contact row';
+  end if;
+end
+$analyst_delete_check$;
+
+-- Finance viewers may read approved non-PII workspace tables but not direct contacts PII.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','55555555-5555-4555-8555-555555555555',true);
+do $finance_viewer$
+declare n integer;
+begin
+  select count(*) into n from public.accounts;
+  if n <> 1 then raise exception 'FAIL: finance_viewer should read workspace account summary'; end if;
+  select count(*) into n from public.contacts;
+  if n <> 0 then raise exception 'FAIL: finance_viewer must not read direct contact PII'; end if;
+end
+$finance_viewer$;
 reset role;
 
 -- Manager can write within A but cannot write to B.

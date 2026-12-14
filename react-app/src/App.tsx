@@ -1,12 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, NavLink, Route, Routes, useParams } from 'react-router-dom';
-import DirectionsPanel from './features/directions/DirectionsPanel';
-import AccountsPanel from './features/accounts/AccountsPanel';
-import ContactsPanel from './features/contacts/ContactsPanel';
-import SalesWorkspace from './features/sales/SalesWorkspace';
-import OperationsWorkspace from './features/operations/OperationsWorkspace';
-import MonetizationWorkspace from './features/monetization/MonetizationWorkspace';
-import AnalyticsWorkspace from './features/analytics/AnalyticsWorkspace';
-import DemoDataWorkspace from './features/demo/DemoDataWorkspace';
+const DirectionsPanel = lazy(() => import('./features/directions/DirectionsPanel'));
+const AccountsPanel = lazy(() => import('./features/accounts/AccountsPanel'));
+const ContactsPanel = lazy(() => import('./features/contacts/ContactsPanel'));
+const SalesWorkspace = lazy(() => import('./features/sales/SalesWorkspace'));
+const OperationsWorkspace = lazy(() => import('./features/operations/OperationsWorkspace'));
+const MonetizationWorkspace = lazy(() => import('./features/monetization/MonetizationWorkspace'));
+const AnalyticsWorkspace = lazy(() => import('./features/analytics/AnalyticsWorkspace'));
+const DemoDataWorkspace = lazy(() => import('./features/demo/DemoDataWorkspace'));
 import { useWorkspace } from './features/workspaces/WorkspaceProvider';
 
 const categories = [
@@ -84,11 +85,13 @@ export default function App() {
           </nav>
         </aside>
         <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Navigate to="/overview" replace />} />
-            <Route path="/:category" element={<CategoryPage />} />
-            <Route path="*" element={<Navigate to="/overview" replace />} />
-          </Routes>
+          <Suspense fallback={<p role="status">Загружаем раздел…</p>}>
+            <Routes>
+              <Route path="/" element={<Navigate to="/overview" replace />} />
+              <Route path="/:category" element={<CategoryPage />} />
+              <Route path="*" element={<Navigate to="/overview" replace />} />
+            </Routes>
+          </Suspense>
           <footer>React опубликован только в изолированном Preview. Production-версия не изменена.</footer>
         </main>
       </div>

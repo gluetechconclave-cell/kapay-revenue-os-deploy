@@ -24,3 +24,31 @@
 .workspace-gate h1{margin:0;font-size:25px;line-height:1.2}.workspace-gate p{margin:0;line-height:1.55}.workspace-gate label{font-size:13px;font-weight:600}.workspace-gate select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:#fff;color:inherit}.workspace-gate-note{padding:13px;border-left:3px solid #c28b2c;background:#fff8e9;color:#654d20;font-size:13px}
 
 .workspace-switcher{display:grid;gap:4px;min-width:190px;max-width:300px;color:var(--muted,#667085);font-size:11px}.workspace-switcher select{width:100%;min-height:36px;padding:6px 9px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:#fff;color:var(--text,#1f2937);font:inherit;font-size:12px}@media(max-width:700px){.workspace-switcher{min-width:130px;max-width:190px}.topbar{flex-wrap:wrap;gap:12px}}
+
+/* Workspace-first affiliate enrollment and tracking */
+.affiliate-enrollment-workspace{display:grid;gap:16px}
+.affiliate-workflow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.affiliate-catalog-list,.affiliate-enrollment-list{display:grid;gap:10px;margin-top:12px}
+.affiliate-catalog-card,.affiliate-enrollment-card{display:grid;gap:10px;padding:14px;border:1px solid var(--border,#e1e6ee);border-radius:12px;background:var(--surface,#fff);min-width:0}
+.affiliate-catalog-card{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.affiliate-catalog-card strong,.affiliate-enrollment-title strong{display:block;overflow-wrap:anywhere}
+.affiliate-catalog-card p,.affiliate-enrollment-title small{display:block;margin:5px 0;color:var(--muted,#667085);font-size:12px;line-height:1.45}
+.affiliate-catalog-card small{color:var(--muted,#667085);font-size:11px}
+.affiliate-enrollment-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.affiliate-workflow-form{display:grid;gap:12px;margin-top:14px;padding:14px;border:1px dashed var(--border,#cbd5e1);border-radius:10px}
+.affiliate-workflow-form h5{margin:0}
+.affiliate-workflow-form label,.affiliate-enrollment-card>label{display:grid;gap:6px;font-size:12px;font-weight:600}
+.affiliate-workflow-form input,.affiliate-workflow-form select,.affiliate-enrollment-card input{width:100%;min-width:0;min-height:38px;padding:8px 10px;border:1px solid var(--border,#cbd5e1);border-radius:8px;background:var(--surface,#fff);color:inherit;font:inherit;font-size:13px}
+.affiliate-workflow-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.affiliate-workflow-actions button,.affiliate-catalog-card button,.affiliate-workflow-form button{min-height:36px;padding:8px 12px;border:1px solid var(--accent,#245b9e);border-radius:8px;background:var(--accent,#245b9e);color:#fff;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.affiliate-workflow-actions button.secondary-button,.affiliate-workflow-form button.secondary-button{background:transparent;color:var(--text,#243247);border-color:var(--border,#cbd5e1)}
+.affiliate-workflow-actions button:disabled,.affiliate-catalog-card button:disabled,.affiliate-workflow-form button:disabled{opacity:.55;cursor:not-allowed}
+.affiliate-workflow-muted{margin:8px 0;color:var(--muted,#667085);font-size:12px;line-height:1.5}
+.affiliate-workflow-empty{padding:16px;border:1px dashed var(--border,#cbd5e1);border-radius:10px;color:var(--muted,#667085);font-size:13px;line-height:1.5}
+.affiliate-workflow-error,.affiliate-workflow-warning,.affiliate-workflow-notice{padding:12px 14px;border:1px solid var(--border,#d7dee8);border-radius:9px;font-size:13px;line-height:1.5}
+.affiliate-workflow-error{border-color:#d7b7b7;color:#8b3030;background:#fffafa}
+.affiliate-workflow-warning{border-color:#d9c69a;color:#73551b;background:#fffaf0}
+.affiliate-workflow-notice{color:var(--text,#334155);background:var(--surface,#fff)}
+.affiliate-terms-check{display:flex!important;grid-template-columns:auto 1fr;align-items:center;gap:8px!important;font-weight:500!important}
+.affiliate-terms-check input{width:16px;min-height:16px}
+@media(max-width:620px){.affiliate-catalog-card{grid-template-columns:1fr}.affiliate-enrollment-title{flex-direction:column}.affiliate-workflow-grid{grid-template-columns:1fr}}

@@ -30,7 +30,8 @@ vi.mock('../../integrations/supabase/client', () => ({
 type QueryBuilder = {
   select: (...args: unknown[]) => QueryBuilder;
   eq: (...args: unknown[]) => QueryBuilder;
-  order: (...args: unknown[]) => Promise<{ data: never[]; error: null }>;
+  order: (...args: unknown[]) => QueryBuilder;
+  abortSignal: (signal: AbortSignal) => Promise<{ data: never[]; error: null }>;
   update: (...args: unknown[]) => QueryBuilder;
   insert: (...args: unknown[]) => QueryBuilder;
   single: () => Promise<{ data: { id: string }; error: null }>;
@@ -44,8 +45,9 @@ function makeBuilder(table: string): QueryBuilder {
   };
   builder.select = (...args) => record('select', ...args);
   builder.eq = (...args) => record('eq', ...args);
-  builder.order = async (...args) => {
-    record('order', ...args);
+  builder.order = (...args) => record('order', ...args);
+  builder.abortSignal = async (signal) => {
+    record('abortSignal', signal);
     return { data: [], error: null };
   };
   builder.update = (...args) => record('update', ...args);
@@ -64,11 +66,25 @@ function createWrapper() {
 
 describe('tenant-owned data hooks workspace scope', () => {
   beforeEach(() => {
+    // Restore an enabled tenant context for each positive-path contract test.
+    // The explicit fail-closed test below disables these flags locally.
+    mocks.workspace.enabled = true;
+    mocks.workspace.tenantDataReady = true;
+    mocks.workspace.activeWorkspace = { workspace_id: 'workspace-a' };
     mocks.calls.length = 0;
     mocks.client.from.mockReset();
     mocks.client.from.mockImplementation((table: string) => makeBuilder(table));
   });
 
+  it('keeps CRM reads idle until workspace tenant data is explicitly enabled', () => {
+    mocks.workspace.enabled = false;
+    mocks.workspace.tenantDataReady = false;
+    const accounts = renderHook(() => useAccounts(), { wrapper: createWrapper() });
+    const contacts = renderHook(() => useContacts(), { wrapper: createWrapper() });
+    expect(accounts.result.current.fetchStatus).toBe('idle');
+    expect(contacts.result.current.fetchStatus).toBe('idle');
+    expect(mocks.calls).toEqual([]);
+  });
   it('scopes account reads to the active workspace', async () => {
     const { result } = renderHook(() => useAccounts(), { wrapper: createWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));

@@ -24,14 +24,37 @@ function reply(message: string, status: number): Response {
   });
 }
 
-async function privacySafeIpKey(ip: string): Promise<string> {
-  const digest = await crypto.subtle.digest(
-    "SHA-256",
+async function privacySafeIpKey(ip: string, secret: string): Promise<string> {
+  // Keyed hashing prevents a stored rate-limit key from being trivially
+  // reversed by enumerating the small IPv4 address space.
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await crypto.subtle.sign(
+    "HMAC",
+    key,
     new TextEncoder().encode(ip),
   );
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("");
+}
+
+function sanitizeReferer(value: string | null): string | null {
+  if (!value || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    // Keep only origin and path. Query strings and fragments may contain
+    // session IDs, click identifiers or other sensitive tracking values.
+    return (url.origin + url.pathname).slice(0, 2048);
+  } catch {
+    return null;
+  }
 }
 
 function upstreamError(status: number): Response {
@@ -51,7 +74,9 @@ export async function handleAffiliateClickIngress(
   const incoming = new URL(request.url);
   if (incoming.pathname !== "/r") return reply("Not found", 404);
   const tids = incoming.searchParams.getAll("tid");
-  if (tids.length !== 1 || !TRACKING_ID.test(tids[0])) {
+  const hasUnexpectedParameter = Array.from(incoming.searchParams.keys())
+    .some((key) => key !== "tid");
+  if (hasUnexpectedParameter || tids.length !== 1 || !TRACKING_ID.test(tids[0])) {
     return reply("Invalid tracking link", 400);
   }
   const trackingId = tids[0];
@@ -65,7 +90,7 @@ export async function handleAffiliateClickIngress(
   if (!ip || ip.length > 64) return reply("Tracking temporarily unavailable", 503);
 
   try {
-    const ipKey = await privacySafeIpKey(ip);
+    const ipKey = await privacySafeIpKey(ip, env.INGRESS_TOKEN);
     const [clientLimit, linkLimit] = await Promise.all([
       env.CLIENT_RATE_LIMITER.limit({ key: ipKey }),
       env.LINK_RATE_LIMITER.limit({ key: trackingId }),
@@ -87,8 +112,8 @@ export async function handleAffiliateClickIngress(
 
   const userAgent = request.headers.get("user-agent");
   if (userAgent) headers.set("user-agent", userAgent.slice(0, 512));
-  const referer = request.headers.get("referer");
-  if (referer && referer.length <= 2048) headers.set("referer", referer);
+  const referer = sanitizeReferer(request.headers.get("referer"));
+  if (referer) headers.set("referer", referer);
 
   let upstream: Response;
   try {

@@ -1,4 +1,5 @@
 const workspaceScopedAffiliateTables = new Set([
+  'affiliate_workspace_offers',
   'affiliate_campaigns',
   'affiliate_content',
   'affiliate_tracking_links',
@@ -7,6 +8,7 @@ const workspaceScopedAffiliateTables = new Set([
 ]);
 
 const browserWritableAffiliateTables = new Set([
+  'affiliate_workspace_offers',
   'affiliate_campaigns',
   'affiliate_content',
   'affiliate_tracking_links'
@@ -44,4 +46,11 @@ export function isAffiliateTableWorkspaceScoped(table: string): boolean {
 
 export function isAffiliateTableBrowserWritable(table: string): boolean {
   return browserWritableAffiliateTables.has(table);
+}
+
+/** Shared catalogue rows are readable only when published by the trusted catalog process. */
+export function assertAffiliateCatalogRead(table: string, operation: 'read' | 'write' = 'read'): void {
+  if (table !== 'affiliate_catalog_offers' || operation !== 'read') {
+    throw new Error('Общий affiliate-каталог доступен только для чтения.');
+  }
 }

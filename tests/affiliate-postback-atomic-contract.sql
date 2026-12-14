@@ -112,6 +112,44 @@ do $$ declare v_result record; begin
  end if;
 end $$;
 
+-- Same conversion identity cannot be rebound to a click in another workspace.
+do $$ begin
+ begin
+  perform * from private.ingest_affiliate_conversion(
+  'rewardful','evt-identity-workspace',decode(repeat('3a',32),'hex'),'click-workspace-b','conv-001',
+  'sale','refunded',120.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
+  raise exception 'FAIL: conversion rebound to another tenant';
+ exception when raise_exception then if sqlerrm<>'affiliate_postback_conversion_identity_conflict' then raise; end if; end;
+ if exists(select 1 from private.affiliate_provider_event_receipts where provider_event_id='evt-identity-workspace') then
+  raise exception 'FAIL: rejected identity receipt persisted';
+ end if;
+end $$;
+
+-- Immutable conversion amount/currency and commission amount/currency cannot be silently overwritten.
+do $$ begin
+ begin
+  perform * from private.ingest_affiliate_conversion(
+  'rewardful','evt-identity-amount',decode(repeat('3b',32),'hex'),'click-workspace-a','conv-001',
+  'sale','refunded',121.00,'USD',12.00,'USD','2026-12-08T10:00:00Z');
+  raise exception 'FAIL: conversion amount mutation accepted';
+ exception when raise_exception then if sqlerrm<>'affiliate_postback_conversion_identity_conflict' then raise; end if; end;
+ if exists(select 1 from private.affiliate_provider_event_receipts where provider_event_id='evt-identity-amount') then
+  raise exception 'FAIL: amount conflict receipt persisted';
+ end if;
+end $$;
+
+do $$ begin
+ begin
+  perform * from private.ingest_affiliate_conversion(
+  'rewardful','evt-identity-commission',decode(repeat('3c',32),'hex'),'click-workspace-a','conv-001',
+  'sale','refunded',120.00,'USD',12.50,'USD','2026-12-08T10:00:00Z');
+  raise exception 'FAIL: commission amount mutation accepted';
+ exception when raise_exception then if sqlerrm<>'affiliate_postback_commission_identity_conflict' then raise; end if; end;
+ if exists(select 1 from private.affiliate_provider_event_receipts where provider_event_id='evt-identity-commission') then
+  raise exception 'FAIL: commission conflict receipt persisted';
+ end if;
+end $$;
+
 -- Backward transition is rejected and receipt is rolled back.
 do $$ begin
  begin

@@ -7,6 +7,7 @@
 do $preflight$
 begin
   if to_regclass('public.workspaces') is null
+     or to_regclass('public.workspace_direction_access') is null
      or to_regclass('public.accounts') is null
      or to_regclass('public.contacts') is null
      or to_regclass('public.touchpoints') is null then
@@ -18,8 +19,11 @@ begin
   ) or not exists (
     select 1 from information_schema.columns
     where table_schema='public' and table_name='touchpoints' and column_name='contact_id'
+  ) or not exists (
+    select 1 from information_schema.columns
+    where table_schema='public' and table_name='touchpoints' and column_name='direction_id'
   ) then
-    raise exception 'touchpoints_parent_columns_missing';
+    raise exception 'touchpoints_parent_or_direction_columns_missing';
   end if;
 end
 $preflight$;
@@ -85,6 +89,19 @@ begin
   end if;
 
   new.workspace_id := coalesce(v_account_workspace, v_contact_workspace);
+
+  -- A valid CRM parent does not itself authorize this operational direction.
+  -- The workspace must have explicitly enabled the supplied direction.
+  if not exists (
+    select 1
+    from public.workspace_direction_access wda
+    where wda.workspace_id = new.workspace_id
+      and wda.direction_id = new.direction_id
+      and wda.is_enabled = true
+  ) then
+    raise exception 'touchpoint_workspace_direction_not_enabled';
+  end if;
+
   return new;
 end;
 $function$;
@@ -92,9 +109,33 @@ $function$;
 revoke all on function private.derive_touchpoint_workspace() from public, anon, authenticated;
 drop trigger if exists touchpoints_derive_workspace on public.touchpoints;
 create trigger touchpoints_derive_workspace
-  before insert or update of account_id, contact_id, workspace_id
+  before insert or update of account_id, contact_id, workspace_id, direction_id
   on public.touchpoints
   for each row execute function private.derive_touchpoint_workspace();
+
+-- Workspace-direction access is a separate module entitlement, not a substitute
+-- for workspace membership or direction membership.
+create or replace function private.has_workspace_direction_access(
+  p_workspace_id uuid,
+  p_direction_id uuid
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.workspace_direction_access wda
+    where wda.workspace_id = p_workspace_id
+      and wda.direction_id = p_direction_id
+      and wda.is_enabled = true
+  );
+$function$;
+
+revoke all on function private.has_workspace_direction_access(uuid, uuid) from public, anon;
+grant execute on function private.has_workspace_direction_access(uuid, uuid) to authenticated;
 
 -- Preserve the current direction-based permissive policies as an additional gate.
 -- Restrictive workspace policies intersect with them (AND), never broaden them.
@@ -104,23 +145,23 @@ alter table public.touchpoints force row level security;
 drop policy if exists touchpoints_workspace_member_select on public.touchpoints;
 create policy touchpoints_workspace_member_select on public.touchpoints
   as restrictive for select to authenticated
-  using ((select private.is_workspace_member(workspace_id)));
+  using ((select private.is_workspace_member(workspace_id) and private.has_workspace_direction_access(workspace_id, direction_id)));
 
 drop policy if exists touchpoints_workspace_writer_insert on public.touchpoints;
 create policy touchpoints_workspace_writer_insert on public.touchpoints
   as restrictive for insert to authenticated
-  with check ((select private.can_write_workspace(workspace_id)));
+  with check ((select private.can_write_workspace(workspace_id) and private.has_workspace_direction_access(workspace_id, direction_id)));
 
 drop policy if exists touchpoints_workspace_writer_update on public.touchpoints;
 create policy touchpoints_workspace_writer_update on public.touchpoints
   as restrictive for update to authenticated
-  using ((select private.can_write_workspace(workspace_id)))
-  with check ((select private.can_write_workspace(workspace_id)));
+  using ((select private.can_write_workspace(workspace_id) and private.has_workspace_direction_access(workspace_id, direction_id)))
+  with check ((select private.can_write_workspace(workspace_id) and private.has_workspace_direction_access(workspace_id, direction_id)));
 
 drop policy if exists touchpoints_workspace_writer_delete on public.touchpoints;
 create policy touchpoints_workspace_writer_delete on public.touchpoints
   as restrictive for delete to authenticated
-  using ((select private.can_write_workspace(workspace_id)));
+  using ((select private.can_write_workspace(workspace_id) and private.has_workspace_direction_access(workspace_id, direction_id)));
 
 -- No grants are added. Existing direction policies and SQL privileges remain
 -- separate gates. Backfill and validation are intentionally not performed here.

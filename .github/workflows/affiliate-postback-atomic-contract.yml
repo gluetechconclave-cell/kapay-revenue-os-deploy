@@ -3,16 +3,33 @@ on:
   pull_request:
     paths:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-EVENT-CONFLICTS-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-ATOMIC-EVENT-INGESTION-RPC-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-PROVIDER-LIFECYCLE-RECONCILIATION-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'tests/affiliate-postback-concurrency-*'
+      - 'tests/rewardful-ledger-target-contract.sql'
+      - 'tests/rewardful-ledger-concurrency-*'
+      - 'tests/rewardful-ledger-identity-concurrency.py'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
+      - '.github/workflows/affiliate-postback-concurrency-contract.yml'
   push:
     branches: [main]
     paths:
       - 'docs/sql/AFFILIATE-POSTBACK-ATOMIC-INGESTION-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-LEDGER-TARGET-DRAFT.sql'
+      - 'docs/sql/REWARDFUL-LEDGER-INTEGRITY-GUARDS-DRAFT.sql'
       - 'tests/affiliate-postback-atomic-contract.sql'
+      - 'tests/affiliate-postback-concurrency-*'
+      - 'tests/rewardful-ledger-target-contract.sql'
+      - 'tests/rewardful-ledger-concurrency-*'
+      - 'tests/rewardful-ledger-identity-concurrency.py'
       - 'docs/AFFILIATE-POSTBACK-ATOMIC-INGESTION.md'
       - '.github/workflows/affiliate-postback-atomic-contract.yml'
+      - '.github/workflows/affiliate-postback-concurrency-contract.yml'
 permissions:
   contents: read
 concurrency:
@@ -36,6 +53,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_affiliate_contract
       PGHOST: localhost
       PGPORT: 5432
       PGUSER: postgres
@@ -49,3 +67,23 @@ jobs:
           sudo apt-get install -y postgresql-client
       - name: Run isolated atomic ingestion contract
         run: psql -v ON_ERROR_STOP=1 -f tests/affiliate-postback-atomic-contract.sql
+      - name: Run isolated Rewardful ledger target schema contract
+        run: psql -v ON_ERROR_STOP=1 -f tests/rewardful-ledger-target-contract.sql
+      - name: Install disposable concurrency fixture
+        run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/affiliate-postback-concurrency-setup.sql
+      - name: Run independent-session concurrency tests
+        run: python3 tests/affiliate-postback-concurrency.py
+      - name: Create isolated Rewardful concurrency database
+        run: createdb -h localhost -U postgres kapay_rewardful_concurrency
+      - name: Install Rewardful refund concurrency fixture
+        env:
+          REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: psql "$REWARDFUL_CONCURRENCY_DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/rewardful-ledger-concurrency-setup.sql
+      - name: Run independent-session Rewardful adjustment races
+        env:
+          REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: python3 tests/rewardful-ledger-concurrency.py
+      - name: Run Rewardful identity and idempotency races
+        env:
+          REWARDFUL_CONCURRENCY_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/kapay_rewardful_concurrency
+        run: python3 tests/rewardful-ledger-identity-concurrency.py

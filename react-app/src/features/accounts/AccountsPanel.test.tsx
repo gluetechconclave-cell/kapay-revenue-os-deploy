@@ -10,13 +10,15 @@ vi.mock('./useAccounts', () => ({ useAccounts, useSaveAccount }));
 describe('AccountsPanel', () => {
   beforeEach(() => { useAccounts.mockReset(); useSaveAccount.mockReset(); mutateAsync.mockReset(); useSaveAccount.mockReturnValue({ mutateAsync, isPending: false }); });
   it('renders company records and readable statuses', () => {
-    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company', industry: 'Technology', company_size: '11-50', city: 'Jakarta', country: 'Indonesia', status: 'active', website: null, notes: null }], isLoading: false, isError: false });
+    useAccounts.mockReturnValue({ data: [{ id: 'account-1', name: 'Example Company', industry: 'Technology', company_size: '11-50', city: 'Jakarta', country: 'Indonesia', status: 'active', website: null, notes: 'PRIVATE LEGACY NOTE MUST NOT BE RENDERED' }], isLoading: false, isError: false });
     render(<AccountsPanel />);
     expect(screen.getByRole('heading', { name: 'Компании CRM' })).toBeInTheDocument();
     expect(screen.getByText('Example Company')).toBeInTheDocument();
     expect(screen.getByText('Technology')).toBeInTheDocument();
     expect(screen.getByText('Активный')).toBeInTheDocument();
     expect(screen.getByText('Jakarta, Indonesia')).toBeInTheDocument();
+    expect(screen.queryByText('PRIVATE LEGACY NOTE MUST NOT BE RENDERED')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Заметки')).not.toBeInTheDocument();
   });
   it('renders an empty state and opens create form', () => {
     useAccounts.mockReturnValue({ data: [], isLoading: false, isError: false });
