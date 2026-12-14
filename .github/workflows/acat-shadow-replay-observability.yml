@@ -1,0 +1,30 @@
+name: ACAT shadow replay observability
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-shadow-replay-observability.rb'
+      - 'tests/acat-shadow-replay-observability-test.rb'
+      - 'tests/fixtures/acat-shadow-replay-observability-valid.json'
+      - 'docs/schemas/acat-shadow-replay-observability.schema.json'
+      - 'docs/ACAT-3A31-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - '.github/workflows/acat-shadow-replay-observability.yml'
+  push:
+    branches: ['feature/acat-3a31-shadow-replay-idempotency-observability']
+permissions:
+  contents: read
+jobs:
+  shadow-replay-observability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-shadow-replay-observability.rb
+      - name: Offline tests
+        run: ruby tests/acat-shadow-replay-observability-test.rb
+      - name: Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-shadow-replay-observability.schema.json"))'
+      - name: Report-only safety smoke
+        run: |
+          ruby -I scripts -e 'require "acat-shadow-replay-observability"; x=JSON.parse(File.read("tests/fixtures/acat-shadow-replay-observability-valid.json")); r=ACAT::ShadowReplayObservability.evaluate(x); abort "dispatch boundary violated" unless r.dig("execution_boundary","event_dispatch")==false && r.dig("authority","automatic_ledger_commit")==false'
