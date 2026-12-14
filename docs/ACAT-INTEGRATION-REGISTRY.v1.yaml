@@ -703,3 +703,36 @@ integration_contract_checkpoint:
   production_mutations: none
   provider_activation: none
   merge_or_retarget: none
+
+# ACAT 3A.4.1 — exact PR head and CI reconciliation (2026-12-14)
+integration_pr_reconciliation:
+  evidence_document: "docs/ACAT-3A4-1-PR-DEPENDENCY-HEAD-SHA-CI-RECONCILIATION.md"
+  mode: "read_only"
+  inspected_prs: [13, 14, 16, 17, 18, 19, 20, 21]
+  exact_head_sha_ci:
+    pr_13: {head: "8c7d6743fad8c7fd3b08f0eacba1cdb6fe3d03ae", successful_runs: 3, mergeable: false}
+    pr_14: {head: "25ead8607b39f6521ec6f9c93b5ef0b5318ba5f8", successful_runs: 2, mergeable: true}
+    pr_16: {head: "7d2e698fe3cbe67e4e720f2ff13b79dc87ac2ec0", successful_runs: 5, mergeable: true}
+    pr_17: {head: "c2a80a12a12711f4d33a896c85a5a604680d7945", successful_runs: 0, matching_runs_found: false, mergeable: true}
+    pr_18: {head: "9bc6c1137073ac192dbdaa080d13491b8f60d8b9", successful_runs: 3, mergeable: true}
+    pr_19: {head: "3b2e9a158df64b444fb20595ff9ed91bb8520b57", successful_runs: 4, mergeable: true}
+    pr_20: {head: "bac5b9439f5c40d6550a4e18cdbdaa24ac754a4b", successful_runs: 6, mergeable: false}
+    pr_21: {head: "8a9760b1ebc2bd2197125a98e1ce6304e6840b35", successful_runs: 10, mergeable: true}
+  stack_discontinuities:
+    pr_18_to_pr_19:
+      pr_18_head_sha: "9bc6c1137073ac192dbdaa080d13491b8f60d8b9"
+      pr_19_base_sha: "dca2b85a728114ef19f6b0a573fbc702f710bf60"
+      status: "requires_ancestry_inspection"
+    pr_19_to_pr_20:
+      pr_19_head_sha: "3b2e9a158df64b444fb20595ff9ed91bb8520b57"
+      pr_20_base_sha: "1f5aa628c2a13bb9e6834feb750b3bc4167a1f1f"
+      status: "requires_ancestry_inspection"
+  merge_gate:
+    pr_13: "NO_GO_non_mergeable"
+    pr_20: "NO_GO_non_mergeable"
+    pr_17: "NO_GO_no_matching_ci_evidence"
+    all_other_prs: "review_only_even_with_successful_runs"
+  combined_status_endpoint_entries: 0
+  production_mutations: none
+  branch_mutations: none
+  merges: none
