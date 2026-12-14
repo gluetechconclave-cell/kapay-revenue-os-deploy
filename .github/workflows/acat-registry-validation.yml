@@ -25,6 +25,9 @@ on:
       - "scripts/acat-event-observer.rb"
       - "tests/acat-event-observer-test.rb"
       - "docs/schemas/acat-event-observation.schema.json"
+      - "scripts/acat-evidence-decision.rb"
+      - "tests/acat-evidence-decision-test.rb"
+      - "docs/schemas/acat-evidence-decision.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -63,3 +66,10 @@ jobs:
         run: ruby tests/acat-event-observer-test.rb
       - name: Parse event observer workflow YAML
         run: ruby -ryaml -e 'YAML.load_file(".github/workflows/acat-event-observer.yml")'
+      - name: Validate evidence decision report JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-decision.schema.json"))'
+      - name: Run offline evidence-to-decision evaluator tests
+        run: ruby tests/acat-evidence-decision-test.rb
+      - name: Evaluate committed 3A.15 snapshot offline
+        run: |
+          ruby -rjson -rtime -e 'require_relative "scripts/acat-evidence-decision"; snapshot = JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json")); report = ACAT::EvidenceDecision.evaluate({"evaluated_at" => Time.now.utc.iso8601, "expected_repository" => "gluetechconclave-cell/kapay-revenue-os-deploy", "snapshot" => snapshot, "events" => []}); puts "snapshot=#{report["snapshot_id"]} decision=#{report["decision_status"]}"'

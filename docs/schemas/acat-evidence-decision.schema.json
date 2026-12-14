@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:acat:schema:evidence-decision-report:v1",
+  "title": "ACAT Evidence Decision Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "evaluated_at", "expected_repository", "snapshot_id", "decision_status", "evidence_status", "coverage", "freshness", "event_summary", "recommendations", "report_id", "execution"],
+  "properties": {
+    "schema": {"const": "acat.evidence_decision_report"},
+    "version": {"const": 1},
+    "evaluated_at": {"type": "string", "format": "date-time"},
+    "expected_repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "snapshot_id": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "decision_status": {"enum": ["monitor", "unknown", "action_required"]},
+    "evidence_status": {"enum": ["fresh", "partial", "stale"]},
+    "coverage": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expected_resources", "observed_resources", "missing_resources", "status"],
+        "properties": {
+          "expected_resources": {"type": "array", "items": {"type": "string"}},
+          "observed_resources": {"type": "array", "items": {"type": "string"}},
+          "missing_resources": {"type": "array", "items": {"type": "string"}},
+          "status": {"enum": ["complete", "partial"]}
+        }
+      }
+    },
+    "freshness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["max_age_hours", "stale_evidence", "delivery_lag_seconds"],
+      "properties": {
+        "max_age_hours": {"type": "integer", "minimum": 1, "maximum": 720},
+        "stale_evidence": {"type": "array", "items": {"type": "object"}},
+        "delivery_lag_seconds": {"type": "array", "items": {"type": "integer", "minimum": 0}}
+      }
+    },
+    "event_summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event_count", "failure_signal_count", "signals"],
+      "properties": {
+        "event_count": {"type": "integer", "minimum": 0},
+        "failure_signal_count": {"type": "integer", "minimum": 0},
+        "signals": {"type": "array", "items": {"type": "object"}}
+      }
+    },
+    "recommendations": {"type": "array", "items": {"type": "object"}},
+    "report_id": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network_access", "credential_access", "provider_actions", "database_writes", "production_mutations", "human_review_required"],
+      "properties": {
+        "network_access": {"const": false},
+        "credential_access": {"const": false},
+        "provider_actions": {"const": false},
+        "database_writes": {"const": false},
+        "production_mutations": {"const": false},
+        "human_review_required": {"const": true}
+      }
+    }
+  }
+}
