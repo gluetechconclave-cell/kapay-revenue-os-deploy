@@ -15,7 +15,7 @@ class ACATEventObserverTest < Minitest::Test
         "id" => 123, "name" => "ACAT integration registry validation",
         "status" => "completed", "conclusion" => "success",
         "head_sha" => SHA, "head_branch" => "feature/acat-3a16",
-        "event" => "pull_request", "run_attempt" => 1,
+        "event" => "pull_request", "run_attempt" => 1, "completed_at" => TIME,
         "pull_requests" => [{ "title" => "private data must not leak" }],
         "token" => "never persist this"
       }
@@ -49,7 +49,7 @@ class ACATEventObserverTest < Minitest::Test
         "transient_environment" => true, "ref" => "feature/acat-3a16", "sha" => SHA,
         "payload" => { "secret" => "discard" }
       },
-      "deployment_status" => { "id" => 99, "state" => "success", "environment_url" => "https://private.invalid" }
+      "deployment_status" => { "id" => 99, "state" => "success", "created_at" => TIME, "environment_url" => "https://private.invalid" }
     }
     result = ACAT::EventObserver.build(event_name: "deployment_status", expected_repository: REPO, payload: payload, observed_at: TIME)
     assert_equal "success", result["state"]
@@ -61,7 +61,7 @@ class ACATEventObserverTest < Minitest::Test
   def test_normalizes_check_run
     payload = {
       "repository" => { "full_name" => REPO },
-      "check_run" => { "id" => 44, "name" => "Cloudflare Pages", "status" => "completed", "conclusion" => "success", "head_sha" => SHA }
+      "check_run" => { "id" => 44, "name" => "Cloudflare Pages", "status" => "completed", "conclusion" => "success", "head_sha" => SHA, "completed_at" => TIME }
     }
     result = ACAT::EventObserver.build(event_name: "check_run", expected_repository: REPO, payload: payload, observed_at: TIME)
     assert_equal "check_run", result["kind"]
@@ -99,3 +99,21 @@ class ACATEventObserverTest < Minitest::Test
     end
   end
 end
+
+  def test_rejects_nonallowlisted_check_run_to_prevent_event_loops
+    payload = {
+      "repository" => { "full_name" => REPO },
+      "check_run" => { "id" => 45, "name" => "ACAT event observer", "status" => "completed", "conclusion" => "success", "head_sha" => SHA }
+    }
+    assert_raises(ACAT::EventObserver::ContractError) do
+      ACAT::EventObserver.build(event_name: "check_run", expected_repository: REPO, payload: payload, observed_at: TIME)
+    end
+  end
+
+  def test_rejects_nonallowlisted_workflow
+    payload = workflow_payload
+    payload["workflow_run"]["name"] = "Untrusted workflow"
+    assert_raises(ACAT::EventObserver::ContractError) do
+      ACAT::EventObserver.build(event_name: "workflow_run", expected_repository: REPO, payload: payload, observed_at: TIME)
+    end
+  end
