@@ -1240,7 +1240,7 @@ federated_integration_control_plane_3a27:
     production_mutation: false
     paid_fallback: false
     automatic_failover: false
-  status: "offline_planner_candidate_ci_pending"
+  status: "offline_planner_candidate_ci_verified"
   approval:
     write_tasks_require_separate_workflow: true
     production_requires_explicit_owner_approval: true
