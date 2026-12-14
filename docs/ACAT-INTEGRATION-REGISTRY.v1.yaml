@@ -759,3 +759,44 @@ integration_pr_reconciliation:
   stack_policy:
     preserve_existing_stack: true
     do_not_rebase_or_retarget_to_hide_base_lag: true
+
+# ACAT 3A.9 — runtime contract reconciliation (2026-12-14)
+runtime_contract_reconciliation_3a9:
+  verified_at: "2026-12-14"
+  mode: "read_only_runtime_audit_plus_documentation"
+  evidence_document: "docs/ACAT-3A9-RUNTIME-CONTRACT-RECONCILIATION-AND-RELEASE-READINESS.md"
+  supabase:
+    crm:
+      accounts_select_policy: "auth.uid() IS NOT NULL"
+      contacts_select_policy: "auth.uid() IS NOT NULL"
+      accounts_workspace_id: absent
+      accounts_direction_id: absent
+      contacts_workspace_id: absent
+      contacts_direction_id: absent
+      leads_direction_and_owner_fields: present
+      opportunities_direction_and_owner_fields: present
+      multi_tenant_release: NO_GO
+    development_branch:
+      main_status: MIGRATIONS_FAILED
+      preview_project_status: ACTIVE_HEALTHY
+    issue_scan:
+      security_performance_health_checks: complete
+      warnings:
+        - auth_leaked_password_protection_disabled
+        - multiple_permissive_select_policies_on_affiliate_payout_routes
+  github_pr_stack:
+    pr_13: {state: open, draft: true, mergeable: false, decision: NO_GO}
+    pr_16: {state: open, draft: true, mergeable: true, decision: review_only}
+    pr_17: {state: open, draft: true, mergeable: true, decision: review_only}
+    pr_18: {state: open, draft: true, mergeable: true, decision: staging_schema_required}
+    pr_19: {state: open, draft: true, mergeable: true, decision: review_only}
+    pr_20: {state: open, draft: true, mergeable: false, decision: NO_GO}
+    pr_21: {state: open, draft: true, mergeable: true, decision: review_only}
+    pr_22: {state: open, draft: true, mergeable: true, decision: keep_draft}
+  policy:
+    - do_not_merge_non_mergeable_or_unverified_stack_heads
+    - do_not_enable_multi_tenant_crm_until_negative_RLS_tests_pass
+    - do_not_enable_affiliate_ingress_until_live_contract_matches
+    - do_not_activate_provider_scheduler_without_runtime_and_secret_evidence
+    - recover_original_migrations_before_branch_reset_or_schema_reconciliation
+    - no_production_mutation_without_explicit_owner_approval
