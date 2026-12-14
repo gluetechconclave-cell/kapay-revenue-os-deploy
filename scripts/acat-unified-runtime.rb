@@ -22,7 +22,7 @@ module ACAT
       supported = input.fetch("supported_versions", ["1.0.0"])
       raise ArgumentError, "supported_versions must be a non-empty array" unless supported.is_a?(Array) && !supported.empty?
       supported_versions = supported.map { |v| parse_version(v) }
-      compatible = supported_versions.select { |v| v[0] == version[0] && v <= version }
+      compatible = supported_versions.select { |v| v[0] == version[0] && (v <=> version) <= 0 }
       negotiated = compatible.max
       policy = input.fetch("delivery", {})
       max_attempts = policy.fetch("max_attempts", 3)
