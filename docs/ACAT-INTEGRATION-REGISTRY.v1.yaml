@@ -1307,6 +1307,8 @@ cognitive_capability_graph_3a26:
     production_mutations: false
   status: "draft_offline_graph_validator"
 
+acat_satellite_evaluators:
+  # Evaluator contracts are catalogued separately from provider integrations.
   - id: acat.cognitive-routing-consensus
     provider: ACAT internal evaluator
     role: evidence-constrained cognitive route comparison and independent consensus
