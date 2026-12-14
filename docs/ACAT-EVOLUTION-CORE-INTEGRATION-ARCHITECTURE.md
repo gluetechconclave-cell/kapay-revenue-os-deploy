@@ -1221,3 +1221,15 @@ Detailed evidence: `docs/ACAT-3A7-MIGRATION-RECOVERY-CRM-AUTH-AND-CLICK-INGRESS.
 - PR #13 remains Draft/open/unmerged, `mergeable=false`, based on `feature/tenant-data-mapping`. Its proposed `?tid=` + ingress-token contract does not match live `affiliate-click` v1; live click table also lacks the proposed `tracking_link_id`. **NO-GO** for Worker deployment or route activation until ancestry, schema and handler contract are reconciled.
 - Current Supabase warning scan reports leaked-password protection disabled. No Auth setting was changed.
 - No production schema/data/Auth/function/Worker/route/secret/webhook changes were made. PR #13 and PR #22 remain unmerged.
+
+## 31. ACAT 3A.8 — Evolution Mesh: Capability Federation & Verified Collaboration
+
+См. полный протокол `docs/ACAT-3A8-EVOLUTION-MESH-CAPABILITY-FEDERATION.md`.
+
+3A.8 переводит Evolution Core от каталога интеграций к capability federation: бизнес-модули вызывают provider-neutral capabilities; адаптеры нормализуют контракты, ошибки и результаты; Policy Guardian проверяет scope, среду и approval; Event Gateway обеспечивает schema validation, authentication, authorization, deduplication, routing, retries, quarantine и audit.
+
+**Три плоскости остаются раздельными:** Assistant Control Plane, Project Runtime Plane, Governance Plane. Параллельные Q-branches используются для экспериментов; перенос в общий контур разрешён только после contract tests, evaluation, review и provenance.
+
+Read-only snapshot 2026-12-14 повторно подтвердил четыре Cloudflare Workers и их границы, две активные Supabase Edge Functions с `verify_jwt=false`, 20 migration ledger records и несовместимость PR #13 с live click contract. Никакие production ресурсы не изменялись. Восемь отсутствующих migration source files остаются recovery blocker; SQL по именам не восстанавливать.
+
+**Ключевое решение:** reuse before create; connect capabilities, not credentials; no silent paid fallback; no production mutation without explicit approval. Полный envelope, AI routing, observability, Q-Branch replication, backlog и risk controls — в документе 3A.8.
