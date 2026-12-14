@@ -1296,3 +1296,18 @@ No production schema, RLS, Auth, Edge Function, Worker, route, cron, secret, OAu
 Live read-only revalidation 2026-12-14: Supabase project ACTIVE_HEALTHY, PostgreSQL 17.12.0.002, migration ledger 20; affiliate-click v1 и affiliate-postback v2 active, обе verify_jwt=false. PR #22 остаётся open/Draft/unmerged. Предыдущие blockers CRM RLS, migration source recovery, public affiliate ingress/postback compatibility, worker ownership и unverified provider credentials остаются без изменений.
 
 3A.12 — architecture/documentation stage: orchestration runtime не развёрнут. Нет production SQL/Auth/RLS/Edge Function/Worker/binding/route/cron/secret/OAuth/webhook changes, provider activation, paid actions или merge.
+
+
+## 38. ACAT 3A.13 — Offline Adaptive Orchestrator & Q-Branch Lab
+
+Полный протокол: `docs/ACAT-3A13-OFFLINE-ADAPTIVE-ORCHESTRATOR-AND-Q-BRANCH-LAB.md`.
+
+Создан исполняемый offline prototype `scripts/acat-adaptive-orchestrator.rb`: проверка DAG, стабильная топологическая сортировка, отбор провайдера по capability/scope/status/read-only/cost/evidence freshness, детерминированный scoring и SHA-256 digest плана. Все provider steps помечены `not_executed`; сеть и credentials не используются.
+
+Синтетический EventLedger проверяет первый приём, повтор идентичного события и отклонение конфликта одного idempotency key с изменённым payload. Ledger in-memory и предназначен только для тестов, не является production durability или финансовой атомарностью.
+
+Добавлены тесты `tests/acat-adaptive-orchestrator-test.rb`, строгая JSON Schema `docs/schemas/acat-adaptive-plan.schema.json` и CI проверки схемы/контрактов. Реестр дополнен `adaptive_orchestrator_3a13`.
+
+Прототип принимает только offline/test/preview, allowlisted read-only capabilities, already connected/tested providers, свежие evidence и минимальные scopes. Он отклоняет production environment, write capabilities, missing scopes, stale/future evidence, unknown dependencies, duplicate node IDs и dependency cycles. Paid provider fallback запрещён.
+
+3A.13 — executable offline prototype, not deployed orchestration runtime. Exact-head CI must pass before claiming test verification. No provider API invocation, production mutation, secret access, provider activation, paid action or merge is performed.
