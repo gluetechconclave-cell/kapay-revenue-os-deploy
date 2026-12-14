@@ -1,0 +1,38 @@
+name: ACAT integration registry validation
+
+on:
+  pull_request:
+    paths:
+      - "docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"
+      - "scripts/validate-acat-registry.rb"
+      - "scripts/acat-contract-harness.rb"
+      - "scripts/acat-capability-adapter.rb"
+      - "tests/acat-capability-adapter-test.rb"
+      - "scripts/acat-adaptive-orchestrator.rb"
+      - "tests/acat-adaptive-orchestrator-test.rb"
+      - "docs/schemas/acat-adaptive-plan.schema.json"
+      - "docs/schemas/acat-capability-evidence.schema.json"
+      - ".github/workflows/acat-registry-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate registry structure and contracts
+        run: ruby scripts/validate-acat-registry.rb
+      - name: Run offline event and provider contract tests
+        run: ruby scripts/acat-contract-harness.rb
+      - name: Validate capability evidence JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-capability-evidence.schema.json"))'
+      - name: Run capability evidence adapter tests
+        run: ruby tests/acat-capability-adapter-test.rb
+      - name: Validate adaptive plan JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-adaptive-plan.schema.json"))'
+      - name: Run offline adaptive orchestrator tests
+        run: ruby tests/acat-adaptive-orchestrator-test.rb

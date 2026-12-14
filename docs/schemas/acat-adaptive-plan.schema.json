@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:acat:schema:adaptive-plan:v1",
+  "title": "ACAT Adaptive Orchestration Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "request_id", "environment", "execution_mode", "network_access", "credential_access", "production_mutations", "steps", "plan_digest"],
+  "properties": {
+    "schema": {"const": "acat.adaptive_plan"},
+    "schema_version": {"const": 1},
+    "request_id": {"type": "string", "minLength": 1},
+    "environment": {"enum": ["offline", "test", "preview"]},
+    "execution_mode": {"const": "preview_simulation"},
+    "network_access": {"const": false},
+    "credential_access": {"const": false},
+    "production_mutations": {"const": false},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "capability", "depends_on", "provider_id", "provider", "contract_version", "evidence_observed_at", "execution"],
+        "properties": {
+          "node_id": {"type": "string", "minLength": 1},
+          "capability": {"enum": ["source_control", "workflow_evidence", "deployment_metadata", "project_metadata", "schema_metadata", "edge_function_metadata", "migration_metadata", "research_read", "health_read"]},
+          "depends_on": {"type": "array", "items": {"type": "string"}},
+          "provider_id": {"type": "string", "minLength": 1},
+          "provider": {"type": "string", "minLength": 1},
+          "contract_version": {"type": "string", "minLength": 1},
+          "evidence_observed_at": {"type": "string", "format": "date-time"},
+          "execution": {"const": "not_executed"}
+        }
+      }
+    },
+    "plan_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+  }
+}
