@@ -69,12 +69,15 @@ module ACAT
       unless snapshot_id.is_a?(String) && snapshot_id.match?(/\Asha256:[a-f0-9]{64}\z/)
         raise ContractError, "snapshot_id must be a SHA-256 identifier"
       end
-      parse_time(snapshot["generated_at"], "snapshot.generated_at", evaluated_at)
+      snapshot_generated_at = parse_time(snapshot["generated_at"], "snapshot.generated_at", evaluated_at)
 
       evidence = snapshot["evidence"]
       raise ContractError, "snapshot evidence must be an array" unless evidence.is_a?(Array)
       raise ContractError, "too many evidence records" if evidence.length > MAX_EVIDENCE
 
+      providers = snapshot["providers"]
+      raise ContractError, "snapshot providers must be an array" unless providers.is_a?(Array)
+      raise ContractError, "snapshot providers must be unique" unless providers.uniq == providers
       observed = {}
       stale = []
       evidence.each do |item|
@@ -87,10 +90,22 @@ module ACAT
         key = [provider, resource]
         raise ContractError, "duplicate evidence source #{provider}/#{resource}" if observed[key]
         observed[key] = true
-        timestamp = parse_time(item["observed_at"], "#{provider}/#{resource}.observed_at", evaluated_at)
+        timestamp = parse_time(item["observed_at"], "#{provider}/#{resource}.observed_at", snapshot_generated_at)
         age = (evaluated_at - timestamp).to_i
         stale << { "provider" => provider, "resource" => resource, "age_seconds" => age } if age > max_age_seconds
       end
+
+      observed_providers = observed.keys.map(&:first).uniq.sort
+      raise ContractError, "snapshot provider list does not match evidence" unless providers == observed_providers
+      snapshot_identity = {
+        "schema" => snapshot["schema"],
+        "version" => snapshot["version"],
+        "generated_at" => snapshot_generated_at.iso8601,
+        "providers" => providers,
+        "evidence" => evidence
+      }
+      expected_snapshot_id = "sha256:#{digest(snapshot_identity)}"
+      raise ContractError, "snapshot digest mismatch" unless snapshot_id == expected_snapshot_id
 
       expected = EXPECTED_RESOURCES
       coverage = {}
@@ -118,12 +133,16 @@ module ACAT
         raise ContractError, "unsupported event schema" unless event["schema"] == "acat.event_observation"
         kind = event["kind"]
         raise ContractError, "unsupported event kind" unless EVENT_KINDS.include?(kind)
+        raise ContractError, "event version must be 1" unless event["version"] == 1
+        raise ContractError, "event_name and kind must match" unless event["event_name"] == kind
         event_id = event["event_id"]
         unless event_id.is_a?(String) && event_id.match?(/\Asha256:[a-f0-9]{64}\z/)
           raise ContractError, "event_id must be a SHA-256 identifier"
         end
         raise ContractError, "duplicate event_id" if seen_events[event_id]
         seen_events[event_id] = true
+        event_identity = %w[schema version event_name repository kind source_id state facts].to_h { |key| [key, event[key]] }
+        raise ContractError, "event digest mismatch" unless event_id == "sha256:#{digest(event_identity)}"
         event_time = parse_time(event["observed_at"], "event.observed_at", evaluated_at)
         state = event["state"]
         raise ContractError, "event state must be a string" unless state.is_a?(String) && !state.empty?
