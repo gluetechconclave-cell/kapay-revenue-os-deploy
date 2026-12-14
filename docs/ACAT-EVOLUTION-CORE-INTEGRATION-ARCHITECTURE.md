@@ -1406,3 +1406,18 @@ The satellite mesh defines capability roles for GitHub, Cloudflare, Supabase, Ex
 Assistant collaboration is formalized as API capability mapping, adapter drafting, evidence normalization, comparative evaluation, test generation and documentation. It does not imply subjective agency, base-model self-modification or autonomous self-replication. Q-Branch replication means isolated Lean/Integrity/Resilient variants on common synthetic fixtures; only verified artifacts are eligible for promotion. Secrets, PII, sessions and production authority are never copied.
 
 Acceptance requires exact-head CI, deterministic digest checks, policy-denial tests, disagreement and ambiguity tests, and safe-halt behavior. CI success proves only the offline contract, not live connectivity, provider authenticity or production readiness.
+
+
+## 45. ACAT 3A.29 — Federated Adapter SDK & Live Evidence Bridge
+
+3A.29 introduces a common read-only adapter manifest and an evidence ingress boundary. Adapter manifests bind provider identity, adapter version, exact capabilities and scopes, read-only access, free/existing-quota cost class, maximum evidence age and health state. The v1 SDK rejects write-capable or paid adapters and unsupported provider identities.
+
+The evidence bridge accepts a source observation from an authorized control plane, validates provider/resource identity, request correlation, successful HTTP status and freshness, then delegates field filtering to the existing capability evidence normalizer. Evidence status remains `observed`; HTTP success, connector availability, CI and SHA-256 integrity digests do not establish provider authenticity or production approval. Raw exception messages and response bodies are excluded from normalized error/evidence contracts.
+
+Implementation: `scripts/acat-adapter-sdk.rb`; tests: `tests/acat-adapter-sdk-test.rb`; schemas: `docs/schemas/acat-provider-adapter-manifest.schema.json` and `docs/schemas/acat-live-evidence-observation.schema.json`; documentation: `docs/ACAT-3A29-FEDERATED-ADAPTER-SDK-AND-LIVE-EVIDENCE-BRIDGE.md`.
+
+The stage does not make provider API calls. Existing GitHub, Cloudflare and Supabase connector observations can be supplied by an authorized control plane; other satellites (Exa, Context7, TinyFish, PostHog, n8n, Apps Script, Telegram, AI and affiliate providers) remain target adapter mappings until separate authenticated evidence exists. No duplicate runtime or data store is created.
+
+Q-Branch variants Lean/Integrity/Resilient share synthetic fixtures. Only verified contract behavior may be promoted; secrets, credentials, customer data, sessions and production authority are never replicated. The improvement loop is `DISCOVER → CONTRACT → ADAPT → OBSERVE → NORMALIZE → TEST → COMPARE → REVIEW → PROMOTE`.
+
+Safety invariants: no network/provider invocation, credentials, database writes, external writes, webhook/Worker/route/schedule/secret/scope changes, paid fallback, automatic reconnect/failover, merge or production deployment. Live adapter activation requires a separate owner-approved stage.
