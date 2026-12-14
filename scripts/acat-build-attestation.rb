@@ -6,8 +6,8 @@ require "digest"
 module ACAT
   module BuildAttestation
     VERSION = "1.0.0"
-    SHA256 = /\\A[a-f0-9]{64}\\z/
-    COMMIT = /\\A(?:[a-f0-9]{40}|[a-f0-9]{64})\\z/
+    SHA256 = /\A[a-f0-9]{64}\z/
+    COMMIT = /\A(?:[a-f0-9]{40}|[a-f0-9]{64})\z/
     module_function
 
     def canonical(value)
@@ -27,7 +27,7 @@ module ACAT
       workflow = input.fetch("workflow")
       build = input.fetch("build")
       artifact = input.fetch("artifact")
-      raise ArgumentError, "invalid repository identity" unless source["repository"].to_s.match?(/\\A[a-zA-Z0-9_.-]+\\/[a-zA-Z0-9_.-]+\\z/)
+      raise ArgumentError, "invalid repository identity" unless source["repository"].to_s.match?(/\A[a-zA-Z0-9_.-]+\/[a-zA-Z0-9_.-]+\z/)
       raise ArgumentError, "invalid full commit SHA" unless source["commit"].to_s.match?(COMMIT)
       raise ArgumentError, "workflow path must be repository-relative" unless safe_relative?(workflow["path"])
       raise ArgumentError, "workflow run identity is invalid" unless workflow["run_id"].is_a?(Integer) && workflow["run_id"] > 0 && workflow["run_attempt"].is_a?(Integer) && workflow["run_attempt"] > 0
