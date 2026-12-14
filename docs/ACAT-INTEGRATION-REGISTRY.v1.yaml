@@ -715,7 +715,8 @@ integration_pr_reconciliation:
   evidence_document: "docs/ACAT-3A4-1-PR-DEPENDENCY-HEAD-SHA-CI-RECONCILIATION.md"
   mode: "read_only"
   inspected_prs: [13, 14, 16, 17, 18, 19, 20, 21]
-  exact_head_sha_ci:    pr_13: {head: "8c7d6743fad8c7fd3b08f0eacba1cdb6fe3d03ae", successful_runs: 3, mergeable: false}
+  exact_head_sha_ci:
+    pr_13: {head: "8c7d6743fad8c7fd3b08f0eacba1cdb6fe3d03ae", successful_runs: 3, mergeable: false}
     pr_14: {head: "25ead8607b39f6521ec6f9c93b5ef0b5318ba5f8", successful_runs: 2, mergeable: true}
     pr_16: {head: "7d2e698fe3cbe67e4e720f2ff13b79dc87ac2ec0", successful_runs: 5, mergeable: true}
     pr_17: {head: "c2a80a12a12711f4d33a896c85a5a604680d7945", successful_runs: 0, matching_runs_found: false, mergeable: true}
