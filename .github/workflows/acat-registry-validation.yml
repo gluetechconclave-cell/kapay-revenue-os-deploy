@@ -65,6 +65,10 @@ on:
       - "docs/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.md"
       - "docs/registry/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.yaml"
       - ".github/workflows/acat-registry-validation.yml"
+      - "docs/ACAT-3A34-FEDERATED-EXTERNAL-CAPABILITY-ECOSYSTEM.md"
+      - "docs/registry/ACAT-3A34-FEDERATED-EXTERNAL-CAPABILITY-ECOSYSTEM.yaml"
+      - "docs/schemas/acat-federated-capability.schema.json"
+      - "tests/acat-federated-capability-registry-test.rb"
   workflow_dispatch:
 
 permissions:
@@ -169,3 +173,8 @@ jobs:
         run: ruby -c scripts/acat-cross-system-drift-reconciler.rb
       - name: Run cross-system drift reconciler tests
         run: ruby tests/acat-cross-system-drift-reconciler-test.rb
+
+      - name: Validate federated capability declaration schema
+        run: ruby -rjson -e "JSON.parse(File.read(%q[docs/schemas/acat-federated-capability.schema.json]))"
+      - name: Run federated capability registry tests
+        run: ruby tests/acat-federated-capability-registry-test.rb
