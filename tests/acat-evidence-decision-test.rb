@@ -133,7 +133,16 @@ class ACATEvidenceDecisionTest < Minitest::Test
     assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }
   end
 
-  def test_event_from_another_repository_is_rejected\n    data = input\n    e = event\n    e["repository"] = "another/repository"\n    seal_event(e)\n    data["events"] = [e]\n    assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }\n  end\n\n  def test_report_identity_is_deterministic
+  def test_event_from_another_repository_is_rejected
+    data = input
+    e = event
+    e["repository"] = "another/repository"
+    seal_event(e)
+    data["events"] = [e]
+    assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }
+  end
+
+  def test_report_identity_is_deterministic
     a = ACAT::EvidenceDecision.evaluate(input)
     b = ACAT::EvidenceDecision.evaluate(input)
     assert_equal a["report_id"], b["report_id"]
