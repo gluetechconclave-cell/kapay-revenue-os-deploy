@@ -1387,3 +1387,10 @@ The offline evaluator `scripts/acat-federated-capability-governance.rb` produces
 “Quantum replication” is defined as isolated Q-Branches using identical fixtures and comparative acceptance gates. Only verified artifacts (specifications, schemas, tests, prompts, procedures and adapter interfaces) may transfer with provenance and rollback. No model weights, identity, trust, credentials, permissions or execution authority transfer. This is not literal model self-copying or independent model self-modification.
 
 The evaluator is offline only: no provider calls, credentials, network access, DB writes, automatic execution, production mutations or promotion. `eligible_for_shadow` means shadow design review only. Runtime identity verification, provider-side scope enforcement, revocation, RLS negative tests, replay/idempotency, budget controls, kill switch and rollback must be independently proven before any live adapter is considered.
+
+
+## 47. ACAT 3A.36 — Runtime Authorization & Revocation Mesh
+
+3A.36 adds a request-bound offline preflight gate. It binds actor, service, issuer, audience, capability, exact resource, action class, data classification, policy epoch, cost estimate, human approval, grant expiry, revocation snapshot freshness and replay-ledger snapshot. Only `observe` and `analyze` are eligible; `allow_shadow` is explicitly not execution authorization. Stale or incomplete revocation state, unknown kill-switch state, identity/scope mismatch, policy epoch mismatch, expired/revoked grant, budget overrun, classification escalation or missing approval denies. A replayed nonce in the supplied snapshot is quarantined.
+
+The replay ledger is not durable or concurrency-safe; the revocation snapshot is not authenticated by this evaluator. No provider-side enforcement, dispatch, database write, production mutation, credential use or deployment is implemented. The stage is an offline contract and synthetic test harness only. Promotion requires authenticated revocation feed, atomic nonce consumption, provider-side scope enforcement, independent kill switch, negative authorization tests, telemetry minimization and rollback evidence.
