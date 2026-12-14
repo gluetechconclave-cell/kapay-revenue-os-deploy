@@ -58,9 +58,7 @@ module ACAT
       raise ContractError,"observed_at required" unless item["observed_at"].is_a?(String)
       raise ContractError,"invalid observation status" unless STATUSES.include?(item["status"])
       raise ContractError,"facts must be object" unless item.fetch("facts",{}).is_a?(Hash)
-      forbidden=%w[token secret password authorization cookie api_key access_token refresh_token raw_body]
-      keys=item.fetch("facts",{}).keys.map{|k|k.to_s.downcase}
-      raise ContractError,"sensitive field name rejected" if (keys & forbidden).any?
+      validate_fact_tree!(item.fetch("facts",{}))
       true
     end
 
