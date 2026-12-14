@@ -1,0 +1,30 @@
+name: ACAT authorization provenance audit
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-authorization-provenance.rb'
+      - 'tests/acat-authorization-provenance-test.rb'
+      - 'docs/evidence/ACAT-3A34-AUTHORIZATION-PROVENANCE.json'
+      - 'docs/schemas/acat-authorization-provenance.schema.json'
+      - 'docs/ACAT-3A34-*'
+      - '.github/workflows/acat-authorization-provenance.yml'
+  push:
+    branches: ['feature/acat-3a34-authorization-provenance-rls-auditor']
+permissions:
+  contents: read
+jobs:
+  authorization-provenance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-authorization-provenance.rb
+      - name: Offline tests
+        run: ruby tests/acat-authorization-provenance-test.rb
+      - name: Snapshot schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-authorization-provenance.schema.json"))'
+      - name: Evaluate captured authorization snapshot
+        run: |
+          ruby scripts/acat-authorization-provenance.rb > /tmp/acat-authorization-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-authorization-report.json")); abort "authorization snapshot requires review: #{r["reasons"].join(",")}" unless r["decision"]=="reviewed_safe_deny_with_helper_api" && r["tables_checked"]==2 && r["helpers_checked"]==4'
