@@ -15,6 +15,10 @@ on:
       - "scripts/acat-evidence-drift.rb"
       - "tests/acat-evidence-drift-test.rb"
       - "docs/schemas/acat-evidence-drift-report.schema.json"
+      - "scripts/acat-evidence-federation.rb"
+      - "tests/acat-evidence-federation-test.rb"
+      - "docs/schemas/acat-evidence-federation-snapshot.schema.json"
+      - "docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"
       - "docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md"
       - "scripts/acat-evidence-federation.rb"
       - "tests/acat-evidence-federation-test.rb"
@@ -48,6 +52,10 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-drift-report.schema.json"))'
       - name: Run offline evidence drift tests
         run: ruby tests/acat-evidence-drift-test.rb
+      - name: Validate evidence federation JSON Schemas
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json")); JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"))'
+      - name: Run offline evidence federation tests
+        run: ruby tests/acat-evidence-federation-test.rb
       - name: Validate evidence federation JSON Schema syntax
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json"))'
       - name: Run offline evidence federation tests
