@@ -24,6 +24,7 @@ module ACAT
       ["cloudflare", "worker"] => %w[name version deployment_id deployment_created_on logs_enabled traces_enabled previews_enabled workers_dev_enabled resource_bindings],
       ["cloudflare", "pages_deployment"] => %w[project deployment_id stage commit_sha branch url environment created_on],
       ["cloudflare", "pages_project"] => %w[name production_branch build_command root_dir destination_dir deployments_enabled production_deployments_enabled preview_deployment_setting source_owner source_repo],
+      ["cloudflare", "pages_projects"] => %w[projects],
       ["cloudflare", "pages_deployments"] => %w[deployments],
       ["cloudflare", "worker_scripts"] => %w[scripts],
       ["supabase", "project"] => %w[ref status region database_version engine],
@@ -88,6 +89,12 @@ module ACAT
         bounded_array(value, 100).filter_map do |item|
           next unless item.is_a?(Hash)
           allowed = %w[type name resource_id]
+          item.select { |key, val| allowed.include?(key) && scalar?(val) }
+        end
+      when "projects"
+        bounded_array(value, 50).filter_map do |item|
+          next unless item.is_a?(Hash)
+          allowed = %w[name production_branch build_command root_dir destination_dir deployments_enabled production_deployments_enabled preview_deployment_setting source_owner source_repo]
           item.select { |key, val| allowed.include?(key) && scalar?(val) }
         end
       when "deployments"
