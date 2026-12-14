@@ -52,7 +52,7 @@ Outcomes:
 - `hold`: missing, stale, unknown or incomplete governance evidence;
 - `quarantine`: duplicate satellite identity or attempted transfer of forbidden authority material.
 
-Twelve synthetic adversarial tests cover the core gates. The evaluator is offline and has no network, provider, credential, database or production access.
+Fourteen synthetic adversarial tests cover the core gates. The evaluator is offline and has no network, provider, credential, database or production access.
 
 ## Reflection: controlled evolution
 
