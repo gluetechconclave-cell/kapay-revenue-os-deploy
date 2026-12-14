@@ -60,6 +60,20 @@ class ACATFederatedControlPlaneTest < Minitest::Test
     p["selected_provider"]="evil"
     assert_raises(ArgumentError){ACAT::ControlPlane.validate(p)}
   end
+
+  def test_duplicate_provider_ids_rejected_during_validation
+    p=ACAT::ControlPlane.plan(request:request,providers:providers,now:NOW)
+    p["candidates"] << p["candidates"].first.dup
+    p["plan_sha256"]=Digest::SHA256.hexdigest(ACAT::ControlPlane.canonical(p.reject{|k,_|k=="plan_sha256"}))
+    assert_raises(ArgumentError){ACAT::ControlPlane.validate(p)}
+  end
+  def test_non_ranked_selection_rejected_even_with_recomputed_digest
+    p=ACAT::ControlPlane.plan(request:request,providers:providers,now:NOW)
+    p["selected_provider"]="github-main"
+    p["plan_sha256"]=Digest::SHA256.hexdigest(ACAT::ControlPlane.canonical(p.reject{|k,_|k=="plan_sha256"}))
+    assert_raises(ArgumentError){ACAT::ControlPlane.validate(p)}
+  end
+
   def test_no_execution_or_production_authority
     p=ACAT::ControlPlane.plan(request:request,providers:providers,now:NOW)
     assert_equal "not_executed",p["execution_status"]
