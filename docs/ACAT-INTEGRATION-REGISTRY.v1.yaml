@@ -1447,3 +1447,27 @@ acat_satellite_evaluators:
       - human_review_required
     health_check: ruby_offline_suite_and_twenty_source_sha256_reconciliation
     risk: high
+
+  - id: acat.authorization-provenance-auditor
+    provider: ACAT internal authorization evidence evaluator
+    role: audit private-schema privileges, RLS state, helper-function security attributes and authorization provenance
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - verify_private_schema_usage_and_create_privileges
+      - detect_direct_table_grants_to_browser_and_service_roles
+      - inspect_rls_policy_presence_and_state
+      - verify_security_definer_helper_contract_metadata
+      - emit_deterministic_authorization_provenance_report
+    evidence:
+      - read_only_supabase_catalog_snapshot_2026_12_14
+      - two_private_rls_enabled_tables_without_direct_browser_grants
+      - four_auth_uid_bound_security_definer_helpers_with_empty_search_path
+      - offline_adversarial_test_suite
+    permissions_policy:
+      - no_database_writes_or_policy_changes
+      - no_grant_changes_or_auth_settings_changes
+      - no_provider_calls_or_production_mutations
+      - human_security_review_required
+    health_check: ruby_offline_suite_and_snapshot_contract_evaluation
+    risk: high
