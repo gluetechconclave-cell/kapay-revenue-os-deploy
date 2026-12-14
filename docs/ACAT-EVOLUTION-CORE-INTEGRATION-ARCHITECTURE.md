@@ -1376,3 +1376,16 @@ The deployed Worker remains a separate existing artifact. Its version-preview en
 The fail-closed audit \`scripts/acat-deployment-surface-audit.rb\` validates sanitized evidence for source/config presence, build-root separation, preview enablement/configuration and production-vs-preview command separation. It is offline and never calls provider APIs. The current evidence must remain blocked until the authoritative Worker source and entrypoint are recovered. No root-level placeholder Wrangler file is added, no duplicate Worker is created, and no Cloudflare build setting, binding, route, secret or production deployment is changed.
 
 Target architecture: Pages keeps the existing React root; the Worker uses one authoritative source root with its own Wrangler config and preview settings; production uses a distinct deploy command and approval gate. Supabase remains the data/auth plane. External API adapters retain least-privilege capabilities. This is a source-of-truth and environment-isolation repair, not a blanket integration of credentials.
+
+
+## 43. ACAT 3A.27 — Federated Integration Control Plane
+
+3A.27 adds a deterministic, offline capability router over normalized provider evidence. It matches exact capability and exact scope, accepts only `connected` or `tested` providers, requires read-only capability, free or existing-quota cost class, valid contract version, nonnegative latency and evidence no older than 24 hours. Future-dated evidence is rejected. Ranking is deterministic: free first, freshest evidence, lower latency, stable provider ID.
+
+Implementation: `scripts/acat-federated-control-plane.rb`; strict output schema: `docs/schemas/acat-federated-control-plan.schema.json`; synthetic tests: `tests/acat-federated-control-plane-test.rb`. The validator also rejects duplicate provider IDs and any selected provider that is not the first ranked candidate, even when the plan digest is recomputed. The digest is an integrity fingerprint, not a digital signature or proof of provider authenticity.
+
+The planner accepts only development/preview/test and read-mode requests. It ends at a proposal: provider calls, network access, credentials, external writes, production mutations, automatic failover and paid fallback remain disabled. A selected candidate is not a live connection or execution authorization. Write workflows require separate approval and resource-specific controls.
+
+Q-Branch Lean / Integrity / Resilient variants use common synthetic fixtures and compare routing outcomes. No credentials, provider sessions, customer records or production authority are replicated. Assistant collaboration is framed as capability discovery, evidence normalization, adapter design, policy evaluation, comparative testing and documentation—not base-model self-modification or autonomous self-replication.
+
+Exact-head CI is required before marking the candidate verified. No Cloudflare or Supabase configuration, schema, RLS, Auth, Edge Function, Worker, secret, route, OAuth, webhook or paid service is activated by this stage.

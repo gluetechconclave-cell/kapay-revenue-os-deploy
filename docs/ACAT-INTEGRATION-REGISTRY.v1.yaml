@@ -1213,3 +1213,34 @@ build_recipe_attestation_3a26:
     - artifact_digest_bound_to_cloudflare_deployment
     - separate_preview_and_production_commands
     - explicit_owner_approval_for_production
+
+
+# ACAT 3A.27 — Federated Integration Control Plane
+federated_integration_control_plane_3a27:
+  evidence_document: "docs/ACAT-3A27-FEDERATED-INTEGRATION-CONTROL-PLANE.md"
+  implementation:
+    planner: "scripts/acat-federated-control-plane.rb"
+    tests: "tests/acat-federated-control-plane-test.rb"
+    schema: "docs/schemas/acat-federated-control-plan.schema.json"
+  routing:
+    exact_capability_and_scope: true
+    allowed_status: [connected, tested]
+    read_only_only: true
+    allowed_cost_classes: [free, existing_quota]
+    evidence_max_age_seconds: 86400
+    deterministic_preference: [free_first, freshest_evidence, lowest_latency, provider_id]
+  q_branch:
+    variants: [lean, integrity, resilient]
+    shared_synthetic_fixtures: true
+    credential_or_customer_data_replication: false
+  execution:
+    provider_invocation: false
+    credential_access: false
+    external_write: false
+    production_mutation: false
+    paid_fallback: false
+    automatic_failover: false
+  status: "offline_planner_candidate_ci_verified"
+  approval:
+    write_tasks_require_separate_workflow: true
+    production_requires_explicit_owner_approval: true

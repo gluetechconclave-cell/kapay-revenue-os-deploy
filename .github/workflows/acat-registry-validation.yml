@@ -23,10 +23,13 @@ on:
       - "scripts/acat-worker-provenance-audit.rb"
       - "scripts/acat-artifact-federation.rb"
       - "scripts/acat-build-attestation.rb"
+      - "scripts/acat-federated-control-plane.rb"
       - "tests/acat-evidence-federation-test.rb"
       - "tests/acat-worker-provenance-audit-test.rb"
       - "tests/acat-artifact-federation-test.rb"
       - "tests/acat-build-attestation-test.rb"
+      - "tests/acat-federated-control-plane-test.rb"
+      - "docs/schemas/acat-federated-control-plan.schema.json"
       - "docs/schemas/acat-build-attestation.schema.json"
       - "docs/schemas/acat-artifact-manifest.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
@@ -77,3 +80,10 @@ jobs:
         run: ruby -c scripts/acat-build-attestation.rb
       - name: Run build attestation tests
         run: ruby tests/acat-build-attestation-test.rb
+
+      - name: Validate federated control plan schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-control-plan.schema.json"))'
+      - name: Validate federated control plane syntax
+        run: ruby -c scripts/acat-federated-control-plane.rb
+      - name: Run federated control plane tests
+        run: ruby tests/acat-federated-control-plane-test.rb
