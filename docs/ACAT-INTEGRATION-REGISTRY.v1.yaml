@@ -1138,3 +1138,52 @@ event_driven_cognitive_federation_3a16:
     deployment_evidence_freshness: "proposed_not_measured"
     alerting: "report_only_not_configured"
   production_mutations: none
+
+
+# ACAT 3A — Federated Cognitive Satellite Map
+cognitive_satellite_map:
+  github:
+    role: "procedural_memory_source_provenance_ci_event_transport"
+    status: connected
+  cloudflare_pages:
+    role: "preview_and_web_delivery"
+    status: tested
+  cloudflare_workers:
+    role: "bounded_edge_adapters_and_event_ingress"
+    status: "inventory_observed_not_approved_for_new_mutations"
+  supabase:
+    role: "structured_long_term_memory_and_project_state"
+    status: "active_read_only_gates_open"
+    blockers:
+      - "Auth leaked-password protection disabled"
+      - "multiple permissive authenticated SELECT policies on public.affiliate_payout_routes"
+      - "migration provenance and CRM RLS require separate review"
+  exa:
+    role: "external_research_and_evidence_discovery"
+    status: "assistant_side_candidate_not_app_runtime_integration"
+  context7:
+    role: "version_specific_technical_documentation"
+    status: "assistant_side_candidate_not_app_runtime_integration"
+  posthog:
+    role: "privacy_safe_product_telemetry_and_experiment_observability"
+    status: "candidate_existing_project_unverified"
+  vercel:
+    role: "optional_durable_agent_runtime"
+    status: "candidate_not_adopted"
+  tinyfish:
+    role: "authorized_browser_observation"
+    status: "assistant_side_candidate_not_app_runtime_integration"
+  openseo:
+    role: "marketing_domain_research"
+    status: "specialized_candidate"
+  binance_coingecko:
+    role: "isolated_read_only_market_data"
+    status: "separate_domain_no_trading_authority"
+  replication_policy:
+    unit: "capability_specification_and_tested_skill"
+    credential_replication: false
+    authority_replication: false
+    parallel_sandbox_evaluation: true
+    independent_evaluator_required: true
+    shadow_run_required: true
+    human_promotion_review: true
