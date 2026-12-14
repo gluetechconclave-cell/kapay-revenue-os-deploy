@@ -954,3 +954,50 @@ adaptive_orchestration_3a12:
     - no_status_promotion_from_http_success_or_ci_alone
   production_mutations: none
   runtime_deployed: false
+
+
+# ACAT 3A.13 — Offline Adaptive Orchestrator (2026-12-14)
+adaptive_orchestrator_3a13:
+  verified_at: "2026-12-14"
+  evidence_document: "docs/ACAT-3A13-OFFLINE-ADAPTIVE-ORCHESTRATOR-AND-Q-BRANCH-LAB.md"
+  mode: "offline_deterministic_planning_and_synthetic_event_replay"
+  implementation:
+    planner: "scripts/acat-adaptive-orchestrator.rb"
+    tests: "tests/acat-adaptive-orchestrator-test.rb"
+    output_schema: "docs/schemas/acat-adaptive-plan.schema.json"
+    network_access: false
+    credential_access: false
+    provider_execution: false
+    production_mutations: false
+  capabilities:
+    - source_control
+    - workflow_evidence
+    - deployment_metadata
+    - project_metadata
+    - schema_metadata
+    - edge_function_metadata
+    - migration_metadata
+    - research_read
+    - health_read
+  policy:
+    environments: [offline, test, preview]
+    provider_status: [connected, tested]
+    scopes_required: true
+    read_only_required: true
+    cost_classes: [free, existing_quota]
+    stale_or_future_evidence: reject
+    dependency_cycles: reject
+    unknown_capabilities: reject
+  deterministic_routing:
+    priority: [free_quota, freshest_evidence, stable_provider_id]
+    execution_mode: "preview_simulation"
+    provider_step_execution: "not_executed"
+  synthetic_event_ledger:
+    semantics: [accepted, duplicate, payload_conflict_rejected]
+    durability: "in_memory_test_only"
+  ci:
+    adaptive_plan_schema_validation: enabled
+    adaptive_orchestrator_tests: enabled
+  status: "prototype_committed_ci_pending"
+  production_mutations: none
+  provider_activation: none
