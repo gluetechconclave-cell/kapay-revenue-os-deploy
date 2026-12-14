@@ -1465,3 +1465,30 @@ Do not collapse these dimensions into a single uncalibrated "AGI score". Optimiz
 The current 3A.16 implementation observes selected GitHub lifecycle events. It does not yet orchestrate Exa, Context7, PostHog, Vercel, TinyFish or Supabase data events inside the deployed application. Those remain registered candidates until source authorization, integration contract, data minimization, free-tier/cost check, tests and owner approval are complete.
 
 The next capability to build is an evidence-to-decision evaluator (3A.17), not another uncontrolled integration. It should correlate 3A.15 snapshots with 3A.16 event observations, estimate freshness and coverage, detect contradictory evidence, propose bounded experiments and preserve an auditable reason for every recommendation.
+
+
+## 43. ACAT 3A.17 — Evidence-to-Decision Evaluator
+
+3A.17 closes the first analytical loop between the 3A.15 provider snapshot and 3A.16 lifecycle events.
+
+### Inputs and outputs
+
+Input is explicit, bounded JSON: one validated 3A.15 snapshot plus zero or more sanitized 3A.16 event envelopes. The offline evaluator checks:
+- expected provider/resource coverage (GitHub, Cloudflare, Supabase);
+- evidence age against a configurable freshness window (default 72 hours);
+- missing, duplicate, unsupported and future-dated observations;
+- duplicate event identities and event receipt/source timestamp consistency;
+- failure-like lifecycle states from allowlisted event kinds;
+- event delivery lag where source timestamps exist.
+
+Output is a deterministic, schema-versioned decision report with coverage, freshness, failure signals and recommendations. A missing source is `UNKNOWN`, not healthy. A failed event produces an investigation recommendation, not an automated repair. A stale record produces a refresh recommendation, not a provider API call.
+
+### Autonomy boundary
+
+The evaluator is offline and deterministic. It does not call GitHub, Cloudflare or Supabase; does not write to the database; does not deploy; does not create tickets or alerts; and cannot promote code. Every recommendation includes `automatic_action=false`; human review is mandatory.
+
+### Verification and next step
+
+The evaluator is covered by offline tests for full/partial coverage, stale evidence, success/failure events, duplicate IDs, future timestamps, unsupported sources and deterministic report identity. CI parses the output schema and runs the test suite.
+
+3A.18 should add a shadow-mode evaluator comparison: baseline-only vs baseline-plus-event signals, with calibration, false-positive/negative review and measured decision latency. It must not introduce automatic remediation until the evaluator demonstrates stable precision and recall on a reviewed historical fixture set.
