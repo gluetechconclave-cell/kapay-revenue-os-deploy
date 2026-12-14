@@ -23,13 +23,11 @@ class ACATEventObserverTest < Minitest::Test
   end
 
   def test_normalizes_workflow_run_without_raw_payload
-    result = ACAT::EventObserver.build(
-      event_name: "workflow_run", expected_repository: REPO,
-      payload: workflow_payload, observed_at: TIME
-    )
+    result = ACAT::EventObserver.build(event_name: "workflow_run", expected_repository: REPO, payload: workflow_payload, observed_at: TIME)
     assert_equal "workflow_run", result["kind"]
     assert_equal "success", result["state"]
     assert_equal SHA, result.dig("facts", "head_sha")
+    assert_equal TIME, result.dig("facts", "source_timestamp")
     refute result.key?("token")
     refute result.key?("pull_requests")
     assert_equal false, result.dig("execution", "raw_payload_retained")
@@ -61,11 +59,11 @@ class ACATEventObserverTest < Minitest::Test
   def test_normalizes_check_run
     payload = {
       "repository" => { "full_name" => REPO },
-      "check_run" => { "id" => 44, "name" => "Cloudflare Pages", "status" => "completed", "conclusion" => "success", "head_sha" => SHA, "completed_at" => TIME }
+      "check_run" => { "id" => 44, "name" => "Cloudflare Pages: kapay-revenue-os", "status" => "completed", "conclusion" => "success", "head_sha" => SHA, "completed_at" => TIME }
     }
     result = ACAT::EventObserver.build(event_name: "check_run", expected_repository: REPO, payload: payload, observed_at: TIME)
     assert_equal "check_run", result["kind"]
-    assert_equal "Cloudflare Pages", result.dig("facts", "check_name")
+    assert_equal "Cloudflare Pages: kapay-revenue-os", result.dig("facts", "check_name")
   end
 
   def test_rejects_unsupported_event
@@ -98,7 +96,6 @@ class ACATEventObserverTest < Minitest::Test
       ACAT::EventObserver.build(event_name: "workflow_run", expected_repository: REPO, payload: payload, observed_at: TIME)
     end
   end
-end
 
   def test_rejects_nonallowlisted_check_run_to_prevent_event_loops
     payload = {
@@ -117,3 +114,4 @@ end
       ACAT::EventObserver.build(event_name: "workflow_run", expected_repository: REPO, payload: payload, observed_at: TIME)
     end
   end
+end
