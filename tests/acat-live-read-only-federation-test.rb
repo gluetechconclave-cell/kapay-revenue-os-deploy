@@ -35,7 +35,7 @@ class ACATLiveReadOnlyFederationTest < Minitest::Test
     assert_equal 1,r["non_observed_count"]
   end
   def test_future_evidence_rejected
-    assert_raises(ACAT::LiveReadOnlyFederation::ContractError){run_mesh(snapshot([observation("github",{"observed_at"=>"2026-12-14T13:00:00Z"})])}
+    assert_raises(ACAT::LiveReadOnlyFederation::ContractError){run_mesh(snapshot([observation("github",{"observed_at"=>"2026-12-14T13:00:00Z"})]))}
   end
   def test_unknown_provider_rejected
     assert_raises(ACAT::LiveReadOnlyFederation::ContractError){run_mesh(snapshot([observation("unknown")]))}
