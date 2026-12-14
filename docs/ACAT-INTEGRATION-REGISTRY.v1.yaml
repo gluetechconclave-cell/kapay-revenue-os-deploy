@@ -1356,3 +1356,25 @@ acat_satellite_evaluators:
     health_check: ruby_tests_schema_parse_and_correlated_source_smoke
     risk: medium
 
+
+  - id: acat.federated-runtime-mesh
+    provider: ACAT internal protocol evaluator
+    role: offline_federated_event_envelope_and_adapter_contract_validation
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - event_identity_correlation_and_idempotency_validation
+      - adapter_capability_and_scope_validation
+      - payload_integrity_and_external_signature_attestation_shape_check
+      - ttl_classification_and_cost_ceiling_validation
+    evidence:
+      - PR_3A30_offline_evaluator_schema_tests_and_workflow
+      - signature_verification_remains_external_trust_boundary
+      - no_live_adapter_dispatch_or_runtime_activation
+    permissions_policy:
+      - no_credential_identity_trust_or_permission_transfer
+      - no_network_provider_calls_database_writes_or_production_mutations
+      - no_automatic_dispatch_retry_promotion_or_adapter_invocation
+      - human_review_required_before_any_shadow_runtime_wiring
+    health_check: ruby_offline_suite_and_schema_validation
+    risk: high
