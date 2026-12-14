@@ -70,7 +70,7 @@ The audit is offline and does not call Cloudflare, inspect credentials or change
 
 ## Acceptance
 
-- Nine offline audit tests pass.
+- Eleven offline audit tests pass.
 - Ruby syntax and JSON Schema parse pass.
 - CI reports the current live configuration as **blocked**, not falsely green.
 - No Cloudflare or Supabase mutations occur.
