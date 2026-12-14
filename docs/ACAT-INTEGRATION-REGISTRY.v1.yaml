@@ -1083,3 +1083,60 @@ authorized_evidence_federation_3a15:
   ci: "exact-head workflow checks are authoritative in the PR; do not pin a mutable SHA here"
   production_mutations: none
   provider_activation: none
+
+
+# ACAT 3A.16 — Event-Driven Cognitive Federation
+event_driven_cognitive_federation_3a16:
+  evidence_document: "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md#41-acat-3a16"
+  workflow: ".github/workflows/acat-event-observer.yml"
+  normalizer: "scripts/acat-event-observer.rb"
+  tests: "tests/acat-event-observer-test.rb"
+  schema: "docs/schemas/acat-event-observation.schema.json"
+  event_sources:
+    workflow_run:
+      trigger: completed
+      allowlist:
+        - "ACAT integration registry validation"
+        - "Validate application JavaScript"
+        - "Release browser and endpoint smoke tests"
+    check_run:
+      trigger: completed
+      allowlist:
+        - "Cloudflare Pages: kapay-revenue-os"
+        - "Workers Builds: kapay-revenue-os-deploy"
+        - "Supabase Preview"
+    deployment_status:
+      environments: [preview, production]
+      condition: "only if provider emits GitHub deployment_status events"
+    workflow_dispatch:
+      purpose: "manual verification"
+  permissions:
+    contents: read
+    actions: read
+    checks: read
+    deployments: read
+  retention:
+    raw_event_payload: false
+    artifacts: false
+    external_storage: false
+    output: "sanitized GitHub Actions job summary"
+  safety:
+    repository_identity_check: true
+    source_allowlist: true
+    deterministic_event_identity: true
+    future_timestamp_rejected: true
+    self_trigger_check_run_blocked: true
+    network_access: false
+    credentials: false
+    provider_mutations: false
+    production_mutations: false
+  activation:
+    status: "draft_prepared_not_active_on_default_branch"
+    default_branch_required_for_workflow_run: true
+    cloudflare_event_delivery: "not yet verified"
+  health_slo:
+    event_delivery_lag: "proposed_not_measured"
+    workflow_outcome_coverage: "proposed_not_measured"
+    deployment_evidence_freshness: "proposed_not_measured"
+    alerting: "report_only_not_configured"
+  production_mutations: none
