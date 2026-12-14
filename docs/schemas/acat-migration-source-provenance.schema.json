@@ -92,6 +92,12 @@
               "existing_repository_source",
               "restored_from_migration_ledger"
             ]
+          },
+          "review_status": {
+            "enum": [
+              "format_or_comment_only_candidate",
+              "content_difference_requires_review"
+            ]
           }
         },
         "additionalProperties": false
