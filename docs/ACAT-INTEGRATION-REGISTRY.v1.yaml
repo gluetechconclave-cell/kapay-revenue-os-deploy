@@ -1286,3 +1286,26 @@ cognitive_capability_graph_3a26:
     database_writes: false
     production_mutations: false
   status: "draft_offline_graph_validator"
+
+  - id: acat.cognitive-routing-consensus
+    provider: ACAT internal evaluator
+    role: evidence-constrained cognitive route comparison and independent consensus
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - compare_candidate_routes
+      - validate_capability_graph_eligibility
+      - aggregate_independent_assessments
+      - surface_disagreement_and_uncertainty
+    evidence:
+      - implementation_and_unit_tests_in_Draft_PR_3A27
+      - consumes_3A26_capability_graph_report_as_input
+      - deterministic_report_digest_and_fail_closed_consensus_contract
+    permissions_policy:
+      - offline_only_no_provider_calls_or_credentials
+      - proposal_only_no_automatic_route_selection_or_execution
+      - human_review_required
+      - no_authority_or_secret_transfer
+      - no_cost_latency_or_availability_claim_without_fresh_source_bound_evidence
+    health_check: ruby_tests_and_schema_validation_in_github_actions
+    risk: medium
