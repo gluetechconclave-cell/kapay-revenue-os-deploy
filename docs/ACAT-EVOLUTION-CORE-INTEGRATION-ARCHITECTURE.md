@@ -1350,3 +1350,18 @@ Comparator не вызывает APIs, не читает credentials, не вы�
 Наблюдения не равны runtime health. Успешный preview не доказывает свежесть production deployment; наличие Worker не подтверждает ownership или возможность повторного использования; включённый RLS не доказывает корректность tenant policies. Supabase development branch \`main\` остаётся \`MIGRATIONS_FAILED\`; CRM accounts/contacts RLS и Edge Function \`verify_jwt=false\` остаются отдельными release gates.
 
 Assistant control plane собирает разрешённые сведения; project runtime plane получает только утверждённые контракты; governance plane управляет scopes, retention, cost и approvals. Не создаём новые базы/Workers/Cron/секреты ради наблюдаемости и не активируем расписание без согласования.
+
+
+## 41. ACAT 3A.22 — Persistent Runtime & Recovery Engine
+
+3A.22 bridges the offline task/outbox contracts toward a durable runtime without pretending that a live queue exists. The read-only schema audit found an existing business-facing public.tasks table with direction-scoped policies and a CRM-oriented status model; no dedicated outbox/inbox/lease runtime tables were found in the inspected schemas. The existing tasks table is therefore not reused as an automation queue.
+
+The offline runtime decision engine adds bounded lease claims, monotonically increasing fencing generations, stale-worker completion rejection and outcome-aware recovery. Definite failures may enter bounded retry; ambiguous outcomes require reconciliation; permanent failures enter dead-letter review; lease expiry permits a new generation; contract drift is quarantined; authorization failures halt; unknown outcomes are held for evidence.
+
+Implementation: scripts/acat-persistent-runtime.rb; tests/acat-persistent-runtime-test.rb; strict decision envelope docs/schemas/acat-persistent-runtime-decision.schema.json; stage record docs/ACAT-3A22-PERSISTENT-RUNTIME-AND-RECOVERY-ENGINE.md. All operations are offline decision plans. No DB/queue writes, provider calls, credentials or production mutations occur.
+
+The target architecture keeps assistant control, project runtime and governance planes separate. GitHub owns source and CI evidence; Cloudflare hosts reviewed previews/runtime surfaces; Supabase remains the system of record and authorization boundary; external APIs are capability-scoped adapters. Browser/research providers may collect evidence but do not confer action authority. No new service or database is introduced by default.
+
+“Self-improvement” is operationalized as a reproducible observe/diagnose/design/test/compare/review/release loop. “Quantum replication” is a set of isolated Q-Branches using identical synthetic fixtures and acceptance gates. Neither phrase means model self-copying, credential replication or autonomous production authority.
+
+The live Supabase development branch main remains MIGRATIONS_FAILED and existing CRM RLS/affiliate ingress risks remain open. Persistent implementation is explicitly blocked until migration provenance, ownership model, RLS negative tests, concurrency/fencing tests, crash injection and rollback evidence are complete. No production migration or release is authorized by this stage.

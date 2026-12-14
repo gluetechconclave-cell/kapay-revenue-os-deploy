@@ -1083,3 +1083,42 @@ authorized_evidence_federation_3a15:
   ci: "exact-head workflow checks are authoritative in the PR; do not pin a mutable SHA here"
   production_mutations: none
   provider_activation: none
+
+
+# ACAT 3A.22 — Persistent Runtime & Recovery Engine
+persistent_runtime_recovery_3a22:
+  evidence_document: "docs/ACAT-3A22-PERSISTENT-RUNTIME-AND-RECOVERY-ENGINE.md"
+  implementation:
+    runtime: "scripts/acat-persistent-runtime.rb"
+    tests: "tests/acat-persistent-runtime-test.rb"
+    decision_schema: "docs/schemas/acat-persistent-runtime-decision.schema.json"
+  live_observations:
+    existing_business_tasks_table: "public.tasks"
+    tasks_scope: "direction-scoped CRM tasks; not an automation queue"
+    dedicated_outbox_inbox_lease_tables: "not_found_in_inspected_public_private_schemas"
+    development_branch_status: "MIGRATIONS_FAILED"
+    migration_ledger_entries: 20
+  capabilities:
+    - bounded_lease_claim_and_reclaim
+    - monotonic_fencing_generation
+    - stale_worker_completion_rejection
+    - outcome_aware_recovery
+    - bounded_retry_decision
+    - ambiguous_outcome_reconciliation
+    - contract_drift_quarantine
+    - authorization_failure_halt
+  execution:
+    offline_decision_plans_only: true
+    database_write: false
+    queue_write: false
+    provider_invocation: false
+    network_access: false
+    credential_access: false
+    production_mutation: false
+  governance:
+    no_reuse_of_business_tasks_table_as_runtime_queue: true
+    no_ddl_until_migration_provenance_and_ownership_review: true
+    q_branch_fixtures_shared: true
+    credential_or_authority_replication: false
+    human_approval_for_production_actions: true
+  status: "candidate_pending_exact_head_ci"
