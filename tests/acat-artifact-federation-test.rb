@@ -20,7 +20,8 @@ class ACATArtifactFederationTest < Minitest::Test
     end
   end
 
-  def manifest(files, commit: SHA_A, label: "q-lean")
+  def manifest(files = nil, commit: SHA_A, label: "q-lean", **file_entries)
+    files = file_entries if files.nil? || !file_entries.empty?
     with_tree(files) do |root|
       ACAT::ArtifactFederation.build_manifest(root: root, source_commit: commit, artifact_label: label)
     end
