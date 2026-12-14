@@ -1,0 +1,26 @@
+acat_live_read_only_cognitive_federation_3a31:
+  status: draft_candidate
+  base_stage: "3A.30"
+  providers: [github, cloudflare, supabase]
+  implementation:
+    normalizer: "scripts/acat-live-read-only-federation.rb"
+    tests: "tests/acat-live-read-only-federation-test.rb"
+    schema: "docs/schemas/acat-live-read-only-federation.schema.json"
+    documentation: "docs/ACAT-3A31-LIVE-READ-ONLY-COGNITIVE-FEDERATION.md"
+  evidence:
+    status_values: [observed, unavailable, error]
+    freshness_values: [fresh, stale]
+    digest: sha256_canonical_json
+    digest_authenticates_source: false
+    missing_provider_means_degraded: true
+  policy:
+    network_in_normalizer: false
+    credential_access: false
+    read_only_provider_calls_only: true
+    paid_fallback: false
+    auto_repair: false
+  execution:
+    provider_invocation: false
+    database_writes: false
+    external_writes: false
+    production_mutations: false
