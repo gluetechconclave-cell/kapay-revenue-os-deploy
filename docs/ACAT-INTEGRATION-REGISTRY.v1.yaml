@@ -1047,42 +1047,6 @@ evidence_drift_observatory_3a14:
 
 # ACAT 3A.15 — Authorized Evidence Federation (2026-12-14)
 authorized_evidence_federation_3a15:
-  evidence_document: "docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md"
-  implementation:
-    normalizer: "scripts/acat-evidence-federation.rb"
-    tests: "tests/acat-evidence-federation-test.rb"
-    output_schema: "docs/schemas/acat-evidence-federation-snapshot.schema.json"
-    collection_mode: "authorized_read_only_sources_then_offline_normalization"
-    supported_providers: [github, cloudflare, supabase]
-    raw_payload_retention: false
-    credential_access_in_repository: false
-    pii_retention: false
-    network_access_in_normalizer: false
-  evidence_semantics:
-    partial_coverage: "unknown_not_empty"
-    unauthorized_source: "unknown_not_absent"
-    stale_or_future_evidence: reject
-    duplicate_provider_resource: reject
-    lifecycle_promotion: "human_review_required"
-  governance:
-    automatic_reconnect: false
-    automatic_scope_expansion: false
-    automatic_failover: false
-    automatic_paid_fallback: false
-    production_mutations: false
-  ci:
-    schema_syntax_validation: enabled
-    offline_federation_tests: enabled
-  status: "offline_prototype_ci_verified"
-  live_snapshot_artifact: "docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"
-  exact_head: "cdbd158d7b92458f8807d4e10ec7e154acc25bc8"
-  ci: "3_required_workflows_success; Supabase Preview skipped (no linked branch)"
-  production_mutations: none
-  provider_activation: none
-
-
-# ACAT 3A.15 — Authorized Evidence Federation (2026-12-14)
-authorized_evidence_federation_3a15:
   verified_at: "2026-12-14T06:27:23Z"
   evidence_document: "docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md"
   snapshot: "docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"
@@ -1115,6 +1079,8 @@ authorized_evidence_federation_3a15:
     automatic_reconnect: false
     automatic_paid_fallback: false
     human_review_required: true
-  status: "implementation_ci_pending"
+  status: "offline_prototype_ci_verified"
+  exact_head: "cdbd158d7b92458f8807d4e10ec7e154acc25bc8"
+  ci: "exact head cdbd158d: 3 workflows success; re-run after registry reconciliation"
   production_mutations: none
   provider_activation: none
