@@ -88,13 +88,15 @@ Retention proposal (not activated): keep compact daily snapshots for 30 days and
 ## Verification — 2026-12-14
 
 - GitHub PR #23 is open, Draft and unmerged; its exact head is `75eca1a3240fed80969d0f4b7b41e917be3d2736`.
-- Draft PR #24 is stacked on `feature/acat-3a14-evidence-drift-observatory`; it preserves the 3A.14 work without merging either stage into `main`.
-- Exact-head GitHub checks are authoritative in the PR Checks tab. At the latest verification recorded for this revision, ACAT registry/evidence schema and offline tests, application JavaScript validation, and browser/endpoint smoke tests all completed successfully. Do not pin a commit SHA inside this evolving document.
+- PR #24 is open, Draft and unmerged, based on `feature/acat-3a14-evidence-drift-observatory`; its latest fully inspected checkpoint was `0b504ad81ac06e6b6b8fdaf33593340dd72e485e`.
+- At that checkpoint, ACAT registry validation passed (9 tests, 23 assertions), application JavaScript validation passed, browser/endpoint smoke tests passed, and Cloudflare Pages Preview succeeded for the branch.
+- The separate Cloudflare Workers Build check failed for `kapay-revenue-os-deploy`. This is not the successful Pages Preview pipeline. The previously documented Wrangler configuration/root-path issue remains unresolved; do not change Worker build settings or deploy configuration until the selected config path and production target are confirmed.
 - Supabase Preview was skipped because this Git branch is not associated with a Supabase Branch. This is not a production test and does not validate live RLS behavior.
 - Current read-only Supabase checks confirm project `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, 20 migration ledger entries, and active `affiliate-click` v1 / `affiliate-postback` v2 Edge Functions with `verify_jwt=false`.
-- Supabase advisors currently report leaked-password protection disabled and multiple permissive authenticated SELECT policies on `public.affiliate_payout_routes`. These are existing warnings, not repaired by 3A.15.
-- Cloudflare project/deployment/Worker metadata is represented in the committed snapshot observed at `2026-12-14T06:27:23Z`; refresh it before any release decision. Snapshot metadata is not proof of runtime health.
+- Supabase advisors report leaked-password protection disabled and multiple permissive authenticated SELECT policies on `public.affiliate_payout_routes`. These existing warnings are not repaired by 3A.15.
+- Cloudflare Pages project/deployment/Worker metadata is represented in the committed snapshot observed at `2026-12-14T06:27:23Z`; refresh it before any release decision. Snapshot metadata is not proof of runtime health.
 
-**Verified scope:** offline federation normalizer, schema syntax, contract tests and the three successful PR workflows. **Not verified:** live scheduled collection, event-triggered refresh, provider runtime health, tenant-safe CRM RLS, public affiliate ingress, or production readiness.
+**Verified scope:** offline federation normalizer, snapshot contract, schema syntax, contract tests, application validation, browser smoke tests and Pages Preview. **Not verified:** live scheduled collection, event-triggered refresh, provider runtime health, tenant-safe CRM RLS, public affiliate ingress, Worker build/deploy readiness or production readiness.
 
 No production resources, database schema, RLS policies, secrets, OAuth scopes, routes, bindings, schedules, deployments or provider state were changed. PR #24 remains Draft and unmerged.
+
