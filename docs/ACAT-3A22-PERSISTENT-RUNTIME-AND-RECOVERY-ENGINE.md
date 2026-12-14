@@ -62,3 +62,10 @@ The assistant cannot alter its underlying model weights, autonomously copy itsel
 - Merge, production DDL/RLS, provider write scopes, webhook/cron activation and paid actions require separate explicit approval.
 
 **Engineering position:** leases coordinate work; fencing tokens reject stale workers; durable state is the source of truth; ambiguous external effects are reconciled, never guessed.
+
+
+## Cloudflare Worker build finding (read-only)
+
+The Pages Preview is a separate successful artifact. The connected Workers Builds pipeline for the same branch/commit failed before deployment. Read-only build inspection identified the exact cause: the configured deploy command is 'npx wrangler preview', while the repository's Wrangler configuration has no 'previews' block. Wrangler 4.173.1 therefore exits with an explicit configuration error. The build produced no Worker deployment.
+
+No Wrangler configuration was changed. Adding 'previews: {}' may alter preview behavior and must be reviewed against the existing production deploy command and environment before any edit. The current integration state is: Pages Preview successful; Workers preview build failed/not deployed; production Worker unchanged by this attempt. Build ID: a2e1abae-f3f2-4a53-8587-62c4876afd80.
