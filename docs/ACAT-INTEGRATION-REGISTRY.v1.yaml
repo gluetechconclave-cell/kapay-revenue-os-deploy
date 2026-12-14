@@ -1073,8 +1073,10 @@ authorized_evidence_federation_3a15:
   ci:
     schema_syntax_validation: enabled
     offline_federation_tests: enabled
-  status: "prototype_committed_ci_pending"
-  live_snapshot_artifact: "not_committed"
+  status: "offline_prototype_ci_verified"
+  live_snapshot_artifact: "docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"
+  exact_head: "cdbd158d7b92458f8807d4e10ec7e154acc25bc8"
+  ci: "3_required_workflows_success; Supabase Preview skipped (no linked branch)"
   production_mutations: none
   provider_activation: none
 
