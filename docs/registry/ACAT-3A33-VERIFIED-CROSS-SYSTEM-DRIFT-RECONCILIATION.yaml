@@ -1,0 +1,30 @@
+apiVersion: acat.io/v1
+kind: IntegrationCapability
+metadata:
+  id: acat.verified-cross-system-drift-reconciliation
+  stage: 3A.33
+  status: draft
+spec:
+  purpose: Reconcile source, CI, artifact, deployment and migration evidence.
+  providers:
+    allowlist: [github, cloudflare, supabase]
+  checks:
+    - source_commit_equals_ci_head
+    - artifact_source_equals_repository_head
+    - deployment_artifact_equals_attested_artifact
+    - deployment_source_equals_artifact_source
+    - applied_migrations_exist_in_repository
+  states: [synchronized, drift, unknown]
+  safety:
+    stale_or_missing_evidence: unknown
+    automatic_repair: false
+    writes: false
+    provider_calls: false
+    network: false
+    mutations: false
+    execution: not_executed
+  evidence:
+    input: normalized_read_only_observations
+    source_authentication: delegated_to_3a32_signed_provenance
+    private_keys_in_repository: false
+    raw_provider_payloads: prohibited

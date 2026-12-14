@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:acat:schema:cross-system-drift-report:v1",
+ "title":"ACAT Cross-System Drift Report","type":"object","additionalProperties":false,
+ "required":["contract","version","generated_at","overall_state","finding_count","drift_count","unknown_count","synchronized_count","findings","execution","mutations"],
+ "properties":{
+  "contract":{"const":"acat.cross_system_drift_report"},"version":{"const":1},
+  "generated_at":{"type":"string","format":"date-time"},
+  "overall_state":{"enum":["synchronized","drift_detected","unknown"]},
+  "finding_count":{"type":"integer","minimum":0},"drift_count":{"type":"integer","minimum":0},
+  "unknown_count":{"type":"integer","minimum":0},"synchronized_count":{"type":"integer","minimum":0},
+  "execution":{"const":"not_executed"},"mutations":{"const":false},
+  "findings":{"type":"array","minItems":5,"items":{"type":"object","required":["id","description","state","reason","evidence_resources"],
+   "properties":{"id":{"enum":["source_ci_head","artifact_source","deployment_artifact","deployment_source","migration_source"]},
+    "description":{"type":"string"},"state":{"enum":["synchronized","drift","unknown"]},"reason":{"type":"string"},
+    "evidence_resources":{"type":"array","items":{"type":"string"}},
+    "untracked_applied_migrations":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}}
+ }
+}
