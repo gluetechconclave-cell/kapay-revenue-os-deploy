@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:acat:schema:event-observation:v1",
+  "title": "ACAT Event Observation v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "event_name", "repository", "kind", "source_id", "state", "facts", "observed_at", "event_id", "execution"],
+  "properties": {
+    "schema": {"const": "acat.event_observation"},
+    "version": {"const": 1},
+    "event_name": {"enum": ["workflow_run", "check_run", "deployment_status", "workflow_dispatch"]},
+    "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "kind": {"enum": ["workflow_run", "check_run", "deployment_status", "workflow_dispatch"]},
+    "source_id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "state": {"type": "string", "minLength": 1, "maxLength": 200},
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workflow_name": {"type": "string", "maxLength": 200},
+        "source_timestamp": {"type": "string", "format": "date-time"},
+        "workflow_event": {"type": "string", "maxLength": 200},
+        "run_attempt": {"type": "integer", "minimum": 1},
+        "head_sha": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"},
+        "head_branch": {"type": "string", "maxLength": 200},
+        "check_name": {"type": "string", "maxLength": 200},
+        "deployment_id": {"type": "string", "maxLength": 200},
+        "environment": {"type": "string", "maxLength": 200},
+        "production_environment": {"type": "boolean"},
+        "transient_environment": {"type": "boolean"},
+        "deployment_ref": {"type": "string", "maxLength": 200},
+        "deployment_sha": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"}
+      }
+    },
+    "observed_at": {"type": "string", "format": "date-time"},
+    "event_id": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["network_access", "credential_access", "raw_payload_retained", "provider_actions", "production_mutations"],
+      "properties": {
+        "network_access": {"const": false},
+        "credential_access": {"const": false},
+        "raw_payload_retained": {"const": false},
+        "provider_actions": {"const": false},
+        "production_mutations": {"const": false}
+      }
+    }
+  }
+}

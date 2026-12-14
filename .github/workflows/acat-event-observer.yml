@@ -1,0 +1,28 @@
+name: ACAT event observer
+
+on:
+  workflow_run:
+    workflows:
+      - "ACAT integration registry validation"
+      - "Validate application JavaScript"
+      - "Release browser and endpoint smoke tests"
+    types: [completed]
+  check_run:
+    types: [completed]
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Normalize allowlisted event metadata
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          ruby scripts/acat-event-observer.rb "$GITHUB_EVENT_NAME" "$GITHUB_REPOSITORY" < "$GITHUB_EVENT_PATH" | tee "$RUNNER_TEMP/acat-event-observation.json" >> "$GITHUB_STEP_SUMMARY"

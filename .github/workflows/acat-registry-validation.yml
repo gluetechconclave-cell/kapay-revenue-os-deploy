@@ -21,6 +21,10 @@ on:
       - "tests/acat-evidence-drift-test.rb"
       - "scripts/acat-evidence-federation.rb"
       - "tests/acat-evidence-federation-test.rb"
+      - ".github/workflows/acat-event-observer.yml"
+      - "scripts/acat-event-observer.rb"
+      - "tests/acat-event-observer-test.rb"
+      - "docs/schemas/acat-event-observation.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -53,3 +57,9 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json")); JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"))'
       - name: Run offline evidence federation tests
         run: ruby tests/acat-evidence-federation-test.rb
+      - name: Validate event observation JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-event-observation.schema.json"))'
+      - name: Run offline event observer contract tests
+        run: ruby tests/acat-event-observer-test.rb
+      - name: Parse event observer workflow YAML
+        run: ruby -ryaml -e 'YAML.load_file(".github/workflows/acat-event-observer.yml")'
