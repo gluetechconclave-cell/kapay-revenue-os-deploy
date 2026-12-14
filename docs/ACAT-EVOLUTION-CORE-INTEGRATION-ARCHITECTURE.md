@@ -1376,3 +1376,10 @@ The deployed Worker remains a separate existing artifact. Its version-preview en
 The fail-closed audit \`scripts/acat-deployment-surface-audit.rb\` validates sanitized evidence for source/config presence, build-root separation, preview enablement/configuration and production-vs-preview command separation. It is offline and never calls provider APIs. The current evidence must remain blocked until the authoritative Worker source and entrypoint are recovered. No root-level placeholder Wrangler file is added, no duplicate Worker is created, and no Cloudflare build setting, binding, route, secret or production deployment is changed.
 
 Target architecture: Pages keeps the existing React root; the Worker uses one authoritative source root with its own Wrangler config and preview settings; production uses a distinct deploy command and approval gate. Supabase remains the data/auth plane. External API adapters retain least-privilege capabilities. This is a source-of-truth and environment-isolation repair, not a blanket integration of credentials.
+
+
+## 43. ACAT 3A.28 — Live Capability Evidence & Integration Health Mesh
+
+The evidence mesh separates inventory, freshness, contract integrity, authorization, reachability, functional verification and release readiness. Provider observations are normalized through strict allowlists and secret exclusion; freshness and canonical SHA-256 digests are calculated locally. Digests detect content changes but are not signatures or proof of provider identity.
+
+The mesh never infers connected/tested/production-approved from an inventory record or health score. Current baseline observations are recorded in `docs/ACAT-3A28-LIVE-CAPABILITY-EVIDENCE-AND-INTEGRATION-HEALTH-MESH.md`. The existing CRM ownership/SELECT policy concerns and unresolved Worker source provenance remain explicit release gates.
