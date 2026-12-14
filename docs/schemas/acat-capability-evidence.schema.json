@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kapay-revenue-os.pages.dev/schemas/acat-capability-evidence.schema.json",
+  "$id": "urn:acat:schema:capability-evidence:v1",
   "title": "ACAT Capability Evidence",
   "type": "object",
   "additionalProperties": false,
