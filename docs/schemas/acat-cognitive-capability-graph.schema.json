@@ -1,0 +1,15 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://acat.local/schemas/acat-cognitive-capability-graph.schema.json",
+ "title":"ACAT Cognitive Capability Graph Report",
+ "type":"object","additionalProperties":false,
+ "required":["schema","version","capabilities","summary","authority","execution_boundary","report_digest"],
+ "properties":{
+  "schema":{"const":"acat.cognitive_capability_graph"},"version":{"const":1},
+  "capabilities":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["capability_id","eligible","reasons","requires"],"properties":{"capability_id":{"type":"string","minLength":1},"eligible":{"type":"boolean"},"reasons":{"type":"array","items":{"type":"string"}},"requires":{"type":"array","items":{"type":"string"}}}}},
+  "summary":{"type":"object","additionalProperties":false,"required":["total","eligible"],"properties":{"total":{"type":"integer","minimum":0},"eligible":{"type":"integer","minimum":0}}},
+  "authority":{"type":"object","additionalProperties":false,"required":["derived_view_only","human_review_required","automatic_promotion","route_execution","authority_transfer"],"properties":{"derived_view_only":{"const":true},"human_review_required":{"const":true},"automatic_promotion":{"const":false},"route_execution":{"const":false},"authority_transfer":{"const":false}}},
+  "execution_boundary":{"type":"object","additionalProperties":false,"required":["network","provider_calls","credential_access","database_writes","production_mutations"],"properties":{"network":{"const":false},"provider_calls":{"const":false},"credential_access":{"const":false},"database_writes":{"const":false},"production_mutations":{"const":false}}},
+  "report_digest":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"}
+ }
+}
