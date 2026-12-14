@@ -9,7 +9,7 @@ class ACATCognitiveCapabilityGraphTest < Minitest::Test
     {"id"=>id,"status"=>"verified","evidence_ids"=>["e1"]}.merge(overrides)
   end
   def data
-    {"capabilities"=>[cap],"evidence"=>[ev],"dependencies"=>[]}
+    {"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap],"evidence"=>[ev],"dependencies"=>[]}
   end
   def run_graph(d=data)
     ACAT::CognitiveCapabilityGraph.evaluate(d)
@@ -20,13 +20,13 @@ class ACATCognitiveCapabilityGraphTest < Minitest::Test
     assert_equal 1,r.dig("summary","eligible")
   end
   def test_candidate_is_not_eligible
-    assert_equal false,run_graph({"capabilities"=>[cap("x",{"status"=>"candidate"})],"evidence"=>[ev],"dependencies"=>[]})["capabilities"][0]["eligible"]
+    assert_equal false,run_graph({"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap("x",{"status"=>"candidate"})],"evidence"=>[ev],"dependencies"=>[]})["capabilities"][0]["eligible"]
   end
   def test_unverified_evidence_is_not_eligible
-    assert_equal false,run_graph({"capabilities"=>[cap],"evidence"=>[ev("e1",{"verified"=>false})],"dependencies"=>[]})["capabilities"][0]["eligible"]
+    assert_equal false,run_graph({"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap],"evidence"=>[ev("e1",{"verified"=>false})],"dependencies"=>[]})["capabilities"][0]["eligible"]
   end
   def test_missing_provenance_is_not_eligible
-    assert_equal false,run_graph({"capabilities"=>[cap("x",{"evidence_ids"=>[]})],"evidence"=>[],"dependencies"=>[]})["capabilities"][0]["eligible"]
+    assert_equal false,run_graph({"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap("x",{"evidence_ids"=>[]})],"evidence"=>[],"dependencies"=>[]})["capabilities"][0]["eligible"]
   end
   def test_duplicate_capability_rejected
     d=data; d["capabilities"] << cap
@@ -37,14 +37,14 @@ class ACATCognitiveCapabilityGraphTest < Minitest::Test
     assert_raises(ArgumentError){run_graph(d)}
   end
   def test_cycle_rejected
-    d={"capabilities"=>[cap("a"),cap("b")],"evidence"=>[ev],"dependencies"=>[{"capability_id"=>"a","requires"=>"b"},{"capability_id"=>"b","requires"=>"a"}]}
+    d={"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap("a"),cap("b")],"evidence"=>[ev],"dependencies"=>[{"capability_id"=>"a","requires"=>"b"},{"capability_id"=>"b","requires"=>"a"}]}
     assert_raises(ArgumentError){run_graph(d)}
   end
   def test_blocked_prerequisite_blocks_dependent
-    d={"capabilities"=>[cap("a",{"status"=>"blocked"}),cap("b")],"evidence"=>[ev],"dependencies"=>[{"capability_id"=>"b","requires"=>"a"}]}
+    d={"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap("a",{"status"=>"blocked"}),cap("b")],"evidence"=>[ev],"dependencies"=>[{"capability_id"=>"b","requires"=>"a"}]}
     assert_equal false,run_graph(d)["capabilities"].find{|x|x["capability_id"]=="b"}["eligible"]
   end
-  def test_deterministic_report_digest
+  def test_expired_evidence_is_not_eligible\n    d={"evaluation_time"=>"2026-12-14T00:00:00Z","capabilities"=>[cap],"evidence"=>[ev("e1",{"expires_at"=>"2026-12-13T00:00:00Z"})],"dependencies"=>[]}\n    assert_equal false,run_graph(d)["capabilities"][0]["eligible"]\n  end\n  def test_deterministic_report_digest
     assert_equal run_graph["report_digest"],run_graph["report_digest"]
   end
   def test_no_authority_or_side_effects
