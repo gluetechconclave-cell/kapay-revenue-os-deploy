@@ -9,6 +9,7 @@ class ACATAdaptiveOrchestratorTest < Minitest::Test
     {
       "request_id" => "req_demo_001",
       "environment" => "preview",
+      "planning_at" => "2026-12-14T06:45:00Z",
       "nodes" => [
         {"id" => "repo", "capability" => "source_control", "depends_on" => []},
         {"id" => "checks", "capability" => "workflow_evidence", "depends_on" => ["repo"]}
