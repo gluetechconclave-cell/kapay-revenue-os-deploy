@@ -845,3 +845,57 @@ trust_recovery_lab_3a10:
     - provider_scheduler_runtime_secret_and_OAuth_evidence
     - original_migration_provenance_before_branch_recovery
     - explicit_owner_approval_for_production_mutations
+
+
+# ACAT 3A.11 — Capability Federation & Adaptive Integrations (2026-12-14)
+capability_federation_3a11:
+  verified_at: "2026-12-14"
+  evidence_document: "docs/ACAT-3A11-CAPABILITY-FEDERATION-AND-ADAPTIVE-INTEGRATIONS.md"
+  mode: "read_only_provider_inspection_plus_offline_normalization"
+  adapter:
+    implementation: "scripts/acat-capability-adapter.rb"
+    tests: "tests/acat-capability-adapter-test.rb"
+    schema: "docs/schemas/acat-capability-evidence.schema.json"
+    status: "implemented_and_ci_verified"
+    providers: [github, cloudflare, supabase]
+    resources:
+      github: [repository, workflow_runs]
+      cloudflare: [worker, pages_deployment]
+      supabase: [project, schema, edge_functions, migrations]
+    network_access: false
+    credential_access: false
+    production_mutations: false
+    status_promotion: observed_only
+  live_inventory:
+    github:
+      repository: "gluetechconclave-cell/kapay-revenue-os-deploy"
+      branch: "docs/acat-evolution-core-2026-12-14"
+    cloudflare:
+      worker_architecture_diagrams_reviewed: 4
+      pages_preview:
+        commit: "26769e2a7cfd2f7b0d32a02ba536cc739cdd8531"
+        status: success
+        url: "https://d807403e.kapay-revenue-os.pages.dev"
+      worker_resource_changes: none
+    supabase:
+      project_status: ACTIVE_HEALTHY
+      postgres_major: 17
+      migration_ledger_count: 20
+      development_branch_main: MIGRATIONS_FAILED
+      edge_functions:
+        affiliate_click: {version: 1, status: ACTIVE, verify_jwt: false}
+        affiliate_postback: {version: 2, status: ACTIVE, verify_jwt: false}
+      issue_warnings:
+        - auth_leaked_password_protection_disabled
+        - multiple_permissive_select_policies_affiliate_payout_routes
+  ci:
+    adapter_contract_tests: enabled
+    registry_validation: enabled
+    offline_event_harness: enabled
+  gates:
+    - read_only_metadata_only
+    - never_export_credentials_or_personal_data
+    - no_cross_worker_resource_reuse_without_ownership_review
+    - no_production_writes_or_secret_changes
+    - no_adapter_status_promotion_without_evidence
+    - no_paid_fallback_without_explicit_approval
