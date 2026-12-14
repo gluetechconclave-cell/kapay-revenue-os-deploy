@@ -1511,3 +1511,22 @@ federated_capability_governance_3a35:
     automatic_execution: false
     automatic_promotion: false
   status: "draft_offline_governance_evaluator"
+
+
+# ACAT 3A.36 — Runtime Authorization & Revocation Mesh
+runtime_authorization_revocation_3a36:
+  evidence_document: "docs/ACAT-3A36-RUNTIME-AUTHORIZATION-AND-REVOCATION-MESH.md"
+  evaluator: "scripts/acat-runtime-authorization-gate.rb"
+  tests: "tests/acat-runtime-authorization-gate-test.rb"
+  schema: "docs/schemas/acat-runtime-authorization-gate.schema.json"
+  fixture: "tests/fixtures/acat-runtime-authorization-valid.json"
+  workflow: ".github/workflows/acat-runtime-authorization-gate.yml"
+  decision_states: [allow_shadow, deny, quarantine]
+  accepted_actions: [observe, analyze]
+  replay_ledger: "read_only_snapshot_only"
+  revocation_feed: "fixture_or_attested_snapshot_not_live_connected"
+  runtime_enforcement: false
+  provider_dispatch: false
+  database_writes: false
+  production_mutations: false
+  status: "draft_offline_preflight_contract"
