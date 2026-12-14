@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Control Plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract",
+    "version",
+    "request",
+    "candidates",
+    "selected_provider",
+    "execution_status",
+    "approval_required",
+    "production_authorized",
+    "paid_fallback",
+    "safety",
+    "plan_sha256"
+  ],
+  "properties": {
+    "contract": {
+      "const": "acat.federated_control_plan"
+    },
+    "version": {
+      "const": "1.0.0"
+    },
+    "request": {
+      "type": "object",
+      "required": [
+        "capability",
+        "scope",
+        "environment",
+        "access_mode"
+      ],
+      "properties": {
+        "capability": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "environment": {
+          "enum": [
+            "development",
+            "preview",
+            "test"
+          ]
+        },
+        "access_mode": {
+          "const": "read"
+        }
+      },
+      "additionalProperties": false
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "provider_id",
+          "contract_version",
+          "cost_class",
+          "evidence_at",
+          "latency_ms"
+        ],
+        "properties": {
+          "provider_id": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "cost_class": {
+            "enum": [
+              "free",
+              "existing_quota"
+            ]
+          },
+          "evidence_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "selected_provider": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "execution_status": {
+      "const": "not_executed"
+    },
+    "approval_required": {
+      "const": true
+    },
+    "production_authorized": {
+      "const": false
+    },
+    "paid_fallback": {
+      "const": false
+    },
+    "safety": {
+      "type": "object",
+      "required": [
+        "network_invoked",
+        "credentials_read",
+        "provider_called",
+        "external_write",
+        "production_mutated"
+      ],
+      "properties": {
+        "network_invoked": {
+          "const": false
+        },
+        "credentials_read": {
+          "const": false
+        },
+        "provider_called": {
+          "const": false
+        },
+        "external_write": {
+          "const": false
+        },
+        "production_mutated": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}
