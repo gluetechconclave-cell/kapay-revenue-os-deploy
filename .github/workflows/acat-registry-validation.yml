@@ -70,3 +70,6 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-decision.schema.json"))'
       - name: Run offline evidence-to-decision evaluator tests
         run: ruby tests/acat-evidence-decision-test.rb
+      - name: Evaluate committed 3A.15 snapshot offline
+        run: |
+          ruby -rjson -rtime -e 'require_relative "scripts/acat-evidence-decision"; snapshot = JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json")); report = ACAT::EvidenceDecision.evaluate({"evaluated_at" => Time.now.utc.iso8601, "snapshot" => snapshot, "events" => []}); puts "snapshot=#{report["snapshot_id"]} decision=#{report["decision_status"]}"'
