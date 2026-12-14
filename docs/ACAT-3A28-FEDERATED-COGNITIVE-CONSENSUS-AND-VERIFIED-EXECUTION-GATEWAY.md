@@ -46,7 +46,7 @@ The assistant is an architecture and coordination layer, not a disguised third-p
 
 “Quantum replication” means parallel isolated Q-Branches (Lean / Integrity / Resilient) with identical synthetic fixtures, reproducible outputs and comparative evaluation. Only verified code/contracts/documentation may be promoted. Secrets, PII, sessions, tokens and production authority are never replicated.
 
-A consensus is not proof of truth: evaluators can share correlated blind spots. Source provenance, freshness, independent review, explicit uncertainty and human accountability remain mandatory.
+A consensus is not proof of truth: evaluators can share correlated blind spots. Distinct evaluator IDs are a structural quorum check, not cryptographic proof of independent people, models or organizations. Before any live execution, evaluator identity and independence require authenticated, source-bound attestations; the offline evaluator does not establish them. Source provenance, freshness, evidence-bound assessments, explicit uncertainty and human accountability remain mandatory.
 
 ## Acceptance and non-goals
 
