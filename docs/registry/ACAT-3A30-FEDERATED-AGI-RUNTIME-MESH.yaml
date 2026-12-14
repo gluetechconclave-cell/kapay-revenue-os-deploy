@@ -1,0 +1,26 @@
+acat_federated_agi_runtime_mesh_3a30:
+  status: draft_candidate
+  base_stage: "3A.29"
+  implementation:
+    planner: "scripts/acat-federated-agi-runtime.rb"
+    tests: "tests/acat-federated-agi-runtime-test.rb"
+    decision_schema: "docs/schemas/acat-federated-agi-decision.schema.json"
+    documentation: "docs/ACAT-3A30-FEDERATED-AGI-RUNTIME-AND-COGNITIVE-MESH.md"
+  layers: [intent_task_compiler, capability_mesh, cognitive_router, independent_evaluators, consensus_gate, approval_only_gateway, outcome_learning_ledger, governance_observability]
+  q_branch_profiles: [lean, balanced, resilient]
+  policy:
+    read_only_only: true
+    cost_classes: [free, existing_quota]
+    minimum_distinct_evaluators: 2
+    dissent_or_abstention: hold
+    evidence_digest_is_authentication: false
+    provider_fallback: false
+    paid_fallback: false
+  execution:
+    network_access: false
+    credential_access: false
+    provider_invocation: false
+    database_writes: false
+    external_writes: false
+    production_mutations: false
+    output_states: [hold, approval_required]
