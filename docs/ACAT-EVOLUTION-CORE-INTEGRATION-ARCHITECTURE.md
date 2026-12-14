@@ -178,7 +178,6 @@ AI-провайдеры подключаются через provider adapter, а
 - Branch B: высокая автоматизация;
 - Branch C: масштабирование и расширяемость.
 Варианты оцениваются по безопасности, совместимости, стоимости, сложности сопровождения, latency и обратимости. Победитель не попадает в production автоматически: сначала тесты, review, preview deployment, approval и rollout.
-
 Репликация означает повторное использование проверенного адаптера/контракта в другом направлении проекта. Реплицируются код, schema, tests и runbooks; не реплицируются секреты, пользовательские данные, непроверенные конфиги и production state.
 
 ## 9. Приоритетная карта интеграций
@@ -358,7 +357,6 @@ A deployed Worker is not automatically a connected KAPAY integration. A configur
 
 ## 20. Расширение Evolution Core: Integration Fabric
 Следующий уровень — не «подключить как можно больше API», а создать **Integration Fabric**: единый слой обнаружения, описания, допуска и наблюдения за возможностями всех сателлитов.
-
 Каждый provider подключается через capability adapter. Бизнес-модули не должны зависеть от SDK конкретного поставщика. Например, CRM вызывает capability `messaging.send_transactional`, а Registry выбирает разрешённый Telegram/email adapter по политике, доступности, бюджету и требованиям к данным.
 
 ### 20.1 Каноническая запись Registry
@@ -898,7 +896,6 @@ Acceptance:
 ### Stop conditions
 
 Немедленно остановить rollout при любом из условий: неизвестный owner/source, mismatch SHA/deployment, невалидная подпись webhook, RLS ambiguity, production backend in preview, missing idempotency, unexpected paid usage, secret/PII leakage, migration failure, unreviewed scope expansion или отсутствие rollback.
-
 **Итоговая позиция:** развиваем не коллекцию API, а управляемую сеть capabilities. Сателлиты взаимозаменяемы; contracts, policy, evidence и source-of-truth остаются стабильным ядром.
 
 **Evolution is not a claim. Evolution is a verified result.**
@@ -1077,7 +1074,6 @@ Both functions use `SUPABASE_URL` and the `default` entry of `SUPABASE_SECRET_KE
 - The destination is required to be HTTPS and may not contain URL credentials; no destination-domain allowlist was observed in the deployed source.
 - Click records use a new random click reference; repeated requests are not deduplicated.
 - No rate-limit, bot-challenge or signed request check was observed in the function source.
-
 This may be an intentional public click-tracking design, but it needs abuse controls before wider traffic exposure. Consider domain allowlists or advertiser-owned destination verification, rate limiting, bot filtering, request-size/parameter bounds and privacy-aware retention. Do not treat Origin validation as an access-control boundary.
 
 #### affiliate-postback v2 — findings
