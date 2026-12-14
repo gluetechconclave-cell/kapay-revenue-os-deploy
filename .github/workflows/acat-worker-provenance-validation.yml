@@ -1,0 +1,28 @@
+name: ACAT Worker Provenance Validation
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-worker-provenance-audit.rb"
+      - "tests/acat-worker-provenance-audit-test.rb"
+      - "docs/ACAT-3A24-WORKER-ARTIFACT-PROVENANCE.md"
+      - ".github/workflows/acat-worker-provenance-validation.yml"
+  push:
+    branches:
+      - "feature/acat-3a24-worker-source-provenance"
+    paths:
+      - "scripts/acat-worker-provenance-audit.rb"
+      - "tests/acat-worker-provenance-audit-test.rb"
+      - "docs/ACAT-3A24-WORKER-ARTIFACT-PROVENANCE.md"
+      - ".github/workflows/acat-worker-provenance-validation.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-worker-provenance-audit.rb
+      - name: Contract tests
+        run: ruby tests/acat-worker-provenance-audit-test.rb
