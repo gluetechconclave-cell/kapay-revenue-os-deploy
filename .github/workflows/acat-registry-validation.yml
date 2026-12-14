@@ -49,6 +49,11 @@ on:
       - "docs/schemas/acat-federated-agi-decision.schema.json"
       - "docs/ACAT-3A30-FEDERATED-AGI-RUNTIME-AND-COGNITIVE-MESH.md"
       - "docs/registry/ACAT-3A30-FEDERATED-AGI-RUNTIME-MESH.yaml"
+      - "scripts/acat-live-read-only-federation.rb"
+      - "tests/acat-live-read-only-federation-test.rb"
+      - "docs/schemas/acat-live-read-only-federation.schema.json"
+      - "docs/ACAT-3A31-LIVE-READ-ONLY-COGNITIVE-FEDERATION.md"
+      - "docs/registry/ACAT-3A31-LIVE-READ-ONLY-COGNITIVE-FEDERATION.yaml"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -133,3 +138,10 @@ jobs:
         run: ruby -c scripts/acat-federated-agi-runtime.rb
       - name: Run federated AGI runtime tests
         run: ruby tests/acat-federated-agi-runtime-test.rb
+
+      - name: Validate live read-only federation schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-live-read-only-federation.schema.json"))'
+      - name: Validate live read-only federation syntax
+        run: ruby -c scripts/acat-live-read-only-federation.rb
+      - name: Run live read-only federation tests
+        run: ruby tests/acat-live-read-only-federation-test.rb
