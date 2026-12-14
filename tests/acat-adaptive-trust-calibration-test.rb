@@ -54,7 +54,8 @@ class ACATAdaptiveTrustCalibrationTest < Minitest::Test
 
   def test_insufficient_history_blocks_trust
     data = input
-    data["assessor_history"][0]["correct"] = 2\n    data["assessor_history"][0]["total"] = 2
+    data["assessor_history"][0]["correct"] = 2
+    data["assessor_history"][0]["total"] = 2
     assert_equal "review", evaluate(data)["decision"]
   end
 
