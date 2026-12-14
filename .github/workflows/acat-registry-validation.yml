@@ -22,3 +22,5 @@ jobs:
         run: ruby scripts/validate-acat-registry.rb
       - name: Run offline event and provider contract tests
         run: ruby scripts/acat-contract-harness.rb
+      - name: Run capability evidence adapter tests
+        run: ruby tests/acat-capability-adapter-test.rb
