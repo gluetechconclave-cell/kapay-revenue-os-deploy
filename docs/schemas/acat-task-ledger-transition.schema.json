@@ -1,0 +1,22 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"ACAT Task Ledger Transition Plan",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["contract","version","task_id","correlation_id","idempotency_key","transition","adapter","retry","lease","dead_letter","ledger","execution","digest"],
+  "properties":{
+    "contract":{"const":"acat.task_ledger_transition"},
+    "version":{"const":"1.0.0"},
+    "task_id":{"type":"string","minLength":1},
+    "correlation_id":{"type":"string","minLength":1},
+    "idempotency_key":{"type":"string","minLength":1},
+    "transition":{"type":"object","additionalProperties":false,"required":["from","to","allowed"],"properties":{"from":{"enum":["queued","claimed","retry_wait","succeeded","failed","dead_letter","cancelled"]},"to":{"enum":["queued","claimed","retry_wait","succeeded","failed","dead_letter","cancelled"]},"allowed":{"const":true}}},
+    "adapter":{"type":"object","additionalProperties":false,"required":["adapter_id","contract_version","validated"],"properties":{"adapter_id":{"type":"string"},"contract_version":{"type":"string"},"validated":{"const":true}}},
+    "retry":{"type":"object","additionalProperties":false,"required":["attempt","max_attempts","budget_remaining"],"properties":{"attempt":{"type":"integer","minimum":1},"max_attempts":{"type":"integer","minimum":1},"budget_remaining":{"type":"integer","minimum":0}}},
+    "lease":{"type":"object","additionalProperties":false,"required":["required","owner"],"properties":{"required":{"type":"boolean"},"owner":{"type":["string","null"]}}},
+    "dead_letter":{"type":"object","additionalProperties":false,"required":["required","replay_requires_approval"],"properties":{"required":{"type":"boolean"},"replay_requires_approval":{"const":true}}},
+    "ledger":{"type":"object","additionalProperties":false,"required":["write_required","write_executed","append_only_expected"],"properties":{"write_required":{"const":true},"write_executed":{"const":false},"append_only_expected":{"const":true}}},
+    "execution":{"type":"object","additionalProperties":false,"required":["adapter_invoked","network_access","credential_access","external_write","production_mutation"],"properties":{"adapter_invoked":{"const":false},"network_access":{"const":false},"credential_access":{"const":false},"external_write":{"const":false},"production_mutation":{"const":false}}},
+    "digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+  }
+}
