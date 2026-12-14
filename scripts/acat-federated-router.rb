@@ -19,7 +19,7 @@ module ACAT
       capability = required_text(request, "capability")
       required_scope = required_text(request, "scope")
       environment = required_text(request, "environment")
-      raise ArgumentError, "production routing is not supported" if environment == "production"
+      raise ArgumentError, "unsupported environment" unless %w[development preview test].include?(environment)
       max_age = request.fetch("max_evidence_age_seconds", 1800)
       raise ArgumentError, "invalid max evidence age" unless max_age.is_a?(Integer) && max_age.positive?
       candidates = input.fetch("providers")
