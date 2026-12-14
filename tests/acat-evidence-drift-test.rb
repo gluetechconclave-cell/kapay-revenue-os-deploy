@@ -23,9 +23,9 @@ class ACATEvidenceDriftTest < Minitest::Test
   end
 
   def test_detects_contract_and_scope_drift_with_blast_radius
-    old = snapshot("s1", "2026-12-14T01:00:00Z", [integration("github")])
+    old = snapshot("s1", "2026-12-14T01:00:00Z", [integration("github"), integration("cloudflare")])
     newer = snapshot("s2", "2026-12-14T02:00:00Z",
-                     [integration("github", "contract_version" => "v2", "scopes" => ["repo:read", "workflow:write"], "fingerprint" => "def456")])
+                     [integration("github", "contract_version" => "v2", "scopes" => ["repo:read", "workflow:write"], "fingerprint" => "def456"), integration("cloudflare")])
     report = ACATEvidenceDrift.analyze(input(old, newer, [{ "from" => "github", "to" => "cloudflare" }]))
     codes = report["findings"].map { |f| f["code"] }
     assert_includes codes, "contract_drift"
