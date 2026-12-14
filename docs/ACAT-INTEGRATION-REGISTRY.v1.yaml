@@ -1140,3 +1140,38 @@ persistent_runtime_recovery_3a22:
     cause: "Wrangler 4.173.1 requires a previews block; current Wrangler config lacks it"
     production_worker_changed: false
     remediation: "review Wrangler config and production deploy impact before editing"
+
+
+# ACAT 3A.23 — Worker Preview Pipeline Isolation
+worker_preview_pipeline_isolation_3a23:
+  evidence_document: "docs/ACAT-3A23-WORKER-PREVIEW-PIPELINE-ISOLATION.md"
+  implementation:
+    audit: "scripts/acat-deployment-surface-audit.rb"
+    tests: "tests/acat-deployment-surface-audit-test.rb"
+    schema: "docs/schemas/acat-deployment-surface-audit.schema.json"
+  evidence:
+    pages_root: "react-app"
+    worker_build_root: "/"
+    worker_wrangler_config_in_repository: false
+    worker_entrypoint_in_repository: false
+    worker_build_auto_build_enabled: true
+    worker_build_previews_enabled: false
+    worker_preview_base_config_present: false
+    worker_production_deploy_command: "npx wrangler preview"
+    worker_deployed_version_preview_endpoint: true
+    worker_build_log: "Wrangler 4.173.1: missing previews block in Wrangler configuration"
+  findings:
+    - missing_authoritative_worker_source
+    - missing_wrangler_configuration
+    - automatic_build_without_worker_source
+    - preview_configuration_disabled
+    - preview_command_in_production_settings
+    - deployed_version_preview_is_not_git_pr_preview
+  governance:
+    cloudflare_settings_changed: false
+    worker_deployed: false
+    duplicate_worker_created: false
+    production_mutated: false
+    secrets_read: false
+    hold_until_worker_source_provenance: true
+  status: "blocked_source_provenance_and_build_configuration"
