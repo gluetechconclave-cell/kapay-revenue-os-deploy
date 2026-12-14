@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Verified Execution Gateway Decision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract","version","request_id","provider_plan_digest","consensus_report_digest","decision","reason","candidate_provider","approval","execution","decision_digest"],
+  "properties": {
+    "contract": {"const":"acat.verified_execution_gateway"},
+    "version": {"const":"1.0.0"},
+    "request_id": {"type":"string","minLength":1},
+    "provider_plan_digest": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "consensus_report_digest": {"type":["string","null"],"pattern":"^sha256:[a-f0-9]{64}$"},
+    "decision": {"enum":["hold","approval_required"]},
+    "reason": {"type":"string","minLength":1},
+    "candidate_provider": {"type":["string","null"]},
+    "approval": {
+      "type":"object","additionalProperties":false,
+      "required":["required","owner_approval_observed","production_authorized"],
+      "properties":{
+        "required":{"const":true},
+        "owner_approval_observed":{"const":false},
+        "production_authorized":{"const":false}
+      }
+    },
+    "execution": {
+      "type":"object","additionalProperties":false,
+      "required":["status","provider_invocation","network","credential_access","external_write","database_write","production_mutation","paid_fallback"],
+      "properties":{
+        "status":{"const":"not_executed"},
+        "provider_invocation":{"const":false},
+        "network":{"const":false},
+        "credential_access":{"const":false},
+        "external_write":{"const":false},
+        "database_write":{"const":false},
+        "production_mutation":{"const":false},
+        "paid_fallback":{"const":false}
+      }
+    },
+    "decision_digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+  }
+}
