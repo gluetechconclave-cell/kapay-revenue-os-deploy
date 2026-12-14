@@ -73,7 +73,7 @@ class ACATEvidenceFederationTest < Minitest::Test
     snapshot.fetch("evidence").each do |entry|
       identity = entry.reject { |key, _| key == "evidence_digest" }
       expected = "sha256:#{Digest::SHA256.hexdigest(ACATEvidenceFederation.canonical(identity))}"
-      assert_equal expected, entry["evidence_digest"]
+      assert_equal expected, entry["evidence_digest"], "#{entry['provider']}/#{entry['resource']} nested digest"
     end
     identity = snapshot.reject { |key, _| %w[snapshot_id coverage execution].include?(key) }
     expected = "sha256:#{Digest::SHA256.hexdigest(ACATEvidenceFederation.canonical(identity))}"
