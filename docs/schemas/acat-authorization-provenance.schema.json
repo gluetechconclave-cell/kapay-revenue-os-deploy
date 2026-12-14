@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Authorization Provenance Snapshot",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "source",
+    "private_schema",
+    "tables",
+    "helpers",
+    "advisor_findings",
+    "interpretation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.authorization-provenance-snapshot"
+    },
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "object"
+    },
+    "private_schema": {
+      "type": "object"
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "helpers": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "advisor_findings": {
+      "type": "array"
+    },
+    "interpretation": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}

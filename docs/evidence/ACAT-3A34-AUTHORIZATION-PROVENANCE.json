@@ -1,0 +1,161 @@
+{
+  "schema": "acat.authorization-provenance-snapshot",
+  "version": 1,
+  "source": {
+    "provider": "Supabase PostgreSQL catalog",
+    "project_ref": "oliyosohbvroweyywzhf",
+    "database_version": "17.12.0.002",
+    "observed_at": "2026-12-14T09:08:38.513Z",
+    "method": "read-only catalog queries: pg_policies, information_schema.role_table_grants, pg_namespace privileges, pg_proc ACL and pg_get_functiondef"
+  },
+  "private_schema": {
+    "usage": {
+      "anon": false,
+      "authenticated": true,
+      "service_role": false,
+      "postgres": true
+    },
+    "create": {
+      "anon": false,
+      "authenticated": false,
+      "service_role": false,
+      "postgres": true
+    }
+  },
+  "tables": [
+    {
+      "name": "private.user_roles",
+      "rls_enabled": true,
+      "force_rls": false,
+      "policies": [],
+      "grants": {
+        "anon": [],
+        "authenticated": [],
+        "service_role": [],
+        "postgres": [
+          "SELECT",
+          "INSERT",
+          "UPDATE",
+          "DELETE",
+          "TRUNCATE",
+          "REFERENCES",
+          "TRIGGER"
+        ]
+      }
+    },
+    {
+      "name": "private.direction_memberships",
+      "rls_enabled": true,
+      "force_rls": false,
+      "policies": [],
+      "grants": {
+        "anon": [],
+        "authenticated": [],
+        "service_role": [],
+        "postgres": [
+          "SELECT",
+          "INSERT",
+          "UPDATE",
+          "DELETE",
+          "TRUNCATE",
+          "REFERENCES",
+          "TRIGGER"
+        ]
+      }
+    }
+  ],
+  "helpers": [
+    {
+      "name": "private.is_admin",
+      "args": [],
+      "security": "DEFINER",
+      "owner": "postgres",
+      "search_path": "",
+      "execute_roles": [
+        "authenticated",
+        "postgres"
+      ],
+      "actor_binding": "auth.uid()",
+      "accepts_arbitrary_user_id": false,
+      "reads_private_tables": [
+        "private.user_roles"
+      ]
+    },
+    {
+      "name": "private.can_edit_any_direction",
+      "args": [],
+      "security": "DEFINER",
+      "owner": "postgres",
+      "search_path": "",
+      "execute_roles": [
+        "authenticated",
+        "postgres"
+      ],
+      "actor_binding": "auth.uid()",
+      "accepts_arbitrary_user_id": false,
+      "reads_private_tables": [
+        "private.user_roles"
+      ]
+    },
+    {
+      "name": "private.can_edit_direction",
+      "args": [
+        "p_direction_id uuid"
+      ],
+      "security": "DEFINER",
+      "owner": "postgres",
+      "search_path": "",
+      "execute_roles": [
+        "authenticated",
+        "postgres"
+      ],
+      "actor_binding": "auth.uid()",
+      "accepts_arbitrary_user_id": false,
+      "reads_private_tables": [
+        "private.direction_memberships",
+        "private.user_roles"
+      ]
+    },
+    {
+      "name": "private.has_direction_access",
+      "args": [
+        "p_direction_id uuid"
+      ],
+      "security": "DEFINER",
+      "owner": "postgres",
+      "search_path": "",
+      "execute_roles": [
+        "authenticated",
+        "postgres"
+      ],
+      "actor_binding": "auth.uid()",
+      "accepts_arbitrary_user_id": false,
+      "reads_private_tables": [
+        "private.direction_memberships"
+      ]
+    }
+  ],
+  "advisor_findings": [
+    {
+      "name": "rls_enabled_no_policy",
+      "level": "INFO",
+      "count": 2,
+      "targets": [
+        "private.direction_memberships",
+        "private.user_roles"
+      ]
+    },
+    {
+      "name": "auth_leaked_password_protection",
+      "level": "WARN",
+      "count": 1,
+      "target": "Supabase Auth"
+    }
+  ],
+  "interpretation": {
+    "direct_browser_table_access": "not_granted_by_observed_table_grants",
+    "helper_api_access": "authenticated_can_execute_security_definer_helpers",
+    "service_role_private_schema_usage": "not_granted",
+    "production_change_performed": false
+  }
+}
