@@ -718,15 +718,15 @@ integration_pr_reconciliation:
     pr_19: {head: "3b2e9a158df64b444fb20595ff9ed91bb8520b57", successful_runs: 4, mergeable: true}
     pr_20: {head: "bac5b9439f5c40d6550a4e18cdbdaa24ac754a4b", successful_runs: 6, mergeable: false}
     pr_21: {head: "8a9760b1ebc2bd2197125a98e1ce6304e6840b35", successful_runs: 10, mergeable: true}
-  stack_discontinuities:
+  stacked_base_lag:
     pr_18_to_pr_19:
       pr_18_head_sha: "9bc6c1137073ac192dbdaa080d13491b8f60d8b9"
       pr_19_base_sha: "dca2b85a728114ef19f6b0a573fbc702f710bf60"
-      status: "requires_ancestry_inspection"
+      status: "expected_stacked_dependency_base_behind_by_2_commits"
     pr_19_to_pr_20:
       pr_19_head_sha: "3b2e9a158df64b444fb20595ff9ed91bb8520b57"
       pr_20_base_sha: "1f5aa628c2a13bb9e6834feb750b3bc4167a1f1f"
-      status: "requires_ancestry_inspection"
+      status: "expected_stacked_dependency_base_behind_by_5_commits"
   merge_gate:
     pr_13: "NO_GO_non_mergeable"
     pr_20: "NO_GO_non_mergeable"
@@ -736,3 +736,18 @@ integration_pr_reconciliation:
   production_mutations: none
   branch_mutations: none
   merges: none
+
+  ancestry_compare:
+    pr_18_head_vs_pr_19_base:
+      status: behind
+      ahead_by: 0
+      behind_by: 2
+      interpretation: "PR #19 base is an ancestor behind PR #18 head; expected stacked PR waiting for upstream merge"
+    pr_19_head_vs_pr_20_base:
+      status: behind
+      ahead_by: 0
+      behind_by: 5
+      interpretation: "PR #20 base is an ancestor behind PR #19 head; expected stacked PR waiting for upstream merge"
+  stack_policy:
+    preserve_existing_stack: true
+    do_not_rebase_or_retarget_to_hide_base_lag: true
