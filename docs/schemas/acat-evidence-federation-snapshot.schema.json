@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:acat:schema:evidence-federation-snapshot:v1",
+  "title": "ACAT Evidence Federation Snapshot v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "generated_at",
+    "providers",
+    "evidence",
+    "snapshot_id",
+    "coverage",
+    "execution"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.evidence_federation_snapshot"
+    },
+    "version": {
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "providers": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "github",
+          "cloudflare",
+          "supabase"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "acat-capability-evidence.schema.json"
+      }
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation_count",
+        "provider_count",
+        "by_provider"
+      ],
+      "properties": {
+        "observation_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "provider_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_provider": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_access",
+        "credential_access",
+        "provider_actions",
+        "production_mutations"
+      ],
+      "properties": {
+        "network_access": {
+          "const": false
+        },
+        "credential_access": {
+          "const": false
+        },
+        "provider_actions": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        }
+      }
+    }
+  }
+}
