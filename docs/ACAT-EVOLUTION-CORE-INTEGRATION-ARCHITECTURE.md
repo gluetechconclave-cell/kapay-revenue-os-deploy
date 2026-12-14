@@ -1350,3 +1350,48 @@ Comparator не вызывает APIs, не читает credentials, не вы�
 Наблюдения не равны runtime health. Успешный preview не доказывает свежесть production deployment; наличие Worker не подтверждает ownership или возможность повторного использования; включённый RLS не доказывает корректность tenant policies. Supabase development branch \`main\` остаётся \`MIGRATIONS_FAILED\`; CRM accounts/contacts RLS и Edge Function \`verify_jwt=false\` остаются отдельными release gates.
 
 Assistant control plane собирает разрешённые сведения; project runtime plane получает только утверждённые контракты; governance plane управляет scopes, retention, cost и approvals. Не создаём новые базы/Workers/Cron/секреты ради наблюдаемости и не активируем расписание без согласования.
+
+
+## 41. ACAT 3A.16 — Event-Driven Cognitive Federation
+
+3A.16 adds a **read-only event observer**, not an autonomous deployment controller.
+
+### Event sources
+
+- GitHub `workflow_run.completed` for three explicitly allowlisted existing CI workflows.
+- GitHub `check_run.completed` for explicitly allowlisted Cloudflare Pages, Workers Builds and Supabase Preview checks.
+- GitHub `deployment_status` for the `preview` and `production` environments, if the connected deployment provider actually emits these GitHub events.
+- Manual `workflow_dispatch` for controlled verification.
+
+The event workflow uses the repository's existing GitHub Actions runner and the default `GITHUB_TOKEN` with read-only permissions. It does not call provider APIs, store credentials, upload artifacts, create comments, or write to GitHub/Supabase/Cloudflare. The observer converts the event payload into a small allowlisted envelope and writes only that envelope to the Actions job summary.
+
+### Safety and anti-loop design
+
+- Exact repository identity is checked.
+- Workflow names, check names and deployment environments are allowlisted.
+- The observer rejects incomplete, unsupported and non-completed events.
+- It never serializes the raw event payload; unknown fields, tokens, URLs, pull-request bodies and deployment payloads are discarded.
+- The observer's own check name is not allowlisted, preventing a check-run self-trigger loop.
+- Event IDs are deterministic SHA-256 digests of normalized event identity; receipt timestamps are separate.
+- Future source timestamps are rejected. Missing source timestamps remain unknown.
+- Permissions are limited to `contents:read`, `actions:read`, `checks:read` and `deployments:read`.
+
+### Activation boundary
+
+GitHub requires `workflow_run` observer definitions to exist on the default branch before they can receive those events. Therefore the new observer is **prepared and CI-tested in a Draft stacked PR**, not yet active on the default branch. Cloudflare check/deployment events are observed only if the existing integration emits the corresponding GitHub events; this has not been assumed or enabled here.
+
+### Health SLO model (proposed, not yet measured)
+
+- Event delivery lag = observer receipt time minus provider event timestamp, when both timestamps exist.
+- Workflow outcome coverage = observed allowlisted completed runs / expected completed runs.
+- Deployment evidence freshness = age of the latest observed deployment event; absence is `UNKNOWN`, not healthy.
+- Source coverage = observed event classes / configured event classes; unsupported or unauthorized sources remain `UNKNOWN`.
+- Alerting remains report-only until thresholds are calibrated against a baseline and an owner approves a notification route.
+
+### Not included
+
+No cron/scheduler, webhook secret, new Worker, Queue, Durable Object, database table, Supabase migration, RLS/Auth change, provider scope expansion, auto-retry, automatic failover, paid fallback, production deploy, merge or autonomous remediation is introduced.
+
+### Next step — 3A.17
+
+Build an evidence-to-decision evaluator that correlates event observations with 3A.15 snapshots, measures freshness/coverage, proposes hypotheses and runs offline evaluation. Promotion stays human-reviewed; provider mutation remains outside the agent's authority.
