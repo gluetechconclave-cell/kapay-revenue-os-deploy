@@ -1252,3 +1252,37 @@ federation_evidence_reconciliation_3a25:
     database_writes: false
     production_mutations: false
   status: "draft_offline_reconciler"
+
+
+# ACAT 3A.26 — Cognitive Capability Graph & Knowledge Provenance
+cognitive_capability_graph_3a26:
+  evidence_document: "docs/ACAT-3A26-COGNITIVE-CAPABILITY-GRAPH-AND-KNOWLEDGE-PROVENANCE.md"
+  implementation:
+    evaluator: "scripts/acat-cognitive-capability-graph.rb"
+    tests: "tests/acat-cognitive-capability-graph-test.rb"
+    schema: "docs/schemas/acat-cognitive-capability-graph.schema.json"
+  graph:
+    nodes: "capabilities"
+    evidence: "provenance_records"
+    edges: "capability_dependencies"
+    evaluation_time_required: true
+    deterministic_expiry: true
+  lifecycle:
+    - candidate
+    - verified
+    - stale
+    - blocked
+    - retired
+  authority:
+    derived_view_only: true
+    human_review_required: true
+    automatic_promotion: false
+    route_execution: false
+    authority_transfer: false
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_graph_validator"
