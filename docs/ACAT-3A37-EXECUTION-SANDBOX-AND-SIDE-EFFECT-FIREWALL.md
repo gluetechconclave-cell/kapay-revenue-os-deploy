@@ -41,3 +41,8 @@ No sandbox is started; no step is executed; no provider/network call, database w
 ## Promotion requirements
 
 Before a real sandbox or adapter: independently enforced egress denial; ephemeral least-privilege identities; isolated disposable data; atomic nonce/replay storage; authoritative revocation; resource-level provider policy; transaction and compensation tests; budget/rate caps; telemetry redaction; independent kill switch; chaos tests; verified rollback; human approval; and documented data retention/deletion.
+
+
+## Inherited Cloudflare build configuration finding (read-only, 2026-12-14)
+
+The Cloudflare Workers Build for the 3A.36 branch ran `npx wrangler preview` and failed because Wrangler could not find a `previews` block in its configuration. The Cloudflare Builds API separately reported `previews_enabled: false` for the Git-connected build configuration. The Worker architecture read showed an existing deployed preview endpoint enabled; that is a distinct deployed endpoint state and does not prove the Git build-preview setting is enabled or that Wrangler has a valid config. The repository root listing did not show a Wrangler configuration file. No Cloudflare settings or deployment configuration were changed. Corrective work should first establish the intended Worker entrypoint and build/deploy model, then make a reviewed configuration change; adding an empty `previews` block blindly could simply expose the next missing-entrypoint/configuration error.
