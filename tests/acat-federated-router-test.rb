@@ -89,6 +89,17 @@ class ACATFederatedRouterTest < Minitest::Test
     assert_equal "hold_and_collect_evidence", r.dig("recovery", "action")
   end
 
+  def test_unknown_environment_rejected
+    data = input([provider("gh")])
+    data["request"]["environment"] = "staging"
+    assert_raises(ArgumentError) { ACAT::FederatedRouter.plan(data) }
+  end
+
+  def test_future_evidence_rejected
+    r = ACAT::FederatedRouter.plan(input([provider("future", "evidence_at" => "2026-12-14T10:02:00Z")]))
+    assert_includes r.dig("rejected_candidates", 0, "reasons"), "future_evidence"
+  end
+
   def test_deterministic_digest
     a = ACAT::FederatedRouter.plan(input([provider("gh")]))
     b = ACAT::FederatedRouter.plan(input([provider("gh")]))
