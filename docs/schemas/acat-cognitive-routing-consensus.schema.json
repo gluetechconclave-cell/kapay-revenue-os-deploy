@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/acat-cognitive-routing-consensus.schema.json",
+  "title": "ACAT Cognitive Routing Consensus Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "evaluation_time",
+    "decision",
+    "preferred_candidate",
+    "minimum_independent_assessors",
+    "routes",
+    "uncertainty",
+    "summary",
+    "authority",
+    "execution_boundary",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.cognitive_routing_consensus"
+    },
+    "version": {
+      "const": 1
+    },
+    "evaluation_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "enum": [
+        "verify",
+        "ambiguous",
+        "consensus_candidate"
+      ]
+    },
+    "preferred_candidate": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "minimum_independent_assessors": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "route_id",
+          "eligible",
+          "consensus",
+          "decision",
+          "reasons",
+          "capability_ids",
+          "vote_summary",
+          "assessments"
+        ],
+        "properties": {
+          "route_id": {
+            "type": "string"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "consensus": {
+            "type": "boolean"
+          },
+          "decision": {
+            "enum": [
+              "consensus_candidate",
+              "independent_verification_required"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "capability_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "vote_summary": {
+            "type": "object"
+          },
+          "assessments": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "object"
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "proposal_only",
+        "human_review_required",
+        "automatic_route_selection",
+        "route_execution",
+        "authority_transfer"
+      ],
+      "properties": {
+        "proposal_only": {
+          "const": true
+        },
+        "human_review_required": {
+          "const": true
+        },
+        "automatic_route_selection": {
+          "const": false
+        },
+        "route_execution": {
+          "const": false
+        },
+        "authority_transfer": {
+          "const": false
+        }
+      }
+    },
+    "execution_boundary": {
+      "type": "object",
+      "required": [
+        "network",
+        "provider_calls",
+        "credential_access",
+        "database_writes",
+        "production_mutations"
+      ],
+      "properties": {
+        "network": {
+          "const": false
+        },
+        "provider_calls": {
+          "const": false
+        },
+        "credential_access": {
+          "const": false
+        },
+        "database_writes": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}
