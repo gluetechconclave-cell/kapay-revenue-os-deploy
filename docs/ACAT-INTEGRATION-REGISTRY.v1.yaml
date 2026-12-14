@@ -1400,3 +1400,26 @@ acat_satellite_evaluators:
       - human_review_required
     health_check: ruby_offline_suite_and_schema_validation
     risk: high
+
+  - id: acat.transactional-runtime-readiness
+    provider: ACAT internal offline evaluator
+    role: transactional_runtime_migration_and_security_readiness_gate
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - repository_database_migration_parity_check
+      - private_schema_rls_gap_detection
+      - non_atomic_write_path_gate
+      - explicit_runtime_safety_attestation_checks
+    evidence:
+      - live_supabase_read_only_inventory_2026_12_14
+      - eight_applied_migration_versions_missing_from_inspected_repository
+      - two_private_rls_enabled_tables_without_policies
+      - existing_affiliate_postback_non_atomic_write_path
+    permissions_policy:
+      - no_database_ddl_or_dml
+      - no_migration_apply_or_event_dispatch
+      - no_provider_calls_or_production_mutations
+      - design_review_only_and_human_approval_required
+    health_check: ruby_offline_suite_schema_and_fail_closed_fixture
+    risk: critical
