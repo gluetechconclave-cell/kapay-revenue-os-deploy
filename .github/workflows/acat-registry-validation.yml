@@ -22,9 +22,12 @@ on:
       - "scripts/acat-evidence-federation.rb"
       - "scripts/acat-worker-provenance-audit.rb"
       - "scripts/acat-artifact-federation.rb"
+      - "scripts/acat-build-attestation.rb"
       - "tests/acat-evidence-federation-test.rb"
       - "tests/acat-worker-provenance-audit-test.rb"
       - "tests/acat-artifact-federation-test.rb"
+      - "tests/acat-build-attestation-test.rb"
+      - "docs/schemas/acat-build-attestation.schema.json"
       - "docs/schemas/acat-artifact-manifest.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
@@ -68,3 +71,9 @@ jobs:
         run: ruby -c scripts/acat-artifact-federation.rb
       - name: Run artifact federation tests
         run: ruby tests/acat-artifact-federation-test.rb
+      - name: Validate build attestation schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-build-attestation.schema.json"))'
+      - name: Validate build attestation syntax
+        run: ruby -c scripts/acat-build-attestation.rb
+      - name: Run build attestation tests
+        run: ruby tests/acat-build-attestation-test.rb
