@@ -22,7 +22,7 @@ module ACAT
       pages_root = normalize_root(pages["root_directory"])
       worker_root = normalize_root(worker["root_directory"])
       worker_config = paths.any? { |p| %w[wrangler.toml wrangler.json wrangler.jsonc].include?(p) || p.end_with?("/wrangler.toml", "/wrangler.json", "/wrangler.jsonc") }
-      worker_entry = paths.any? { |p| p.match?(%r{\A(?:workers?/|src/|worker/).+\.m?js\z}) }
+      worker_entry = paths.any? { |p| p.match?(%r{\A(?:workers?/|src/|worker/).+\.(?:m?[jt]s|[jt]sx)\z}) }
 
       findings << finding("worker_source_config_missing", "blocker", "No Wrangler configuration exists in the inspected repository tree.") unless worker_config
       findings << finding("worker_entrypoint_missing", "blocker", "No Worker entrypoint was found in the inspected repository tree.") unless worker_entry
@@ -44,7 +44,7 @@ module ACAT
         findings << finding("auto_build_without_worker_source", "high", "Automatic Worker builds are enabled although this repository does not contain the Worker source contract.")
       end
 
-      if pages_root && worker_root && pages_root == worker_root
+      if roots_overlap?(pages_root, worker_root)
         findings << finding("shared_build_root", "high", "Pages and Worker Builds use the same root directory.")
       end
 
@@ -82,6 +82,11 @@ module ACAT
     def normalize_root(value)
       return nil unless value.is_a?(String) && !value.strip.empty?
       value == "/" ? "/" : value.sub(%r{/\z}, "")
+    end
+
+    def roots_overlap?(left, right)
+      return false unless left && right
+      left == right || left == "/" || right == "/" || left.start_with?("#{right}/") || right.start_with?("#{left}/")
     end
 
     def finding(code, severity, message)
