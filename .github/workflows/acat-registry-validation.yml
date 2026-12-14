@@ -6,6 +6,8 @@ on:
       - "docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"
       - "scripts/validate-acat-registry.rb"
       - "scripts/acat-contract-harness.rb"
+      - "scripts/acat-capability-adapter.rb"
+      - "tests/acat-capability-adapter-test.rb"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
