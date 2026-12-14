@@ -15,6 +15,11 @@ on:
       - "scripts/acat-evidence-drift.rb"
       - "tests/acat-evidence-drift-test.rb"
       - "docs/schemas/acat-evidence-drift-report.schema.json"
+      - "docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md"
+      - "scripts/acat-evidence-federation.rb"
+      - "tests/acat-evidence-federation-test.rb"
+      - "docs/schemas/acat-evidence-federation-snapshot.schema.json"
+      - "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -43,3 +48,7 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-drift-report.schema.json"))'
       - name: Run offline evidence drift tests
         run: ruby tests/acat-evidence-drift-test.rb
+      - name: Validate evidence federation JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json"))'
+      - name: Run offline evidence federation tests
+        run: ruby tests/acat-evidence-federation-test.rb
