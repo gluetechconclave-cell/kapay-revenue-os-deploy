@@ -59,6 +59,11 @@ on:
       - "docs/schemas/acat-signed-provenance-ledger.schema.json"
       - "docs/ACAT-3A32-SIGNED-PROVENANCE-AND-DURABLE-COGNITIVE-MEMORY-MESH.md"
       - "docs/registry/ACAT-3A32-SIGNED-PROVENANCE-MEMORY-MESH.yaml"
+      - "scripts/acat-cross-system-drift-reconciler.rb"
+      - "tests/acat-cross-system-drift-reconciler-test.rb"
+      - "docs/schemas/acat-cross-system-drift-report.schema.json"
+      - "docs/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.md"
+      - "docs/registry/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.yaml"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -157,3 +162,10 @@ jobs:
         run: ruby -c scripts/acat-signed-provenance-ledger.rb
       - name: Run signed provenance ledger tests
         run: ruby tests/acat-signed-provenance-ledger-test.rb
+
+      - name: Validate cross-system drift report schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cross-system-drift-report.schema.json"))'
+      - name: Validate cross-system drift reconciler syntax
+        run: ruby -c scripts/acat-cross-system-drift-reconciler.rb
+      - name: Run cross-system drift reconciler tests
+        run: ruby tests/acat-cross-system-drift-reconciler-test.rb
