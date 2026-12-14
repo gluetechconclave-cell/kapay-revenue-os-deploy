@@ -1279,3 +1279,20 @@ Live read-only inspection reconfirmed:
 The assistant collaboration layer is defined as a capability planner, provider/tool router, evidence normalizer, evaluator and documentation agent. It does not own provider accounts, credentials or production authority. “Quantum replication” is implemented as isolated candidate branches with common fixtures and gates; only reviewed, tested behavior may be promoted. No model self-copying or base-model modification is implied.
 
 No production schema, RLS, Auth, Edge Function, Worker, route, cron, secret, OAuth, webhook or paid-resource changes were made in 3A.11.
+
+
+## 37. ACAT 3A.12 — Adaptive Integration Orchestration & Evidence Intelligence
+
+Полный протокол: `docs/ACAT-3A12-ADAPTIVE-INTEGRATION-ORCHESTRATION-AND-EVIDENCE-INTELLIGENCE.md`.
+
+3A.12 определяет адаптивный control plane над существующими системами: capability planner строит граф зависимостей, Policy Guardian проверяет scopes/tenant/data/budget/approval, provider router выбирает совместимый адаптер, event/job layer обеспечивает schema validation, authentication, authorization, deduplication, bounded retries и audit, а evaluator сопоставляет evidence, свежесть, drift, качество, стоимость и задержку.
+
+Введена capability-first матрица для GitHub, Cloudflare, Supabase, Exa/TinyFish, n8n/Apps Script, Telegram, Google Workspace, AI providers и affiliate network candidates. Это каталог возможных ролей, а не заявление о live подключении всех провайдеров. Существующие системы истины сохраняются; новые CRM, БД и scheduler не создаются без доказанной необходимости.
+
+3A.12 формализует freshness/drift intelligence поверх read-only нормализатора 3A.11: snapshot digest, observation time, adapter version, stale/drifted states, blast-radius analysis и review candidate. Evidence не может автоматически повысить integration lifecycle до connected/tested/production_approved.
+
+«Quantum replication» описана как Q-Branch Lab с вариантами Lean / Resilient / Scale, общими synthetic fixtures и единой acceptance suite. Перенос победившего варианта требует review и exact-SHA CI; credentials, PII, production state и authority не копируются.
+
+Live read-only revalidation 2026-12-14: Supabase project ACTIVE_HEALTHY, PostgreSQL 17.12.0.002, migration ledger 20; affiliate-click v1 и affiliate-postback v2 active, обе verify_jwt=false. PR #22 остаётся open/Draft/unmerged. Предыдущие blockers CRM RLS, migration source recovery, public affiliate ingress/postback compatibility, worker ownership и unverified provider credentials остаются без изменений.
+
+3A.12 — architecture/documentation stage: orchestration runtime не развёрнут. Нет production SQL/Auth/RLS/Edge Function/Worker/binding/route/cron/secret/OAuth/webhook changes, provider activation, paid actions или merge.
