@@ -1389,3 +1389,20 @@ The planner accepts only development/preview/test and read-mode requests. It end
 Q-Branch Lean / Integrity / Resilient variants use common synthetic fixtures and compare routing outcomes. No credentials, provider sessions, customer records or production authority are replicated. Assistant collaboration is framed as capability discovery, evidence normalization, adapter design, policy evaluation, comparative testing and documentation—not base-model self-modification or autonomous self-replication.
 
 Exact-head CI is required before marking the candidate verified. No Cloudflare or Supabase configuration, schema, RLS, Auth, Edge Function, Worker, secret, route, OAuth, webhook or paid service is activated by this stage.
+
+
+## 44. ACAT 3A.28 — Federated Cognitive Consensus & Verified Execution Gateway
+
+3A.28 reconciles two parallel 3A.27 candidates without merging divergent branch histories or duplicating the provider router. PR #47 remains the source of the deterministic federated provider plan; PR #43 supplies the cognitive consensus evaluator. The new gateway composes both contracts and cross-checks the consensus winner against the top-ranked eligible provider.
+
+The decision sequence is: normalize evidence, filter exact capability/scope and policy, rank providers deterministically, collect independent assessments, fail closed on disagreement/abstention/insufficient quorum/ambiguity, cross-check the consensus winner, and emit an approval request only when the winner matches the deterministic ranking. Otherwise the result is `hold`.
+
+Implementation: `scripts/acat-verified-execution-gateway.rb`; tests: `tests/acat-verified-execution-gateway-test.rb`; strict schema: `docs/schemas/acat-verified-execution-gateway.schema.json`. The cognitive consensus evaluator and its tests/schema are carried forward from the parallel PR #43 candidate. No separate duplicate provider router is introduced.
+
+The gateway is offline and deterministic. It never invokes providers, accesses credentials, writes to databases, performs external writes, authorizes production, executes tasks or falls back to paid providers. A matching consensus produces only `approval_required`; the owner approval is not inferred. A later execution adapter must independently verify approver identity, target resource, exact scope, environment, expiry, idempotency, budget and audit correlation.
+
+The satellite mesh defines capability roles for GitHub, Cloudflare, Supabase, Exa/Context7, TinyFish, PostHog, n8n/Apps Script, Telegram, AI providers and affiliate providers. These roles are target mappings, not evidence that all integrations are connected or activated. Existing Supabase CRM RLS/migration blockers and Cloudflare Worker source/preview provenance gates remain unchanged.
+
+Assistant collaboration is formalized as API capability mapping, adapter drafting, evidence normalization, comparative evaluation, test generation and documentation. It does not imply subjective agency, base-model self-modification or autonomous self-replication. Q-Branch replication means isolated Lean/Integrity/Resilient variants on common synthetic fixtures; only verified artifacts are eligible for promotion. Secrets, PII, sessions and production authority are never copied.
+
+Acceptance requires exact-head CI, deterministic digest checks, policy-denial tests, disagreement and ambiguity tests, and safe-halt behavior. CI success proves only the offline contract, not live connectivity, provider authenticity or production readiness.
