@@ -1,0 +1,23 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:acat:schema:live-read-only-federation:v1",
+ "title":"ACAT Live Read-Only Federation Snapshot",
+ "type":"object","additionalProperties":false,
+ "required":["contract","version","generated_at","providers_observed","provider_coverage","observation_count","fresh_observation_count","stale_observation_count","non_observed_count","overall_state","execution","mutations","observations"],
+ "properties":{
+  "contract":{"const":"acat.live_read_only_federation"},"version":{"const":1},
+  "generated_at":{"type":"string","format":"date-time"},
+  "providers_observed":{"type":"array","uniqueItems":true,"items":{"enum":["github","cloudflare","supabase"]}},
+  "provider_coverage":{"type":"object","additionalProperties":false,"required":["github","cloudflare","supabase"],"properties":{"github":{"type":"boolean"},"cloudflare":{"type":"boolean"},"supabase":{"type":"boolean"}}},
+  "observation_count":{"type":"integer","minimum":0},"fresh_observation_count":{"type":"integer","minimum":0},
+  "stale_observation_count":{"type":"integer","minimum":0},"non_observed_count":{"type":"integer","minimum":0},
+  "overall_state":{"enum":["observed","degraded"]},"execution":{"const":"not_executed"},"mutations":{"const":false},
+  "observations":{"type":"array","items":{"type":"object","additionalProperties":false,
+   "required":["provider","resource","source_request_id","observed_at","age_seconds","freshness","status","facts","evidence_digest"],
+   "properties":{"provider":{"enum":["github","cloudflare","supabase"]},"resource":{"type":"string"},
+    "source_request_id":{"type":"string"},"observed_at":{"type":"string","format":"date-time"},
+    "age_seconds":{"type":"integer","minimum":0},"freshness":{"enum":["fresh","stale"]},
+    "status":{"enum":["observed","unavailable","error"]},"facts":{"type":"object"},
+    "evidence_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}}}
+ }
+}
