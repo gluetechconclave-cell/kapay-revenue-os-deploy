@@ -114,4 +114,20 @@ class ACATEventObserverTest < Minitest::Test
       ACAT::EventObserver.build(event_name: "workflow_run", expected_repository: REPO, payload: payload, observed_at: TIME)
     end
   end
+
+  def test_rejects_future_source_timestamp
+    payload = workflow_payload
+    payload["workflow_run"]["completed_at"] = "2026-12-14T08:00:01Z"
+    assert_raises(ACAT::EventObserver::ContractError) do
+      ACAT::EventObserver.build(event_name: "workflow_run", expected_repository: REPO, payload: payload, observed_at: TIME)
+    end
+  end
+
+  def test_supports_manual_dispatch_without_external_side_effects
+    result = ACAT::EventObserver.build(event_name: "workflow_dispatch", expected_repository: REPO, payload: { "repository" => { "full_name" => REPO } }, observed_at: TIME)
+    assert_equal "workflow_dispatch", result["kind"]
+    assert_equal "requested", result["state"]
+    assert_equal false, result.dig("execution", "provider_actions")
+  end
+
 end
