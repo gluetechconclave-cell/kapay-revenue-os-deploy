@@ -12,6 +12,9 @@ on:
       - "tests/acat-adaptive-orchestrator-test.rb"
       - "docs/schemas/acat-adaptive-plan.schema.json"
       - "docs/schemas/acat-capability-evidence.schema.json"
+      - "scripts/acat-evidence-drift.rb"
+      - "tests/acat-evidence-drift-test.rb"
+      - "docs/schemas/acat-evidence-drift-report.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -36,3 +39,7 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-adaptive-plan.schema.json"))'
       - name: Run offline adaptive orchestrator tests
         run: ruby tests/acat-adaptive-orchestrator-test.rb
+      - name: Validate evidence drift report JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-drift-report.schema.json"))'
+      - name: Run offline evidence drift tests
+        run: ruby tests/acat-evidence-drift-test.rb

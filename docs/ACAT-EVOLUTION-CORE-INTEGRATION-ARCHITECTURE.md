@@ -1311,3 +1311,16 @@ Live read-only revalidation 2026-12-14: Supabase project ACTIVE_HEALTHY, Postgre
 Прототип принимает только offline/test/preview, allowlisted read-only capabilities, already connected/tested providers, свежие evidence и минимальные scopes. Он отклоняет production environment, write capabilities, missing scopes, stale/future evidence, unknown dependencies, duplicate node IDs и dependency cycles. Paid provider fallback запрещён.
 
 3A.13 — executable offline prototype, not deployed orchestration runtime. Exact-head CI must pass before claiming test verification. No provider API invocation, production mutation, secret access, provider activation, paid action or merge is performed.
+
+
+## 39. ACAT 3A.14 — Evidence Intelligence & Integration Drift Observatory
+
+Полный протокол: \`docs/ACAT-3A14-EVIDENCE-INTELLIGENCE-AND-INTEGRATION-DRIFT-OBSERVATORY.md\`.
+
+3A.14 добавляет offline comparator двух нормализованных evidence snapshots. Он обнаруживает появление/исчезновение интеграций, смену lifecycle status, contract version/fingerprint drift, изменения scopes, потерю read-only границы, переход стоимости в paid и устаревшие evidence. Для каждого finding вычисляется транзитивный downstream blast radius по явно заданному dependency graph.
+
+Реализация: \`scripts/acat-evidence-drift.rb\`; тесты: \`tests/acat-evidence-drift-test.rb\`; строгая report schema: \`docs/schemas/acat-evidence-drift-report.schema.json\`. Неизвестные поля, duplicate IDs, некорректные timestamps и неизвестные dependency nodes отклоняются. Секреты и raw provider payloads не входят в allowlist.
+
+Comparator не вызывает APIs, не читает credentials, не выполняет provider actions и не меняет production. Findings и recommendations — review candidates, а не автоматические разрешения на reconnect, failover, scope expansion или paid fallback. Evidence остаётся \`observed\`; lifecycle promotion требует отдельного подтверждения.
+
+«Самоулучшение» здесь означает измеряемую итерацию адаптеров, тестов, маршрутизации и документации. «Q-Branch replication» — изолированные варианты с общими fixtures и сравнительной оценкой, а не копирование модели, секретов или production authority.
