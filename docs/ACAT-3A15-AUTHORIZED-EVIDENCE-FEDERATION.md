@@ -85,15 +85,16 @@ Retention proposal (not activated): keep compact daily snapshots for 30 days and
 3A.16 — Event-triggered Evidence Refresh & Health SLOs: connect already existing GitHub events and Cloudflare deployment events to snapshot refresh; add source freshness objectives, partial-coverage states, backoff and alert routing. Supabase remains read-only until migration and CRM authorization blockers are resolved.
 
 
-## Verification correction — 2026-12-14
+## Verification — 2026-12-14
 
-The branch already contains the federation normalizer, schema and eight offline tests, but the workflow did not yet invoke the new test or parse the new schema. The 3A.15 PR must therefore remain unverified until its exact head has a successful CI run. A GitHub commit status response with zero statuses is `pending`, not success.
+- GitHub PR #23 is open, Draft and unmerged; its exact head is `75eca1a3240fed80969d0f4b7b41e917be3d2736`.
+- This 3A.15 branch is 12 commits ahead of PR #23's head and is tracked by Draft PR #24, based on `feature/acat-3a14-evidence-drift-observatory`.
+- Exact PR #24 head `cdbd158d7b92458f8807d4e10ec7e154acc25bc8`: all three required GitHub workflows completed successfully — ACAT registry/evidence schema and offline tests, application JavaScript validation, and browser/endpoint smoke tests.
+- Supabase Preview was skipped because this Git branch is not associated with a Supabase Branch. This is not a production test and does not validate live RLS behavior.
+- Current read-only Supabase checks confirm project `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, 20 migration ledger entries, and active `affiliate-click` v1 / `affiliate-postback` v2 Edge Functions with `verify_jwt=false`.
+- Supabase advisors currently report leaked-password protection disabled and multiple permissive authenticated SELECT policies on `public.affiliate_payout_routes`. These are existing warnings, not repaired by 3A.15.
+- Cloudflare project/deployment/Worker metadata is represented in the committed snapshot observed at `2026-12-14T06:27:23Z`; refresh it before any release decision. Snapshot metadata is not proof of runtime health.
 
-Fresh read-only checks in the current coordination pass:
-- GitHub PR #23 is open, Draft and unmerged; its current head is `75eca1a3240fed80969d0f4b7b41e917be3d2736`.
-- The 3A.15 branch is six commits ahead of that exact PR #23 head and has no associated pull request yet.
-- Supabase `kapay-revenue-os` is `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, with 20 migration ledger entries; active Edge Functions remain `affiliate-click` v1 and `affiliate-postback` v2, both `verify_jwt=false`.
-- Supabase checks currently report leaked-password protection disabled and multiple permissive authenticated SELECT policies on `public.affiliate_payout_routes`.
-- Cloudflare connector identity is available, but Pages/Workers resource inventory was not re-read during this pass; those resource claims above remain previously recorded evidence and require a fresh snapshot before promotion.
+**Verified scope:** offline federation normalizer, schema syntax, contract tests and the three successful PR workflows. **Not verified:** live scheduled collection, event-triggered refresh, provider runtime health, tenant-safe CRM RLS, public affiliate ingress, or production readiness.
 
-No production resources, database schema, RLS policies, secrets, OAuth scopes, routes, bindings, schedules, deployments or provider state were changed.
+No production resources, database schema, RLS policies, secrets, OAuth scopes, routes, bindings, schedules, deployments or provider state were changed. PR #24 remains Draft and unmerged.
