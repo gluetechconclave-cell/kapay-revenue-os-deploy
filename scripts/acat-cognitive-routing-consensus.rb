@@ -75,8 +75,11 @@ module ACAT
         raise ArgumentError, "duplicate evaluator assessment" if seen[key]
         seen[key] = true
         refs = assessment["evidence_ids"] || []
-        raise ArgumentError, "assessment evidence_ids must be an array" unless refs.is_a?(Array)
+        raise ArgumentError, "assessment evidence_ids must be a non-empty array" unless refs.is_a?(Array) && !refs.empty?
+        raise ArgumentError, "duplicate assessment evidence" unless refs.uniq.length == refs.length
         raise ArgumentError, "unknown assessment evidence" unless (refs - evidence_map.keys).empty?
+        route_refs = route_map.fetch(route_id)["evidence_ids"]
+        raise ArgumentError, "assessment evidence is not bound to candidate route" unless (refs - route_refs).empty?
         raise ArgumentError, "unverified assessment evidence" unless refs.all? { |ref| evidence_map[ref]["verified"] == true }
         assessment_map[route_id] << { "evaluator_id" => evaluator, "verdict" => verdict, "evidence_ids" => refs.sort }
       end
