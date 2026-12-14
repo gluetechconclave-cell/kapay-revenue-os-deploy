@@ -60,3 +60,8 @@ The assistant's role is a collaboration and reasoning layer: discover tool capab
 5. Production and write tasks rejected.
 6. No provider invocation, credentials or external mutation.
 7. CI validates schema, syntax and synthetic tests.
+
+
+## Additional integrity checks
+
+The plan validator rejects duplicate provider identities and a selected provider that is not the first ranked eligible candidate, even if a caller recomputes the non-authenticating SHA-256 envelope. This protects internal plan consistency; it does not authenticate the evidence producer.
