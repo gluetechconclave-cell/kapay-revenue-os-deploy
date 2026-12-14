@@ -26,7 +26,7 @@ module ACAT
         next unless %w[free existing_quota].include?(provider["cost_class"])
         next unless provider["capabilities"].is_a?(Array) && provider["capabilities"].include?(capability)
         next unless provider["scopes"].is_a?(Array) && provider["scopes"].include?(scope)
-        next unless provider["contract_version"].to_s.match?(/\\A[0-9]+\\.[0-9]+\\.[0-9]+\\z/)
+        next unless provider["contract_version"].to_s.match?(/\A[0-9]+\.[0-9]+\.[0-9]+\z/)
         next unless provider["evidence_at"].is_a?(String)
         evidence_time = Time.parse(provider["evidence_at"]).utc
         age = instant - evidence_time
