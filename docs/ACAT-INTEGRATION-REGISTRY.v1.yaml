@@ -1195,6 +1195,7 @@ evidence_to_decision_evaluator_3a17:
   tests: "tests/acat-evidence-decision-test.rb"
   output_schema: "docs/schemas/acat-evidence-decision.schema.json"
   inputs:
+    expected_repository: "gluetechconclave-cell/kapay-revenue-os-deploy"
     snapshot: "acat.evidence_federation_snapshot.v1"
     events: "acat.event_observation.v1[]"
     expected_resources:
@@ -1210,6 +1211,9 @@ evidence_to_decision_evaluator_3a17:
     stale_source: "refresh_recommendation_only"
     failure_event: "investigation_recommendation_only"
     duplicate_or_future_evidence: reject
+    sha256_identity_recomputed: true
+    event_repository_match_required: true
+    sha256_authenticity_claim: false
   execution:
     network_access: false
     credentials: false
