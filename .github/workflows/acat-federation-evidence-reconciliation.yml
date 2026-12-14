@@ -1,0 +1,37 @@
+name: ACAT federation evidence reconciliation
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federation-evidence-reconciliation.rb'
+      - 'tests/acat-federation-evidence-reconciliation-test.rb'
+      - 'docs/schemas/acat-federation-evidence-reconciliation.schema.json'
+      - 'docs/ACAT-3A25-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - '.github/workflows/acat-federation-evidence-reconciliation.yml'
+  push:
+    branches: ['feature/acat-3a25-federation-evidence-reconciliation']
+    paths:
+      - 'scripts/acat-federation-evidence-reconciliation.rb'
+      - 'tests/acat-federation-evidence-reconciliation-test.rb'
+      - 'docs/schemas/acat-federation-evidence-reconciliation.schema.json'
+      - '.github/workflows/acat-federation-evidence-reconciliation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  reconciliation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federation-evidence-reconciliation.rb
+      - name: Offline tests
+        run: ruby tests/acat-federation-evidence-reconciliation-test.rb
+      - name: Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federation-evidence-reconciliation.schema.json"))'
+      - name: Assert fail-closed contradiction handling
+        run: |
+          ruby -I scripts -e 'require "acat-federation-evidence-reconciliation"; o={"source"=>"task_ledger","task_id"=>"a","correlation_id"=>"c","revision"=>1,"state"=>"succeeded","evidence_digest"=>"a"*64,"verified"=>true}; p=ACAT::FederationEvidenceReconciliation.reconcile({"reconciliation_id"=>"ci","required_sources"=>["task_ledger"],"observations"=>[o]}); abort "unexpected decision" unless p["decision"]=="coherent" && p.dig("authority","automatic_repair")==false'

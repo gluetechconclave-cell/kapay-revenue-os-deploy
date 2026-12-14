@@ -1222,3 +1222,33 @@ cross_satellite_evaluation_3a24:
     production_mutations: false
     automatic_promotion: false
   status: "draft_offline_evaluator"
+
+
+# ACAT 3A.25 — Federation Evidence Reconciliation Gate
+federation_evidence_reconciliation_3a25:
+  evidence_document: "docs/ACAT-3A25-FEDERATION-EVIDENCE-RECONCILIATION.md"
+  implementation:
+    reconciler: "scripts/acat-federation-evidence-reconciliation.rb"
+    tests: "tests/acat-federation-evidence-reconciliation-test.rb"
+    schema: "docs/schemas/acat-federation-evidence-reconciliation.schema.json"
+  inputs:
+    - task_ledger
+    - transactional_outbox
+    - runtime_recovery
+    - cross_satellite_evaluation
+  decisions:
+    - coherent
+    - hold
+    - quarantine
+  authority:
+    derived_view_only: true
+    automatic_repair: false
+    automatic_retry: false
+    automatic_promotion: false
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_reconciler"
