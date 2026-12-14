@@ -1435,9 +1435,10 @@ acat_satellite_evaluators:
       - detect_missing_duplicate_or_tampered_migration_sources
       - produce_deterministic_provenance_report
     evidence:
-      - eight_missing_migration_sources_restored_from_supabase_migration_ledger
-      - twenty_migration_versions_and_sha256_digests_in_3A33_manifest
-      - offline_tests_and_read_only_source_reconciliation_workflow
+      - eight_missing_migration_sources_restored_and_exactly_verified_from_supabase_ledger
+      - twelve_preexisting_sources_flagged_unverified_after_byte_digest_comparison
+      - five_legacy_sources_require_manual_content_reconciliation
+      - overall_report_remains_hold_until_legacy_source_review
     permissions_policy:
       - repository_only_changes_on_draft_branch
       - no_database_reads_or_writes_at_runtime
