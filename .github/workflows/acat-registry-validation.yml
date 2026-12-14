@@ -89,6 +89,10 @@ jobs:
         run: ruby tests/acat-satellite-contracts-test.rb
       - name: Validate cognitive satellite contract catalog
         run: ruby scripts/acat-satellite-contracts.rb docs/contracts/acat-cognitive-satellites.v1.json
+      - name: Validate 3A.20 dry-run schema
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federation-dry-run.schema.json"))'
+      - name: Run 3A.20 federation orchestrator tests
+        run: ruby tests/acat-federation-orchestrator-test.rb
       - name: Evaluate committed 3A.15 snapshot offline
         run: |
           ruby -rjson -rtime -e 'require_relative "scripts/acat-evidence-decision"; snapshot = JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json")); report = ACAT::EvidenceDecision.evaluate({"evaluated_at" => Time.now.utc.iso8601, "expected_repository" => "gluetechconclave-cell/kapay-revenue-os-deploy", "snapshot" => snapshot, "events" => []}); puts "snapshot=#{report["snapshot_id"]} decision=#{report["decision_status"]}"'
