@@ -1567,3 +1567,27 @@ runtime_attestation_disposable_environment_3a38:
   production_access: false
   execution_authorized: false
   status: "draft_offline_attestation_evaluator"
+
+
+  - id: acat.provider_evidence_protocol
+    provider: ACAT Core
+    role: cross_system_evidence_normalization_and_reconciliation
+    status: configured
+    environment: offline_evaluator
+    resource: docs/ACAT-3A39-FEDERATED-PROVIDER-ATTESTATION-AND-CROSS-SYSTEM-EVIDENCE.md
+    capabilities:
+      - evidence_envelope_validation
+      - provenance_and_freshness_checks
+      - cross_provider_contradiction_detection
+      - deterministic_report_digest
+    evidence:
+      - offline_evaluator_and_synthetic_adversarial_tests
+    permissions_policy:
+      - no_provider_calls
+      - no_credentials
+      - no_database_writes
+      - no_dispatch_or_execution
+      - no_skill_or_authority_promotion
+    health_check: offline_fixture_and_adversarial_test_suite
+    risk: medium
+    status_note: "Draft protocol only; distinct provider IDs do not prove independent attestation."
