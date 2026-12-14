@@ -60,11 +60,10 @@ class ACATCognitiveRoutingConsensusTest < Minitest::Test
     assert_equal false, evaluate(data)["routes"][0]["eligible"]
   end
 
-  def test_unverified_route_evidence_blocks_route
+  def test_unverified_assessment_evidence_is_rejected
     data = input
     data["evidence"][0]["verified"] = false
-    data["assessments"].each { |assessment| assessment["evidence_ids"] = [] }
-    assert_equal false, evaluate(data)["routes"][0]["eligible"]
+    assert_raises(ArgumentError) { evaluate(data) }
   end
 
   def test_duplicate_evaluator_route_pair_rejected
