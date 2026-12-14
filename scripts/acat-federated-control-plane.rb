@@ -68,6 +68,10 @@ module ACAT
       body = plan.reject { |k, _| k == "plan_sha256" }
       raise ArgumentError, "unsupported plan contract" unless body["contract"] == "acat.federated_control_plan" && body["version"] == VERSION
       raise ArgumentError, "plan digest mismatch" unless digest == Digest::SHA256.hexdigest(canonical(body))
+      candidate_ids = body.fetch("candidates").map { |candidate| candidate.fetch("provider_id") }
+      raise ArgumentError, "duplicate provider IDs are not allowed" unless candidate_ids.uniq.length == candidate_ids.length
+      expected_selection = candidate_ids.first
+      raise ArgumentError, "selected provider must be the first ranked candidate" unless body["selected_provider"] == expected_selection
       raise ArgumentError, "execution must remain disabled" unless body["execution_status"] == "not_executed"
       raise ArgumentError, "production authorization forbidden" unless body["production_authorized"] == false
       raise ArgumentError, "paid fallback forbidden" unless body["paid_fallback"] == false
