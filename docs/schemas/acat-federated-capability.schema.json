@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-federated-capability.schema.json",
+  "title": "ACAT Federated Capability Declaration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "provider_id", "capability_id", "adapter", "operation", "scopes", "data_classes", "environments", "quota", "cost", "freshness", "approval", "side_effects"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "provider_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{1,31}$"},
+    "capability_id": {"type": "string", "pattern": "^[a-z][a-z0-9_.-]{1,63}$"},
+    "adapter": {"type": "object", "additionalProperties": false, "required": ["id", "version"], "properties": {"id": {"type": "string", "minLength": 3, "maxLength": 80}, "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"}}},
+    "operation": {"enum": ["read", "write", "execute"]},
+    "scopes": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "data_classes": {"type": "array", "items": {"enum": ["public", "internal", "confidential", "personal"]}, "uniqueItems": true},
+    "environments": {"type": "array", "items": {"enum": ["local", "preview", "production"]}, "minItems": 1, "uniqueItems": true},
+    "quota": {"type": "object", "additionalProperties": false, "required": ["unit", "limit", "reset"], "properties": {"unit": {"type": "string", "minLength": 1}, "limit": {"type": "integer", "minimum": 0}, "reset": {"enum": ["minute", "hour", "day", "month", "provider_defined", "unknown"]}}},
+    "cost": {"type": "object", "additionalProperties": false, "required": ["currency", "max_per_call", "free_tier_only"], "properties": {"currency": {"type": "string", "pattern": "^[A-Z]{3}$"}, "max_per_call": {"type": ["number", "null"], "minimum": 0}, "free_tier_only": {"type": "boolean"}}},
+    "freshness": {"type": "object", "additionalProperties": false, "required": ["max_age_seconds"], "properties": {"max_age_seconds": {"type": "integer", "minimum": 0}}},
+    "approval": {"enum": ["none_read_only", "human_required", "two_person_required"]},
+    "side_effects": {"type": "boolean"}
+  },
+  "allOf": [
+    {"if": {"properties": {"operation": {"const": "read"}}}, "then": {"properties": {"side_effects": {"const": false}}}},
+    {"if": {"properties": {"operation": {"enum": ["write", "execute"]}}}, "then": {"properties": {"approval": {"enum": ["human_required", "two_person_required"]}}}},
+    {"if": {"properties": {"cost": {"properties": {"free_tier_only": {"const": true}}}}, "required": ["cost"]}, "then": {"properties": {"cost": {"properties": {"max_per_call": {"const": 0}}}}}}
+  ]
+}
