@@ -1324,3 +1324,16 @@ Live read-only revalidation 2026-12-14: Supabase project ACTIVE_HEALTHY, Postgre
 Comparator не вызывает APIs, не читает credentials, не выполняет provider actions и не меняет production. Findings и recommendations — review candidates, а не автоматические разрешения на reconnect, failover, scope expansion или paid fallback. Evidence остаётся \`observed\`; lifecycle promotion требует отдельного подтверждения.
 
 «Самоулучшение» здесь означает измеряемую итерацию адаптеров, тестов, маршрутизации и документации. «Q-Branch replication» — изолированные варианты с общими fixtures и сравнительной оценкой, а не копирование модели, секретов или production authority.
+
+
+## 40. ACAT 3A.15 — Authorized Evidence Federation
+
+Полный протокол: `docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md`.
+
+3A.15 вводит федерацию минимизированных read-only наблюдений GitHub, Cloudflare и Supabase. Provider-specific capability adapters нормализуют только allowlisted metadata; общий federation envelope фиксирует provider/resource, время наблюдения, факты, coverage и детерминированный SHA-256 snapshot identity. Raw responses, PII, logs, secrets, credentials и финансовые payloads не сохраняются.
+
+Реализация: `scripts/acat-evidence-federation.rb`; контракт: `docs/schemas/acat-evidence-federation-snapshot.schema.json`; тесты: `tests/acat-evidence-federation-test.rb`. Тесты проверяют federation across providers, minimization, duplicate rejection, stale/future timestamps, unsupported sources, deterministic digest и empty coverage. CI wiring добавлено в текущем PR и считается проверенным только после успешного exact-head run.
+
+Текущий артефакт — offline normalizer и synthetic fixtures. Подтверждённый sanitized live snapshot ещё не опубликован. Provider observations не доказывают runtime health; missing/partial/unauthorized evidence остаётся UNKNOWN. 3A.15 не включает scheduler, webhook listeners, event bus, persistent retention, auto-reconnect, failover, scope escalation или production writes.
+
+Следующий этап 3A.16: Event-triggered Evidence Refresh & Health SLOs — только на уже существующих GitHub/Cloudflare event surfaces, с backoff, partial-coverage semantics, source freshness objectives и review-gated alert routing. Supabase write paths остаются закрытыми до устранения migration provenance и CRM RLS blockers.
