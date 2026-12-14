@@ -1040,6 +1040,46 @@ evidence_drift_observatory_3a14:
   ci:
     report_schema_syntax_validation: enabled
     evidence_drift_tests: enabled
-  status: "offline_prototype_ci_pending"
+  status: "verified_ci_success"
+  production_mutations: none
+  provider_activation: none
+
+
+# ACAT 3A.15 — Authorized Evidence Federation (2026-12-14)
+authorized_evidence_federation_3a15:
+  verified_at: "2026-12-14T06:27:23Z"
+  evidence_document: "docs/ACAT-3A15-AUTHORIZED-EVIDENCE-FEDERATION.md"
+  snapshot: "docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"
+  snapshot_id: "sha256:51a7879404ad0c0c53298ccc666135762c7267860b1ad1c4841c6dc9a3e4ae7e"
+  providers_observed:
+    github:
+      resources: [pull_request, workflow_runs]
+      evidence_count: 2
+    cloudflare:
+      resources: [pages_projects, pages_deployments, worker_scripts]
+      evidence_count: 3
+    supabase:
+      resources: [project, schema, edge_functions, migrations]
+      evidence_count: 4
+  implementation:
+    adapter: "scripts/acat-capability-adapter.rb"
+    federation_runner: "scripts/acat-evidence-federation.rb"
+    tests: "tests/acat-evidence-federation-test.rb"
+    output_schema: "docs/schemas/acat-evidence-federation-snapshot.schema.json"
+  execution:
+    provider_collection: "authorized_read_only_control_plane"
+    repository_runner_network_access: false
+    repository_runner_credential_access: false
+    provider_actions: false
+    production_mutations: false
+  governance:
+    evidence_state: observed
+    secret_values_persisted: false
+    raw_customer_payloads_persisted: false
+    automatic_reconnect: false
+    automatic_paid_fallback: false
+    human_review_required: true
+  status: "offline_prototype_ci_verified"
+  ci: "exact-head workflow checks are authoritative in the PR; do not pin a mutable SHA here"
   production_mutations: none
   provider_activation: none
