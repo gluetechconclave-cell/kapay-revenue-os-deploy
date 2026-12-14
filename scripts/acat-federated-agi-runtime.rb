@@ -11,12 +11,15 @@ module ACAT
       raise ContractError,"task must be an object" unless task.is_a?(Hash)
       capability=task["capability"]; scopes=task["required_scopes"]
       raise ContractError,"task capability required" unless capability.is_a?(String) && !capability.empty?
-      raise ContractError,"required_scopes must be an array" unless scopes.is_a?(Array)
+      raise ContractError,"required_scopes must be a string array" unless scopes.is_a?(Array) && scopes.all?{|v|v.is_a?(String)}
+      max_age=task.fetch("max_evidence_age_seconds",86_400)
+      raise ContractError,"max_evidence_age_seconds must be positive integer" unless max_age.is_a?(Integer) && max_age.positive?
       instant=parse_time(now)
       eligible=Array(candidates).select do |c|
         valid_candidate!(c)
+        raise ContractError,"observed_at required" unless c["observed_at"].is_a?(String)
         age=instant-parse_time(c["observed_at"])
-        age>=0 && age<=task.fetch("max_evidence_age_seconds",86_400) &&
+        age>=0 && age<=max_age &&
           c["capabilities"].include?(capability) && (scopes-c["scopes"]).empty? &&
           c["read_only"]==true && COSTS.include?(c["cost_class"]) && c["evidence_status"]=="observed"
       end
