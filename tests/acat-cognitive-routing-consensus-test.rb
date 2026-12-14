@@ -73,6 +73,19 @@ class ACATCognitiveRoutingConsensusTest < Minitest::Test
     assert_raises(ArgumentError) { evaluate(data) }
   end
 
+  def test_assessment_requires_nonempty_evidence
+    data = input
+    data["assessments"][0]["evidence_ids"] = []
+    assert_raises(ArgumentError) { evaluate(data) }
+  end
+
+  def test_assessment_evidence_must_be_bound_to_candidate
+    data = input
+    data["evidence"] << { "id" => "e2", "digest" => "b" * 64, "verified" => true }
+    data["assessments"][0]["evidence_ids"] = ["e2"]
+    assert_raises(ArgumentError) { evaluate(data) }
+  end
+
   def test_unknown_capability_rejected
     data = input
     data["candidates"][0]["capability_ids"] = ["missing"]
