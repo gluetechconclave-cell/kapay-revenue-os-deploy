@@ -88,8 +88,8 @@ Retention proposal (not activated): keep compact daily snapshots for 30 days and
 ## Verification — 2026-12-14
 
 - GitHub PR #23 is open, Draft and unmerged; its exact head is `75eca1a3240fed80969d0f4b7b41e917be3d2736`.
-- This 3A.15 branch is 12 commits ahead of PR #23's head and is tracked by Draft PR #24, based on `feature/acat-3a14-evidence-drift-observatory`.
-- Exact PR #24 head `cdbd158d7b92458f8807d4e10ec7e154acc25bc8`: all three required GitHub workflows completed successfully — ACAT registry/evidence schema and offline tests, application JavaScript validation, and browser/endpoint smoke tests.
+- Draft PR #24 is stacked on `feature/acat-3a14-evidence-drift-observatory`; it preserves the 3A.14 work without merging either stage into `main`.
+- Exact-head GitHub checks are authoritative in the PR Checks tab. At the latest verification recorded for this revision, ACAT registry/evidence schema and offline tests, application JavaScript validation, and browser/endpoint smoke tests all completed successfully. Do not pin a commit SHA inside this evolving document.
 - Supabase Preview was skipped because this Git branch is not associated with a Supabase Branch. This is not a production test and does not validate live RLS behavior.
 - Current read-only Supabase checks confirm project `ACTIVE_HEALTHY`, PostgreSQL 17.12.0.002, 20 migration ledger entries, and active `affiliate-click` v1 / `affiliate-postback` v2 Edge Functions with `verify_jwt=false`.
 - Supabase advisors currently report leaked-password protection disabled and multiple permissive authenticated SELECT policies on `public.affiliate_payout_routes`. These are existing warnings, not repaired by 3A.15.
