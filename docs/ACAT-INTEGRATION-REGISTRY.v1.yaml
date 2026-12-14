@@ -1471,3 +1471,43 @@ acat_satellite_evaluators:
       - human_security_review_required
     health_check: ruby_offline_suite_and_snapshot_contract_evaluation
     risk: high
+
+
+# ACAT 3A.35 — Federated Capability Governance & Cross-System Authorization Mesh
+federated_capability_governance_3a35:
+  evidence_document: "docs/ACAT-3A35-FEDERATED-CAPABILITY-GOVERNANCE-AND-AUTHORIZATION-MESH.md"
+  implementation:
+    evaluator: "scripts/acat-federated-capability-governance.rb"
+    tests: "tests/acat-federated-capability-governance-test.rb"
+    schema: "docs/schemas/acat-federated-capability-governance.schema.json"
+    fixture: "tests/fixtures/acat-federated-capability-governance-valid.json"
+    workflow: ".github/workflows/acat-federated-capability-governance.yml"
+  governance_planes:
+    - identity
+    - capability
+    - evidence
+    - authorization
+    - coordination
+    - evaluation
+    - evolution
+  decisions:
+    - eligible_for_shadow
+    - hold
+    - quarantine
+  policy:
+    reuse_existing_integration_registry: true
+    reuse_existing_capability_graph: true
+    exact_resource_scope_required: true
+    wildcard_scope_forbidden: true
+    unknown_cost_rejected: true
+    human_review_required: true
+    skills_only_transfer: true
+    identity_trust_credentials_permissions_transfer: false
+  execution:
+    network_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+    automatic_execution: false
+    automatic_promotion: false
+  status: "draft_offline_governance_evaluator"
