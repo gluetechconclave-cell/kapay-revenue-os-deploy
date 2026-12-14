@@ -1489,6 +1489,6 @@ The evaluator is offline and deterministic. It does not call GitHub, Cloudflare 
 
 ### Verification and next step
 
-The evaluator is covered by offline tests for full/partial coverage, stale evidence, success/failure events, duplicate IDs, future timestamps, unsupported sources and deterministic report identity. CI parses the output schema and runs the test suite.
+The evaluator is covered by offline tests for full/partial coverage, stale evidence, success/failure events, duplicate IDs, future timestamps, unsupported sources, tamper detection and deterministic report identity. CI parses the output schema, runs the test suite and evaluates the committed 3A.15 snapshot offline to verify cross-version compatibility.
 
 3A.18 should add a shadow-mode evaluator comparison: baseline-only vs baseline-plus-event signals, with calibration, false-positive/negative review and measured decision latency. It must not introduce automatic remediation until the evaluator demonstrates stable precision and recall on a reviewed historical fixture set.
