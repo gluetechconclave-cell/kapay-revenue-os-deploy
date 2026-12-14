@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/acat-adaptive-trust-calibration.schema.json",
+  "title": "ACAT Adaptive Trust Calibration Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "evaluation_time",
+    "decision",
+    "preferred_candidate",
+    "thresholds",
+    "calibration",
+    "routes",
+    "uncertainty",
+    "summary",
+    "authority",
+    "execution_boundary",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.adaptive_trust_calibration"
+    },
+    "version": {
+      "const": 1
+    },
+    "evaluation_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decision": {
+      "enum": [
+        "review",
+        "ambiguous",
+        "calibrated_consensus_candidate"
+      ]
+    },
+    "preferred_candidate": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "thresholds": {
+      "type": "object"
+    },
+    "calibration": {
+      "type": "object",
+      "required": [
+        "observations",
+        "brier_score",
+        "status"
+      ],
+      "properties": {
+        "observations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "brier_score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "status": {
+          "enum": [
+            "uncalibrated_insufficient_sample",
+            "sampled_not_a_truth_guarantee"
+          ]
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "route_id",
+          "consensus_candidate",
+          "decision",
+          "reasons",
+          "independent_assessor_ids",
+          "correlated_assessor_ids",
+          "unknown_independence_assessor_ids",
+          "untrusted_assessor_ids",
+          "assessments"
+        ],
+        "properties": {
+          "route_id": {
+            "type": "string"
+          },
+          "consensus_candidate": {
+            "type": "boolean"
+          },
+          "decision": {
+            "enum": [
+              "calibrated_consensus_candidate",
+              "review_required"
+            ]
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "independent_assessor_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correlated_assessor_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unknown_independence_assessor_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "untrusted_assessor_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assessments": {
+            "type": "array"
+          }
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "object"
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "proposal_only",
+        "human_review_required",
+        "automatic_trust_promotion",
+        "automatic_route_selection",
+        "route_execution",
+        "authority_transfer"
+      ],
+      "properties": {
+        "proposal_only": {
+          "const": true
+        },
+        "human_review_required": {
+          "const": true
+        },
+        "automatic_trust_promotion": {
+          "const": false
+        },
+        "automatic_route_selection": {
+          "const": false
+        },
+        "route_execution": {
+          "const": false
+        },
+        "authority_transfer": {
+          "const": false
+        }
+      }
+    },
+    "execution_boundary": {
+      "type": "object",
+      "required": [
+        "network",
+        "provider_calls",
+        "credential_access",
+        "database_writes",
+        "production_mutations"
+      ],
+      "properties": {
+        "network": {
+          "const": false
+        },
+        "provider_calls": {
+          "const": false
+        },
+        "credential_access": {
+          "const": false
+        },
+        "database_writes": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}
