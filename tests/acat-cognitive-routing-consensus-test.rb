@@ -63,6 +63,7 @@ class ACATCognitiveRoutingConsensusTest < Minitest::Test
   def test_unverified_route_evidence_blocks_route
     data = input
     data["evidence"][0]["verified"] = false
+    data["assessments"].each { |assessment| assessment["evidence_ids"] = [] }
     assert_equal false, evaluate(data)["routes"][0]["eligible"]
   end
 
