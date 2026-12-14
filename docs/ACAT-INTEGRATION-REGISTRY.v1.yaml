@@ -177,8 +177,7 @@ integrations:
       - provider_adapter_and_sync_runtime_exist_in_open_draft_PR_stack
       - no_provider_credentials_or_live_API_activation_confirmed
     permissions_policy:
-      - minimum_statistics_scope
-      - provider_disabled_until_staging_verification
+      - minimum_statistics_scope      - provider_disabled_until_staging_verification
       - no_payout_or_settlement_action
     health_check: disabled_state_and_sandbox_contract_tests
     risk: high
@@ -357,8 +356,7 @@ integrations:
     permissions_policy:
       - no_public_http_endpoint
       - token_header_only
-      - enable_only_after_staging_and_provider_approval
-      - no_provider_credentials_in_repository
+      - enable_only_after_staging_and_provider_approval      - no_provider_credentials_in_repository
     health_check: dry_run_cron_invocation_and_server_side_auth_test
     risk: high
 
@@ -537,8 +535,7 @@ runtime_observations:
     policy: no_migration_or_RLS_change_without_explicit_owner_approval
   cloudflare_workers:
     - name: acat-github-observer
-      deployment: 100_percent
-      logs: enabled
+      deployment: 100_percent      logs: enabled
       traces: enabled
       workers_dev: disabled
       previews: disabled
@@ -717,8 +714,7 @@ integration_pr_reconciliation:
   evidence_document: "docs/ACAT-3A4-1-PR-DEPENDENCY-HEAD-SHA-CI-RECONCILIATION.md"
   mode: "read_only"
   inspected_prs: [13, 14, 16, 17, 18, 19, 20, 21]
-  exact_head_sha_ci:
-    pr_13: {head: "8c7d6743fad8c7fd3b08f0eacba1cdb6fe3d03ae", successful_runs: 3, mergeable: false}
+  exact_head_sha_ci:    pr_13: {head: "8c7d6743fad8c7fd3b08f0eacba1cdb6fe3d03ae", successful_runs: 3, mergeable: false}
     pr_14: {head: "25ead8607b39f6521ec6f9c93b5ef0b5318ba5f8", successful_runs: 2, mergeable: true}
     pr_16: {head: "7d2e698fe3cbe67e4e720f2ff13b79dc87ac2ec0", successful_runs: 5, mergeable: true}
     pr_17: {head: "c2a80a12a12711f4d33a896c85a5a604680d7945", successful_runs: 0, matching_runs_found: false, mergeable: true}
@@ -799,4 +795,51 @@ runtime_contract_reconciliation_3a9:
     - do_not_enable_affiliate_ingress_until_live_contract_matches
     - do_not_activate_provider_scheduler_without_runtime_and_secret_evidence
     - recover_original_migrations_before_branch_reset_or_schema_reconciliation
+    - no_production_mutation_without_explicit_owner_approval
+
+# ACAT 3A.10 — Integration Trust & Recovery Lab (2026-12-14)
+trust_recovery_lab_3a10:
+  verified_at: "2026-12-14"
+  mode: "read_only_runtime_audit_plus_documentation"
+  evidence_document: "docs/ACAT-3A10-INTEGRATION-TRUST-AND-RECOVERY-LAB.md"
+  supabase:
+    primary_project: "oliyosohbvroweyywzhf"
+    crm:
+      accounts_workspace_id: absent
+      accounts_direction_id: absent
+      contacts_workspace_id: absent
+      contacts_direction_id: absent
+      leads_direction_id: present
+      leads_owner_id: present
+      opportunities_direction_id: present
+      opportunities_owner_id: present
+      select_policy_scope: "authenticated_only_on_accounts_and_contacts"
+      production_gate: NO_GO
+    affiliate:
+      clicks_direction_id: present
+      clicks_click_ref: present
+      conversions_direction_id: present
+      conversions_click_id: present
+      commissions_direction_id: present
+      commissions_conversion_id: present
+      atomic_postback: unproven
+      live_smoke_test: prohibited
+    migrations:
+      ledger_count: 20
+      source_recovery: unresolved
+      development_branch_main: MIGRATIONS_FAILED
+    security_warnings:
+      - leaked_password_protection_disabled
+      - multiple_permissive_select_policies_affiliate_payout_routes
+  github:
+    pr_13: {state: open, draft: true, mergeable: false, decision: NO_GO}
+    pr_18: {state: open, draft: true, mergeable: true, decision: staging_contract_only}
+    pr_20: {state: open, draft: true, mergeable: false, decision: disabled_no_activation}
+    pr_22: {state: open, draft: true, mergeable: true, decision: keep_draft}
+  gates:
+    - no_production_crm_until_two_workspace_negative_rls_tests_pass
+    - no_affiliate_ingress_until_live_schema_auth_contract_and_rate_limits_match
+    - no_financial_postback_until_atomicity_replay_and_reconciliation_tests_pass
+    - no_provider_scheduler_until_runtime_cron_secret_and_oauth_evidence_exists
+    - no_branch_reset_or_rebase_until_original_migration_sources_are_recovered
     - no_production_mutation_without_explicit_owner_approval
