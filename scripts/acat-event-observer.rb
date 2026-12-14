@@ -25,6 +25,17 @@ module ACAT
       "Supabase Preview"
     ].freeze
     DEPLOYMENT_ENVIRONMENTS = %w[preview production].freeze
+    WORKFLOW_ALLOWLIST = [
+      "ACAT integration registry validation",
+      "Validate application JavaScript",
+      "Release browser and endpoint smoke tests"
+    ].freeze
+    CHECK_ALLOWLIST = [
+      "Cloudflare Pages: kapay-revenue-os",
+      "Workers Builds: kapay-revenue-os-deploy",
+      "Supabase Preview"
+    ].freeze
+    DEPLOYMENT_ENVIRONMENTS = %w[preview production].freeze
     REPOSITORY_PATTERN = /\\A[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+\\z/
 
     class ContractError < StandardError; end
@@ -42,6 +53,15 @@ module ACAT
       text = safe_text(value, field)
       raise ContractError, "#{field} must be a hexadecimal commit SHA" unless text.match?(/\\A[0-9a-fA-F]{40,64}\\z/)
       text.downcase
+    end
+
+    def source_timestamp(value, observed)
+      return nil if value.nil? || value == ""
+      parsed = Time.iso8601(value.to_s).utc
+      raise ContractError, "source timestamp is in the future" if parsed > Time.iso8601(observed)
+      parsed.iso8601
+    rescue ArgumentError
+      raise ContractError, "source timestamp must be ISO-8601"
     end
 
     def source_timestamp(value, observed)
@@ -86,6 +106,8 @@ module ACAT
         facts["workflow_name"] = safe_text(run["name"], "workflow_run.name")
         raise ContractError, "workflow is not allowlisted" unless WORKFLOW_ALLOWLIST.include?(facts["workflow_name"])
         facts["source_timestamp"] = source_timestamp(run["completed_at"], observed)
+        raise ContractError, "workflow is not allowlisted" unless WORKFLOW_ALLOWLIST.include?(facts["workflow_name"])
+        facts["source_timestamp"] = source_timestamp(run["completed_at"], observed)
         facts["workflow_event"] = safe_text(run["event"], "workflow_run.event")
         facts["run_attempt"] = Integer(run["run_attempt"] || 1)
         facts["head_sha"] = sha(run["head_sha"], "workflow_run.head_sha")
@@ -98,6 +120,8 @@ module ACAT
         kind = "check_run"
         source_id = safe_text(check["id"].to_s, "check_run.id")
         facts["check_name"] = safe_text(check["name"], "check_run.name")
+        raise ContractError, "check is not allowlisted" unless CHECK_ALLOWLIST.include?(facts["check_name"])
+        facts["source_timestamp"] = source_timestamp(check["completed_at"], observed)
         raise ContractError, "check is not allowlisted" unless CHECK_ALLOWLIST.include?(facts["check_name"])
         facts["source_timestamp"] = source_timestamp(check["completed_at"], observed)
         facts["head_sha"] = sha(check["head_sha"], "check_run.head_sha")
@@ -114,6 +138,8 @@ module ACAT
         facts["environment"] = safe_text(deployment["environment"], "deployment.environment")
         raise ContractError, "deployment environment is not allowlisted" unless DEPLOYMENT_ENVIRONMENTS.include?(facts["environment"].downcase)
         facts["source_timestamp"] = source_timestamp(status["created_at"], observed)
+        raise ContractError, "deployment environment is not allowlisted" unless DEPLOYMENT_ENVIRONMENTS.include?(facts["environment"].downcase)
+        facts["source_timestamp"] = source_timestamp(status["created_at"], observed)
         facts["production_environment"] = deployment["production_environment"] == true
         facts["transient_environment"] = deployment["transient_environment"] == true
         facts["deployment_ref"] = safe_text(deployment["ref"], "deployment.ref")
@@ -127,6 +153,7 @@ module ACAT
         raise ContractError, "unsupported event type"
       end
 
+      facts.delete("source_timestamp") if facts["source_timestamp"].nil?
       facts.delete("source_timestamp") if facts["source_timestamp"].nil?
       identity = {
         "schema" => SCHEMA,
