@@ -91,6 +91,12 @@ class ACATArtifactFederationTest < Minitest::Test
     assert_equal true, result["release_eligible"]
   end
 
+  def test_artifact_label_does_not_change_content_identity
+    a = manifest({ "index.html" => "same" }, label: "q-lean")
+    b = manifest({ "index.html" => "same" }, label: "q-integrity")
+    assert_equal a["manifest_sha256"], b["manifest_sha256"]
+  end
+
   def test_q_branch_drift_blocks_release
     a = manifest("index.html" => "same", label: "q-lean")
     b = manifest("index.html" => "changed", label: "q-integrity")
