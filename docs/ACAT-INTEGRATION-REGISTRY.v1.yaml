@@ -111,8 +111,12 @@ integrations:
       - scheduled_execution_where_configured
       - workflow_orchestration_where_bound
     evidence:
-      - four_deployed_workers_and_bounded_configuration_diagrams_inspected
-      - only_saas_admin_template_has_confirmed_D1_and_Workflow_bindings_in_bounded_scan
+      - four_deployed_workers_and_bounded_configuration_diagrams_inspected_on_2026_12_14
+      - acat_github_observer_deployed_100_percent_workers_dev_disabled_logs_and_traces_enabled
+      - kapay_revenue_os_deploy_worker_deployed_100_percent_workers_dev_and_preview_enabled_no_resource_bindings_discovered
+      - autonomous_crypto_agi_trader_deployed_100_percent_workers_dev_enabled_logs_and_traces_disabled_no_resource_bindings_discovered
+      - saas_admin_template_deployed_100_percent_with_D1_admin_db_and_CUSTOMER_WORKFLOW_bindings
+      - no_application_level_call_path_between_workers_was_proven_by_bounded_diagrams
     permissions_policy:
       - do_not_connect_workers_without_verified_call_path_and_contract
       - keep_trading_logs_redacted
@@ -135,9 +139,13 @@ integrations:
       - project_active_healthy_on_postgresql_17
       - production_migration_ledger_contains_20_versions
       - affiliate_click_v1_and_postback_v2_active_and_live_source_read
-      - both_functions_have_verify_jwt_false_and_implement_custom_authentication
-      - affiliate_click_writes_click_events_and_is_not_safe_for_production_smoke_tests
-      - affiliate_postback_accepts_bearer_header_and_query_token_fallback
+      - live_function_inventory_rechecked_2026_12_14_and_both_functions_remain_verify_jwt_false
+      - affiliate_click_v1_accepts_tracking_id_from_path_and_has_no_ingress_token_check
+      - affiliate_click_v1_reads_utm_values_from_request_and_trusts_cf_ipcountry_header
+      - affiliate_click_v1_writes_to_affiliate_clicks_before_redirect_and_is_not_safe_for_production_smoke_tests
+      - affiliate_postback_v2_accepts_bearer_header_or_query_token_fallback
+      - affiliate_postback_v2_writes_conversion_then_commission_in_separate_rest_calls_not_one_atomic_transaction
+      - live_migration_ledger_reconfirmed_at_20_versions_with_eight_source_gaps_still_unresolved_in_inspected_repository_trees
       - production_RLS_access_matrix_gap_documented
       - development_branch_main_migrations_failed
       - isolated_end_to_end_data_plane_test_not_run
