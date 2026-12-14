@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:acat:schema:federated-agi-decision:v1",
+ "title":"ACAT Federated AGI Decision","type":"object","additionalProperties":false,
+ "required":["contract","version","task_id","eligible_providers","selected_provider","decision","execution","q_branch_profiles","reason"],
+ "properties":{
+  "contract":{"const":"acat.federated_agi_decision"},"version":{"const":1},"task_id":{"type":"string"},
+  "eligible_providers":{"type":"array","uniqueItems":true,"items":{"type":"string"}},
+  "selected_provider":{"type":["string","null"]},"decision":{"enum":["hold","approval_required"]},
+  "execution":{"const":"not_executed"},"q_branch_profiles":{"const":["lean","balanced","resilient"]},
+  "reason":{"type":"string","minLength":1},"evaluator_count":{"type":"integer","minimum":0},
+  "evaluator_verdicts":{"type":"array","items":{"enum":["approve","abstain","reject"]}}
+ }
+}
