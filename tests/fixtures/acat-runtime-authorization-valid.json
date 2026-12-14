@@ -1,0 +1,47 @@
+{
+  "evaluation_time": "2026-12-14T10:00:00Z",
+  "kill_switch_active": false,
+  "request": {
+    "request_id": "req-001",
+    "correlation_id": "corr-001",
+    "nonce": "nonce-001",
+    "actor_id": "human:reviewer",
+    "service_id": "acat:github-observer",
+    "issuer": "acat-control-plane",
+    "audience": "github-readonly-adapter",
+    "capability_id": "github.pull_request.read",
+    "resource": "repo:gluetechconclave-cell/kapay-revenue-os-deploy:pulls",
+    "action_class": "observe",
+    "data_classification": "internal",
+    "policy_epoch": 7,
+    "estimated_cost": 0,
+    "human_approved": true,
+    "request_digest": "sha256:REPLACE_WITH_COMPUTED_DIGEST"
+  },
+  "grant": {
+    "grant_id": "grant-001",
+    "status": "active",
+    "actor_id": "human:reviewer",
+    "service_id": "acat:github-observer",
+    "issuer": "acat-control-plane",
+    "audience": "github-readonly-adapter",
+    "capability_id": "github.pull_request.read",
+    "resource_scope": "repo:gluetechconclave-cell/kapay-revenue-os-deploy:pulls",
+    "actions": ["observe"],
+    "max_data_classification": "internal",
+    "policy_epoch": 7,
+    "approved": true,
+    "expires_at": "2026-12-14T11:00:00Z",
+    "budget_ceiling": 0
+  },
+  "revocation_snapshot": {
+    "complete": true,
+    "policy_epoch": 7,
+    "observed_at": "2026-12-14T09:59:00Z",
+    "max_age_seconds": 300,
+    "revoked_grant_ids": [],
+    "revoked_actor_ids": [],
+    "revoked_service_ids": []
+  },
+  "replay_ledger": []
+}
