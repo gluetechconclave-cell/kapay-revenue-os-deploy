@@ -1423,3 +1423,27 @@ acat_satellite_evaluators:
       - design_review_only_and_human_approval_required
     health_check: ruby_offline_suite_schema_and_fail_closed_fixture
     risk: critical
+
+  - id: acat.migration-source-reconciliation
+    provider: ACAT internal provenance evaluator
+    role: verify exact repository migration source parity against authoritative Supabase migration-ledger digests
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - validate_migration_source_identity_and_path
+      - verify_sha256_and_byte_length_against_database_ledger_snapshot
+      - detect_missing_duplicate_or_tampered_migration_sources
+      - produce_deterministic_provenance_report
+    evidence:
+      - eight_missing_migration_sources_restored_and_exactly_verified_from_supabase_ledger
+      - twelve_preexisting_sources_flagged_unverified_after_byte_digest_comparison
+      - five_legacy_sources_require_manual_content_reconciliation
+      - overall_report_remains_hold_until_legacy_source_review
+    permissions_policy:
+      - repository_only_changes_on_draft_branch
+      - no_database_reads_or_writes_at_runtime
+      - no_migration_apply_or_provider_calls
+      - migration_source_verification_does_not_authorize_replay
+      - human_review_required
+    health_check: ruby_offline_suite_and_twenty_source_sha256_reconciliation
+    risk: high
