@@ -32,6 +32,11 @@ on:
       - "tests/acat-shadow-evaluation-test.rb"
       - "docs/schemas/acat-shadow-evaluation.schema.json"
       - "docs/ACAT-3A18-SHADOW-EVALUATION-AND-ADAPTIVE-LEARNING.md"
+      - "docs/contracts/acat-cognitive-satellites.v1.json"
+      - "docs/schemas/acat-cognitive-satellite-contracts.schema.json"
+      - "scripts/acat-satellite-contracts.rb"
+      - "tests/acat-satellite-contracts-test.rb"
+      - "docs/ACAT-3A19-COGNITIVE-SATELLITE-CONTRACTS.md"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -78,6 +83,12 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-shadow-evaluation.schema.json"))'
       - name: Run offline shadow evaluation tests
         run: ruby tests/acat-shadow-evaluation-test.rb
+      - name: Validate cognitive satellite contract JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/contracts/acat-cognitive-satellites.v1.json")); JSON.parse(File.read("docs/schemas/acat-cognitive-satellite-contracts.schema.json"))'
+      - name: Run offline cognitive satellite contract tests
+        run: ruby tests/acat-satellite-contracts-test.rb
+      - name: Validate cognitive satellite contract catalog
+        run: ruby scripts/acat-satellite-contracts.rb docs/contracts/acat-cognitive-satellites.v1.json
       - name: Evaluate committed 3A.15 snapshot offline
         run: |
           ruby -rjson -rtime -e 'require_relative "scripts/acat-evidence-decision"; snapshot = JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json")); report = ACAT::EvidenceDecision.evaluate({"evaluated_at" => Time.now.utc.iso8601, "expected_repository" => "gluetechconclave-cell/kapay-revenue-os-deploy", "snapshot" => snapshot, "events" => []}); puts "snapshot=#{report["snapshot_id"]} decision=#{report["decision_status"]}"'

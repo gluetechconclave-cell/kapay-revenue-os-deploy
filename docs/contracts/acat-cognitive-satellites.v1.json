@@ -1,0 +1,229 @@
+{
+  "schema": "acat.cognitive_satellite_contracts",
+  "version": 1,
+  "policy": {
+    "default_authority": "none",
+    "default_data_classification": "public_or_project_metadata_only",
+    "credential_transfer": false,
+    "authority_transfer": false,
+    "provider_mutations": false,
+    "production_mutations": false,
+    "human_approval_for_scope_expansion": true,
+    "unknown_cost_means": "not_approved_for_execution"
+  },
+  "satellites": [
+    {
+      "id": "github.evidence",
+      "provider": "github",
+      "role": "source_provenance_ci_and_lifecycle_evidence",
+      "status": "observed_read_only",
+      "execution": "external_tooling_only",
+      "data_inputs": [
+        "repository_metadata",
+        "pull_request_metadata",
+        "workflow_run_metadata"
+      ],
+      "data_outputs": [
+        "sanitized_evidence_envelope"
+      ],
+      "permissions": [
+        "contents:read",
+        "pull_requests:read",
+        "actions:read"
+      ],
+      "network_access": "provider_connector_only",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_CORE"
+    },
+    {
+      "id": "cloudflare.delivery",
+      "provider": "cloudflare",
+      "role": "pages_worker_and_deployment_evidence",
+      "status": "observed_read_only",
+      "execution": "external_tooling_only",
+      "data_inputs": [
+        "pages_project_metadata",
+        "deployment_metadata",
+        "worker_inventory_metadata"
+      ],
+      "data_outputs": [
+        "sanitized_evidence_envelope"
+      ],
+      "permissions": [
+        "account:read",
+        "pages:read",
+        "workers:read"
+      ],
+      "network_access": "provider_connector_only",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_CORE"
+    },
+    {
+      "id": "supabase.state",
+      "provider": "supabase",
+      "role": "database_schema_project_and_function_evidence",
+      "status": "observed_read_only",
+      "execution": "external_tooling_only",
+      "data_inputs": [
+        "project_metadata",
+        "schema_metadata",
+        "migration_metadata",
+        "function_metadata"
+      ],
+      "data_outputs": [
+        "sanitized_evidence_envelope"
+      ],
+      "permissions": [
+        "project:read",
+        "database:read",
+        "functions:read"
+      ],
+      "network_access": "provider_connector_only",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_CORE"
+    },
+    {
+      "id": "exa.research",
+      "provider": "exa",
+      "role": "external_research_and_source_discovery",
+      "status": "candidate_unverified_in_runtime",
+      "execution": "assistant_side_only",
+      "data_inputs": [
+        "bounded_research_query"
+      ],
+      "data_outputs": [
+        "source_references",
+        "retrieved_public_text"
+      ],
+      "permissions": [
+        "search:read"
+      ],
+      "network_access": "external_service",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_RESEARCH"
+    },
+    {
+      "id": "context7.documentation",
+      "provider": "context7",
+      "role": "version_specific_technical_documentation",
+      "status": "candidate_unverified_in_runtime",
+      "execution": "assistant_side_only",
+      "data_inputs": [
+        "library_identifier",
+        "documentation_query"
+      ],
+      "data_outputs": [
+        "documentation_snippets",
+        "source_references"
+      ],
+      "permissions": [
+        "documentation:read"
+      ],
+      "network_access": "external_service",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_ENGINEERING"
+    },
+    {
+      "id": "tinyfish.browser",
+      "provider": "tinyfish",
+      "role": "authorized_browser_observation_and_workflow_assistance",
+      "status": "candidate_unverified_in_runtime",
+      "execution": "assistant_side_only",
+      "data_inputs": [
+        "user_authorized_url",
+        "bounded_browser_task"
+      ],
+      "data_outputs": [
+        "page_observations",
+        "workflow_evidence"
+      ],
+      "permissions": [
+        "browser:scoped"
+      ],
+      "network_access": "external_service",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_OPERATIONS"
+    },
+    {
+      "id": "posthog.telemetry",
+      "provider": "posthog",
+      "role": "privacy_bounded_product_telemetry_and_experiment_observability",
+      "status": "candidate_unverified_in_runtime",
+      "execution": "not_approved",
+      "data_inputs": [
+        "aggregated_non_sensitive_metrics"
+      ],
+      "data_outputs": [
+        "aggregated_experiment_metrics"
+      ],
+      "permissions": [
+        "analytics:read"
+      ],
+      "network_access": "external_service",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_OBSERVABILITY"
+    },
+    {
+      "id": "openseo.marketing",
+      "provider": "openseo",
+      "role": "marketing_research_and_search_visibility",
+      "status": "candidate_unverified_in_runtime",
+      "execution": "assistant_side_only",
+      "data_inputs": [
+        "public_domain_or_keyword_query"
+      ],
+      "data_outputs": [
+        "keyword_and_visibility_evidence"
+      ],
+      "permissions": [
+        "marketing_data:read"
+      ],
+      "network_access": "external_service",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_DOMAIN_RESEARCH"
+    },
+    {
+      "id": "marketdata.readonly",
+      "provider": "binance_coingecko",
+      "role": "isolated_public_market_data",
+      "status": "candidate_domain_isolated",
+      "execution": "not_approved",
+      "data_inputs": [
+        "public_market_data_query"
+      ],
+      "data_outputs": [
+        "market_data_observation"
+      ],
+      "permissions": [
+        "market_data:read"
+      ],
+      "network_access": "external_service",
+      "writes": false,
+      "human_review": true,
+      "cost_status": "unknown",
+      "owner": "ACAT_MARKET_DATA",
+      "explicit_denials": [
+        "trading",
+        "wallet_access",
+        "fund_transfer",
+        "custody"
+      ]
+    }
+  ]
+}
