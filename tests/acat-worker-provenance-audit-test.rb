@@ -48,7 +48,8 @@ class ACATWorkerProvenanceAuditTest < Minitest::Test
     input["worker_build"]["production_deploy_command"] = "npx wrangler deploy"
     result = ACAT::WorkerProvenanceAudit.audit(input)
     assert_equal "reviewable", result["status"]
-    assert_empty result["findings"]
+    assert_empty result["findings"].select { |finding| %w[critical blocker high].include?(finding["severity"]) }
+    assert_includes result["findings"].map { |finding| finding["code"] }, "static_assets_artifact_candidate"
   end
 
   def test_preview_command_is_rejected_for_production
