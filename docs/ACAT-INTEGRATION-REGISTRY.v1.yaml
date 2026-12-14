@@ -1175,3 +1175,41 @@ worker_preview_pipeline_isolation_3a23:
     secrets_read: false
     hold_until_worker_source_provenance: true
   status: "blocked_source_provenance_and_build_configuration"
+
+
+# ACAT 3A.26 — Build Recipe Attestation & Federated Preview Recovery
+build_recipe_attestation_3a26:
+  evidence_document: "docs/ACAT-3A26-BUILD-RECIPE-ATTESTATION-AND-FEDERATED-PREVIEW-RECOVERY.md"
+  implementation:
+    attestation: "scripts/acat-build-attestation.rb"
+    tests: "tests/acat-build-attestation-test.rb"
+    schema: "docs/schemas/acat-build-attestation.schema.json"
+  contract:
+    source_identity: "repository_and_full_commit_sha"
+    workflow_identity: "workflow_path_run_id_and_attempt"
+    build_identity: "runner_label_command_digest_dependency_lock_digest_output_directory"
+    artifact_identity: "acat_3a25_manifest_digest"
+    canonical_digest: "sha256"
+    release_authorized: false
+  reconciliation:
+    requires: [exact_source_commit, exact_artifact_manifest_digest, preview_environment, successful_deployment_status]
+    production_release_eligible: false
+    pages_preview_proves_worker_preview: false
+    worker_version_preview_proves_git_pr_preview: false
+  q_branch:
+    variants: [lean, integrity, resilient]
+    synthetic_fixtures_only: true
+    credentials_or_customer_data_replication: false
+  execution:
+    provider_api_calls: false
+    credential_access: false
+    production_mutations: false
+    cloudflare_configuration_changes: false
+    supabase_mutations: false
+  status: "offline_contract_candidate_ci_pending"
+  gates:
+    - authoritative_worker_source_and_output_root
+    - independent_clean_builds
+    - artifact_digest_bound_to_cloudflare_deployment
+    - separate_preview_and_production_commands
+    - explicit_owner_approval_for_production
