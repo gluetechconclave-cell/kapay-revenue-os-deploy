@@ -535,7 +535,8 @@ runtime_observations:
     policy: no_migration_or_RLS_change_without_explicit_owner_approval
   cloudflare_workers:
     - name: acat-github-observer
-      deployment: 100_percent      logs: enabled
+      deployment: 100_percent
+      logs: enabled
       traces: enabled
       workers_dev: disabled
       previews: disabled
