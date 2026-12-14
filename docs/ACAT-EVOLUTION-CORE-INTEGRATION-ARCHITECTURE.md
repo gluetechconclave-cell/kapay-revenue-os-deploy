@@ -1233,3 +1233,15 @@ Detailed evidence: `docs/ACAT-3A7-MIGRATION-RECOVERY-CRM-AUTH-AND-CLICK-INGRESS.
 Read-only snapshot 2026-12-14 повторно подтвердил четыре Cloudflare Workers и их границы, две активные Supabase Edge Functions с `verify_jwt=false`, 20 migration ledger records и несовместимость PR #13 с live click contract. Никакие production ресурсы не изменялись. Восемь отсутствующих migration source files остаются recovery blocker; SQL по именам не восстанавливать.
 
 **Ключевое решение:** reuse before create; connect capabilities, not credentials; no silent paid fallback; no production mutation without explicit approval. Полный envelope, AI routing, observability, Q-Branch replication, backlog и risk controls — в документе 3A.8.
+
+## 32. ACAT 3A.9 — Runtime Contract Reconciliation & Release Readiness
+
+Подробный audit: `docs/ACAT-3A9-RUNTIME-CONTRACT-RECONCILIATION-AND-RELEASE-READINESS.md`.
+
+3A.9 повторно прочитал live CRM columns и `pg_policies`: `accounts_read_authenticated` и `contacts_read_authenticated` ограничены только наличием `auth.uid()`, при этом `accounts/contacts` не имеют `workspace_id` или `direction_id`. Это подтверждает **NO-GO** для multi-tenant CRM production до ownership design и negative RLS tests. `leads` и `opportunities` уже имеют direction/owner поля.
+
+Повторный Supabase issue scan завершил security/performance/health и выявил leaked-password protection disabled и множественные permissive SELECT policies на `affiliate_payout_routes`. Development branch `main` остаётся `MIGRATIONS_FAILED`, хотя preview project сообщает `ACTIVE_HEALTHY`.
+
+GitHub PR #13 и #20 остаются non-mergeable; PR #16–#19 и #21 mergeable, но Draft и не одобрены к merge. PR #18 atomic postback SQL требует workspace-aware schema, не подтверждённую в live DB. PR #20 scheduler code не доказывает deployed cron/secrets/OAuth. PR #22 остаётся Draft.
+
+Никакие production изменения не выполнялись. Следующий приоритет — migration provenance, CRM authorization matrix, negative RLS tests и согласование click/postback контрактов; не расширение числа интеграций.
