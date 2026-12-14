@@ -1410,3 +1410,10 @@ The evaluator is offline and does not start a sandbox, execute steps, call provi
 The evaluator is offline. SHA-256 binds canonical content but does not authenticate issuers; signature verification, provider identity, isolation and cleanup are external claims requiring independent verification. Reuses existing authorization, capability, replay and integration-registry contracts.
 
 **Deployment topology reconciliation:** the repository README defines a static Cloudflare Pages deployment with no build command and output directory `.`. The separate Cloudflare Workers Builds integration points at the same repository and invokes `npx wrangler preview` with an empty build command, while Builds Previews is disabled. The repository tree inspected for 3A.36 has no Wrangler config or Worker entrypoint. This is a Pages-versus-Workers build-surface mismatch, not a missing Pages build step. Do not add an arbitrary Wrangler file or flip Cloudflare settings without first deciding whether the repository is Pages-only or has a separately scoped Worker package. No Cloudflare configuration changed.
+
+
+## ACAT 3A.39 — Federated Provider Attestation & Cross-System Evidence Protocol
+
+3A.39 introduces a common evidence boundary across provider satellites. Envelopes bind evidence identity, provider/issuer, source, correlation ID, observation and expiry times, classification, payload digest, external signature-verification assertion and structured claims. The offline evaluator checks freshness, provenance fields, allowlisted provider identity, correlation, quorum and contradictions. Outcomes are eligible for cross-system shadow review, hold or quarantine.
+
+Distinct provider IDs are only an independence proxy. Signature verification, issuer trust, payload retrieval and actual provider connectivity remain external. Q-Branches support parallel experiments and verified artifact transfer, never identity, credentials, trust, permissions, budgets or execution authority transfer. No provider calls, credentials, DB writes, dispatch, skill promotion, deployments or production mutations occur in this stage.
