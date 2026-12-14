@@ -18,6 +18,7 @@
       "additionalProperties": false,
       "properties": {
         "workflow_name": {"type": "string", "maxLength": 200},
+        "source_timestamp": {"type": "string", "format": "date-time"},
         "workflow_event": {"type": "string", "maxLength": 200},
         "run_attempt": {"type": "integer", "minimum": 1},
         "head_sha": {"type": "string", "pattern": "^[a-f0-9]{40,64}$"},
