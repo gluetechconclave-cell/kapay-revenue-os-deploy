@@ -5,6 +5,7 @@ require_relative "../scripts/acat-evidence-decision"
 
 class ACATEvidenceDecisionTest < Minitest::Test
   TIME = "2026-12-14T08:00:00Z"
+  REPO = "gluetechconclave-cell/kapay-revenue-os-deploy"
   PROVIDER_RESOURCES = ACAT::EvidenceDecision::EXPECTED_RESOURCES
   SNAPSHOT_ID = "sha256:" + ("a" * 64)
 
@@ -38,7 +39,7 @@ class ACATEvidenceDecisionTest < Minitest::Test
   def event(state: "success", id: "b")
     {
       "schema" => "acat.event_observation", "version" => 1,
-      "event_name" => "workflow_run", "repository" => "owner/repo",
+      "event_name" => "workflow_run", "repository" => REPO,
       "kind" => "workflow_run", "source_id" => "123", "state" => state,
       "facts" => { "source_timestamp" => "2026-12-14T07:59:00Z" },
       "observed_at" => "2026-12-14T08:00:00Z",
@@ -53,7 +54,7 @@ class ACATEvidenceDecisionTest < Minitest::Test
   end
 
   def input
-    { "evaluated_at" => TIME, "snapshot" => snapshot, "events" => [] }
+    { "evaluated_at" => TIME, "expected_repository" => REPO, "snapshot" => snapshot, "events" => [] }
   end
 
   def test_complete_fresh_evidence_is_monitor_only
@@ -132,7 +133,7 @@ class ACATEvidenceDecisionTest < Minitest::Test
     assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }
   end
 
-  def test_report_identity_is_deterministic
+  def test_event_from_another_repository_is_rejected\n    data = input\n    e = event\n    e["repository"] = "another/repository"\n    seal_event(e)\n    data["events"] = [e]\n    assert_raises(ACAT::EvidenceDecision::ContractError) { ACAT::EvidenceDecision.evaluate(data) }\n  end\n\n  def test_report_identity_is_deterministic
     a = ACAT::EvidenceDecision.evaluate(input)
     b = ACAT::EvidenceDecision.evaluate(input)
     assert_equal a["report_id"], b["report_id"]
