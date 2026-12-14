@@ -1549,3 +1549,21 @@ execution_sandbox_side_effect_firewall_3a37:
   production_mutations: false
   compensation: declared_not_executed
   status: "draft_offline_plan_evaluator"
+
+
+# ACAT 3A.38 — Runtime Attestation & Disposable Environment Gate
+runtime_attestation_disposable_environment_3a38:
+  evidence_document: "docs/ACAT-3A38-RUNTIME-ATTESTATION-AND-DISPOSABLE-ENVIRONMENTS.md"
+  evaluator: "scripts/acat-runtime-attestation-gate.rb"
+  tests: "tests/acat-runtime-attestation-gate-test.rb"
+  schema: "docs/schemas/acat-runtime-attestation-report.schema.json"
+  fixture: "tests/fixtures/acat-runtime-attestation-valid.json"
+  workflow: ".github/workflows/acat-runtime-attestation-gate.yml"
+  decisions: [eligible_for_isolated_shadow_review, hold, quarantine]
+  environment_created: false
+  code_executed: false
+  provider_calls: false
+  database_writes: false
+  production_access: false
+  execution_authorized: false
+  status: "draft_offline_attestation_evaluator"
