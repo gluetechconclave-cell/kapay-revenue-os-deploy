@@ -1187,3 +1187,34 @@ cognitive_satellite_map:
     independent_evaluator_required: true
     shadow_run_required: true
     human_promotion_review: true
+
+
+# ACAT 3A.17 — Evidence-to-Decision Evaluator
+evidence_to_decision_evaluator_3a17:
+  evaluator: "scripts/acat-evidence-decision.rb"
+  tests: "tests/acat-evidence-decision-test.rb"
+  output_schema: "docs/schemas/acat-evidence-decision.schema.json"
+  inputs:
+    snapshot: "acat.evidence_federation_snapshot.v1"
+    events: "acat.event_observation.v1[]"
+    expected_resources:
+      github: [pull_request, workflow_runs]
+      cloudflare: [pages_projects, pages_deployments, worker_scripts]
+      supabase: [project, schema, edge_functions, migrations]
+  defaults:
+    max_age_hours: 72
+    max_evidence_records: 100
+    max_events: 200
+  semantics:
+    missing_source: "unknown_not_healthy"
+    stale_source: "refresh_recommendation_only"
+    failure_event: "investigation_recommendation_only"
+    duplicate_or_future_evidence: reject
+  execution:
+    network_access: false
+    credentials: false
+    provider_actions: false
+    database_writes: false
+    production_mutations: false
+    human_review_required: true
+  status: "offline_prototype_ci_pending"
