@@ -1001,3 +1001,45 @@ adaptive_orchestrator_3a13:
   status: "prototype_committed_ci_pending"
   production_mutations: none
   provider_activation: none
+
+
+# ACAT 3A.14 — Evidence Intelligence & Integration Drift Observatory (2026-12-14)
+evidence_drift_observatory_3a14:
+  verified_at: "2026-12-14"
+  evidence_document: "docs/ACAT-3A14-EVIDENCE-INTELLIGENCE-AND-INTEGRATION-DRIFT-OBSERVATORY.md"
+  mode: "offline_snapshot_comparison"
+  implementation:
+    comparator: "scripts/acat-evidence-drift.rb"
+    tests: "tests/acat-evidence-drift-test.rb"
+    output_schema: "docs/schemas/acat-evidence-drift-report.schema.json"
+    network_access: false
+    credential_access: false
+    provider_actions: false
+    production_mutations: false
+  detects:
+    - integration_added_or_removed
+    - lifecycle_status_change
+    - contract_version_or_fingerprint_drift
+    - authorization_scope_change
+    - read_only_boundary_change
+    - cost_class_change
+    - stale_evidence
+  analysis:
+    dependency_blast_radius: "bounded_transitive_graph"
+    severity: "deterministic_review_priority"
+    digest: "sha256"
+    unknown_fields: reject
+    duplicate_ids: reject
+  governance:
+    evidence_state: observed
+    automatic_reconnect: false
+    automatic_scope_change: false
+    automatic_paid_fallback: false
+    automatic_failover: false
+    human_review_required: true
+  ci:
+    report_schema_syntax_validation: enabled
+    evidence_drift_tests: enabled
+  status: "offline_prototype_ci_pending"
+  production_mutations: none
+  provider_activation: none
