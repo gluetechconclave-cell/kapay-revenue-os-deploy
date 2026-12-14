@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/acat-transactional-runtime-readiness.schema.json",
+  "title": "ACAT Transactional Runtime Readiness Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "migration_reconciliation",
+    "private_rls_findings",
+    "readiness",
+    "reasons",
+    "warnings",
+    "execution_boundary",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.transactional_runtime_readiness"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "hold",
+        "eligible_for_isolated_shadow_design_review"
+      ]
+    },
+    "migration_reconciliation": {
+      "type": "object",
+      "required": [
+        "repository_count",
+        "database_count",
+        "missing_repository_versions",
+        "unapplied_repository_versions",
+        "parity"
+      ],
+      "properties": {
+        "repository_count": {
+          "type": "integer"
+        },
+        "database_count": {
+          "type": "integer"
+        },
+        "missing_repository_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unapplied_repository_versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parity": {
+          "type": "boolean"
+        }
+      }
+    },
+    "private_rls_findings": {
+      "type": "object",
+      "required": [
+        "input_count",
+        "unsafe_count",
+        "unsafe_objects"
+      ],
+      "properties": {
+        "input_count": {
+          "type": "integer"
+        },
+        "unsafe_count": {
+          "type": "integer"
+        },
+        "unsafe_objects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "readiness": {
+      "type": "object"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "execution_boundary": {
+      "type": "object",
+      "required": [
+        "database_ddl",
+        "database_dml",
+        "migration_apply",
+        "event_dispatch",
+        "provider_calls",
+        "network",
+        "production_mutations"
+      ],
+      "properties": {
+        "database_ddl": {
+          "const": false
+        },
+        "database_dml": {
+          "const": false
+        },
+        "migration_apply": {
+          "const": false
+        },
+        "event_dispatch": {
+          "const": false
+        },
+        "provider_calls": {
+          "const": false
+        },
+        "network": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "design_review_only",
+        "isolated_shadow_activation",
+        "human_approval_required",
+        "automatic_remediation"
+      ],
+      "properties": {
+        "design_review_only": {
+          "const": true
+        },
+        "isolated_shadow_activation": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        },
+        "automatic_remediation": {
+          "const": false
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    }
+  }
+}
