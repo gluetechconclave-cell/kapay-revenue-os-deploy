@@ -1121,4 +1121,13 @@ persistent_runtime_recovery_3a22:
     q_branch_fixtures_shared: true
     credential_or_authority_replication: false
     human_approval_for_production_actions: true
-  status: "candidate_pending_exact_head_ci"
+  status: "exact_head_ci_success_preview_success"
+  ci_runs:
+    acat_runtime_pull_request: "https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49237300073"
+    acat_registry_validation: "https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49237300084"
+    application_javascript: "https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49237300105"
+    browser_smoke: "https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/actions/runs/49237300074"
+  preview:
+    status: "success"
+    url: "https://200ab083.kapay-revenue-os.pages.dev"
+    commit: "cb96dba987bcf9c1929078218d0ebcd107ff5ebb"
