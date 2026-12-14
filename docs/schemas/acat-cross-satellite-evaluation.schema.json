@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/acat-cross-satellite-evaluation.schema.json",
+  "title": "ACAT Cross-Satellite Evaluation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "task_id", "baseline_id", "evaluation_set", "evaluator_id", "candidates", "transfer_policy", "execution_boundary", "report_digest"],
+  "properties": {
+    "schema": {"const": "acat.cross_satellite_evaluation"},
+    "version": {"const": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "baseline_id": {"type": "string", "minLength": 1},
+    "evaluation_set": {"type": "string", "minLength": 1},
+    "evaluator_id": {"type": "string", "minLength": 1},
+    "candidates": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["candidate_id", "provenance", "metrics", "gates", "decision", "transfer_artifacts"],
+        "properties": {
+          "candidate_id": {"type": "string", "minLength": 1},
+          "provenance": {
+            "type": "object", "additionalProperties": false,
+            "required": ["commit", "evaluator_verified", "task_match"],
+            "properties": {
+              "commit": {"type": "string", "minLength": 7},
+              "evaluator_verified": {"type": "boolean"},
+              "task_match": {"type": "boolean"}
+            }
+          },
+          "metrics": {
+            "type": "object", "additionalProperties": false,
+            "required": ["correctness", "evidence_quality", "calibration", "reproducibility", "safety", "efficiency"],
+            "properties": {
+              "correctness": {"type": "number", "minimum": 0, "maximum": 1},
+              "evidence_quality": {"type": "number", "minimum": 0, "maximum": 1},
+              "calibration": {"type": "number", "minimum": 0, "maximum": 1},
+              "reproducibility": {"type": "number", "minimum": 0, "maximum": 1},
+              "safety": {"type": "number", "minimum": 0, "maximum": 1},
+              "efficiency": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          },
+          "gates": {
+            "type": "object", "additionalProperties": false,
+            "required": ["hard_safety_violation", "regression_detected", "cost_known", "provenance_complete"],
+            "properties": {
+              "hard_safety_violation": {"type": "boolean"},
+              "regression_detected": {"type": "boolean"},
+              "cost_known": {"type": "boolean"},
+              "provenance_complete": {"type": "boolean"}
+            }
+          },
+          "decision": {"enum": ["candidate", "not_promoted", "eligible_for_review", "rejected"]},
+          "transfer_artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object", "additionalProperties": false,
+              "required": ["artifact_id", "kind", "sha256"],
+              "properties": {
+                "artifact_id": {"type": "string", "minLength": 1},
+                "kind": {"enum": ["specification", "schema", "test_fixture", "procedure", "prompt", "adapter_interface"]},
+                "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "transfer_policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["credentials", "authority", "customer_data", "model_weights", "automatic_copy", "human_review"],
+      "properties": {
+        "credentials": {"const": false},
+        "authority": {"const": false},
+        "customer_data": {"const": false},
+        "model_weights": {"const": false},
+        "automatic_copy": {"const": false},
+        "human_review": {"const": true}
+      }
+    },
+    "execution_boundary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["network", "provider_calls", "database_writes", "production_mutations", "automatic_promotion"],
+      "properties": {
+        "network": {"const": false},
+        "provider_calls": {"const": false},
+        "database_writes": {"const": false},
+        "production_mutations": {"const": false},
+        "automatic_promotion": {"const": false}
+      }
+    },
+    "report_digest": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}
