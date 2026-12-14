@@ -1333,3 +1333,23 @@ cognitive_capability_graph_3a26:
       - insufficient_calibration_sample_must_be_reported_uncalibrated
     health_check: ruby_tests_schema_parse_and_correlated_source_smoke
     risk: medium
+
+  - id: acat.verified_skill_transfer
+    provider: ACAT federation
+    role: offline_verified_skill_package_evaluation
+    status: configured
+    environment: offline_draft
+    capabilities:
+      - versioned_skill_package_validation
+      - artifact_integrity_check
+      - provenance_and_compatibility_gate
+      - regression_and_independent_review_gate
+    evidence:
+      - PR_3A29_offline_evaluator_schema_tests_and_documentation
+      - no_runtime_adapter_or_model_weight_transfer_confirmed
+    permissions_policy:
+      - no_credential_identity_trust_or_execution_authority_transfer
+      - no_network_provider_calls_database_writes_or_production_mutations
+      - human_approval_required_before_shadow_runtime_wiring
+    health_check: ruby_offline_suite_and_schema_validation
+    risk: medium
