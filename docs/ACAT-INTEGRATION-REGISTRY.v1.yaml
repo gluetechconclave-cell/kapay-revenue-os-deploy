@@ -1378,3 +1378,25 @@ acat_satellite_evaluators:
       - human_review_required_before_any_shadow_runtime_wiring
     health_check: ruby_offline_suite_and_schema_validation
     risk: high
+
+  - id: acat.shadow-replay-observability
+    provider: ACAT internal offline evaluator
+    role: shadow_event_replay_idempotency_and_trace_observability
+    status: tested
+    environment: offline_draft
+    capabilities:
+      - replay_candidate_and_duplicate_disposition_analysis
+      - idempotency_key_payload_collision_detection
+      - correlation_trace_completeness_checks
+      - measured_cost_and_latency_delta_reporting
+    evidence:
+      - PR_3A31_offline_tests_schema_and_report_only_workflow
+      - ledger_is_read_only_input_snapshot_not_durable_storage
+      - no_actual_replay_dispatch_or_side_effects
+    permissions_policy:
+      - no_network_provider_calls_or_database_writes
+      - no_automatic_ledger_commit_retry_or_isolation
+      - no_production_mutations_or_authority_transfer
+      - human_review_required
+    health_check: ruby_offline_suite_and_schema_validation
+    risk: high
