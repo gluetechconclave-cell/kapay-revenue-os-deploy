@@ -1,0 +1,30 @@
+name: ACAT federated runtime mesh
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-runtime-mesh.rb'
+      - 'tests/acat-federated-runtime-mesh-test.rb'
+      - 'tests/fixtures/acat-federated-runtime-mesh-valid.json'
+      - 'docs/schemas/acat-federated-runtime-mesh.schema.json'
+      - 'docs/ACAT-3A30-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - '.github/workflows/acat-federated-runtime-mesh.yml'
+  push:
+    branches: ['feature/acat-3a30-federated-runtime-cognitive-mesh']
+permissions:
+  contents: read
+jobs:
+  federated-runtime-mesh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-runtime-mesh.rb
+      - name: Offline tests
+        run: ruby tests/acat-federated-runtime-mesh-test.rb
+      - name: Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-runtime-mesh.schema.json"))'
+      - name: Fail-closed smoke
+        run: |
+          ruby -I scripts -e 'require "acat-federated-runtime-mesh"; x=JSON.parse(File.read("tests/fixtures/acat-federated-runtime-mesh-valid.json")); x["event"]["payload_sha256"]="sha256:#{"0"*64}"; abort "tampering was not quarantined" unless ACAT::FederatedRuntimeMesh.evaluate(x)["decision"]=="quarantine"'
