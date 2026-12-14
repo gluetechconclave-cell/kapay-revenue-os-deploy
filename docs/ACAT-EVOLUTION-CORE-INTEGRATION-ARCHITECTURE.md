@@ -1406,3 +1406,62 @@ Exact PR #26 head `5e629fdef4871e48ccc24bae57227761492e6c92` passed:
 - Cloudflare Pages Preview check.
 
 Supabase Preview was skipped because no Supabase Branch is attached to this stacked feature branch. The event observer itself is not active until its workflow file reaches the repository default branch. No production configuration changed.
+
+
+## 42. ACAT 3A — Federated Cognitive Satellites & Meta-Evolution Doctrine
+
+### 42.1 Principle: external systems as bounded cognitive organs
+
+ACAT does not need to reproduce every capability inside one model. It should compose specialized, independently replaceable systems behind stable contracts. A satellite is a capability provider, not an authority over the whole system. Each satellite must declare: purpose, owner, input/output contract, evidence provenance, data classification, permission scope, freshness objective, cost ceiling, failure mode, evaluation suite and rollback path.
+
+### 42.2 Current platform roles — evidence-based
+
+| System | Intended cognitive role | Current evidence / boundary |
+|---|---|---|
+| GitHub | Procedural memory, source provenance, experiment ledger, review and CI event transport | Connected repository and feature-branch workflows verified; merge and branch-protection changes remain owner-controlled |
+| Cloudflare Pages | Delivery surface and isolated preview validation | Preview checks have succeeded; production release remains gated |
+| Cloudflare Workers | Edge adapters and event ingress where an existing Worker is demonstrably suitable | Inventory/diagrams are available; do not create or repurpose a Worker without binding, route, caller and deployment review |
+| Supabase | Structured long-term memory, project state, knowledge relations and future retrieval | Existing project is ACTIVE_HEALTHY; read-only inspection only until Auth/RLS and migration provenance gates are resolved |
+| Exa | External research and evidence discovery | Assistant-side research capability; not proof of an application-level ACAT integration |
+| Context7 | Version-specific technical documentation retrieval | Assistant-side documentation capability; use to reduce stale API assumptions |
+| PostHog | Product telemetry, experiment outcomes and operational observability | Candidate satellite only if an existing project and privacy-safe event contract are confirmed |
+| Vercel | Optional durable agent runtime / orchestration surface | Candidate, not adopted; compare against existing Cloudflare + Supabase architecture and free-tier constraints before any migration |
+| TinyFish | Controlled browser observation for systems without APIs | Candidate assistant-side browser capability; user authorization and source terms remain mandatory |
+| OpenSEO | Marketing-domain research and optimization | Specialized domain satellite; isolate its recommendations from core governance |
+| Binance / CoinGecko | External market-data research | Separate read-only financial-data domain; no trading authority or credential inheritance |
+
+The assistant's connected tools and the deployed ACAT application are separate execution planes. Availability of a connector in this ChatGPT session does not mean that the same connector is installed, authorized or running inside the ACAT application.
+
+### 42.3 Quantum replication — operational definition
+
+"Quantum replication" means parallel hypothesis branches and capability transfer, not literal model cloning or uncontrolled agent proliferation:
+
+1. Clone a capability specification and test fixtures, never credentials or privileged scopes.
+2. Explore alternative implementations in isolated branches/sandboxes.
+3. Evaluate each branch against the same frozen baseline and adversarial cases.
+4. Require an independent evaluator; consensus between agents is not proof.
+5. Run accepted candidates in shadow mode.
+6. Promote only the measured capability delta, with human review and rollback.
+7. Propagate the verified skill, contract and tests to other satellites; do not propagate authority.
+
+Every replicated agent inherits mission constraints and data boundaries, but receives its own minimal identity and permissions. Kill switch, approval policy and risk budget remain outside agent control.
+
+### 42.4 Meta-Evolution — improving the improvement process
+
+For each cycle, record:
+- baseline quality and benchmark version;
+- hypothesis and expected measurable delta;
+- experiment owner, cost and risk;
+- independent evaluation results and confidence;
+- regression, false-positive and failure-recovery rates;
+- time from observation to verified decision;
+- reusable capability gained and systems affected;
+- promote/reject decision, reason and rollback evidence.
+
+Do not collapse these dimensions into a single uncalibrated "AGI score". Optimize a vector: quality, calibration, reproducibility, generalization, safety, latency, cost and reuse. A cycle is complete only when the process itself has been evaluated: **did this experiment make the next experiment cheaper, faster, safer or more informative?**
+
+### 42.5 Development boundary
+
+The current 3A.16 implementation observes selected GitHub lifecycle events. It does not yet orchestrate Exa, Context7, PostHog, Vercel, TinyFish or Supabase data events inside the deployed application. Those remain registered candidates until source authorization, integration contract, data minimization, free-tier/cost check, tests and owner approval are complete.
+
+The next capability to build is an evidence-to-decision evaluator (3A.17), not another uncontrolled integration. It should correlate 3A.15 snapshots with 3A.16 event observations, estimate freshness and coverage, detect contradictory evidence, propose bounded experiments and preserve an auditable reason for every recommendation.
