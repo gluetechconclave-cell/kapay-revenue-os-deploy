@@ -1131,3 +1131,12 @@ persistent_runtime_recovery_3a22:
     status: "success"
     url: "https://200ab083.kapay-revenue-os.pages.dev"
     commit: "cb96dba987bcf9c1929078218d0ebcd107ff5ebb"
+
+  cloudflare_worker_preview:
+    status: "failed_not_deployed"
+    build_id: "a2e1abae-f3f2-4a53-8587-62c4876afd80"
+    commit: "cb96dba987bcf9c1929078218d0ebcd107ff5ebb"
+    deploy_command: "npx wrangler preview"
+    cause: "Wrangler 4.173.1 requires a previews block; current Wrangler config lacks it"
+    production_worker_changed: false
+    remediation: "review Wrangler config and production deploy impact before editing"
