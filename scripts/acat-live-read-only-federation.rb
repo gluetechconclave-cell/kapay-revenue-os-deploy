@@ -9,6 +9,7 @@ module ACAT
     class ContractError < StandardError; end
     PROVIDERS=%w[github cloudflare supabase].freeze
     STATUSES=%w[observed unavailable error].freeze
+    SAFE_FACT_KEYS=%w[state status default_branch visibility archived head_sha pr_state workflow_conclusion workflow_name worker_name deployment_id workers_dev_enabled preview_enabled logs_enabled traces_enabled project_status region migration_count issue_count function_name function_status function_version verify_jwt].freeze
     module_function
 
     # Pure normalizer. No network, credentials, persistence, or provider invocation.
@@ -63,7 +64,7 @@ module ACAT
       true
     end
 
-    def canonical_json(value)
+    def validate_fact_tree!(value)\n      case value\n      when Hash\n        value.each do |key, child|\n          raise ContractError,"fact key not allowlisted" unless SAFE_FACT_KEYS.include?(key.to_s.downcase)\n          validate_fact_tree!(child)\n        end\n      when Array\n        value.each{|child|validate_fact_tree!(child)}\n      when String, Integer, Float, TrueClass, FalseClass, NilClass\n        true\n      else\n        raise ContractError,"unsupported fact value type"\n      end\n      true\n    end\n\n    def canonical_json(value)
       case value
       when Hash then value.keys.sort.to_h{|k|[k,canonical_value(value[k])]}.to_json
       when Array then value.map{|v|canonical_value(v)}.to_json
