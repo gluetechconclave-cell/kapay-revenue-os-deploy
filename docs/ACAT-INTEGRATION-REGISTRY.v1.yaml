@@ -1250,3 +1250,25 @@ shadow_evaluation_3a18:
     automatic_remediation: false
     human_review_required: true
   status: "prototype_draft_exact_head_ci_pending"
+
+
+# ACAT 3A.19 — Cognitive Satellite Contracts & Federation
+cognitive_satellite_contracts_3a19:
+  evidence_document: "docs/ACAT-3A19-COGNITIVE-SATELLITE-CONTRACTS.md"
+  contract_catalog: "docs/contracts/acat-cognitive-satellites.v1.json"
+  schema: "docs/schemas/acat-cognitive-satellite-contracts.schema.json"
+  validator: "scripts/acat-satellite-contracts.rb"
+  tests: "tests/acat-satellite-contracts-test.rb"
+  satellites:
+    observed_read_only: [github.evidence, cloudflare.delivery, supabase.state]
+    candidate_unverified_in_runtime: [exa.research, context7.documentation, tinyfish.browser, posthog.telemetry, openseo.marketing]
+    candidate_domain_isolated: [marketdata.readonly]
+  governance:
+    default_authority: none
+    credential_transfer: false
+    authority_transfer: false
+    provider_mutations: false
+    production_mutations: false
+    human_review_required: true
+    unknown_cost: not_approved_for_runtime_execution
+  status: "offline_contract_prototype_exact_head_ci_pending"
