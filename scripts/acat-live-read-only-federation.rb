@@ -79,7 +79,9 @@ module ACAT
         raise ContractError,"unsupported fact value type"
       end
       true
-    end\n\n    def canonical_json(value)
+    end
+
+    def canonical_json(value)
       case value
       when Hash then value.keys.sort.to_h{|k|[k,canonical_value(value[k])]}.to_json
       when Array then value.map{|v|canonical_value(v)}.to_json
