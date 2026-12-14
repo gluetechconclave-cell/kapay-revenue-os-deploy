@@ -1,0 +1,18 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:acat:schema:federation-dry-run:v1",
+ "title":"ACAT Federation Dry-Run Plan","type":"object","additionalProperties":false,
+ "required":["schema","schema_version","plan_id","goal","mode","steps","approval_gates","fallback_policy","execution_boundary","plan_digest"],
+ "properties":{
+  "schema":{"const":"acat.federation_dry_run"},"schema_version":{"const":1},"plan_id":{"type":"string","minLength":1},"goal":{"type":"string","minLength":1},"mode":{"const":"dry_run"},
+  "steps":{"type":"array","items":{"type":"object","required":["step_id","sequence","capability_id","operation","contract_status","contract_id","risk","cost_class","data_boundary","approval_required","execution"],"properties":{
+   "step_id":{"type":"string"},"sequence":{"type":"integer","minimum":1},"capability_id":{"type":"string"},"operation":{"enum":["read","transform","verify"]},
+   "contract_status":{"enum":["eligible_for_separate_authorization","candidate_unverified","blocked_no_matching_contract"]},"contract_id":{"type":["string","null"]},"risk":{"enum":["low","medium","high","critical","unknown"]},"cost_class":{"type":"string"},
+   "data_boundary":{"type":"object","required":["input","output","raw_customer_data","secrets"],"properties":{"input":{"type":"array","items":{"type":"string"}},"output":{"type":"array","items":{"type":"string"}},"raw_customer_data":{"const":false},"secrets":{"const":false}}},
+   "approval_required":{"const":true},"execution":{"const":"not_executed"}
+  }}},
+  "approval_gates":{"type":"array"},"fallback_policy":{"type":"object","properties":{"automatic_failover":{"const":false},"paid_fallback":{"const":false},"unknown_cost_blocks_execution":{"const":true},"unverified_candidate_blocks_execution":{"const":true}}},
+  "execution_boundary":{"type":"object","properties":{"provider_calls":{"const":false},"network_access":{"const":false},"credential_access":{"const":false},"database_writes":{"const":false},"production_mutations":{"const":false},"automatic_execution":{"const":false}}},
+  "plan_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+ }
+}

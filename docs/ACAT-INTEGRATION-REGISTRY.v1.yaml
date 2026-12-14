@@ -1272,3 +1272,26 @@ cognitive_satellite_contracts_3a19:
     human_review_required: true
     unknown_cost: not_approved_for_runtime_execution
   status: "offline_contract_prototype_exact_head_ci_pending"
+
+# ACAT 3A.20 Federation Orchestrator Dry-Run Intelligence
+federation_orchestrator_3a20:
+  evidence_document: docs/ACAT-3A20-FEDERATION-ORCHESTRATOR-DRY-RUN-INTELLIGENCE.md
+  orchestrator: scripts/acat-federation-orchestrator.rb
+  tests: tests/acat-federation-orchestrator-test.rb
+  output_schema: docs/schemas/acat-federation-dry-run.schema.json
+  governance:
+    approval_required_per_step: true
+    unknown_cost_blocks_execution: true
+    automatic_failover: false
+    paid_fallback: false
+    credential_transfer: false
+    authority_transfer: false
+  execution:
+    mode: dry_run
+    provider_calls: false
+    network_access: false
+    credentials: false
+    database_writes: false
+    production_mutations: false
+    automatic_execution: false
+  status: offline_dry_run_prototype_ci_pending
