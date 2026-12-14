@@ -25,18 +25,7 @@ module ACAT
       "Supabase Preview"
     ].freeze
     DEPLOYMENT_ENVIRONMENTS = %w[preview production].freeze
-    WORKFLOW_ALLOWLIST = [
-      "ACAT integration registry validation",
-      "Validate application JavaScript",
-      "Release browser and endpoint smoke tests"
-    ].freeze
-    CHECK_ALLOWLIST = [
-      "Cloudflare Pages: kapay-revenue-os",
-      "Workers Builds: kapay-revenue-os-deploy",
-      "Supabase Preview"
-    ].freeze
-    DEPLOYMENT_ENVIRONMENTS = %w[preview production].freeze
-    REPOSITORY_PATTERN = /\\A[A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+\\z/
+    REPOSITORY_PATTERN = /\A[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\z/
 
     class ContractError < StandardError; end
     module_function
@@ -51,17 +40,8 @@ module ACAT
 
     def sha(value, field)
       text = safe_text(value, field)
-      raise ContractError, "#{field} must be a hexadecimal commit SHA" unless text.match?(/\\A[0-9a-fA-F]{40,64}\\z/)
+      raise ContractError, "#{field} must be a hexadecimal commit SHA" unless text.match?(/\A[0-9a-fA-F]{40,64}\z/)
       text.downcase
-    end
-
-    def source_timestamp(value, observed)
-      return nil if value.nil? || value == ""
-      parsed = Time.iso8601(value.to_s).utc
-      raise ContractError, "source timestamp is in the future" if parsed > Time.iso8601(observed)
-      parsed.iso8601
-    rescue ArgumentError
-      raise ContractError, "source timestamp must be ISO-8601"
     end
 
     def source_timestamp(value, observed)
@@ -84,7 +64,9 @@ module ACAT
 
     def build(event_name:, expected_repository:, payload:, observed_at: Time.now.utc.iso8601)
       raise ContractError, "payload must be an object" unless payload.is_a?(Hash)
-      raise ContractError, "expected repository is invalid" unless expected_repository.is_a?(String) && expected_repository.match?(REPOSITORY_PATTERN)
+      unless expected_repository.is_a?(String) && expected_repository.match?(REPOSITORY_PATTERN)
+        raise ContractError, "expected repository is invalid"
+      end
 
       observed = begin
         Time.iso8601(observed_at.to_s).utc.iso8601
@@ -93,7 +75,7 @@ module ACAT
       end
       repo = repository(payload, expected_repository)
       facts = {}
-      kind = nil
+      kind = event_name
       source_id = nil
       state = nil
 
@@ -101,30 +83,26 @@ module ACAT
       when "workflow_run"
         run = payload["workflow_run"]
         raise ContractError, "workflow_run object is required" unless run.is_a?(Hash)
-        kind = "workflow_run"
         source_id = safe_text(run["id"].to_s, "workflow_run.id")
         facts["workflow_name"] = safe_text(run["name"], "workflow_run.name")
         raise ContractError, "workflow is not allowlisted" unless WORKFLOW_ALLOWLIST.include?(facts["workflow_name"])
-        facts["source_timestamp"] = source_timestamp(run["completed_at"], observed)
-        raise ContractError, "workflow is not allowlisted" unless WORKFLOW_ALLOWLIST.include?(facts["workflow_name"])
-        facts["source_timestamp"] = source_timestamp(run["completed_at"], observed)
         facts["workflow_event"] = safe_text(run["event"], "workflow_run.event")
         facts["run_attempt"] = Integer(run["run_attempt"] || 1)
         facts["head_sha"] = sha(run["head_sha"], "workflow_run.head_sha")
         facts["head_branch"] = safe_text(run["head_branch"], "workflow_run.head_branch")
+        timestamp = source_timestamp(run["completed_at"], observed)
+        facts["source_timestamp"] = timestamp if timestamp
         state = safe_text(run["conclusion"], "workflow_run.conclusion")
         raise ContractError, "workflow_run must be completed" unless run["status"] == "completed"
       when "check_run"
         check = payload["check_run"]
         raise ContractError, "check_run object is required" unless check.is_a?(Hash)
-        kind = "check_run"
         source_id = safe_text(check["id"].to_s, "check_run.id")
         facts["check_name"] = safe_text(check["name"], "check_run.name")
         raise ContractError, "check is not allowlisted" unless CHECK_ALLOWLIST.include?(facts["check_name"])
-        facts["source_timestamp"] = source_timestamp(check["completed_at"], observed)
-        raise ContractError, "check is not allowlisted" unless CHECK_ALLOWLIST.include?(facts["check_name"])
-        facts["source_timestamp"] = source_timestamp(check["completed_at"], observed)
         facts["head_sha"] = sha(check["head_sha"], "check_run.head_sha")
+        timestamp = source_timestamp(check["completed_at"], observed)
+        facts["source_timestamp"] = timestamp if timestamp
         state = safe_text(check["conclusion"], "check_run.conclusion")
         raise ContractError, "check_run must be completed" unless check["status"] == "completed"
       when "deployment_status"
@@ -132,29 +110,26 @@ module ACAT
         status = payload["deployment_status"]
         raise ContractError, "deployment object is required" unless deployment.is_a?(Hash)
         raise ContractError, "deployment_status object is required" unless status.is_a?(Hash)
-        kind = "deployment_status"
         source_id = safe_text(status["id"].to_s, "deployment_status.id")
         facts["deployment_id"] = safe_text(deployment["id"].to_s, "deployment.id")
         facts["environment"] = safe_text(deployment["environment"], "deployment.environment")
-        raise ContractError, "deployment environment is not allowlisted" unless DEPLOYMENT_ENVIRONMENTS.include?(facts["environment"].downcase)
-        facts["source_timestamp"] = source_timestamp(status["created_at"], observed)
-        raise ContractError, "deployment environment is not allowlisted" unless DEPLOYMENT_ENVIRONMENTS.include?(facts["environment"].downcase)
-        facts["source_timestamp"] = source_timestamp(status["created_at"], observed)
+        unless DEPLOYMENT_ENVIRONMENTS.include?(facts["environment"].downcase)
+          raise ContractError, "deployment environment is not allowlisted"
+        end
         facts["production_environment"] = deployment["production_environment"] == true
         facts["transient_environment"] = deployment["transient_environment"] == true
         facts["deployment_ref"] = safe_text(deployment["ref"], "deployment.ref")
         facts["deployment_sha"] = sha(deployment["sha"], "deployment.sha")
+        timestamp = source_timestamp(status["created_at"], observed)
+        facts["source_timestamp"] = timestamp if timestamp
         state = safe_text(status["state"], "deployment_status.state")
       when "workflow_dispatch"
-        kind = "workflow_dispatch"
         source_id = safe_text(ENV.fetch("GITHUB_RUN_ID", "manual"), "workflow_dispatch.run_id")
         state = "requested"
       else
         raise ContractError, "unsupported event type"
       end
 
-      facts.delete("source_timestamp") if facts["source_timestamp"].nil?
-      facts.delete("source_timestamp") if facts["source_timestamp"].nil?
       identity = {
         "schema" => SCHEMA,
         "version" => VERSION,
