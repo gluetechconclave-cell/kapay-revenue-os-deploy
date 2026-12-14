@@ -1363,7 +1363,7 @@ Assistant control plane собирает разрешённые сведения
 - GitHub `deployment_status` for the `preview` and `production` environments, if the connected deployment provider actually emits these GitHub events.
 - Manual `workflow_dispatch` for controlled verification.
 
-The event workflow uses the repository's existing GitHub Actions runner and the default `GITHUB_TOKEN` with read-only permissions. It does not call provider APIs, store credentials, upload artifacts, create comments, or write to GitHub/Supabase/Cloudflare. The observer converts the event payload into a small allowlisted envelope and writes only that envelope to the Actions job summary.
+The event workflow uses the repository's existing GitHub Actions runner and the default `GITHUB_TOKEN` with `contents:read` only (needed for checkout). It does not call provider APIs, store credentials, upload artifacts, create comments, or write to GitHub/Supabase/Cloudflare. The observer converts the event payload into a small allowlisted envelope and writes only that envelope to the Actions job summary. GitHub may retain native workflow-event metadata under its own run-retention controls; ACAT does not create a second raw-payload copy.
 
 ### Safety and anti-loop design
 
@@ -1374,7 +1374,7 @@ The event workflow uses the repository's existing GitHub Actions runner and the 
 - The observer's own check name is not allowlisted, preventing a check-run self-trigger loop.
 - Event IDs are deterministic SHA-256 digests of normalized event identity; receipt timestamps are separate.
 - Future source timestamps are rejected. Missing source timestamps remain unknown.
-- Permissions are limited to `contents:read`, `actions:read`, `checks:read` and `deployments:read`.
+- Workflow token permission is limited to `contents:read`; event delivery itself does not require API read scopes.
 
 ### Activation boundary
 
@@ -1395,3 +1395,14 @@ No cron/scheduler, webhook secret, new Worker, Queue, Durable Object, database t
 ### Next step — 3A.17
 
 Build an evidence-to-decision evaluator that correlates event observations with 3A.15 snapshots, measures freshness/coverage, proposes hypotheses and runs offline evaluation. Promotion stays human-reviewed; provider mutation remains outside the agent's authority.
+
+
+### Verification checkpoint — 2026-12-14
+
+Exact PR #26 head `5e629fdef4871e48ccc24bae57227761492e6c92` passed:
+- ACAT integration registry validation, including 10 event-observer tests / 22 assertions, JSON Schema parsing and workflow YAML parsing.
+- Application JavaScript validation.
+- Browser and read-only endpoint smoke tests.
+- Cloudflare Pages Preview check.
+
+Supabase Preview was skipped because no Supabase Branch is attached to this stacked feature branch. The event observer itself is not active until its workflow file reaches the repository default branch. No production configuration changed.
