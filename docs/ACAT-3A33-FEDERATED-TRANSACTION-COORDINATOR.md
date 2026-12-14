@@ -12,14 +12,11 @@ Move ACAT from federation of tools to federation of verifiable state transitions
 
 The Supabase project `kapay-revenue-os` was read-only inspected. The migration ledger contained 20 applied versions while the repository tree contained 12 source files. Eight source files were absent. The exact SQL text was recovered from `supabase_migrations.schema_migrations.statements[1]` and restored into `supabase/migrations/` on this Draft branch.
 
-The provenance manifest records SHA-256 digests and byte lengths computed by PostgreSQL `pgcrypto` from the stored SQL text. The offline reconciler independently hashes each repository file and checks:
-- all 20 expected versions and unique IDs/paths;
-- exact filename/version/name correspondence;
-- exact SHA-256 and byte-length match;
-- no path traversal;
-- deterministic report digest.
+The provenance manifest records SHA-256 digests and byte lengths computed by PostgreSQL `pgcrypto` from the stored SQL text. Eight recovered files match their ledger SQL exactly. A follow-up comparison found that the other 12 pre-existing repository files do not match the ledger byte-for-byte. A conservative comment/whitespace normalization heuristic found seven candidates that normalize identically and five files with content differences requiring manual review. This heuristic is not a SQL parser and does not prove semantic equivalence.
 
-Recovery does not mean migration replay. These eight migrations are already applied in the database. **Do not apply them again.** No database writes or migration operations were performed.
+The offline reconciler independently hashes all source files, verifies the eight restored files exactly, and reports the 12 legacy files as unverified. The overall report deliberately remains `hold` until those legacy sources are reconciled. The five content-difference candidates are: `20261206140202`, `20261206141050`, `20261206150920`, `20261206163622`, and `20261206165714`.
+
+Recovery does not mean migration replay. The eight restored migrations are already applied in the database. **Do not apply them again.** Existing files are not overwritten automatically. No database writes or migration operations were performed.
 
 ## Stage 2 — transactional effect protocol
 
