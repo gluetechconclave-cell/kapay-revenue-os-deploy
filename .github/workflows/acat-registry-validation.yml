@@ -28,6 +28,10 @@ on:
       - "scripts/acat-evidence-decision.rb"
       - "tests/acat-evidence-decision-test.rb"
       - "docs/schemas/acat-evidence-decision.schema.json"
+      - "scripts/acat-shadow-evaluation.rb"
+      - "tests/acat-shadow-evaluation-test.rb"
+      - "docs/schemas/acat-shadow-evaluation.schema.json"
+      - "docs/ACAT-3A18-SHADOW-EVALUATION-AND-ADAPTIVE-LEARNING.md"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -70,6 +74,10 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-decision.schema.json"))'
       - name: Run offline evidence-to-decision evaluator tests
         run: ruby tests/acat-evidence-decision-test.rb
+      - name: Validate shadow evaluation JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-shadow-evaluation.schema.json"))'
+      - name: Run offline shadow evaluation tests
+        run: ruby tests/acat-shadow-evaluation-test.rb
       - name: Evaluate committed 3A.15 snapshot offline
         run: |
           ruby -rjson -rtime -e 'require_relative "scripts/acat-evidence-decision"; snapshot = JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json")); report = ACAT::EvidenceDecision.evaluate({"evaluated_at" => Time.now.utc.iso8601, "expected_repository" => "gluetechconclave-cell/kapay-revenue-os-deploy", "snapshot" => snapshot, "events" => []}); puts "snapshot=#{report["snapshot_id"]} decision=#{report["decision_status"]}"'

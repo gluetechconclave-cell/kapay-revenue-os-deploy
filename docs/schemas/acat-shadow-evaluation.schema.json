@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:acat:schema:shadow-evaluation-report:v1",
+  "title": "ACAT Shadow Evaluation Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema","version","evaluated_at","expected_repository","snapshot_id","comparison","calibration","recommendations","governance","report_id","measurement"],
+  "properties": {
+    "schema": {"const":"acat.shadow_evaluation_report"},
+    "version": {"const":1},
+    "evaluated_at": {"type":"string","format":"date-time"},
+    "expected_repository": {"type":"string","pattern":"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "snapshot_id": {"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+    "comparison": {
+      "type":"object","additionalProperties":false,
+      "required":["baseline_decision_status","event_enriched_decision_status","decision_changed","baseline_failure_signals","event_enriched_failure_signals","additional_failure_signals"],
+      "properties":{
+        "baseline_decision_status":{"enum":["monitor","unknown","action_required"]},
+        "event_enriched_decision_status":{"enum":["monitor","unknown","action_required"]},
+        "decision_changed":{"type":"boolean"},
+        "baseline_failure_signals":{"type":"integer","minimum":0},
+        "event_enriched_failure_signals":{"type":"integer","minimum":0},
+        "additional_failure_signals":{"type":"integer"}
+      }
+    },
+    "calibration":{
+      "type":"object","additionalProperties":false,"required":["status","metrics"],
+      "properties":{
+        "status":{"enum":["uncalibrated","adjudicated_sample"]},
+        "metrics":{"oneOf":[{"type":"null"},{"type":"object","additionalProperties":false,
+          "required":["true_positive","false_positive","false_negative","true_negative","sample_count","precision","recall"],
+          "properties":{
+            "true_positive":{"type":"integer","minimum":0},"false_positive":{"type":"integer","minimum":0},
+            "false_negative":{"type":"integer","minimum":0},"true_negative":{"type":"integer","minimum":0},
+            "sample_count":{"type":"integer","minimum":1},
+            "precision":{"type":["number","null"],"minimum":0,"maximum":1},
+            "recall":{"type":["number","null"],"minimum":0,"maximum":1}
+          }}]}
+      }
+    },
+    "recommendations":{"type":"array","items":{"type":"object"}},
+    "governance":{
+      "type":"object","additionalProperties":false,
+      "required":["mode","automatic_action","provider_calls","database_writes","production_mutations","human_review_required"],
+      "properties":{"mode":{"const":"shadow_only"},"automatic_action":{"const":false},"provider_calls":{"const":false},
+        "database_writes":{"const":false},"production_mutations":{"const":false},"human_review_required":{"const":true}}
+    },
+    "report_id":{"type":"string","pattern":"^sha256:[a-f0-9]{64}$"},
+    "measurement":{"type":"object","additionalProperties":false,"required":["evaluation_duration_ms","duration_is_deterministic"],
+      "properties":{"evaluation_duration_ms":{"type":"number","minimum":0},"duration_is_deterministic":{"const":false}}}
+  }
+}

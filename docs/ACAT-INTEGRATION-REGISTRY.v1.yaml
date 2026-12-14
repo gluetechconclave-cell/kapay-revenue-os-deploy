@@ -1223,3 +1223,30 @@ evidence_to_decision_evaluator_3a17:
     human_review_required: true
   status: "offline_prototype_ci_verified_draft"
   ci: "see exact-head checks on Draft PR #28; evaluator 13 tests/25 assertions; committed 3A.15 snapshot integrity and monitor evaluation passed"
+
+
+# ACAT 3A.18 — Shadow Evaluation & Adaptive Learning
+shadow_evaluation_3a18:
+  evidence_document: "docs/ACAT-3A18-SHADOW-EVALUATION-AND-ADAPTIVE-LEARNING.md"
+  evaluator: "scripts/acat-shadow-evaluation.rb"
+  tests: "tests/acat-shadow-evaluation-test.rb"
+  output_schema: "docs/schemas/acat-shadow-evaluation.schema.json"
+  mode: "offline_paired_shadow_evaluation"
+  comparison:
+    baseline: "3A.17 snapshot_only"
+    enriched: "same_snapshot_plus_sanitized_3A.16_events"
+    measures: [decision_delta, failure_signal_delta, local_evaluation_duration]
+  calibration:
+    labels_required: true
+    unlabelled_state: "uncalibrated"
+    metrics_when_adjudicated: [precision, recall, true_positive, false_positive, false_negative, true_negative]
+    confidence_intervals: "external_review_required_before_threshold_promotion"
+  execution:
+    network_access: false
+    credentials: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+    automatic_remediation: false
+    human_review_required: true
+  status: "prototype_draft_exact_head_ci_pending"
