@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 require "json"
 require "digest"
+require "time"
 module ACAT
   module CognitiveCapabilityGraph
     SOURCES = %w[github cloudflare supabase exa context7 tinyfish posthog vercel binance coingecko].freeze
@@ -10,6 +11,12 @@ module ACAT
 
     def evaluate(input)
       raise ArgumentError, "input must be an object" unless input.is_a?(Hash)
+      as_of = text(input, "evaluation_time")
+      begin
+        evaluation_time = Time.parse(as_of)
+      rescue ArgumentError
+        raise ArgumentError, "invalid evaluation_time"
+      end
       nodes = input["capabilities"]
       evidence = input["evidence"]
       edges = input["dependencies"] || []
@@ -53,7 +60,7 @@ module ACAT
         raise ArgumentError, "unsupported capability state" unless STATES.include?(n["status"])
         provenance_ok = !refs.empty? && refs.all? do |ref|
           e = evidence_by_id[ref]
-          e && e["verified"] == true && !expired?(e["expires_at"])
+          e && e["verified"] == true && !expired?(e["expires_at"], evaluation_time)
         end
         prereqs_ok = (dependencies[id] || []).all? { |dep| eligible.call(dep) }
         memo[id] = n["status"] == "verified" && provenance_ok && prereqs_ok
@@ -66,7 +73,7 @@ module ACAT
         reasons << "status_not_verified" unless n["status"] == "verified"
         reasons << "missing_provenance" if refs.empty?
         reasons << "unverified_or_missing_evidence" unless !refs.empty? && refs.all? { |ref| evidence_by_id[ref] && evidence_by_id[ref]["verified"] == true }
-        reasons << "expired_evidence" if refs.any? { |ref| evidence_by_id[ref] && expired?(evidence_by_id[ref]["expires_at"]) }
+        reasons << "expired_evidence" if refs.any? { |ref| evidence_by_id[ref] && expired?(evidence_by_id[ref]["expires_at"], evaluation_time) }
         reasons << "ineligible_prerequisite" unless (dependencies[id] || []).all? { |dep| eligible.call(dep) }
         {"capability_id"=>id,"eligible"=>eligible.call(id),"reasons"=>reasons.uniq,"requires"=>(dependencies[id] || []).sort}
       end
@@ -88,10 +95,10 @@ module ACAT
       v
     end
 
-    def expired?(value)
+    def expired?(value, as_of)
       return false if value.nil?
       raise ArgumentError, "expires_at must be ISO-8601 text" unless value.is_a?(String)
-      Time.parse(value) < Time.now.utc
+      Time.parse(value) < as_of
     rescue ArgumentError
       raise ArgumentError, "invalid expires_at"
     end
