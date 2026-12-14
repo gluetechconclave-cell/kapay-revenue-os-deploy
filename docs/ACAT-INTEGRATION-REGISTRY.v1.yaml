@@ -1129,8 +1129,7 @@ event_driven_cognitive_federation_3a16:
     production_mutations: false
   activation:
     status: "draft_prepared_ci_verified_not_active_on_default_branch"
-    last_verified_head: "pending_exact_head_ci"
-    ci: "awaiting CI after permission and edge-case hardening"
+    ci: "use exact-head check runs on Draft PR #26; registry does not pin a mutable SHA"
     default_branch_required_for_workflow_run: true
     cloudflare_event_delivery: "not yet verified"
   health_slo:
