@@ -1530,3 +1530,22 @@ runtime_authorization_revocation_3a36:
   database_writes: false
   production_mutations: false
   status: "draft_offline_preflight_contract"
+
+
+# ACAT 3A.37 — Execution Sandbox & Side-Effect Firewall
+execution_sandbox_side_effect_firewall_3a37:
+  evidence_document: "docs/ACAT-3A37-EXECUTION-SANDBOX-AND-SIDE-EFFECT-FIREWALL.md"
+  evaluator: "scripts/acat-execution-sandbox-firewall.rb"
+  tests: "tests/acat-execution-sandbox-firewall-test.rb"
+  schema: "docs/schemas/acat-execution-sandbox-firewall.schema.json"
+  fixture: "tests/fixtures/acat-execution-sandbox-valid.json"
+  workflow: ".github/workflows/acat-execution-sandbox-firewall.yml"
+  decisions: [eligible_for_shadow, hold, quarantine]
+  sandbox_started: false
+  execution_enabled: false
+  network_egress: disabled_by_contract_only
+  provider_dispatch: false
+  database_writes: false
+  production_mutations: false
+  compensation: declared_not_executed
+  status: "draft_offline_plan_evaluator"
