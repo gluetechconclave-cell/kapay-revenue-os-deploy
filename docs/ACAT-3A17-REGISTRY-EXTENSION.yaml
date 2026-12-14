@@ -1,0 +1,33 @@
+registry_extension:
+  id: acat.federated_event_intelligence
+  version: 1
+  stage: 3A.17
+  status: offline_candidate_pending_ci
+  implementation:
+    planner: scripts/acat-federated-router.rb
+    tests: tests/acat-federated-router-test.rb
+    schema: docs/schemas/acat-federated-route-plan.schema.json
+  routing:
+    allowed_statuses: [connected, tested]
+    allowed_cost_classes: [free, existing_quota]
+    requires_exact_capability: true
+    requires_exact_scope: true
+    requires_read_only: true
+    evidence_freshness_required: true
+    production_environment_allowed: false
+    deterministic_order: [free_before_existing_quota, freshest_evidence, lowest_observed_latency, provider_id]
+  recovery:
+    stale: request_read_only_refresh
+    transient_failure: bounded_retry_candidate
+    unauthorized: halt_and_review_permissions
+    contract_drift: quarantine_candidate_and_review_contract
+    unknown: hold_and_collect_evidence
+    automatic_failover: false
+    automatic_permission_escalation: false
+    paid_fallback: false
+  safety:
+    network_access: false
+    credential_access: false
+    provider_invocation: false
+    production_mutations: false
+    human_approval_for_activation: true
