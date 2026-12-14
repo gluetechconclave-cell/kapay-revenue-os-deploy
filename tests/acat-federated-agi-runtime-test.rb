@@ -55,7 +55,7 @@ class ACATFederatedAGIRuntimeTest < Minitest::Test
     assert_nil r["selected_provider"]
   end
   def test_abstention_does_not_approve
-    r=ACAT::FederatedAGIRuntime.plan(task:task,candidates:[candidate],evaluations:votes(verdict="abstain"),now:NOW)
+    r=ACAT::FederatedAGIRuntime.plan(task:task,candidates:[candidate],evaluations:votes("github",DIGEST,"abstain"),now:NOW)
     assert_equal "hold",r["decision"]
   end
   def test_disagreement_does_not_approve
