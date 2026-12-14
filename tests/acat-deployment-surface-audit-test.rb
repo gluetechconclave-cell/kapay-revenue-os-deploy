@@ -88,4 +88,26 @@ class ACATDeploymentSurfaceAuditTest < Minitest::Test
     assert_equal false, safety["production_mutated"]
     assert_equal false, safety["credentials_read"]
   end
+
+
+  def test_worker_typescript_entrypoint_is_recognized
+    input = evidence
+    input["repository_paths"] += ["workers/api/wrangler.jsonc", "workers/api/src/index.ts"]
+    input["worker_build"]["root_directory"] = "workers/api"
+    input["worker_build"]["previews_enabled"] = true
+    input["worker_build"]["previews_base_config"] = { "deploy_command" => "npx wrangler preview" }
+    input["worker_build"]["production_settings"]["deploy_command"] = "npx wrangler deploy"
+    result = ACAT::DeploymentSurfaceAudit.audit(input)
+    refute_includes result["findings"].map { |f| f["code"] }, "worker_entrypoint_missing"
+  end
+
+  def test_worker_root_containing_pages_root_is_flagged
+    input = evidence
+    input["worker_build"]["root_directory"] = "/"
+    input["worker_build"]["previews_enabled"] = true
+    input["worker_build"]["previews_base_config"] = { "deploy_command" => "npx wrangler preview" }
+    input["worker_build"]["production_settings"]["deploy_command"] = "npx wrangler deploy"
+    assert_includes ACAT::DeploymentSurfaceAudit.audit(input)["findings"].map { |f| f["code"] }, "shared_build_root"
+  end
+
 end
