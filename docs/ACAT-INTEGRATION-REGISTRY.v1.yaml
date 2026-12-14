@@ -1112,11 +1112,9 @@ event_driven_cognitive_federation_3a16:
       purpose: "manual verification"
   permissions:
     contents: read
-    actions: read
-    checks: read
-    deployments: read
+    contents: read
   retention:
-    raw_event_payload: false
+    raw_event_payload: "no ACAT duplicate; native GitHub retention remains platform-controlled"
     artifacts: false
     external_storage: false
     output: "sanitized GitHub Actions job summary"
@@ -1131,7 +1129,9 @@ event_driven_cognitive_federation_3a16:
     provider_mutations: false
     production_mutations: false
   activation:
-    status: "draft_prepared_not_active_on_default_branch"
+    status: "draft_prepared_ci_verified_not_active_on_default_branch"
+    last_verified_head: "5e629fdef4871e48ccc24bae57227761492e6c92"
+    ci: "registry tests 10/22; app validation, browser smoke and Pages Preview success; Supabase Preview skipped"
     default_branch_required_for_workflow_run: true
     cloudflare_event_delivery: "not yet verified"
   health_slo:
