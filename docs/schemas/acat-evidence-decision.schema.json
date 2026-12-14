@@ -8,7 +8,8 @@
   "properties": {
     "schema": {"const": "acat.evidence_decision_report"},
     "version": {"const": 1},
-    "evaluated_at": {"type": "string", "format": "date-time"},\n    "expected_repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "evaluated_at": {"type": "string", "format": "date-time"},
+    "expected_repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
     "snapshot_id": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
     "decision_status": {"enum": ["monitor", "unknown", "action_required"]},
     "evidence_status": {"enum": ["fresh", "partial", "stale"]},
