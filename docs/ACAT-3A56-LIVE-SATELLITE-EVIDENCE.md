@@ -129,3 +129,15 @@ Verifier:
 - PR остаётся Draft; merge, production deploy, database migration, RLS, secret rotation, webhook activation и paid operations не входят в scope.
 
 **Правило Evolution Core:** connect capabilities, not credentials; verify evidence, not assumptions; replicate proven behavior, never production authority.
+
+
+## 9. Дополнительная read-only проверка Worker topology — 2026-12-15
+
+Отдельная Cloudflare architecture discovery выполнена для всех четырёх обнаруженных Workers. Результаты сохранены как дополнительное observation `cloudflare-worker-topology` в evidence batch.
+
+- `acat-github-observer`: workers.dev отключён; logs и traces включены; previews отключены. Наличие Worker не означает доступный публичный API.
+- `kapay-revenue-os-deploy`: workers.dev и preview endpoint включены; traces выключены. Наличие endpoint само по себе не подтверждает вызовы из приложения.
+- `autonomous-crypto-agi-trader`: workers.dev включён; logs, traces и previews выключены. Для эксплуатационной диагностики отсутствует наблюдаемость logs/traces.
+- `saas-admin-template`: обнаружены отдельные D1 `admin-db` и Workflow `saas-admin-template-customer-workflow`. Эти ресурсы принадлежат шаблонному Worker-контексту и не должны копироваться в KAPAY без проверки владельца, данных, billing и границ изоляции.
+
+Cloudflare architecture discovery является конфигурационным снимком. Она не доказывает реальный трафик, бизнес-вызовы, эксклюзивность маршрута или безопасность кода. Категория email triggers в discovery не поддерживается; отсутствие данных в этой категории не является отрицательным доказательством.
