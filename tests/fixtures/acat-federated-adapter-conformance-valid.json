@@ -1,0 +1,6 @@
+{
+  "manifest":{"inventory_id":"inv-064","policy_digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","observed_at":1797330000,"max_age_seconds":3600,"environment":"preview","paid_actions_approved":false},
+  "adapters":[
+    {"adapter_id":"github-read","provider":"GitHub","contract_version":"1.0","runtime_plane":"assistant_control_plane","observed_runtime_plane":"assistant_control_plane","declared_scopes":["contents:read","pull_requests:read"],"observed_scopes":["contents:read"],"declared_capabilities":["repository.read","workflow.read"],"observed_capabilities":["repository.read"],"data_classification":"internal","max_classification":"confidential","environment":"preview","status":"active","cost_class":"free","operation_classes":["read"],"evidence_digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","evidence_age_seconds":60,"idempotency_supported":true,"audit_supported":true,"human_approval_required":true,"timeout_ms":5000}
+  ]
+}
