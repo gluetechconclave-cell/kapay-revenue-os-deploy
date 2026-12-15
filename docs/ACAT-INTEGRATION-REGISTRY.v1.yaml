@@ -3218,30 +3218,6 @@ continuous_federated_paper_shadow_runtime_3a82:
     live_mode_enabled: false
   status: "draft_offline_continuous_paper_shadow_review_only"
 
-  - id: trading.testnet_execution_gateway
-    provider: ACAT internal
-    role: isolated testnet order lifecycle contract and reconciliation
-    status: tested_pending_ci
-    environment: offline_testnet_simulation
-    capabilities:
-      - mock_order_lifecycle
-      - sandbox_contract_validation
-      - client_order_id_idempotency_check
-      - fill_quantity_reconciliation
-      - tick_step_min_notional_validation
-      - notional_loss_expiry_kill_switch_guards
-    evidence:
-      - PR_3A83_offline_evaluator_fixture_schema_tests_and_CI
-      - no_exchange_connection_or_testnet_order_submission
-    permissions_policy:
-      - environment_must_equal_testnet
-      - only_mock_or_allowlisted_sandbox_adapter
-      - no_live_credentials_or_real_execution
-      - no_withdrawal_or_capital_transfer
-      - human_review_before_any_adapter_promotion
-    health_check: run_acat_testnet_execution_gateway_test
-    risk: critical
-
 # ACAT 3A.83 — Federated Testnet Execution Gateway
 testnet_execution_gateway_3a83:
   evidence_document: "docs/ACAT-3A83-FEDERATED-TESTNET-EXECUTION-GATEWAY.md"
