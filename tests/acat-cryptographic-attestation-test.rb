@@ -60,11 +60,15 @@ s, = build_fixture; s["evidence"][0]["signature"]["algorithm"] = "RSA"
 check("unsupported algorithm held", P.evaluate(s)["decision"] == "hold")
 s, = build_fixture; s["evidence"][0]["signature"]["key_id"] = "unknown"
 check("unknown key held", P.evaluate(s)["decision"] == "hold")
-s, = build_fixture; s["evidence"][0]["expires_at"] = "2026-12-15T00:59:00Z"
+s, keys = build_fixture
+s["evidence"][0]["expires_at"] = "2026-12-15T00:59:00Z"
+s["evidence"][0]["signature"]["value"] = Base64.strict_encode64(keys["github"].sign(nil, P.signed_bytes(s["evidence"][0])))
 check("expired evidence held", P.evaluate(s)["decision"] == "hold")
 s, = build_fixture; s["trust_registry"]["expires_at"] = "2026-12-15T00:59:00Z"; s["expected_trust_registry_digest"] = P.sha256(P.canonical_json(s["trust_registry"]))
 check("expired trust registry held", P.evaluate(s)["decision"] == "hold")
-s, = build_fixture; s["evidence"][0]["observed_at"] = "2026-12-15T01:01:00Z"
+s, keys = build_fixture
+s["evidence"][0]["observed_at"] = "2026-12-15T01:01:00Z"
+s["evidence"][0]["signature"]["value"] = Base64.strict_encode64(keys["github"].sign(nil, P.signed_bytes(s["evidence"][0])))
 check("future evidence held", P.evaluate(s)["decision"] == "hold")
 s, = build_fixture; s["evidence"][1]["evidence_id"] = s["evidence"][0]["evidence_id"]
 check("duplicate evidence id quarantined", P.evaluate(s)["decision"] == "quarantine")
