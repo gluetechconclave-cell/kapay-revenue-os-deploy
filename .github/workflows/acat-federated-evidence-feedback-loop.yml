@@ -1,0 +1,30 @@
+name: ACAT Federated Evidence Feedback Loop
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-evidence-feedback-loop.rb'
+      - 'tests/acat-federated-evidence-feedback-loop-test.rb'
+      - 'tests/fixtures/acat-federated-evidence-feedback-loop-valid.json'
+      - 'docs/schemas/acat-federated-evidence-feedback-report.schema.json'
+      - 'docs/ACAT-3A54-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-evidence-feedback-loop.yml'
+  push:
+    branches: ['feature/acat-3a54-federated-evidence-feedback-loop']
+permissions:
+  contents: read
+jobs:
+  evidence-feedback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-evidence-feedback-loop.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-evidence-feedback-loop-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-evidence-feedback-report.schema.json"))'
+      - name: Fixture evaluation
+        run: ruby scripts/acat-federated-evidence-feedback-loop.rb tests/fixtures/acat-federated-evidence-feedback-loop-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="feedback_coherent_for_human_knowledge_review"'

@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Evidence Feedback Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "feedback_batch_id",
+    "decision",
+    "claim_reviews",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-evidence-feedback-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "feedback_batch_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "feedback_coherent_for_human_knowledge_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "claim_reviews": {
+      "type": "array"
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "memory_written": {
+          "const": false
+        },
+        "knowledge_promoted": {
+          "const": false
+        },
+        "trust_changed": {
+          "const": false
+        },
+        "permissions_changed": {
+          "const": false
+        },
+        "runtime_route_changed": {
+          "const": false
+        },
+        "provider_invoked": {
+          "const": false
+        },
+        "event_dispatched": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "production_mutation": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1535,3 +1535,16 @@ Q-Branches — независимые экспериментальные гип�
 Связь сателлитов: Cognitive определяет cohort; Research предоставляет provenance; Memory в будущем может отдавать только reviewed historical evidence через read-only контракт; Evolution формирует Q-Branches; Alignment фиксирует policy/guardrails; Verification проверяет split integrity, coverage и report digest. GitHub хранит версионируемые контракты; Cloudflare Pages и Workers остаются раздельными execution surfaces; Supabase остаётся единственным operational data plane. Никакой новый scheduler, database, model registry или gateway не создаётся.
 
 Самоулучшение остаётся контролируемым: система может предлагать новые стратегии, декомпозиции, тесты, адаптеры и документацию, но не изменяет себя в production, не пишет память, не расширяет полномочия и не выполняет online learning без отдельной архитектуры, проверки и человеческого разрешения.
+
+
+## 17. ACAT 3A.54 — межсателлитная обратная связь и проверяемое повторное использование знаний
+
+3A.54 связывает результаты Cognitive, Research, Memory, Evolution, Alignment и Verification в единый evidence-feedback контракт. Сателлиты передают ссылки на claims, evidence digests, attestation report digests, provenance, классификацию и обозначенную неопределённость, а не сырые payloads и команды.
+
+Для каждого claim сохраняются все support/refute/insufficient сигналы. Противоречия не разрешаются голосованием или количеством сателлитов: они переводятся в hold и направляются на семантическую проверку через существующий evidence graph. Review-кандидату требуются минимальные количество событий, источников, сателлитов и два заявленных независимых reviewer. Это снижает риск одиночного источника, но не доказывает организационную независимость.
+
+Положительный результат означает только структурно согласованный пакет для human knowledge review. Он не записывает Memory и не повышает статус знания. Будущий Memory adapter должен принимать отдельно одобренный и прошедший 3A.44/3A.51/3A.49 артефакт, с собственной идемпотентностью, аудитом и rollback.
+
+Сателлиты взаимодействуют через существующие capability-scoped adapters. GitHub остаётся source/CI, Cloudflare Pages и Workers — раздельными execution surfaces, Supabase — единственным system of record. Не создаются новые базы, event bus, scheduler, gateway или model registry. Внешние модели и сервисы остаются заменяемыми поставщиками evidence, а не источниками полномочий.
+
+Самоулучшение выражается в проверяемых предложениях по стратегиям, decomposition, prompts, adapters, тестам и документации. Передача learning — это versioned, provenance-bound артефакты через human approval, а не буквальное копирование модели, identity или полномочий. Онлайн-обучение, автоматическая запись памяти, promotion, dispatch и production changes остаются выключенными.
