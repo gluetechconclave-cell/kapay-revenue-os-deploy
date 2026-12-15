@@ -12,7 +12,7 @@ module ACAT
       else v end
     end
     def digest(v); "sha256:#{Digest::SHA256.hexdigest(JSON.generate(canonical(v)))}"; end
-    def valid_digest?(v); v.is_a?(String) && v.match?(/\\Asha256:[0-9a-f]{64}\\z/); end
+    def valid_digest?(v); v.is_a?(String) && v.match?(/\Asha256:[0-9a-f]{64}\z/); end
     def verified?(obj,key)
       return false unless obj.is_a?(Hash) && valid_digest?(obj[key])
       digest(obj.reject { |k,_| k==key }) == obj[key]
@@ -53,9 +53,9 @@ module ACAT
         bad << "approval_batch_mismatch" unless u.is_a?(Hash) && a["feedback_batch_id"]==u["feedback_batch_id"]
         bad << "approval_upstream_digest_mismatch" unless u.is_a?(Hash) && a["upstream_report_digest"]==u["report_digest"]
         bad << "approval_policy_digest_invalid" unless valid_digest?(a["policy_digest"])
-        bad << "target_namespace_invalid" unless a["target_namespace"].is_a?(String) && a["target_namespace"].match?(/\\A[a-zA-Z0-9._-]{3,120}\\z/)
+        bad << "target_namespace_invalid" unless a["target_namespace"].is_a?(String) && a["target_namespace"].match?(/\A[a-zA-Z0-9._-]{3,120}\z/)
         bad << "expected_memory_version_missing" unless a["expected_memory_version"].is_a?(String) && !a["expected_memory_version"].empty?
-        bad << "idempotency_key_missing" unless a["idempotency_key"].is_a?(String) && a["idempotency_key"].match?(/\\A[a-zA-Z0-9:_-]{8,180}\\z/)
+        bad << "idempotency_key_missing" unless a["idempotency_key"].is_a?(String) && a["idempotency_key"].match?(/\A[a-zA-Z0-9:_-]{8,180}\z/)
         bad << "rollback_plan_ref_missing" unless a["rollback_plan_ref"].is_a?(String) && !a["rollback_plan_ref"].empty?
         reviewers=a["reviewers"].is_a?(Array) ? a["reviewers"] : []
         valid=reviewers.select{|x|x.is_a?(Hash)&&x["reviewer_id"].is_a?(String)&&!x["reviewer_id"].empty?&&valid_digest?(x["approval_attestation_digest"])}
