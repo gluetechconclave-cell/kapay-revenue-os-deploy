@@ -2885,3 +2885,48 @@ forward_paper_trading_engine_3a70:
     - "independent kill-switch and failure-injection tests"
     - "shadow comparison and explicit review"
   status_note: "Synthetic offline fixture only; not a live feed, deployed service, investment recommendation or profitability evidence."
+
+
+# ACAT 3A.71 — Market Feed Adapter
+market_feed_adapter_3a71:
+  evidence_document: "docs/ACAT-3A71-MARKET-FEED-ADAPTER.md"
+  implementation:
+    adapter: "scripts/acat-market-observation-adapter.rb"
+    tests: "tests/acat-market-observation-adapter-test.rb"
+    fixture: "tests/fixtures/acat-market-observation-valid.json"
+    workflow: ".github/workflows/acat-market-observation-adapter.yml"
+  status: "deterministic_payload_adapter_implemented_runtime_unverified"
+  parent_contract: unified_market_intelligence_3a69
+  paper_engine: forward_paper_trading_engine_3a70
+  provider:
+    id: "binance.public.rest"
+    scope: "public_spot_market_data_only"
+    websocket_or_polling_runtime: not_implemented
+    credentials_required: false
+  quality_controls:
+    canonical_instrument_mapping: required
+    bid_ask_validation: true
+    stale_future_event_quarantine: true
+    deterministic_event_id: true
+    payload_digest: true
+    idempotency_key: true
+    provenance_and_freshness: true
+  authority:
+    exchange_account_access: false
+    credentials_accessed: false
+    order_created: false
+    order_cancelled: false
+    funds_transferred: false
+    database_written: false
+    production_deployed: false
+    live_mode_enabled: false
+    paid_services_activated: false
+    merge_authorized: false
+    human_review_required: true
+  next_gates:
+    - "live public feed transport with bounded quotas and backoff"
+    - "event-time deterministic replay into paper evaluator"
+    - "append-only paper ledger after RLS and tenant review"
+    - "portfolio-level risk and kill-switch simulation"
+    - "separate live gateway threat model and explicit approval"
+  status_note: "Synthetic provider payload fixture only; no live market feed or trading runtime connectivity is claimed."
