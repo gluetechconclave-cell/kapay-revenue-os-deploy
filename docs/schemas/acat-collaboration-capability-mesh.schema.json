@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/collaboration-capability-mesh.v1.json",
+  "title": "ACAT Collaboration Capability Mesh",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "snapshot_at", "status_semantics", "trust_boundaries", "promotion_policy", "providers"],
+  "properties": {
+    "schema": {"const": "acat.collaboration_capability_mesh"},
+    "version": {"const": 1},
+    "snapshot_at": {"type": "string", "format": "date-time"},
+    "status_semantics": {"type": "object", "minProperties": 4},
+    "trust_boundaries": {"type": "object", "minProperties": 3},
+    "promotion_policy": {
+      "type": "object",
+      "required": ["connected_requires_project_handshake", "runtime_integration_requires_runtime_evidence", "unknown_blocks_promotion", "write_capabilities_default", "automatic_merge", "automatic_deploy", "production_mutations"],
+      "properties": {
+        "connected_requires_project_handshake": {"const": true},
+        "runtime_integration_requires_runtime_evidence": {"const": true},
+        "unknown_blocks_promotion": {"const": true},
+        "write_capabilities_default": {"const": false},
+        "automatic_merge": {"const": false},
+        "automatic_deploy": {"const": false},
+        "production_mutations": {"const": false}
+      },
+      "additionalProperties": false
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "capabilities", "evidence_state", "runtime_integration", "write_enabled"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "capabilities": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+          "evidence_state": {"enum": ["live_read_only_observation_confirmed", "assistant_tool_surface_available", "no_connector_tool_observed", "unknown"]},
+          "runtime_integration": {"enum": ["unknown", "observed", "verified"]},
+          "write_enabled": {"const": false}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

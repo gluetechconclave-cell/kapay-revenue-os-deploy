@@ -21,7 +21,15 @@ on:
       - "tests/acat-evidence-drift-test.rb"
       - "scripts/acat-evidence-federation.rb"
       - "tests/acat-evidence-federation-test.rb"
+      - "docs/ACAT-3A43-COLLABORATIVE-CAPABILITY-FEDERATION.md"
+      - "docs/registry/ACAT-3A43-COLLABORATION-MESH.yaml"
+      - "docs/schemas/acat-collaboration-capability-mesh.schema.json"
+      - "scripts/acat-collaboration-mesh.rb"
+      - "tests/acat-collaboration-mesh-test.rb"
       - ".github/workflows/acat-registry-validation.yml"
+  push:
+    branches:
+      - feature/acat-3a43-collaborative-capability-federation
   workflow_dispatch:
 
 permissions:
@@ -53,3 +61,9 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json")); JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"))'
       - name: Run offline evidence federation tests
         run: ruby tests/acat-evidence-federation-test.rb
+      - name: Validate collaboration mesh JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-collaboration-capability-mesh.schema.json"))'
+      - name: Run offline collaboration mesh tests
+        run: ruby tests/acat-collaboration-mesh-test.rb
+      - name: Audit collaboration mesh manifest
+        run: ruby scripts/acat-collaboration-mesh.rb docs/registry/ACAT-3A43-COLLABORATION-MESH.yaml
