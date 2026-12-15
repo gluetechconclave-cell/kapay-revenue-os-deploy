@@ -1,0 +1,25 @@
+{
+  "evaluation_time": "2026-12-15T06:00:00Z",
+  "policy": {
+    "max_revocation_age_seconds": 3600
+  },
+  "trust_registry": {
+    "keys": []
+  },
+  "revocation_snapshot": {
+    "observed_at": "2026-12-15T05:59:00Z",
+    "expires_at": "2026-12-15T07:00:00Z",
+    "revoked_key_ids": []
+  },
+  "recovery_manifest": {
+    "recovery_id": "fixture",
+    "barrier_epoch": "epoch-0",
+    "required_satellites": [],
+    "checkpoint_digests": {}
+  },
+  "checkpoints": [],
+  "trusted_anchors": {},
+  "expected_policy_digests": {},
+  "expected_capability_digests": {},
+  "authority_ceiling": {}
+}
