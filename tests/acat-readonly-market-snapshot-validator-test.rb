@@ -39,7 +39,7 @@ class ACATReadOnlySnapshotTest < Minitest::Test
     assert_equal "quarantine",E.evaluate(x)["decision"]
   end
   def test_wrong_quantity_step_quarantines
-    x=fixture;x["ask_quantity"]=1.23456
+    x=fixture;x["ask_quantity"]=1.234567
     assert_equal "quarantine",E.evaluate(x)["decision"]
   end
   def test_update_id_must_be_positive
