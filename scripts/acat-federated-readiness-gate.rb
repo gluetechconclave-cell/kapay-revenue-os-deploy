@@ -98,7 +98,7 @@ module ACAT
         errors << "event_plan_not_first_delivery" unless event_plan.dig("plan", "decision") == "dispatch_candidate"
         errors << "event_plan_automatic_replay_forbidden" unless event_plan.dig("plan", "automatic_replay") == false
         errors << "event_task_mismatch" unless event["task_id"] == request["task_id"]
-        errors << "event_correlation_mismatch" unless event["correlation_id"] == event_input.dig("event", "correlation_id")
+        errors << "event_correlation_mismatch" unless event["correlation_id"] == ledger_events.last&.fetch("correlation_id", nil)
         errors << "event_operation_mismatch" unless event["operation"] == request["operation"]
         errors << "event_idempotency_mismatch" unless event["idempotency_key"] == ledger_events.last&.fetch("idempotency_key", nil)
       end
