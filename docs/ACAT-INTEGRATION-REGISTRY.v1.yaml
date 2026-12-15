@@ -3029,7 +3029,7 @@ paper_portfolio_ledger_3a73:
     fixture: "tests/fixtures/acat-paper-portfolio-ledger-valid.json"
     report_schema: "docs/schemas/acat-paper-portfolio-ledger-report.schema.json"
     workflow: ".github/workflows/acat-paper-portfolio-ledger.yml"
-  status: "implemented_in_isolated_draft_branch_ci_pending"
+  status: "implemented_in_isolated_draft_branch_targeted_ci_passed"
   parent: "forward_paper_feed_3a72"
   event_types:
     - "partial_fill"
