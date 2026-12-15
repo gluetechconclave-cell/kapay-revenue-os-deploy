@@ -29,6 +29,7 @@ class FederatedRuntimeSafetyShadowTest < Minitest::Test
  end
  def test_pre_activated_kill_switch_holds
   x=fixture;x["manifest"]["kill_switch_active"]=true
+  x["events"]=[{"sequence"=>1,"event_id"=>"kill-1","idempotency_key"=>"kill-key-1","event_type"=>"kill_switch_activated"}]
   assert_equal "hold",E.evaluate(x)["decision"]
  end
  def test_retry_requires_scheduled_transition
