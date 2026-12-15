@@ -1478,3 +1478,14 @@ The operating doctrine is documented in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDE
 Подписи anchor issuer подтверждают целостность per-satellite high-water records. Подпись barrier coordinator связывает recovery ID, epoch, точный состав сателлитов и commitments на anchors. Проверяется кворум разных issuer domains; доменная независимость остаётся governance-утверждением, а не криптографически доказуемым фактом.
 
 Слой не выполняет key rotation, trust promotion, revocation, restore/rollback, event replay, runtime restart или production mutation. Результат — только barrier_attested_for_review, hold либо quarantine. Live trust требует отдельной key ceremony, независимого pin storage, transparency/threshold governance и аудита координатора.
+
+
+## 12. ACAT 3A.49 — федеративный журнал прозрачности и пороговое управление доверием
+
+3A.49 вводит общий доказательный формат для межсателлитной истории изменений доверия. Governance proposal подтверждается порогом независимых custodian-подписей; append-only записи связываются последовательностью и предыдущим digest; checkpoint содержит детерминированный Merkle root и подтверждается порогом независимых witness-подписей.
+
+Ожидаемый checkpoint digest и минимальная последовательность поступают из независимого внешнего якоря. Реестр не удостоверяет сам себя. Проверка administrative domains снижает риск формальной независимости разных ключей, но не доказывает реальную независимость организаций — она требует аудита.
+
+Формат предназначен для совместного использования Cognitive, Research, Memory, Evolution, Alignment и Verification satellites. Внешние сервисы поставляют evidence через capability-scoped adapters; ответ сервиса не является полномочием. Текущая реализация — offline evaluator, а не развёрнутый distributed transparency service.
+
+Ни одна governance-запись не исполняется автоматически. Изменение корней доверия, политик, реестров и production остаётся за пределами полномочий этапа.

@@ -1867,3 +1867,38 @@ independent_trust_roots_barrier_attestation_3a48:
     database_writes: false
     production_mutations: false
   status: "draft_offline_independent_trust_and_barrier_evaluator"
+
+
+# ACAT 3A.49 — Federated Transparency Ledger & Threshold Trust Governance
+transparency_ledger_threshold_governance_3a49:
+  evidence_document: "docs/ACAT-3A49-FEDERATED-TRANSPARENCY-LEDGER-AND-THRESHOLD-TRUST-GOVERNANCE.md"
+  implementation:
+    evaluator: "scripts/acat-transparency-ledger-threshold-governance.rb"
+    tests: "tests/acat-transparency-ledger-threshold-governance-test.rb"
+    schema: "docs/schemas/acat-transparency-ledger-threshold-governance-report.schema.json"
+    fixture: "tests/fixtures/acat-transparency-ledger-threshold-governance-valid.json"
+    workflow: ".github/workflows/acat-transparency-ledger-threshold-governance.yml"
+  evidence:
+    append_only_hash_chain: true
+    deterministic_merkle_root: true
+    external_checkpoint_pin: true
+    custodian_threshold_approval: true
+    witness_threshold_checkpoint: true
+    distinct_administrative_domains: true
+  decisions: [transparency_checkpoint_attested_for_review, hold, quarantine]
+  authority:
+    root_addition: false
+    root_rotation: false
+    root_revocation: false
+    policy_change: false
+    registry_mutation: false
+    trust_promotion: false
+    production_mutations: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_transparency_and_threshold_evidence_evaluator"
