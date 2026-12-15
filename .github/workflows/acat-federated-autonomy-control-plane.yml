@@ -1,0 +1,29 @@
+name: ACAT Federated Autonomy Control Plane
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-autonomy-control-plane.rb'
+      - 'tests/acat-federated-autonomy-control-plane-test.rb'
+      - 'docs/schemas/acat-federated-autonomy-control-plane.schema.json'
+      - '.github/workflows/acat-federated-autonomy-control-plane.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-federated-autonomy-control-plane.rb'
+      - 'tests/acat-federated-autonomy-control-plane-test.rb'
+      - 'docs/schemas/acat-federated-autonomy-control-plane.schema.json'
+      - '.github/workflows/acat-federated-autonomy-control-plane.yml'
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-autonomy-control-plane.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-federated-autonomy-control-plane-test.rb
+      - name: JSON Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-autonomy-control-plane.schema.json"))'
