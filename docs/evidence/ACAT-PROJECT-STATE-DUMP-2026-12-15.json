@@ -1,0 +1,266 @@
+{
+  "schema": "acat.project-state-dump",
+  "version": 1,
+  "observed_at": "2026-12-15T16:24:00+08:00",
+  "scope": "read-only infrastructure and configuration inventory; no secret values, personal records, or financial/business row payloads",
+  "source_control": {
+    "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+    "visibility": "public",
+    "default_branch": "main",
+    "main_head": "adcea1cd596c150acf5866bf9f977177dda98b6b",
+    "snapshot_base_branch": "feature/acat-3a66-cross-system-runtime-coordination",
+    "snapshot_base_sha": "944e44b1fd836fee7c80c8c3285d4da88bd0ab31",
+    "snapshot_branch": "backup/acat-project-state-2026-12-15",
+    "branch_count_observed": 118,
+    "open_pull_request_count_observed": 108,
+    "active_acat_lineage": [
+      {
+        "pr": 108,
+        "stage": "3A.62",
+        "branch": "feature/acat-3a62-cross-system-evidence-exchange-contract",
+        "state": "draft",
+        "merged": false
+      },
+      {
+        "pr": 109,
+        "stage": "3A.63",
+        "branch": "feature/acat-3a63-adaptive-cognitive-orchestration",
+        "state": "draft",
+        "merged": false
+      },
+      {
+        "pr": 110,
+        "stage": "3A.64",
+        "branch": "feature/acat-3a64-federated-adapter-conformance-drift",
+        "state": "draft",
+        "merged": false
+      },
+      {
+        "pr": 111,
+        "stage": "3A.64",
+        "branch": "feature/acat-3a64-verified-evolution-loop",
+        "state": "draft",
+        "merged": false
+      },
+      {
+        "pr": 112,
+        "stage": "3A.65",
+        "branch": "feature/acat-3a65-federated-integration-supermesh",
+        "state": "draft",
+        "merged": false,
+        "relation": "parallel 3A.65 candidate based on PR #110"
+      },
+      {
+        "pr": 113,
+        "stage": "3A.65",
+        "branch": "feature/acat-3a65-federated-intelligence-observatory",
+        "state": "draft",
+        "merged": false,
+        "relation": "3A.66 parent line"
+      },
+      {
+        "pr": 114,
+        "stage": "3A.66",
+        "branch": "feature/acat-3a66-cross-system-runtime-coordination",
+        "state": "draft",
+        "merged": false,
+        "head_sha": "944e44b1fd836fee7c80c8c3285d4da88bd0ab31"
+      }
+    ],
+    "snapshot_note": "This is a snapshot of the current 3A.66 candidate line; PR #112 is a separate unmerged 3A.65 candidate and is recorded, not silently merged."
+  },
+  "cloudflare": {
+    "account_id": "e7cf2ddace83e0ba1ee9b3f18c48d79d",
+    "pages": [
+      {
+        "name": "kapay-revenue-os",
+        "source_repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+        "production_branch": "main",
+        "production_deployments_enabled": true,
+        "preview_deployments": "all branches",
+        "preview_branch_includes": [
+          "*"
+        ],
+        "root_directory": "/",
+        "build_command": "",
+        "output_directory": ".",
+        "latest_candidate": {
+          "commit": "944e44b1fd836fee7c80c8c3285d4da88bd0ab31",
+          "environment": "preview",
+          "status": "success",
+          "url": "https://717578de.kapay-revenue-os.pages.dev"
+        },
+        "latest_production": {
+          "commit": "adcea1cd596c150acf5866bf9f977177dda98b6b",
+          "status": "success",
+          "url": "https://ef4e16cf.kapay-revenue-os.pages.dev"
+        }
+      },
+      {
+        "name": "kapay-revenue-os-react-preview",
+        "source_repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+        "production_branch": "main",
+        "production_deployments_enabled": false,
+        "preview_deployments": "custom allowlist",
+        "preview_branch_includes": [
+          "migration/react-foundation",
+          "feature/affiliate-catalog-ownership-v1",
+          "feature/affiliate-workspace-ui-v1"
+        ],
+        "root_directory": "react-app",
+        "build_command": "npm ci && npm run build",
+        "output_directory": "dist",
+        "latest_candidate": {
+          "commit": "944e44b1fd836fee7c80c8c3285d4da88bd0ab31",
+          "environment": "preview",
+          "status": "skipped",
+          "reason": "branch_config"
+        }
+      }
+    ],
+    "workers": [
+      {
+        "name": "acat-github-observer",
+        "tags": [
+          "acat",
+          "observer",
+          "read-only"
+        ],
+        "observability": {
+          "enabled": true,
+          "logs": true,
+          "traces": true,
+          "redact_query_string": true
+        },
+        "secrets_listed": 0
+      },
+      {
+        "name": "autonomous-crypto-agi-trader",
+        "observability": "not configured in returned script settings",
+        "secrets_listed": 0
+      },
+      {
+        "name": "kapay-revenue-os-deploy",
+        "assets": true,
+        "modules": false
+      },
+      {
+        "name": "saas-admin-template",
+        "assets": true,
+        "modules": true,
+        "bindings_present": true
+      }
+    ],
+    "worker_build_for_kapay": {
+      "script_tag": "f60303241c8344b49d6bd04cbe441928",
+      "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+      "auto_build_enabled": true,
+      "previews_enabled": true,
+      "branch_includes": [
+        "main"
+      ],
+      "path_includes": [
+        "*"
+      ],
+      "build_command": "",
+      "deploy_command": "npx wrangler deploy",
+      "root_directory": "/",
+      "environment_variables": {},
+      "observed_build_count": 58,
+      "latest_main_build_outcome": "success",
+      "build_minutes_limit_reached": false,
+      "candidate_check": "GitHub Workers Builds check failed on 3A.66 candidate; the configured branch filter is main-only, so branch-coverage mismatch is a plausible but unproven cause."
+    }
+  },
+  "supabase": [
+    {
+      "name": "autonomous-crypto-agi-trader",
+      "project_ref": "rlyofisciyfxxtgwkctf",
+      "region": "ap-northeast-1",
+      "status": "ACTIVE_HEALTHY",
+      "postgres_major": 17,
+      "public_tables": 11,
+      "private_tables": 24,
+      "migrations": 62,
+      "active_edge_functions": 13,
+      "findings": [
+        "Auth leaked-password protection disabled (warning)",
+        "pg_net extension installed in public schema (warning)",
+        "21 RLS-enabled acat_private tables have no policies (info; verify intended service-role-only access and grants)",
+        "20 unused-index findings (info; do not remove without workload evidence)"
+      ],
+      "public_rls_model": "owner_id/user_id constrained policies also include an email allowlist condition; validate identity and operational ownership assumptions.",
+      "secret_values_exported": false
+    },
+    {
+      "name": "kapay-revenue-os",
+      "project_ref": "oliyosohbvroweyywzhf",
+      "region": "ap-southeast-1",
+      "status": "ACTIVE_HEALTHY",
+      "postgres_major": 17,
+      "public_tables": 30,
+      "migrations": 20,
+      "active_edge_functions": 2,
+      "functions": [
+        {
+          "name": "affiliate-click",
+          "version": 1,
+          "verify_jwt": false
+        },
+        {
+          "name": "affiliate-postback",
+          "version": 2,
+          "verify_jwt": false
+        }
+      ],
+      "findings": [
+        "Auth leaked-password protection disabled (warning)",
+        "Multiple permissive SELECT policies on public.affiliate_payout_routes (warning)",
+        "public.accounts and public.contacts lack workspace_id/direction_id columns",
+        "SELECT policies on accounts and contacts allow every authenticated user; no workspace/owner filter was observed"
+      ],
+      "secret_values_exported": false
+    }
+  ],
+  "github_actions": {
+    "candidate_sha": "944e44b1fd836fee7c80c8c3285d4da88bd0ab31",
+    "observed_checks": {
+      "Cloudflare Pages: kapay-revenue-os": "success",
+      "Workers Builds: kapay-revenue-os-deploy": "failure",
+      "Supabase Preview": "skipped",
+      "ACAT workflow checks": "all listed ACAT checks succeeded except external Workers Builds check"
+    },
+    "full_ci_green": false
+  },
+  "credential_inventory": {
+    "secret_values_read": false,
+    "github_repository_secret_values_accessible": false,
+    "cloudflare_worker_secret_names_observed_for": [
+      "acat-github-observer",
+      "autonomous-crypto-agi-trader"
+    ],
+    "cloudflare_worker_secret_count_observed": 0,
+    "supabase_edge_function_secret_inventory": "not queried; values and names are not included in this dump",
+    "status": "credentials are not assumed provisioned merely from proposed names"
+  },
+  "backup_limits": {
+    "type": "versioned Git evidence snapshot",
+    "full_database_physical_backup": false,
+    "full_database_rows_exported": false,
+    "auth_users_exported": false,
+    "provider_secrets_exported": false,
+    "binary_artifacts_exported": false,
+    "note": "A restorable Supabase physical backup and a full provider-side account export are not available through the inspected read-only connector surface. This snapshot preserves observed configuration and lineage, not a full disaster-recovery image."
+  },
+  "authority": {
+    "secret_reads": false,
+    "secret_writes": false,
+    "database_writes": false,
+    "migrations": false,
+    "rls_or_auth_changes": false,
+    "worker_or_pages_configuration_changes": false,
+    "production_deploy": false,
+    "merge": false,
+    "paid_actions": false
+  }
+}
