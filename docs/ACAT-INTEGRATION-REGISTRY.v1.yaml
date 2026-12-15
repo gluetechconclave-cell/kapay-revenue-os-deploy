@@ -3016,3 +3016,50 @@ cloudflare_worker_preview_3a72:
     - "locate authoritative Worker source and Wrangler configuration"
     - "add previews configuration only in an isolated branch after source review"
     - "verify preview deployment before any promotion"
+
+
+# ACAT 3A.73 — Paper Portfolio Ledger & Reconciliation
+paper_portfolio_ledger_3a73:
+  evidence_document: "docs/ACAT-3A73-PAPER-PORTFOLIO-LEDGER-RECONCILIATION.md"
+  implementation:
+    reducer: "scripts/acat-paper-portfolio-ledger.rb"
+    tests: "tests/acat-paper-portfolio-ledger-test.rb"
+    fixture: "tests/fixtures/acat-paper-portfolio-ledger-valid.json"
+    report_schema: "docs/schemas/acat-paper-portfolio-ledger-report.schema.json"
+    workflow: ".github/workflows/acat-paper-portfolio-ledger.yml"
+  status: "implemented_in_isolated_draft_branch_ci_pending"
+  parent: "forward_paper_feed_3a72"
+  event_types:
+    - "partial_fill"
+    - "funding"
+    - "mark"
+  accounting:
+    arithmetic: "BigDecimal"
+    quote_currency_per_portfolio: 1
+    average_cost_method: "moving_average_fee_inclusive"
+    realized_unrealized_pnl: true
+    mark_to_market_equity: true
+  integrity:
+    append_only_hash_chain: true
+    event_idempotency: true
+    collision_quarantine: true
+    monotonic_event_time: true
+    all_or_quarantine_replay: true
+  persistence:
+    external_database_write: false
+    durable_ledger: false
+    github_artifact_is_production_ledger: false
+    existing_d1_repurposed: false
+    supabase_write_blocked_pending_rls: true
+  authority:
+    exchange_contacted: false
+    credentials_accessed: false
+    real_order_created: false
+    funds_transferred: false
+    live_mode_enabled: false
+  next_gates:
+    - "execute deterministic ledger and regression CI"
+    - "review accounting edge cases and schema"
+    - "resolve tenant isolation and RLS before persistence"
+    - "add portfolio risk limits and shadow reconciliation"
+    - "retain independent live execution approval gate"
