@@ -135,7 +135,7 @@ Only reviewed source code, tests, schemas and documentation may be replicated. N
 
 ## 9. Existing blockers carried forward
 
-- 3A.66 exact-head Pages preview succeeded, but the Workers Builds check failed and Supabase Preview was skipped. The Workers Build configuration currently includes `main` only; this is a plausible branch-coverage mismatch, not a proven root cause.
+- 3A.66 exact-head Pages preview succeeded, but its Workers Builds preview failed because the branch-specific Cloudflare build invoked `npx wrangler preview` without a Wrangler `previews` block; the build log explicitly requested `previews: {}`. Supabase Preview was skipped. This root cause is confirmed from the Cloudflare build log; no config change was made.
 - The React Preview Pages project excludes the current 3A feature branch by its explicit allowlist.
 - KAPAY `accounts` and `contacts` SELECT policies currently allow all authenticated users; tenant/workspace isolation remains a production blocker.
 - ACAT Supabase still has leaked-password protection disabled and other recorded security findings.
