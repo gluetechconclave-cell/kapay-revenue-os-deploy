@@ -1,0 +1,34 @@
+{
+  "mode": "paper",
+  "as_of_ms": 1800000000000,
+  "market_observation": {
+    "event_id": "fixture-btcusdt-001",
+    "provider_id": "fixture.binance.public",
+    "venue": "binance",
+    "market_type": "spot",
+    "instrument_id": "binance:spot:BTC/USDT",
+    "event_time": 1799999999900,
+    "received_at": 1799999999950,
+    "valid_until": 1800000000500,
+    "quality": {
+      "status": "accepted",
+      "conflict": false
+    },
+    "bid": 100.0,
+    "ask": 100.1,
+    "quote_currency": "USDT"
+  },
+  "paper_order": {
+    "mode": "paper",
+    "idempotency_key": "paper-fixture-order-001",
+    "instrument_id": "binance:spot:BTC/USDT",
+    "side": "buy",
+    "type": "market",
+    "quantity": 0.1
+  },
+  "limits": {
+    "max_order_notional": 1000.0,
+    "slippage_bps": 10.0,
+    "fee_bps": 10.0
+  }
+}
