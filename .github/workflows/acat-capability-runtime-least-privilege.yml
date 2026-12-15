@@ -1,0 +1,32 @@
+name: ACAT capability runtime least privilege
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-capability-runtime-least-privilege.rb'
+      - 'tests/acat-capability-runtime-least-privilege-test.rb'
+      - 'tests/fixtures/acat-capability-runtime-least-privilege-valid.json'
+      - 'docs/schemas/acat-capability-runtime-least-privilege-report.schema.json'
+      - 'docs/ACAT-3A61-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-capability-runtime-least-privilege.yml'
+  push:
+    branches: ['feature/acat-3a61-federated-capability-runtime-least-privilege']
+permissions:
+  contents: read
+jobs:
+  capability-runtime-least-privilege:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-capability-runtime-least-privilege.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-capability-runtime-least-privilege-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-capability-runtime-least-privilege-report.schema.json"))'
+      - name: Evaluate live evidence fixture
+        run: |
+          ruby scripts/acat-capability-runtime-least-privilege.rb > /tmp/acat-3a61-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a61-report.json")); abort "live snapshot must fail closed" unless r["decision"]=="hold" && r.dig("runtime_authority","production_mutations")==false'

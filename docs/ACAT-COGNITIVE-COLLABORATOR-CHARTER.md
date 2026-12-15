@@ -130,3 +130,7 @@ Q-Branches сравнивают альтернативы на одинаковы
 ## 11. Supply-chain safety and controlled skill promotion
 
 Каждый skill package проходит inventory, provenance binding, SBOM, static/dependency/malware/secret scan evidence, read-only sandbox plan и rollback proof. Неполные evidence дают hold; malware, path traversal, запрещённые поля и расширение capabilities дают quarantine. Offline gate не запускает артефакты и не является настоящим sandbox. Promotion требует отдельного human approval, криптографически проверенной provenance, реально изолированного runner, независимого security review и rollback rehearsal.
+
+## 12. Federated capability firewall (3A.61)
+
+Every satellite and external adapter must declare subject, adapter, resource, action, purpose, audience, exact scopes, TTL, budget, policy/revocation pins and audit correlation. Deny by default; no wildcard scopes, no inherited credentials, no automatic authority expansion. Mutations require human approval. The offline gate is not a token broker and grants no access. Real enforcement requires short-lived audience-bound credentials, atomic revocation, rate limits, secret isolation, tamper-evident audit, circuit breaker and independent kill switch.

@@ -2384,3 +2384,78 @@ signed_runtime_lineage_3a60:
     authority_transferred: false
     human_review_required: true
   status: "draft_read_only_release_lineage_review_only"
+
+# ACAT 3A.61 — Federated Capability Runtime
+federated_capability_gate_3a61:
+  evidence_document: "docs/ACAT-3A61-FEDERATED-CAPABILITY-RUNTIME-LEAST-PRIVILEGE.md"
+  implementation:
+    evaluator: "scripts/acat-federated-capability-gate.rb"
+    tests: "tests/acat-federated-capability-gate-test.rb"
+    fixture: "tests/fixtures/acat-federated-capability-valid.json"
+    schema: "docs/schemas/acat-federated-capability-review.schema.json"
+    workflow: ".github/workflows/acat-federated-capability-gate.yml"
+  upstream_contracts: ["3A.53-3A.54 evidence/calibration", "3A.55 human admission", "3A.56 orchestration", "3A.57-3A.58 runtime safety", "3A.59 skill replication", "3A.60 supply-chain gate"]
+  adapter_domains:
+    github: ["contents:read", "pull_requests:read", "pull_requests:create_draft"]
+    cloudflare: ["pages:read", "workers:read"]
+    supabase: ["metadata:read", "database:read"]
+    external_ai: ["inference:invoke"]
+  controls:
+    deny_by_default: true
+    exact_scope_allowlist: true
+    wildcard_scopes_denied: true
+    audience_binding: true
+    max_ttl_seconds: 3600
+    budget_ceiling: true
+    human_approval_for_mutations: true
+    policy_digest_pin: true
+    revocation_snapshot_pin: true
+    deterministic_secret_free_audit: true
+  decisions: [capability_request_eligible_for_human_review, hold, deny]
+  authority:
+    credential_issued: false
+    token_minted: false
+    scope_granted: false
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    human_review_required: true
+  status: "draft_offline_policy_review_only"
+
+
+# ACAT 3A.61 — Runtime least-privilege evidence sub-gate
+capability_runtime_least_privilege_3a61:
+  evidence_document: "docs/ACAT-3A61-FEDERATED-CAPABILITY-RUNTIME-LEAST-PRIVILEGE.md"
+  evaluator: "scripts/acat-capability-runtime-least-privilege.rb"
+  tests: "tests/acat-capability-runtime-least-privilege-test.rb"
+  live_snapshot: "tests/fixtures/acat-capability-runtime-least-privilege-valid.json"
+  schema: "docs/schemas/acat-capability-runtime-least-privilege-report.schema.json"
+  workflow: ".github/workflows/acat-capability-runtime-least-privilege.yml"
+  upstream_contracts: ["3A.35 federated capability governance", "3A.36 runtime authorization and revocation", "3A.60 signed release lineage", "3A.61 capability firewall"]
+  controls:
+    assistant_control_plane_separated_from_project_runtime: true
+    exact_resource_identity_required: true
+    read_only_actions_default: true
+    wildcard_and_production_write_scopes_denied: true
+    evidence_freshness_checked: true
+    query_string_and_sensitive_field_redaction_checked: true
+    auth_review_required_when_verify_jwt_false: true
+    free_tier_first: true
+    human_review_only: true
+  authority:
+    provider_calls: false
+    database_writes: false
+    secret_access: false
+    permission_changes: false
+    worker_or_function_deployments: false
+    production_mutations: false
+    automatic_failover: false
+    automatic_promotion: false
+    human_review_required: true
+  status: "draft_offline_inventory_and_runtime_policy_review"

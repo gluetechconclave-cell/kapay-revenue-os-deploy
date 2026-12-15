@@ -1,0 +1,203 @@
+{
+  "evaluation_time": "2026-12-15T08:00:00Z",
+  "max_evidence_age_seconds": 86400,
+  "coordination": {
+    "correlation_id": "acat-3a61-readonly-snapshot-2026-12-15",
+    "mode": "proposal_only",
+    "automatic_execution": false,
+    "automatic_failover": false
+  },
+  "satellites": [
+    {
+      "id": "github-source",
+      "provider": "GitHub",
+      "plane": "project_runtime",
+      "resource_id": "gluetechconclave-cell/kapay-revenue-os-deploy",
+      "environment": "repository",
+      "status": "tested",
+      "data_classification": "internal",
+      "cost_class": "existing_quota",
+      "actions": [
+        "observe",
+        "analyze"
+      ],
+      "resource_scopes": [
+        "repo:gluetechconclave-cell/kapay-revenue-os-deploy:metadata",
+        "repo:gluetechconclave-cell/kapay-revenue-os-deploy:pull_requests"
+      ],
+      "auth": {
+        "mode": "connected_github_app",
+        "scope_verified": true,
+        "verify_jwt": null,
+        "function_auth_review": "not_applicable",
+        "credential_value_exposed": false
+      },
+      "telemetry": {
+        "query_redaction": true,
+        "sensitive_fields_redacted": true
+      },
+      "observed_at": "2026-12-15T07:05:32Z",
+      "evidence": [
+        {
+          "source": "github_api",
+          "method": "repository_and_pr_metadata_read",
+          "verified": true
+        },
+        {
+          "source": "github_actions",
+          "method": "exact_head_workflow_run_inventory",
+          "verified": true
+        }
+      ],
+      "findings": []
+    },
+    {
+      "id": "cloudflare-pages-preview",
+      "provider": "Cloudflare Pages",
+      "plane": "project_runtime",
+      "resource_id": "account:e7cf2ddace83e0ba1ee9b3f18c48d79d/pages/kapay-revenue-os",
+      "environment": "preview",
+      "status": "tested",
+      "data_classification": "internal",
+      "cost_class": "existing_quota",
+      "actions": [
+        "observe",
+        "analyze"
+      ],
+      "resource_scopes": [
+        "pages:kapay-revenue-os:preview:deployment_metadata"
+      ],
+      "auth": {
+        "mode": "connected_cloudflare_control_plane",
+        "scope_verified": true,
+        "verify_jwt": null,
+        "function_auth_review": "not_applicable",
+        "credential_value_exposed": false
+      },
+      "telemetry": {
+        "query_redaction": true,
+        "sensitive_fields_redacted": true
+      },
+      "observed_at": "2026-12-15T07:05:32Z",
+      "evidence": [
+        {
+          "source": "cloudflare_pages_api",
+          "method": "preview_deployment_and_commit_binding_read",
+          "verified": true
+        }
+      ],
+      "findings": []
+    },
+    {
+      "id": "cloudflare-worker-kapay",
+      "provider": "Cloudflare Workers",
+      "plane": "project_runtime",
+      "resource_id": "worker:kapay-revenue-os-deploy",
+      "environment": "mixed_unverified",
+      "status": "degraded",
+      "data_classification": "confidential",
+      "cost_class": "existing_quota",
+      "actions": [
+        "observe",
+        "analyze"
+      ],
+      "resource_scopes": [
+        "worker:kapay-revenue-os-deploy:configuration_metadata"
+      ],
+      "auth": {
+        "mode": "cloudflare_worker_runtime",
+        "scope_verified": false,
+        "verify_jwt": null,
+        "function_auth_review": "not_applicable",
+        "credential_value_exposed": false
+      },
+      "telemetry": {
+        "query_redaction": false,
+        "sensitive_fields_redacted": false
+      },
+      "observed_at": "2026-12-15T07:05:32Z",
+      "evidence": [
+        {
+          "source": "cloudflare_workers_api",
+          "method": "worker_inventory_configuration_read",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "code": "query_string_redaction_disabled",
+          "severity": "high"
+        },
+        {
+          "code": "no_resource_binding_or_call_path_proven",
+          "severity": "warning"
+        }
+      ]
+    },
+    {
+      "id": "supabase-primary",
+      "provider": "Supabase",
+      "plane": "project_runtime",
+      "resource_id": "project:oliyosohbvroweyywzhf",
+      "environment": "production",
+      "status": "degraded",
+      "data_classification": "restricted",
+      "cost_class": "existing_quota",
+      "actions": [
+        "observe",
+        "analyze"
+      ],
+      "resource_scopes": [
+        "supabase:oliyosohbvroweyywzhf:project_metadata",
+        "supabase:oliyosohbvroweyywzhf:migration_ledger",
+        "supabase:oliyosohbvroweyywzhf:edge_function_metadata"
+      ],
+      "auth": {
+        "mode": "supabase_service_control_plane",
+        "scope_verified": false,
+        "verify_jwt": false,
+        "function_auth_review": "pending",
+        "credential_value_exposed": false
+      },
+      "telemetry": {
+        "query_redaction": null,
+        "sensitive_fields_redacted": false
+      },
+      "observed_at": "2026-12-15T07:05:32Z",
+      "evidence": [
+        {
+          "source": "supabase_management_api",
+          "method": "migration_ledger_and_edge_function_inventory_read",
+          "verified": true
+        },
+        {
+          "source": "supabase_security_advisor",
+          "method": "security_lint_read",
+          "verified": true
+        }
+      ],
+      "findings": [
+        {
+          "code": "leaked_password_protection_disabled",
+          "severity": "warning"
+        },
+        {
+          "code": "private_rls_tables_without_policies",
+          "severity": "warning"
+        },
+        {
+          "code": "affiliate_click_public_write_ingress",
+          "severity": "high"
+        },
+        {
+          "code": "postback_token_query_parameter_fallback",
+          "severity": "high"
+        },
+        {
+          "code": "edge_function_auth_review_pending",
+          "severity": "high"
+        }
+      ]
+    }
+  ]
+}

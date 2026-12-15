@@ -1,0 +1,35 @@
+{
+  "request": {
+    "request_id": "req.001",
+    "subject_id": "satellite.research",
+    "adapter_id": "github.adapter",
+    "resource": "repo.acat",
+    "action": "read",
+    "purpose": "evidence_retrieval",
+    "audience": "github.adapter",
+    "requested_scopes": [
+      "github:contents:read"
+    ],
+    "issued_at": "2026-12-15T06:00:00Z",
+    "expires_at": "2026-12-15T06:30:00Z",
+    "budget": {
+      "max_calls": 10,
+      "max_cost_microunits": 0
+    }
+  },
+  "policy": {
+    "allowed_scopes": [
+      "github:contents:read"
+    ],
+    "adapter_audience": "github.adapter",
+    "policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "revocation_snapshot_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "allowed_purposes": [
+      "evidence_retrieval"
+    ],
+    "budget_ceiling": {
+      "max_calls": 20,
+      "max_cost_microunits": 0
+    }
+  }
+}
