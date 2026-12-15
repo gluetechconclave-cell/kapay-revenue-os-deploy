@@ -61,13 +61,19 @@ module ACATFederatedStrategyLearning
         end
         errors << "train_test_leakage" unless (f["train_sample_ids"] & f["test_sample_ids"]).empty?
         errors << "duplicate_fold_ids" unless (f["train_sample_ids"]+f["test_sample_ids"]).uniq.length == f["train_sample_ids"].length+f["test_sample_ids"].length
+        if branches.is_a?(Array) && branches.all? { |b| b.is_a?(Hash) && b["trades"].is_a?(Array) && b["signals"].is_a?(Array) }
+          trade_ids=branches.first["trades"].map { |t| t["sample_id"] }
+          signal_ids=branches.first["signals"].map { |s| s["sample_id"] }
+          errors << "holdout_trade_sample_missing" unless (f["test_sample_ids"]-trade_ids).empty?
+          errors << "holdout_calibration_sample_missing" unless (f["test_sample_ids"]-signal_ids).empty?
+        end
       end
     end
     errors.uniq.sort
   end
 
-  def metrics(branch)
-    trades=branch["trades"]
+  def metrics(branch, sample_ids: nil)
+    trades=sample_ids ? branch["trades"].select { |t| sample_ids.include?(t["sample_id"]) } : branch["trades"]
     net=trades.map { |t| t["gross_pnl"]-t["fees"]-t["slippage"]-t["funding"] }
     total=net.sum
     equity=0.0
@@ -78,7 +84,7 @@ module ACATFederatedStrategyLearning
     gross_profit=net.select { |v| v>0 }.sum
     gross_loss=net.select { |v| v<0 }.sum.abs
     pf=gross_loss.zero? ? (gross_profit>0 ? nil : nil) : gross_profit/gross_loss
-    signals=branch["signals"]
+    signals=sample_ids ? branch["signals"].select { |s| sample_ids.include?(s["sample_id"]) } : branch["signals"]
     brier=signals.empty? ? nil : signals.sum { |s| p=s["probability"].to_f; y=(s["outcome"]==true || s["outcome"]==1) ? 1.0 : 0.0; (p-y)**2 }/signals.length
     bins=(0...10).map { |i| signals.select { |s| s["probability"]>=i/10.0 && (s["probability"]<(i+1)/10.0 || i==9) } }
     ece=signals.empty? ? nil : bins.sum do |bucket|
@@ -111,9 +117,13 @@ module ACATFederatedStrategyLearning
         "guardrails"=>guards, "eligible_for_human_review"=>guards.empty? }
     end
     fold_results=input["walk_forward_folds"].map do |f|
+      holdout=input["branches"].map do |branch|
+        { "branch_id"=>branch["branch_id"],
+          "holdout_metrics"=>metrics(branch, sample_ids: f["test_sample_ids"]) }
+      end
       { "fold_id"=>f["fold_id"], "train_count"=>f["train_sample_ids"].length,
         "holdout_count"=>f["test_sample_ids"].length, "leakage_free"=>true,
-        "promotion_authority"=>false }
+        "holdout_metrics"=>holdout, "promotion_authority"=>false }
     end
     report={ "schema"=>"acat.federated-strategy-learning-report", "version"=>1,
       "market_window_digest"=>input["market_window_digest"], "metrics"=>results,
