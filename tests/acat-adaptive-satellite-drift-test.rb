@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 require "minitest/autorun"
 require "time"
-require_relative "../scripts/acat-cross-satellite-correlation"
+require_relative "../scripts/acat-adaptive-satellite-drift"
 
 class ACATCrossSatelliteCorrelationTest < Minitest::Test
   NOW = Time.iso8601("2026-12-15T04:48:31.291Z")
