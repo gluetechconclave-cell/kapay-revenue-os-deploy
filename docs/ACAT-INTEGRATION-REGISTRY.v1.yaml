@@ -2930,3 +2930,42 @@ market_feed_adapter_3a71:
     - "portfolio-level risk and kill-switch simulation"
     - "separate live gateway threat model and explicit approval"
   status_note: "Synthetic provider payload fixture only; no live market feed or trading runtime connectivity is claimed."
+
+
+# ACAT 3A.72 — Forward Paper Feed & Live Gateway Controls
+forward_paper_feed_3a72:
+  evidence_document: "docs/ACAT-3A72-FORWARD-FEED-AND-LIVE-GATEWAY-CONTROLS.md"
+  feed_cycle: "scripts/acat-paper-feed-cycle.rb"
+  live_gate: "scripts/acat-live-execution-gate.rb"
+  workflow: ".github/workflows/acat-forward-paper-feed.yml"
+  status: "implemented_in_draft_branch_not_default_branch_activated"
+  provider:
+    id: "binance.public.rest"
+    endpoint: "/api/v3/ticker/bookTicker"
+    instrument: "BTCUSDT"
+    scope: "unauthenticated_public_read_only"
+    schedule: "every_5_minutes_after_default_branch_activation"
+    timestamp_basis: "client_observed_snapshot_not_exchange_event_time"
+  evidence:
+    artifact_retention_days: 7
+    persistent_ledger: false
+    strategy_intent_required_for_paper_order: true
+  authority:
+    exchange_credentials_accessed: false
+    live_execution_adapter_connected: false
+    live_gate_default: "blocked"
+    orders_created: false
+    orders_cancelled: false
+    funds_transferred: false
+    withdrawals_requested: false
+    supabase_written: false
+    d1_r2_kv_created: false
+    production_deployed: false
+    default_branch_schedule_active: false
+    merge_authorized: false
+    paid_services_activated: false
+  next_gates:
+    - "validate scheduled workflow on default branch after approved merge"
+    - "approve explicit paper strategy and risk parameters before simulated orders"
+    - "verify persistent storage and tenant isolation before ledger writes"
+    - "build independent testnet execution adapter before any live pilot"
