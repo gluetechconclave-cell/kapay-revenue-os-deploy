@@ -2352,32 +2352,35 @@ skill_supply_chain_gate_3a60:
   status: "draft_offline_supply_chain_evidence_review_only"
 
 
-  - id: acat.release-lineage.signed-runtime
-    provider: GitHub + Cloudflare Pages + Supabase
-    role: signed_cross_satellite_release_lineage_and_runtime_artifact_verification
-    status: discovered
-    environment: preview
-    resource: acat-3a60-release-lineage-candidate
-    capabilities:
-      - canonical_release_manifest
-      - exact_commit_to_pages_deployment_binding
-      - supabase_migration_ledger_reconciliation
-      - edge_function_source_digest_binding
-      - ed25519_issuer_and_revocation_verification_via_3a40
-      - human_review_only_promotion_gate
-    evidence:
-      - live_read_only_snapshot_2026_12_15
-      - 20_of_20_migration_version_name_and_source_path_matches
-      - affiliate_click_and_postback_live_source_exact_match_and_sha256_match
-      - github_pages_preview_exact_commit_match
-    permissions_policy:
-      - read_only_provider_observation
-      - no_database_migrations_or_writes
-      - no_edge_function_or_worker_deploy
-      - no_production_promotion_without_explicit_approval
-    health_check: evaluate_signed_release_manifest_and_exact_runtime_bindings
-    risk: high
-    limitations:
-      - applied_migration_runtime_sha256_unavailable
-      - edge_function_auth_review_pending_for_verify_jwt_false
-      - independent_live_release_signatures_not_yet_present
+# ACAT 3A.60 — Signed Runtime Release Lineage sub-gate
+signed_runtime_lineage_3a60:
+  evidence_document: "docs/ACAT-3A60-SIGNED-RELEASE-LINEAGE-VERIFIED-RUNTIME-INTEGRATION.md"
+  governance_charter: "docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md"
+  implementation:
+    evaluator: "scripts/acat-signed-release-lineage.rb"
+    tests: "tests/acat-signed-release-lineage-test.rb"
+    live_snapshot: "docs/evidence/acat-release-lineage-snapshot-2026-12-15.json"
+    schema: "docs/schemas/acat-signed-release-lineage-report.schema.json"
+    workflow: ".github/workflows/acat-signed-release-lineage.yml"
+  upstream_contracts: ["3A.40 Ed25519 issuer trust", "3A.41 semantic evidence graph", "3A.48 independent trust roots", "3A.55 evidence binding", "3A.59 verified skill replication"]
+  controls:
+    canonical_manifest_digest: true
+    exact_github_commit_binding: true
+    cloudflare_pages_deployment_binding: true
+    supabase_migration_ledger_reconciliation: true
+    edge_function_source_sha256_binding: true
+    ed25519_signature_verification_via_3a40: true
+    migration_runtime_checksum_required: true
+    function_auth_review_required: true
+    human_review_only_promotion: true
+  decisions: [eligible_for_human_review, hold, quarantine]
+  authority:
+    provider_calls: false
+    database_writes: false
+    migrations_applied: false
+    edge_functions_deployed: false
+    production_deployed: false
+    promotion_performed: false
+    authority_transferred: false
+    human_review_required: true
+  status: "draft_read_only_release_lineage_review_only"
