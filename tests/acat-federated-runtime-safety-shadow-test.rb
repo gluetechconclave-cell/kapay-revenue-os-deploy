@@ -69,4 +69,13 @@ class FederatedRuntimeSafetyShadowTest < Minitest::Test
   a=E.evaluate(fixture)["authority"]
   %w[task_dispatched provider_invoked event_dispatched credentials_accessed memory_written database_written runtime_policy_changed route_changed trust_changed permissions_changed budget_changed production_mutation execution_authorized].each{|k|refute a[k]}
  end
+
+ def test_malformed_manifest_never_crashes
+  x=fixture;x["manifest"]["retry_budget"]=nil;x["manifest"]["max_attempts"]=nil;x["manifest"]["timeout_ms"]=nil
+  x["events"]=[
+   {"sequence"=>1,"event_id"=>"evt-1","idempotency_key"=>"key-1","task_id"=>"task-a","event_type"=>"task_started","attempt"=>1},
+   {"sequence"=>2,"event_id"=>"evt-2","idempotency_key"=>"key-2","task_id"=>"task-a","event_type"=>"task_failed","attempt"=>1,"elapsed_ms"=>200,"retryable"=>true}
+  ]
+  assert_equal "quarantine",E.evaluate(x)["decision"]
+ end
 end
