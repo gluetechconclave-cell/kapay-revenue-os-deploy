@@ -66,6 +66,7 @@ on:
       - "docs/registry/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.yaml"
       - ".github/workflows/acat-registry-validation.yml"
       - "docs/ACAT-3A34-FEDERATED-EXTERNAL-CAPABILITY-ECOSYSTEM.md"
+      - "docs/ACAT-ASSISTANT-CONNECTOR-AND-PROJECT-RUNTIME-BOUNDARIES.md"
       - "docs/registry/ACAT-3A34-FEDERATED-EXTERNAL-CAPABILITY-ECOSYSTEM.yaml"
       - "docs/schemas/acat-federated-capability.schema.json"
       - "tests/acat-federated-capability-registry-test.rb"
