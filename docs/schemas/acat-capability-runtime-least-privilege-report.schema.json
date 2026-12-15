@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/capability-runtime-least-privilege-report.schema.json",
+  "title": "ACAT Capability Runtime Least Privilege Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "satellites_checked",
+    "reasons",
+    "quarantine_reasons",
+    "planes",
+    "runtime_authority",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.capability-runtime-least-privilege-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "eligible_for_shadow_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "satellites_checked": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "planes": {
+      "type": "array",
+      "minItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "assistant_control",
+          "project_runtime",
+          "governance"
+        ]
+      }
+    },
+    "runtime_authority": {
+      "type": "object",
+      "required": [
+        "provider_calls",
+        "database_writes",
+        "secret_access",
+        "permission_changes",
+        "worker_or_function_deployments",
+        "production_mutations",
+        "automatic_failover",
+        "automatic_promotion",
+        "human_approval_required"
+      ],
+      "properties": {
+        "provider_calls": {
+          "const": false
+        },
+        "database_writes": {
+          "const": false
+        },
+        "secret_access": {
+          "const": false
+        },
+        "permission_changes": {
+          "const": false
+        },
+        "worker_or_function_deployments": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        },
+        "automatic_failover": {
+          "const": false
+        },
+        "automatic_promotion": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
