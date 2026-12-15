@@ -11,7 +11,7 @@ class AcatEventObservabilityContractTest < Minitest::Test
   end
 
   def measurement
-    {"schema"=>"acat.observability_measurement","version"=>1,"provider"=>"cloudflare","resource"=>"worker:preview","environment"=>"preview","metric"=>"availability","unit"=>"ratio","value"=>0.99,"window_start"=>"2026-12-15T03:30:00Z","window_end"=>"2026-12-15T03:55:00Z","sample_count"=>25,"measured_at"=>"2026-12-15T03:56:00Z","expires_at"=>"2026-12-15T04:10:00Z","provenance_ref"=>"evidence:cf:1}
+    {"schema"=>"acat.observability_measurement","version"=>1,"provider"=>"cloudflare","resource"=>"worker:preview","environment"=>"preview","metric"=>"availability","unit"=>"ratio","value"=>0.99,"window_start"=>"2026-12-15T03:30:00Z","window_end"=>"2026-12-15T03:55:00Z","sample_count"=>25,"measured_at"=>"2026-12-15T03:56:00Z","expires_at"=>"2026-12-15T04:10:00Z","provenance_ref"=>"evidence:cf:1"}
   end
 
   def test_valid_event_is_reviewable_not_executable
