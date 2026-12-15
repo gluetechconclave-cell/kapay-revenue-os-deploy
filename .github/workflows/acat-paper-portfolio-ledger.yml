@@ -52,6 +52,8 @@ jobs:
         run: ruby tests/acat-strategy-risk-authority-test.rb
       - name: Governed paper cycle tests
         run: ruby tests/acat-governed-paper-cycle-test.rb
+      - name: Validate testnet execution report schema JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-testnet-execution-report.schema.json"))'
       - name: Testnet execution adapter tests
         run: ruby tests/acat-testnet-execution-adapter-test.rb
       - name: Existing paper engine regression
