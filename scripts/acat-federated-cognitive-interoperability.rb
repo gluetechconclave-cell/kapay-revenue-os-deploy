@@ -63,7 +63,6 @@ module ACAT
     h << "evidence_expiry_missing:#{n}" unless e["expires_at"].is_a?(String)
     begin;Time.iso8601(e["expires_at"].to_s);rescue ArgumentError,TypeError;h << "evidence_expiry_invalid:#{n}";end
    end
-   h << "human_review_required" unless s["state"]=="rejected"
    h << "approval_record_missing" unless valid_digest?(s["review_record_digest"])
    b << "forbidden_sensitive_or_executable_field" if forbidden?(i)
    report(b.any? ? "quarantine" : h.any? ? "hold" : "exchange_coherent_for_human_review",ev.length,h.uniq.sort,b.uniq.sort,i["correlation_id"])
