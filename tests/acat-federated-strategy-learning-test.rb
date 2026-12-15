@@ -50,9 +50,15 @@ class ACATFederatedStrategyLearningTest < Minitest::Test
     assert_includes ACATFederatedStrategyLearning.validate(x),"branches_must_use_identical_trade_samples"
   end
 
+  def test_rejects_trade_signal_sample_mismatch
+    x=input
+    x["branches"][0]["signals"][0]["sample_id"]="not-the-trade"
+    assert_includes ACATFederatedStrategyLearning.validate(x),"trade_signal_sample_sets_must_match"
+  end
+
   def test_rejects_train_holdout_leakage
     x=input
-    x["walk_forward_folds"][0]["train_sample_ids"] << "h1"
+    x["walk_forward_folds"][0]["train_sample_ids"] << "s3"
     assert_includes ACATFederatedStrategyLearning.validate(x),"train_test_leakage"
   end
 
