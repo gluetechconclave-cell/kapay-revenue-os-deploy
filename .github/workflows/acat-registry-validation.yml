@@ -26,10 +26,16 @@ on:
       - "docs/schemas/acat-collaboration-capability-mesh.schema.json"
       - "scripts/acat-collaboration-mesh.rb"
       - "tests/acat-collaboration-mesh-test.rb"
+      - "docs/ACAT-3A44-LINEAGE-CONVERGENCE-AND-CANONICAL-STAGE-GOVERNANCE.md"
+      - "docs/registry/ACAT-3A44-LINEAGE-CONVERGENCE.yaml"
+      - "docs/schemas/acat-lineage-convergence.schema.json"
+      - "scripts/acat-lineage-convergence.rb"
+      - "tests/acat-lineage-convergence-test.rb"
       - ".github/workflows/acat-registry-validation.yml"
   push:
     branches:
       - feature/acat-3a43-collaborative-capability-federation
+      - feature/acat-3a44-lineage-convergence-control
   workflow_dispatch:
 
 permissions:
@@ -67,3 +73,10 @@ jobs:
         run: ruby tests/acat-collaboration-mesh-test.rb
       - name: Audit collaboration mesh manifest
         run: ruby scripts/acat-collaboration-mesh.rb docs/registry/ACAT-3A43-COLLABORATION-MESH.yaml
+
+      - name: Validate lineage convergence JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-lineage-convergence.schema.json"))'
+      - name: Run offline lineage convergence tests
+        run: ruby tests/acat-lineage-convergence-test.rb
+      - name: Audit lineage convergence manifest
+        run: ruby scripts/acat-lineage-convergence.rb docs/registry/ACAT-3A44-LINEAGE-CONVERGENCE.yaml
