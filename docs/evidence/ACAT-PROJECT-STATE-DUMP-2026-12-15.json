@@ -88,7 +88,8 @@
           "commit": "944e44b1fd836fee7c80c8c3285d4da88bd0ab31",
           "environment": "preview",
           "status": "success",
-          "url": "https://717578de.kapay-revenue-os.pages.dev"
+          "url": "https://4872de65.kapay-revenue-os.pages.dev",
+          "branch_alias": "https://backup-acat-project-state-20.kapay-revenue-os.pages.dev"
         },
         "latest_production": {
           "commit": "adcea1cd596c150acf5866bf9f977177dda98b6b",
@@ -169,7 +170,7 @@
       "observed_build_count": 58,
       "latest_main_build_outcome": "success",
       "build_minutes_limit_reached": false,
-      "candidate_check": "GitHub Workers Builds check failed on 3A.66 candidate; the configured branch filter is main-only, so branch-coverage mismatch is a plausible but unproven cause."
+      "candidate_check": "Failed: Cloudflare Workers Build 8a671e16-ba0e-4f97-a0fe-269a2900f01c ran `npx wrangler preview` for exact 3A.66 commit 944e44b1fd836fee7c80c8c3285d4da88bd0ab31 and stopped because Wrangler configuration lacks a `previews` block. The build log explicitly requests `previews: {}`. This is the observed root cause; the main-only branch filter belongs to a separate Worker build configuration."
     }
   },
   "supabase": [
