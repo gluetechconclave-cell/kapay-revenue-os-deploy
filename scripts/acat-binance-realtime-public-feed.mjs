@@ -135,8 +135,15 @@ export function createBinancePublicFeed({
   connect();
   return {
     url,
-    confirmContinuityAfterExternalBackfill() {
+    confirmContinuityAfterExternalBackfill(proof) {
       if (!socket || socket.readyState !== 1 || buffer.overflowed) return false;
+      const observed = Object.fromEntries(gate.last);
+      const validProof = proof && proof.schema === "acat.market-backfill-proof" &&
+        proof.complete === true && typeof proof.proof_digest === "string" &&
+        /^sha256:[a-f0-9]{64}$/.test(proof.proof_digest) &&
+        proof.reconciled_through && Object.keys(observed).length > 0 &&
+        Object.entries(observed).every(([key, sequence]) => proof.reconciled_through[key] === sequence);
+      if (!validProof) { health("hold_backfill_proof_invalid"); return false; }
       gate.confirmContinuity(); health("continuity_confirmed"); return true;
     },
     drain() { const items = buffer.drain(); health("buffer_drained"); return items; },

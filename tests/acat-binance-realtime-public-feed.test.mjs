@@ -42,7 +42,30 @@ test("sequence gap forces hold and duplicate is ignored", () => {
   assert.equal(gate.inspect(normalizeBinanceMessage(trade(12), 1797357441003)).duplicate, true);
 });
 
-test("bounded buffer refuses overflow without silently dropping evidence", () => {
+
+test("continuity confirmation requires a matching external backfill proof", () => {
+  class FakeSocket {
+    static instance = null;
+    constructor() { this.readyState = 0; this.listeners = {}; FakeSocket.instance = this; }
+    addEventListener(name, fn) { this.listeners[name] = fn; }
+    emit(name, data) { this.listeners[name]?.(data); }
+    close() { this.readyState = 3; }
+  }
+  const feed = createBinancePublicFeed({ symbols:["BTCUSDT"], WebSocketImpl:FakeSocket });
+  const ws = FakeSocket.instance;
+  ws.readyState = 1;
+  ws.emit("open");
+  ws.emit("message", { data: JSON.stringify(trade(10)) });
+  assert.equal(feed.confirmContinuityAfterExternalBackfill(), false);
+  assert.equal(feed.confirmContinuityAfterExternalBackfill({
+    schema:"acat.market-backfill-proof", complete:true,
+    proof_digest:"sha256:"+"a".repeat(64),
+    reconciled_through:{"BTCUSDT:trade":10}
+  }), true);
+  assert.equal(feed.status().continuity_confirmed, true);
+  feed.stop();
+});
+\ntest("bounded buffer refuses overflow without silently dropping evidence", () => {
   const b = new BoundedEventBuffer(1);
   assert.equal(b.push({ id: 1 }), true);
   assert.equal(b.push({ id: 2 }), false);
