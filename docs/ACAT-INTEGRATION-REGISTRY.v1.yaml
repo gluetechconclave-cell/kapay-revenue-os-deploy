@@ -519,6 +519,30 @@ integrations:
     risk: high
 
 
+  - id: acat.paper_journal.storage_port
+    provider: ACAT Core
+    role: atomic_paper_journal_storage_adapter_contract
+    status: configured
+    environment: in_memory_conformance_only
+    capabilities:
+      - atomic_append_and_checkpoint_contract
+      - checkpoint_compare_and_swap
+      - event_id_idempotency_and_collision_detection
+      - concurrent_retry_conformance
+      - full_journal_replay_before_commit
+    evidence:
+      - PR_3A85_in_memory_reference_adapter_and_conformance_tests
+      - no_durable_provider_adapter_or_database_resource_created
+    permissions_policy:
+      - no_database_or_cloud_resource_mutation
+      - no_trading_credentials_or_account_access
+      - no_order_api_or_live_execution
+      - provider_selection_requires_RLS_and_tenant_isolation_readiness
+      - never_repurpose_existing_D1_admin_database_for_trading
+    health_check: atomicity_idempotency_compare_and_swap_and_recovery_suite
+    risk: high
+
+
 event_contract:
   required_fields:
     - event_id
