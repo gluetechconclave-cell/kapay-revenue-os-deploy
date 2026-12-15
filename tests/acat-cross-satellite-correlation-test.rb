@@ -62,7 +62,9 @@ class AcatCrossSatelliteCorrelationTest < Minitest::Test
   def test_redacts_sensitive_keys_before_digest_validation
     a=evidence(provider:"github",type:"repository",id:"repo",facts:{"default_branch"=>"main"})
     a["facts"]["api_token"]="not-included"
-    assert_raises(ArgumentError){Acat::CrossSatelliteCorrelation.correlate([a],now:NOW)}
+    r=Acat::CrossSatelliteCorrelation.correlate([a],now:NOW)
+    assert_equal({"default_branch"=>"main"},r["nodes"][0].slice("default_branch"))
+    refute_includes JSON.generate(r),"not-included"
   end
 
   def test_digest_is_deterministic
