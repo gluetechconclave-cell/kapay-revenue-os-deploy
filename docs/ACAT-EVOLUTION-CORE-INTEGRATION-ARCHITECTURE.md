@@ -1759,3 +1759,26 @@ The governed cycle derives current portfolio state by replaying the supplied pri
 The present approval state and risk context are fixture-level/offline inputs. The policy digest is a deterministic integrity identifier, not a cryptographic human signature. Daily realized PnL, peak-equity and open-position context are not yet durably attested. Accordingly, this stage is a testable paper policy evaluator, not a production autonomous risk service. It must not be activated for unattended trading until a trusted policy store, authenticated approval, durable portfolio history and independently verified risk context exist.
 
 Q-Branch candidates may compare policy variants on identical replay datasets and benchmarks. Candidate promotion remains a separate reviewed action; no branch can grant itself execution authority. Market-data satellites remain read-only and research connectors cannot bypass the Risk Authority. Live Execution Gate remains independently fail-closed.
+
+---
+
+## 37. ACAT 3A.75 — Testnet Execution Contract & Reconciliation
+
+3A.75 defines a provider-neutral order lifecycle contract and deterministic testnet conformance simulator. The evaluator accepts only the explicit testnet_simulation mode, validates venue/instrument/side allowlists and order notional limits, and reconciles accepted, partial-fill, filled, cancelled, rejected and expired states. It uses decimal-string arithmetic, strict event sequencing, monotonic event time, idempotent event replay, identity-collision quarantine, fill quantity/fee caps and a deterministic report digest.
+
+This is not a connection to an exchange testnet. It contains no network client, SDK, credentials, request signing or order endpoint. The existing Binance connector remains read-only market-data. A venue-specific adapter must be selected and implemented separately after the operator names the venue/environment and supplies testnet-only credentials through an approved secret manager. Credentials must never be pasted into chat or committed.
+
+### Cross-satellite operating model
+
+- Market-data satellites publish source-attributed, timestamped, freshness-checked observations only.
+- Research and analytics satellites produce hypotheses and evidence; they cannot submit orders or override risk.
+- Strategy modules emit versioned intents, not exchange commands.
+- Independent Risk Authority evaluates intent, policy, exposure, drawdown and kill-switch state.
+- Execution adapters expose only capability-scoped order lifecycle operations; no transfer or withdrawal capability.
+- Portfolio ledger consumes reconciled fills/fees and remains read-only until tenant isolation and RLS are approved.
+- Observability correlates strategy, risk, execution, event and ledger IDs; quarantine reasons and report digests become evidence.
+- Q-Branch runs candidate adapters/policies against identical replay fixtures, policy versions and benchmark digests. It can compare and rank evidence but cannot self-promote, change production permissions, or replicate secrets.
+
+The intended autonomy is bounded orchestration: retries are idempotent, stale/conflicted inputs fail closed, adapters advertise explicit capabilities, and each cross-system action is traceable to an approved intent and risk decision. Provider APIs are interchangeable only behind the same contract; connector availability does not imply runtime integration or execution authority.
+
+Live Trading remains disabled. A Live pilot requires a venue-specific testnet pass, independently attested policy and portfolio state, trade-only least-privilege credentials with withdrawals disabled, hard risk limits, kill switch, order idempotency, reconciliation, failure-injection and incident-recovery evidence, monitoring, and explicit owner approval. No 3A.75 action grants that authority.
