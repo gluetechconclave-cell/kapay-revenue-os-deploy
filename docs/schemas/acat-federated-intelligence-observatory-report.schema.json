@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-federated-intelligence-observatory-report.schema.json",
+  "title": "ACAT Federated Intelligence Observatory Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "satellite_count",
+    "healthy_satellite_count",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-intelligence-observatory-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "observatory_snapshot_coherent_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "satellite_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "healthy_satellite_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "provider_invoked",
+        "task_dispatched",
+        "event_dispatched",
+        "memory_written",
+        "database_written",
+        "route_changed",
+        "trust_changed",
+        "permissions_changed",
+        "budget_changed",
+        "model_updated",
+        "policy_changed",
+        "remediation_executed",
+        "merge_authorized",
+        "deployment_authorized",
+        "human_review_required"
+      ],
+      "properties": {
+        "provider_invoked": {
+          "const": false
+        },
+        "task_dispatched": {
+          "const": false
+        },
+        "event_dispatched": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "route_changed": {
+          "const": false
+        },
+        "trust_changed": {
+          "const": false
+        },
+        "permissions_changed": {
+          "const": false
+        },
+        "budget_changed": {
+          "const": false
+        },
+        "model_updated": {
+          "const": false
+        },
+        "policy_changed": {
+          "const": false
+        },
+        "remediation_executed": {
+          "const": false
+        },
+        "merge_authorized": {
+          "const": false
+        },
+        "deployment_authorized": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

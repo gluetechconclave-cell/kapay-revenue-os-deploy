@@ -1,0 +1,164 @@
+{
+  "schema": "acat.federated-intelligence-observatory",
+  "version": 1,
+  "snapshot_id": "snapshot-3a65-valid-001",
+  "observed_at": "2026-12-15T00:00:00Z",
+  "policy_version": "acat-mission-v1",
+  "policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "max_evidence_age_seconds": 3600,
+  "reporting_window": "last_24h",
+  "satellites": [
+    {
+      "satellite_id": "Cognitive",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:cognitive",
+      "evidence_freshness_seconds": 120,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Research",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:research",
+      "evidence_freshness_seconds": 121,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Memory",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:memory",
+      "evidence_freshness_seconds": 122,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Evolution",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:evolution",
+      "evidence_freshness_seconds": 123,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Alignment",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:alignment",
+      "evidence_freshness_seconds": 124,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Verification",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:verification",
+      "evidence_freshness_seconds": 125,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Orchestration",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:orchestration",
+      "evidence_freshness_seconds": 126,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    },
+    {
+      "satellite_id": "Infrastructure",
+      "status": "healthy",
+      "alignment_status": "aligned",
+      "capability_ref": "capability:infrastructure",
+      "evidence_freshness_seconds": 127,
+      "evidence_digests": [
+        "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "unresolved_incidents": 0,
+      "metrics": {
+        "task_success_rate": 0.96,
+        "factual_accuracy": 0.94,
+        "calibration_error": 0.04,
+        "regression_rate": 0.01,
+        "latency_p95_ms": 850,
+        "cost_per_task": 0.002
+      }
+    }
+  ]
+}

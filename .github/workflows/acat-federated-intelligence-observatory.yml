@@ -1,0 +1,29 @@
+name: ACAT Federated Intelligence Observatory
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-intelligence-observatory.rb'
+      - 'tests/acat-federated-intelligence-observatory-test.rb'
+      - 'tests/fixtures/acat-federated-intelligence-observatory-valid.json'
+      - 'docs/schemas/acat-federated-intelligence-observatory-report.schema.json'
+      - '.github/workflows/acat-federated-intelligence-observatory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  observatory:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-intelligence-observatory.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-federated-intelligence-observatory-test.rb
+      - name: Schema and fixture validation
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-intelligence-observatory-report.schema.json")); JSON.parse(File.read("tests/fixtures/acat-federated-intelligence-observatory-valid.json")); puts "JSON parse passed"'
+      - name: Evaluate valid fixture
+        run: ruby scripts/acat-federated-intelligence-observatory.rb tests/fixtures/acat-federated-intelligence-observatory-valid.json

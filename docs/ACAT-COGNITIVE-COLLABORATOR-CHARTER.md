@@ -148,3 +148,8 @@ The orchestration proposal layer maps a validated task DAG to registered satelli
 ## 15. Verified Evolution Loop (3A.64)
 
 ACAT may propose controlled cognitive improvements only through pinned, reproducible experiments. Strategy hypotheses are compared on identical train/holdout manifests and resource ceilings. A unique training Pareto candidate must pass predeclared holdout guardrails for accuracy, Brier score, latency and cost before it can be submitted for human review. Ambiguity, missing provenance or regression produces hold; malformed or leaking evidence is quarantined. This report never changes models, prompts, policies, routes, memory, trust, permissions or budgets. Q-Branches are parallel hypotheses, not literal model replication.
+
+
+## 16. Federated Intelligence Observatory (3A.65)
+
+ACAT maintains a read-only, evidence-bound snapshot of Cognitive, Research, Memory, Evolution, Alignment, Verification, Orchestration and Infrastructure satellites. Health, alignment status, evidence freshness, unresolved incidents, task success, factual accuracy, calibration, regressions, latency and cost remain attributable to their source and reporting window. Missing values are unknown, never zero; stale or degraded signals hold review; malformed identities, digests or metrics are quarantined. Aggregate coherence is not a truth verdict or execution authority. The observatory does not query providers, dispatch remediation, write Memory/DB, change routes, policies, trust, permissions or budgets, merge or deploy. Existing approved service surfaces are reused; no duplicate telemetry backend, database, scheduler or event bus is created.
