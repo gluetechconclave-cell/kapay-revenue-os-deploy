@@ -24,7 +24,7 @@ x=fixture;x["evidence"].delete("market_feed")
 check("missing evidence held",P.evaluate(x)["decision"]=="hold")
 x=fixture;x["evidence"]["paper_ledger"]["checks"]["unit"]="failure"
 check("failed check held",P.evaluate(x)["decision"]=="hold")
-x=fixture;x["evidence"]["stream_integrity"]["checked_at"]=0
+x=fixture;x["evidence"]["stream_integrity"]["max_age_seconds"]=1;x["evidence"]["stream_integrity"]["checked_at"]=0
 check("stale evidence held",P.evaluate(x)["decision"]=="hold")
 x=fixture;x["evidence"]["live_authorization"]["execution_enabled"]=true
 check("live execution flag held",P.evaluate(x)["decision"]=="hold")
