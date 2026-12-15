@@ -36,25 +36,33 @@ module ACATFederatedIntelligenceObservatory
       quarantine << "invalid_status:#{id}" unless %w[healthy degraded unavailable unknown].include?(status)
       holds << "non_healthy_satellite:#{id}" unless status == "healthy"
       freshness = s["evidence_freshness_seconds"]
-      if !freshness.is_a?(Numeric) || freshness.negative?
+      if freshness.nil?
+        holds << "unknown_freshness:#{id}"
+      elsif !freshness.is_a?(Numeric) || freshness.negative?
         quarantine << "invalid_freshness:#{id}"
       elsif freshness > input.fetch("max_evidence_age_seconds", 3600)
         holds << "stale_evidence:#{id}"
       end
       refs = s["evidence_digests"]
-      if !refs.is_a?(Array) || refs.empty? || refs.any? { |d| !d.is_a?(String) || !DIGEST.match?(d) }
+      if refs.nil? || refs == []
+        holds << "missing_evidence_digest:#{id}"
+      elsif !refs.is_a?(Array) || refs.any? { |d| !d.is_a?(String) || !DIGEST.match?(d) }
         quarantine << "invalid_evidence_digest:#{id}"
       end
       m = s["metrics"]
       unless m.is_a?(Hash)
-        quarantine << "invalid_metrics:#{id}"
+        holds << "unknown_metrics:#{id}"
         next
       end
       { "task_success_rate" => 0.0..1.0, "factual_accuracy" => 0.0..1.0,
         "calibration_error" => 0.0..1.0, "regression_rate" => 0.0..1.0,
         "latency_p95_ms" => 0.0..Float::INFINITY, "cost_per_task" => 0.0..Float::INFINITY }.each do |key, range|
         v = m[key]
-        quarantine << "invalid_metric:#{id}:#{key}" unless v.is_a?(Numeric) && range.cover?(v)
+        if v.nil?
+          holds << "unknown_metric:#{id}:#{key}"
+        elsif !v.is_a?(Numeric) || !range.cover?(v)
+          quarantine << "invalid_metric:#{id}:#{key}"
+        end
       end
       holds << "alignment_not_verified:#{id}" unless s["alignment_status"] == "aligned"
       holds << "unresolved_incident:#{id}" if s["unresolved_incidents"].to_i.positive?

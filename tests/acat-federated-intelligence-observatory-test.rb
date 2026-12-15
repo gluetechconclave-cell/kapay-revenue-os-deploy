@@ -30,6 +30,20 @@ class ACATFederatedIntelligenceObservatoryTest < Minitest::Test
     x=fixture; x["satellites"][0]["alignment_status"]="drift"
     assert_equal "hold",E.evaluate(x)["decision"]
   end
+  def test_missing_metric_is_unknown_and_holds
+    x=fixture; x["satellites"][0]["metrics"].delete("task_success_rate")
+    r=E.evaluate(x)
+    assert_equal "hold",r["decision"]
+    assert_includes r["holds"],"unknown_metric:Cognitive:task_success_rate"
+  end
+  def test_missing_freshness_is_unknown_and_holds
+    x=fixture; x["satellites"][0].delete("evidence_freshness_seconds")
+    assert_equal "hold",E.evaluate(x)["decision"]
+  end
+  def test_missing_evidence_is_unknown_and_holds
+    x=fixture; x["satellites"][0]["evidence_digests"]=[]
+    assert_equal "hold",E.evaluate(x)["decision"]
+  end
   def test_duplicate_identity_quarantines
     x=fixture; x["satellites"][1]["satellite_id"]=x["satellites"][0]["satellite_id"]
     assert_equal "quarantine",E.evaluate(x)["decision"]
