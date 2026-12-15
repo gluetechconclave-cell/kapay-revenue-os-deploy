@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"ACAT Federated Cognitive Orchestration Report",
+ "type":"object",
+ "required":["schema","version","orchestration_id","decision","execution_order","route_proposals","holds","quarantine_reasons","authority","report_digest"],
+ "properties":{
+  "schema":{"const":"acat.federated-cognitive-orchestration-report"},
+  "version":{"const":1},
+  "orchestration_id":{"type":["string","null"]},
+  "decision":{"enum":["route_proposal_ready_for_human_review","hold","quarantine"]},
+  "execution_order":{"type":"array","items":{"type":"string"}},
+  "route_proposals":{"type":"array","items":{"type":"object","required":["task_id","satellite_id","dependencies","required_capabilities","data_classification","trust_attestation_digest","health_evidence_digest","benchmark_report_digest","quality_score","estimated_latency_ms","estimated_cost_units","idempotency_key","status"],"properties":{"status":{"const":"proposal_only_not_dispatched"},"quality_score":{"type":"number","minimum":0,"maximum":1}}}},
+  "holds":{"type":"array","items":{"type":"string"}},
+  "quarantine_reasons":{"type":"array","items":{"type":"string"}},
+  "authority":{"type":"object","properties":{"task_dispatched":{"const":false},"provider_invoked":{"const":false},"event_dispatched":{"const":false},"memory_written":{"const":false},"database_written":{"const":false},"runtime_route_changed":{"const":false},"trust_changed":{"const":false},"permissions_changed":{"const":false},"budget_changed":{"const":false},"production_mutation":{"const":false},"execution_authorized":{"const":false},"human_review_required":{"const":true}}},
+  "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+ },
+ "additionalProperties":true
+}
