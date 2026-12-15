@@ -1,6 +1,6 @@
 # ACAT 3A.75 — Testnet Execution Contract & Reconciliation Design
 
-**Status:** implementation proposal selected under the project operator's standing instruction to continue 3A; isolated Draft PR only.
+**Status:** implemented in isolated Draft PR #137; focused adapter tests and the complete Paper/Risk/Live-gate regression workflow passed on commit b1d81b622b9a81dffc202d1d8adef3c4d3a7e7c8. No runtime activation.
 **Intent:** move Paper Trading toward a venue-neutral execution contract while preserving a hard boundary between deterministic simulation, exchange testnet and Live Trading.
 
 ## Approaches considered
@@ -60,3 +60,20 @@ The simulator accepts only mode=testnet_simulation. A future venue-specific adap
 3. Complete venue-specific submit/query/cancel and reconciliation contract tests.
 4. Resolve Supabase tenant isolation/RLS before durable portfolio storage.
 5. Require testnet evidence and a separate owner approval before any Live pilot.
+
+
+## Verification evidence
+
+- GitHub Actions run: 49585161371 — ACAT Paper Portfolio Ledger, completed successfully on the exact implementation commit.
+- Adapter tests: 14 runs, 43 assertions, 0 failures, 0 errors, 0 skips.
+- Existing regressions: portfolio ledger, integrated paper cycle, strategy risk authority, governed paper cycle, forward paper engine, market feed and Live gateway fail-closed all passed in the same workflow.
+- Registry validator passed in that workflow.
+- A separate registry-validation workflow run ended before creating any jobs; it is not used as acceptance evidence because the in-workflow registry validation passed.
+- Cloudflare Pages Preview is a documentation/UI preview only; the Worker deployment was skipped and no trading runtime was deployed.
+
+## Remaining limitations
+
+- No real exchange testnet connection or provider-specific adapter exists yet.
+- No durable execution journal or production Paper runtime activation.
+- The simulator validates lifecycle reports supplied as input; it does not send, query or cancel an exchange order.
+- Live Trading remains blocked and unauthorized.
