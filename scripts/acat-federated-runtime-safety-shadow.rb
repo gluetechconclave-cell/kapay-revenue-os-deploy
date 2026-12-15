@@ -41,6 +41,9 @@ module ACAT
    violations<<"max_events_invalid" unless max_events.is_a?(Integer)&&max_events.between?(1,10_000)
    violations<<"events_missing_or_excessive" unless !events.empty?&&max_events.is_a?(Integer)&&events.length<=max_events
    global_kill=m["kill_switch_active"]==true
+   max_attempts_value=max_attempts.is_a?(Integer) ? max_attempts : 0
+   retry_budget_value=retry_budget.is_a?(Integer) ? retry_budget : 0
+   timeout_value=timeout.is_a?(Integer) ? timeout : 0
    findings<<"kill_switch_pre_activated" if global_kill
    last_seq=0;retry_count=0;completed=0;cancelled=0
    events.each_with_index do |e,i|
@@ -73,7 +76,7 @@ module ACAT
     case type
     when "task_started"
      expected=attempts.fetch(task,0)+1
-     if !attempt.is_a?(Integer)||attempt!=expected||attempt>max_attempts.to_i
+     if !attempt.is_a?(Integer)||attempt!=expected||attempt>max_attempts_value
       violations<<"attempt_sequence_invalid:#{task}:#{seq}"
      elsif !%w[pending retry_ready].include?(state)
       violations<<"illegal_start_transition:#{task}:#{state}"
@@ -83,7 +86,7 @@ module ACAT
     when "task_succeeded"
      if state!="running"||attempt!=attempts[task]
       violations<<"illegal_success_transition:#{task}:#{state}"
-     elsif !e["elapsed_ms"].is_a?(Integer)||e["elapsed_ms"]<0||e["elapsed_ms"]>timeout.to_i
+     elsif !e["elapsed_ms"].is_a?(Integer)||e["elapsed_ms"]<0||e["elapsed_ms"]>timeout_value
       violations<<"success_exceeds_timeout_or_invalid_elapsed:#{task}"
      else
       states[task]="succeeded";completed+=1
@@ -93,11 +96,11 @@ module ACAT
       violations<<"illegal_failure_transition:#{task}:#{state}"
      elsif !e["elapsed_ms"].is_a?(Integer)||e["elapsed_ms"]<0
       violations<<"failure_elapsed_invalid:#{task}"
-     elsif type=="task_timed_out"&&e["elapsed_ms"]<timeout.to_i
+     elsif type=="task_timed_out"&&e["elapsed_ms"]<timeout_value
       violations<<"timeout_before_deadline:#{task}"
      elsif type=="task_failed"&&e["retryable"]!=true&&e["retryable"]!=false
       violations<<"retryable_flag_invalid:#{task}"
-     elsif attempts[task].to_i<max_attempts.to_i&&retry_budget.to_i>retry_count&&(type=="task_timed_out"||e["retryable"]==true)
+     elsif attempts[task].to_i<max_attempts_value&&retry_budget_value>retry_count&&(type=="task_timed_out"||e["retryable"]==true)
       states[task]="retry_wait"
      else
       states[task]="failed";findings<<"task_terminal_failure:#{task}"
@@ -105,9 +108,9 @@ module ACAT
     when "task_retry_scheduled"
      if state!="retry_wait"||attempt!=attempts[task].to_i+1
       violations<<"illegal_retry_transition:#{task}:#{state}"
-     elsif retry_count>=retry_budget.to_i
+     elsif retry_count>=retry_budget_value
       violations<<"retry_budget_exceeded:#{task}"
-     elsif attempt.to_i>max_attempts.to_i
+     elsif attempt.to_i>max_attempts_value
       violations<<"max_attempts_exceeded:#{task}"
      else
       retry_count+=1;states[task]="retry_ready"
