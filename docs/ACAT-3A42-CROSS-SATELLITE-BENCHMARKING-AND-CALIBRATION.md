@@ -5,21 +5,21 @@
 
 ## Purpose
 
-ACAT needs comparable measurements before it can claim that one cognitive satellite, model configuration or Q-Branch is better than another. 3A.42 defines a pinned benchmark contract with reviewed gold labels, prediction labels, confidence, provenance and source lineage.
+ACAT needs comparable measurements before it can claim that one cognitive satellite, model configuration or Q-Branch is better than another. 3A.42 defines a pinned benchmark contract with reviewed gold labels, prediction labels, conflict probability, provenance and source lineage.
 
 ## Metrics
 
 - Accuracy across the four classes: `supported`, `refuted`, `conflict`, `insufficient`.
 - Conflict precision, recall and F1: exposes both false alarms and missed contradictions.
-- Binary conflict Brier score: evaluates the supplied confidence as a probability of conflict.
-- Expected calibration error (ECE): fixed-width confidence bins comparing mean confidence with observed conflict frequency.
+- Binary conflict Brier score: evaluates the supplied conflict probability against the gold conflict label.
+- Expected calibration error (ECE): fixed-width conflict probability bins comparing mean conflict probability with observed conflict frequency.
 - Mean pairwise source Jaccard overlap: flags shared evidence lineage that may correlate satellite outputs.
 
 Undefined denominators return `null`, never a fabricated zero. The benchmark manifest pins dataset digest, policy version, evaluation timestamp, label provenance, independent review and minimum sample size.
 
 ## Interpretation
 
-Metrics are descriptive for this sample only. A high score does not establish future accuracy, general intelligence, source independence or factual truth. Source overlap is a warning signal, not proof of dependence; no overlap is not proof of independence. Confidence calibration is meaningful only when labels are representative and review quality is adequate.
+Metrics are descriptive for this sample only. A high score does not establish future accuracy, general intelligence, source independence or factual truth. Source overlap is a warning signal, not proof of dependence; no overlap is not proof of independence. Conflict probability calibration is meaningful only when labels are representative and review quality is adequate.
 
 ## Q-Branch comparative protocol
 
@@ -41,6 +41,6 @@ These are target adapter roles; this stage does not claim live runtime integrati
 
 - `benchmark_valid_for_review`: pinned and sufficiently labeled benchmark can be reviewed.
 - `hold`: missing provenance, review or minimum sample requirements.
-- `quarantine`: malformed IDs, duplicate cases, unknown labels or invalid confidence values.
+- `quarantine`: malformed IDs, duplicate cases, unknown labels or invalid conflict probability values.
 
 No automatic model update, trust change, route selection, skill promotion or authority transfer. Offline only: no provider calls, network, credentials, DB writes, dispatch, deployments, paid actions or production mutations. Human review remains mandatory.

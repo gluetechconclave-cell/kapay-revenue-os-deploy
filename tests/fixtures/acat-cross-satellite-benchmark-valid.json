@@ -16,7 +16,7 @@
       "case_id": "a",
       "gold_label": "conflict",
       "predicted_label": "conflict",
-      "confidence": 0.9,
+      "conflict_probability": 0.9,
       "source_ids": [
         "src-a"
       ],
@@ -27,7 +27,7 @@
       "case_id": "b",
       "gold_label": "supported",
       "predicted_label": "supported",
-      "confidence": 0.1,
+      "conflict_probability": 0.1,
       "source_ids": [
         "src-b"
       ],
@@ -38,7 +38,7 @@
       "case_id": "c",
       "gold_label": "refuted",
       "predicted_label": "refuted",
-      "confidence": 0.2,
+      "conflict_probability": 0.2,
       "source_ids": [
         "src-c"
       ],
@@ -49,7 +49,7 @@
       "case_id": "d",
       "gold_label": "insufficient",
       "predicted_label": "conflict",
-      "confidence": 0.8,
+      "conflict_probability": 0.8,
       "source_ids": [
         "src-d"
       ],
@@ -60,7 +60,7 @@
       "case_id": "e",
       "gold_label": "conflict",
       "predicted_label": "supported",
-      "confidence": 0.4,
+      "conflict_probability": 0.4,
       "source_ids": [
         "src-e"
       ],

@@ -15,7 +15,7 @@ def fixture
       ["c","refuted","refuted",0.2,["src-c"]],
       ["d","insufficient","conflict",0.8,["src-d"]],
       ["e","conflict","supported",0.4,["src-e"]]
-    ].map { |id,g,p,c,s| { "case_id"=>id,"gold_label"=>g,"predicted_label"=>p,"confidence"=>c,
+    ].map { |id,g,p,c,s| { "case_id"=>id,"gold_label"=>g,"predicted_label"=>p,"conflict_probability"=>c,
       "source_ids"=>s,"label_source"=>"reviewed-labels.csv","reviewer_id"=>"reviewer-1" } }
   }
 end

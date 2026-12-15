@@ -46,17 +46,17 @@ module ACAT
           next
         end
         quarantine << "duplicate_case_id:#{item["case_id"]}" unless ids.add?(item["case_id"])
-        gold, predicted, confidence = item.values_at("gold_label", "predicted_label", "confidence")
+        gold, predicted, probability = item.values_at("gold_label", "predicted_label", "conflict_probability")
         quarantine << "invalid_gold_label:#{item["case_id"]}" unless LABELS.include?(gold)
         quarantine << "invalid_predicted_label:#{item["case_id"]}" unless LABELS.include?(predicted)
-        unless confidence.is_a?(Numeric) && confidence.finite? && confidence >= 0.0 && confidence <= 1.0
-          quarantine << "invalid_confidence:#{item["case_id"]}"
+        unless probability.is_a?(Numeric) && probability.finite? && probability >= 0.0 && probability <= 1.0
+          quarantine << "invalid_conflict_probability:#{item["case_id"]}"
         end
         reasons << "case_label_source_missing:#{item["case_id"]}" if item["label_source"].to_s.empty?
         reasons << "case_reviewer_missing:#{item["case_id"]}" if item["reviewer_id"].to_s.empty?
         sources = item["source_ids"].is_a?(Array) ? item["source_ids"].select { |s| s.is_a?(String) && !s.empty? }.uniq : []
         reasons << "case_sources_missing:#{item["case_id"]}" if sources.empty?
-        normalized << { "gold" => gold, "predicted" => predicted, "confidence" => confidence, "sources" => sources } if LABELS.include?(gold) && LABELS.include?(predicted) && confidence.is_a?(Numeric) && confidence.finite? && confidence.between?(0.0, 1.0)
+        normalized << { "gold" => gold, "predicted" => predicted, "conflict_probability" => probability, "sources" => sources } if LABELS.include?(gold) && LABELS.include?(predicted) && probability.is_a?(Numeric) && probability.finite? && probability.between?(0.0, 1.0)
       end
       valid = normalized.length
       correct = normalized.count { |c| c["gold"] == c["predicted"] }
@@ -66,13 +66,13 @@ module ACAT
       precision = ratio(tp, tp + fp)
       recall = ratio(tp, tp + fn)
       f1 = precision.nil? || recall.nil? || precision + recall == 0 ? nil : 2 * precision * recall / (precision + recall)
-      brier = valid.zero? ? nil : normalized.sum { |c| (c["confidence"] - (c["gold"] == "conflict" ? 1.0 : 0.0))**2 } / valid
+      brier = valid.zero? ? nil : normalized.sum { |c| (c["conflict_probability"] - (c["gold"] == "conflict" ? 1.0 : 0.0))**2 } / valid
       bins_count = manifest["calibration_bins"].is_a?(Integer) && manifest["calibration_bins"].between?(2, 20) ? manifest["calibration_bins"] : 10
       bins = Array.new(bins_count) { |i| { "bin" => i, "count" => 0, "mean_confidence" => 0.0, "observed_conflict_rate" => 0.0 } }
       normalized.each do |c|
-        idx = [ (c["confidence"] * bins_count).floor, bins_count - 1 ].min
+        idx = [ (c["conflict_probability"] * bins_count).floor, bins_count - 1 ].min
         bins[idx]["count"] += 1
-        bins[idx]["mean_confidence"] += c["confidence"]
+        bins[idx]["mean_confidence"] += c["conflict_probability"]
         bins[idx]["observed_conflict_rate"] += (c["gold"] == "conflict" ? 1.0 : 0.0)
       end
       bins.each do |bin|
