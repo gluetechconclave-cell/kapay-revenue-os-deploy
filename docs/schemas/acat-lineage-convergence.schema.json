@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Lineage Convergence Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "snapshot_at", "canonical_parent", "candidate_lines", "shared_paths", "divergence", "policy", "decision"],
+  "properties": {
+    "schema": {"const": "acat.lineage_convergence"},
+    "version": {"const": 1},
+    "snapshot_at": {"type": "string", "format": "date-time"},
+    "canonical_parent": {"type": "object", "required": ["branch", "commit"], "properties": {"branch": {"type": "string"}, "commit": {"type": "string", "pattern": "^[0-9a-f]{40}$"}}, "additionalProperties": false},
+    "candidate_lines": {"type": "array", "minItems": 2, "items": {"type": "object", "required": ["id", "branch", "head", "parent", "common_ancestor", "ahead_by", "behind_by", "status"], "properties": {"id": {"type": "string"}, "branch": {"type": "string"}, "head": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "parent": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "common_ancestor": {"type": "string", "pattern": "^[0-9a-f]{40}$"}, "ahead_by": {"type": "integer", "minimum": 0}, "behind_by": {"type": "integer", "minimum": 0}, "status": {"type": "string"}}, "additionalProperties": true}},
+    "shared_paths": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "divergence": {"type": "object"},
+    "policy": {"type": "object", "required": ["automatic_merge", "automatic_rebase", "automatic_cherry_pick", "branch_deletion", "production_deploy", "provider_writes", "supabase_migrations", "permission_changes", "human_review_required"], "properties": {"automatic_merge": {"const": false}, "automatic_rebase": {"const": false}, "automatic_cherry_pick": {"const": false}, "branch_deletion": {"const": false}, "production_deploy": {"const": false}, "provider_writes": {"const": false}, "supabase_migrations": {"const": false}, "permission_changes": {"const": false}, "human_review_required": {"const": true}}, "additionalProperties": false},
+    "decision": {"enum": ["manual_reconciliation_required", "eligible_for_review", "invalid_manifest"]}
+  }
+}
