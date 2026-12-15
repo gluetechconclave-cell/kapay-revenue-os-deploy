@@ -1,0 +1,19 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://acat.invalid/schemas/federated-strategy-learning-v1.json",
+  "title":"ACAT Federated Strategy Learning Input",
+  "type":"object",
+  "additionalProperties":false,
+  "required":["schema","version","market_window_digest","baseline_branch_id","branches","walk_forward_folds"],
+  "properties":{
+    "schema":{"const":"acat.federated-strategy-learning"},
+    "version":{"const":1},
+    "market_window_digest":{"type":"string","pattern":"^sha256:"},
+    "baseline_branch_id":{"type":"string","minLength":1},
+    "branches":{"type":"array","minItems":2,"items":{"type":"object","required":["branch_id","trades","signals"],"properties":{
+      "branch_id":{"type":"string","minLength":1},"trades":{"type":"array","items":{"type":"object","required":["sample_id","gross_pnl","fees","slippage","funding"]}},
+      "signals":{"type":"array","items":{"type":"object","required":["sample_id","probability","outcome"],"properties":{"probability":{"type":"number","minimum":0,"maximum":1},"outcome":{"enum":[0,1,true,false]}}}}
+    }}},
+    "walk_forward_folds":{"type":"array","minItems":1,"items":{"type":"object","required":["fold_id","train_sample_ids","test_sample_ids"],"properties":{"fold_id":{"type":"string"},"train_sample_ids":{"type":"array","items":{"type":"string"}},"test_sample_ids":{"type":"array","minItems":1,"items":{"type":"string"}}}}}
+  }
+}

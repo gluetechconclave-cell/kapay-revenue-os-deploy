@@ -1,0 +1,25 @@
+{
+  "schema":"acat.federated-strategy-learning",
+  "version":1,
+  "market_window_digest":"sha256:fixture-window-001",
+  "baseline_branch_id":"baseline",
+  "branches":[
+    {"branch_id":"baseline","trades":[
+      {"sample_id":"t1","gross_pnl":0.5,"fees":0.02,"slippage":0.01,"funding":0.01},
+      {"sample_id":"t2","gross_pnl":-0.2,"fees":0.01,"slippage":0.01,"funding":0}
+    ],"signals":[
+      {"sample_id":"t1","probability":0.7,"outcome":1},
+      {"sample_id":"t2","probability":0.4,"outcome":0}
+    ]},
+    {"branch_id":"candidate","trades":[
+      {"sample_id":"t1","gross_pnl":0.65,"fees":0.02,"slippage":0.01,"funding":0.01},
+      {"sample_id":"t2","gross_pnl":-0.18,"fees":0.01,"slippage":0.01,"funding":0}
+    ],"signals":[
+      {"sample_id":"t1","probability":0.75,"outcome":1},
+      {"sample_id":"t2","probability":0.35,"outcome":0}
+    ]}
+  ],
+  "walk_forward_folds":[
+    {"fold_id":"wf-1","train_sample_ids":["train-1","train-2"],"test_sample_ids":["t1","t2"]}
+  ]
+}

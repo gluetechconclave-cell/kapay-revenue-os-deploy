@@ -1,0 +1,26 @@
+name: ACAT Federated Strategy Learning & Calibration
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-strategy-learning.rb'
+      - 'tests/acat-federated-strategy-learning-test.rb'
+      - 'tests/fixtures/acat-federated-strategy-learning-valid.json'
+      - 'docs/schemas/acat-federated-strategy-learning.schema.json'
+      - '.github/workflows/acat-federated-strategy-learning.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-federated-strategy-learning.rb'
+      - 'tests/acat-federated-strategy-learning-test.rb'
+      - 'tests/fixtures/acat-federated-strategy-learning-valid.json'
+      - 'docs/schemas/acat-federated-strategy-learning.schema.json'
+      - '.github/workflows/acat-federated-strategy-learning.yml'
+jobs:
+  strategy-learning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-federated-strategy-learning-test.rb

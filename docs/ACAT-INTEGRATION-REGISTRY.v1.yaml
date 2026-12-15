@@ -3308,3 +3308,32 @@ testnet_transport_signing_reconciliation_3a85:
     funds_transferred: false
     live_mode_enabled: false
   status: "draft_offline_signing_and_reconciliation_contract_review_only"
+
+
+# ACAT 3A.86 — Federated Strategy Learning & Adaptive Calibration
+federated_strategy_learning_calibration_3a86:
+  evidence_document: "docs/ACAT-3A86-FEDERATED-STRATEGY-LEARNING-CALIBRATION.md"
+  implementation:
+    evaluator: "scripts/acat-federated-strategy-learning.rb"
+    tests: "tests/acat-federated-strategy-learning-test.rb"
+    fixture: "tests/fixtures/acat-federated-strategy-learning-valid.json"
+    schema: "docs/schemas/acat-federated-strategy-learning.schema.json"
+    workflow: ".github/workflows/acat-federated-strategy-learning.yml"
+  capabilities:
+    - identical_market_window_and_sample_binding
+    - cost_adjusted_paper_trade_metrics
+    - brier_score_and_expected_calibration_error
+    - walk_forward_train_holdout_leakage_checks
+    - independent_branch_guardrail_comparison
+    - deterministic_review_report
+  controls:
+    offline_evaluator_only: true
+    market_data_fetched: false
+    exchange_connected: false
+    orders_submitted: false
+    portfolio_changed: false
+    strategy_promoted: false
+    memory_written: false
+    live_trading_enabled: false
+    human_review_required: true
+  status: "draft_offline_strategy_evaluation_review_only"
