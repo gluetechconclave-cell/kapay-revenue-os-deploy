@@ -26,7 +26,7 @@ It is **not** a restorable full backup of the databases or provider accounts. No
 ## 3. CI and deployment evidence
 
 For exact candidate `944e44b1fd836fee7c80c8c3285d4da88bd0ab31`:
-- Cloudflare Pages `kapay-revenue-os` preview succeeded: [preview](https://717578de.kapay-revenue-os.pages.dev).
+- Cloudflare Pages `kapay-revenue-os` preview succeeded: [preview](https://4872de65.kapay-revenue-os.pages.dev).
 - Cloudflare Pages production remains on `main` commit `adcea1cd596c150acf5866bf9f977177dda98b6b`; last observed production deployment succeeded: [deployment](https://ef4e16cf.kapay-revenue-os.pages.dev).
 - Cloudflare Workers Builds check failed.
 - Supabase Preview was skipped.
@@ -34,7 +34,7 @@ For exact candidate `944e44b1fd836fee7c80c8c3285d4da88bd0ab31`:
 
 ### Worker Build investigation
 
-The existing Cloudflare Worker Build configuration for `kapay-revenue-os-deploy` is linked to the canonical GitHub repository, auto-build and previews are enabled, but its configured branch include is `main` only. Its build command is empty and deploy command is `npx wrangler deploy`. This branch filter is a plausible explanation for the failed feature-branch Workers Builds check, but the exact failure cause has not been proven. No build configuration was changed.
+The exact 3A.66 preview build is `8a671e16-ba0e-4f97-a0fe-269a2900f01c`, for commit `944e44b1fd836fee7c80c8c3285d4da88bd0ab31`, using the branch-specific trigger `feature/acat-3a66-cross-system-runtime-coordination` and deploy command `npx wrangler preview`. Cloudflare's build log identifies the actual failure: Wrangler configuration is missing a `previews` block and explicitly requests `previews: {}`. This is the confirmed cause; the separate main Worker build configuration's `main`-only branch filter is not the cause of this 3A.66 preview failure. No build configuration was changed.
 
 ## 4. Cloudflare inventory
 
