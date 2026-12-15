@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Alignment Monitor Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "evaluation_time",
+    "policy_version",
+    "observed_satellite_count",
+    "required_satellite_count",
+    "missing_satellite_ids",
+    "events",
+    "recommended_actions",
+    "reasons",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-alignment-monitor-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "federation_coherent_for_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "evaluation_time": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "policy_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "observed_satellite_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "required_satellite_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "missing_satellite_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "severity"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "satellite_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "recommended_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event_type",
+          "recommended_action",
+          "automatic_execution"
+        ],
+        "properties": {
+          "event_type": {
+            "type": "string"
+          },
+          "satellite_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "recommended_action": {
+            "const": "request_fresh_snapshot_and_independent_review"
+          },
+          "automatic_execution": {
+            "const": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

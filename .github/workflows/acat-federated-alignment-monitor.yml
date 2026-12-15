@@ -1,0 +1,30 @@
+name: ACAT Federated Alignment Monitor
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-alignment-monitor.rb'
+      - 'tests/acat-federated-alignment-monitor-test.rb'
+      - 'tests/fixtures/acat-federated-alignment-monitor-valid.json'
+      - 'docs/schemas/acat-federated-alignment-monitor-report.schema.json'
+      - 'docs/ACAT-3A45-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-alignment-monitor.yml'
+  push:
+    branches: ['feature/acat-3a45-federated-alignment-monitor']
+permissions:
+  contents: read
+jobs:
+  federated-alignment-monitor:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-alignment-monitor.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-alignment-monitor-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-alignment-monitor-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-federated-alignment-monitor-valid.json")); abort "wrong fixture" unless j["satellite_snapshots"].is_a?(Array) && j["policy"].is_a?(Hash)'

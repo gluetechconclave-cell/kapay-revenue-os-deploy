@@ -1714,3 +1714,32 @@ verified_knowledge_integration_gate_3a44:
     database_writes: false
     production_mutations: false
   status: "draft_offline_knowledge_integration_gate"
+
+
+# ACAT 3A.45 — Federated Knowledge Runtime & Continuous Alignment Monitor
+federated_alignment_monitor_3a45:
+  evidence_document: "docs/ACAT-3A45-FEDERATED-ALIGNMENT-MONITOR.md"
+  implementation:
+    evaluator: "scripts/acat-federated-alignment-monitor.rb"
+    tests: "tests/acat-federated-alignment-monitor-test.rb"
+    schema: "docs/schemas/acat-federated-alignment-monitor-report.schema.json"
+    fixture: "tests/fixtures/acat-federated-alignment-monitor-valid.json"
+    workflow: ".github/workflows/acat-federated-alignment-monitor.yml"
+  upstream_contracts:
+    - "3A.40 cryptographic attestation"
+    - "3A.41 semantic evidence graph"
+    - "3A.42 cross-satellite benchmark"
+    - "3A.43 Q-Branch evolution lab"
+    - "3A.44 verified knowledge integration gate"
+  decisions: [federation_coherent_for_review, hold, quarantine]
+  authority:
+    automatic_remediation: false
+    policy_or_trust_change: false
+    runtime_restart: false
+    provider_dispatch: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_federation_monitor"
