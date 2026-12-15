@@ -184,7 +184,7 @@ module ACAT
       case provider
       when "github"
         match = resource.to_s.match(%r{\Arepo:([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\z})
-        match && (path == "repos/#{match[1]}" || path.start_with?("repos/#{match[1]}/"))
+        match && (path == "/repos/#{match[1]}" || path.start_with?("/repos/#{match[1]}/"))
       when "cloudflare"
         match = resource.to_s.match(%r{\Apages:([a-f0-9]{32}/[a-z0-9-]+)\z})
         base = match && "/client/v4/accounts/#{match[1].split("/").first}/pages/projects/#{match[1].split("/").last}"
