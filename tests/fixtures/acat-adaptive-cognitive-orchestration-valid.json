@@ -1,0 +1,61 @@
+{
+  "manifest": {
+    "orchestration_id": "orch-63",
+    "policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "idempotency_key": "orch:63:abc",
+    "budget_ceiling": 20,
+    "latency_ceiling_ms": 4000
+  },
+  "tasks": [
+    {
+      "task_id": "research",
+      "required_capabilities": [
+        "research"
+      ],
+      "data_classification": "internal",
+      "dependencies": [],
+      "deadline_ms": 2000
+    },
+    {
+      "task_id": "verify",
+      "required_capabilities": [
+        "verification"
+      ],
+      "data_classification": "internal",
+      "dependencies": [
+        "research"
+      ],
+      "deadline_ms": 2000
+    }
+  ],
+  "satellites": [
+    {
+      "satellite_id": "research-a",
+      "status": "active",
+      "capabilities": [
+        "research"
+      ],
+      "max_classification": "confidential",
+      "trust_attestation_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "health_evidence_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quality_score": 0.95,
+      "latency_ms": 800,
+      "cost_units": 5
+    },
+    {
+      "satellite_id": "verify-a",
+      "status": "active",
+      "capabilities": [
+        "verification"
+      ],
+      "max_classification": "confidential",
+      "trust_attestation_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "health_evidence_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "quality_score": 0.94,
+      "latency_ms": 700,
+      "cost_units": 4
+    }
+  ]
+}

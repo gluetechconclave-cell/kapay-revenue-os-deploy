@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-adaptive-cognitive-orchestration-report.schema.json",
+  "title": "ACAT Adaptive Cognitive Orchestration Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "orchestration_id",
+    "decision",
+    "dependency_order",
+    "route_proposals",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.adaptive-cognitive-orchestration-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "orchestration_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "route_proposal_ready_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "dependency_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "route_proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "satellite_id",
+          "capabilities",
+          "data_classification",
+          "trust_attestation_digest",
+          "health_evidence_digest",
+          "benchmark_digest",
+          "quality_score",
+          "estimated_latency_ms",
+          "estimated_cost_units",
+          "idempotency_key",
+          "status"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "satellite_id": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "data_classification": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "restricted"
+            ]
+          },
+          "trust_attestation_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "health_evidence_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "benchmark_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "quality_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "estimated_latency_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "estimated_cost_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "status": {
+            "const": "proposal_only_not_dispatched"
+          }
+        }
+      }
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": {
+        "const": false
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": true
+}
