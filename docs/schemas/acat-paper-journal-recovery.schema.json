@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Paper Journal Recovery Request",
+  "type": "object",
+  "required": ["schema", "version", "stream_id", "events"],
+  "properties": {
+    "schema": { "const": "acat.paper-journal-recovery-request" },
+    "version": { "const": 1 },
+    "stream_id": { "type": "string", "minLength": 1 },
+    "checkpoint": {
+      "type": ["object", "null"],
+      "required": ["schema", "version", "stream_id", "last_sequence", "event_count", "chain_digest", "checkpoint_digest"],
+      "properties": {
+        "schema": { "const": "acat.paper-journal-checkpoint" },
+        "version": { "const": 1 },
+        "stream_id": { "type": "string", "minLength": 1 },
+        "last_sequence": { "type": "integer", "minimum": 0 },
+        "event_count": { "type": "integer", "minimum": 0 },
+        "chain_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "checkpoint_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    },
+    "events": {
+      "type": "array",
+      "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "required": ["event_id", "sequence", "event_time_ms", "payload", "payload_digest"],
+        "properties": {
+          "event_id": { "type": "string", "minLength": 1 },
+          "sequence": { "type": "integer", "minimum": 1 },
+          "event_time_ms": { "type": "integer", "minimum": 1 },
+          "payload": { "type": "object" },
+          "payload_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
