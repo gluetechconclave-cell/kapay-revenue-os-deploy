@@ -4,7 +4,7 @@
   "title": "ACAT Federated Readiness Gate Input v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "evaluation_time", "request", "adapter_manifest", "runtime_evidence", "trust_input", "task_ledger_events", "event_input"],
+  "required": ["schema_version", "evaluation_time", "request", "adapter_manifest", "runtime_evidence", "trust_input", "attestation_input", "task_ledger_events", "event_input"],
   "properties": {
     "schema_version": {"const": "1.0"},
     "evaluation_time": {"type": "string", "format": "date-time"},
@@ -29,6 +29,7 @@
     "adapter_manifest": {"type": "object"},
     "runtime_evidence": {"type": "object"},
     "trust_input": {"type": "object"},
+    "attestation_input": {"type": "object"},
     "task_ledger_events": {"type": "array", "minItems": 1, "maxItems": 100},
     "event_input": {
       "type": "object",
