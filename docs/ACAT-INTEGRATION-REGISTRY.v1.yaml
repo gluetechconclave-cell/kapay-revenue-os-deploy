@@ -3023,7 +3023,9 @@ paper_portfolio_ledger_3a73:
   evidence_document: "docs/ACAT-3A73-PAPER-PORTFOLIO-LEDGER-RECONCILIATION.md"
   implementation:
     reducer: "scripts/acat-paper-portfolio-ledger.rb"
+    paper_cycle: "scripts/acat-paper-trading-cycle.rb"
     tests: "tests/acat-paper-portfolio-ledger-test.rb"
+    paper_cycle_tests: "tests/acat-paper-trading-cycle-test.rb"
     fixture: "tests/fixtures/acat-paper-portfolio-ledger-valid.json"
     report_schema: "docs/schemas/acat-paper-portfolio-ledger-report.schema.json"
     workflow: ".github/workflows/acat-paper-portfolio-ledger.yml"
