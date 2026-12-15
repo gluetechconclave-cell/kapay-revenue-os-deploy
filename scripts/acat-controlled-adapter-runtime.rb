@@ -148,7 +148,7 @@ module ACAT
         body = response["body"]
         raise "response_body_invalid" unless body.is_a?(Hash) || body.is_a?(Array) || body.is_a?(String)
         encoded = JSON.generate(body)
-        raise "response_too_large" if encoded.bytesize > MAX_RESPONSE_BYTES
+        return result("rejected", ["response_too_large"], planned) if encoded.bytesize > MAX_RESPONSE_BYTES
         unless status.between?(200, 299)
           circuit.failure
           if TRANSIENT.include?(status) && attempts <= planned["max_retries"]
