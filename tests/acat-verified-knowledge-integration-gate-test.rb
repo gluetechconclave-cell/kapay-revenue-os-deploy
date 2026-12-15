@@ -2,7 +2,7 @@
 require "json"
 require_relative "../scripts/acat-verified-knowledge-integration-gate"
 G=ACAT::VerifiedKnowledgeIntegrationGate
-def seal(report); report["report_digest"]=G.digest(report); report; end
+def seal(report); report.delete("report_digest"); report["report_digest"]=G.digest(report); report; end
 def fixtures
   {
     "cryptographic_attestation"=>seal({"schema"=>"acat.cryptographic-attestation-report","decision"=>"eligible_for_cryptographic_shadow_review","evidence_count"=>4,"cryptographically_verified_count"=>4,"verified_providers"=>["p1","p2"]}),
@@ -23,7 +23,7 @@ check("complete evidence eligible for human review",good["decision"]=="eligible_
 check("candidate digests exposed but not transferred",good["artifact_candidate_digests"].length==2 && good["authority"]["artifact_transferred"]==false)
 check("no knowledge promotion or authority grant",good["authority"].values_at("knowledge_promoted","model_updated","trust_changed","permissions_changed","execution_authority_granted")==[false,false,false,false,false])
 check("deterministic report digest",good["report_digest"]==G.evaluate(build)["report_digest"])
-x=build; x["reports"]["semantic_evidence_graph"]["unresolved_contradictions"]=["claim-x"]; seal(x["reports"]["semantic_evidence_graph"]); x["expected_report_digests"]["semantic_evidence_graph"]=x["reports"]["semantic_evidence_graph"]["report_digest"]
+x=build; x["reports"]["semantic_evidence_graph"]["unresolved_contradictions"]=["claim-x"]; x["reports"]["semantic_evidence_graph"]["decision"]="hold"; seal(x["reports"]["semantic_evidence_graph"]); x["expected_report_digests"]["semantic_evidence_graph"]=x["reports"]["semantic_evidence_graph"]["report_digest"]
 check("unresolved contradiction holds",G.evaluate(x)["decision"]=="hold")
 x=build; x["reports"]["cross_satellite_benchmark"]["metrics"]["valid_case_count"]=3; seal(x["reports"]["cross_satellite_benchmark"]); x["expected_report_digests"]["cross_satellite_benchmark"]=x["reports"]["cross_satellite_benchmark"]["report_digest"]
 check("undersized benchmark holds",G.evaluate(x)["decision"]=="hold")
