@@ -31,7 +31,7 @@ module ACATPortfolioRisk
     end
     digest="sha256:"+Digest::SHA256.hexdigest(JSON.generate(canonical(input)))
     errors=[];holds=[]
-    required=%w[account_equity max_gross_leverage max_net_leverage max_symbol_weight max_asset_class_weight max_daily_loss_pct max_drawdown_pct]
+    required=%w[account_equity max_gross_leverage max_net_leverage max_symbol_weight max_asset_class_weight max_daily_loss_pct max_drawdown_pct max_stress_loss_pct]
     required.each do |k|
       v=policy[k]
       errors << "invalid_policy_#{k}" unless v.is_a?(Numeric)&&v.finite?&&v>=0
@@ -81,10 +81,6 @@ module ACATPortfolioRisk
       end
       stress[s["name"]]=pnl.round(8)
       holds << "stress_loss_limit_exceeded:#{s["name"]}" if pnl<0 && (-pnl/equity)>policy["max_stress_loss_pct"].to_f
-    end
-    max_stress=policy["max_stress_loss_pct"]
-    if !max_stress.is_a?(Numeric)||!max_stress.finite?||max_stress<0
-      holds << "missing_or_invalid_max_stress_loss_pct"
     end
     metrics={"account_equity"=>equity.round(8),"gross_exposure"=>gross.round(8),"net_exposure"=>net.round(8),
       "gross_leverage"=>gross_lev.round(8),"net_leverage"=>net_lev.round(8),

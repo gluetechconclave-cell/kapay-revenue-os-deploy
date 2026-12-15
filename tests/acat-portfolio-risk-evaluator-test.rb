@@ -29,6 +29,10 @@ class ACATPortfolioRiskEvaluatorTest < Minitest::Test
     x=fixture;x["policy"]["max_stress_loss_pct"]=0.01
     assert_equal "hold",E.evaluate(x)["decision"]
   end
+  def test_missing_stress_limit_quarantines
+    x=fixture;x["policy"].delete("max_stress_loss_pct")
+    assert_equal "quarantine",E.evaluate(x)["decision"]
+  end
   def test_duplicate_ids_quarantine
     x=fixture;x["positions"][1]["id"]=x["positions"][0]["id"]
     assert_equal "quarantine",E.evaluate(x)["decision"]
