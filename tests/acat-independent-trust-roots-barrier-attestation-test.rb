@@ -33,7 +33,7 @@ x=Marshal.load(Marshal.dump(i));x["minimum_root_registry_sequence"]=10;check("ro
 x=Marshal.load(Marshal.dump(i));x["minimum_anchor_registry_sequence"]=15;check("anchor registry rollback quarantined",E.evaluate(x)["quarantine_reasons"].include?("anchor_registry_rollback_detected"))
 x=Marshal.load(Marshal.dump(i));x["barrier_attestation"]["barrier_epoch"]="forked";check("coordinator barrier tampering quarantined",E.evaluate(x)["quarantine_reasons"].include?("barrier_coordinator_signature_invalid"))
 x=Marshal.load(Marshal.dump(i));x["anchor_registry"]["anchors"][0]["generation"]=2;check("anchor tampering quarantined",E.evaluate(x)["quarantine_reasons"].any?{|v|v.start_with?("anchor_signature_invalid:")})
-x=Marshal.load(Marshal.dump(i));x["barrier_attestation"]["required_satellites"]=["sat-a","sat-c"];check("missing anchor held",E.evaluate(x)["decision"]=="hold")
+x=Marshal.load(Marshal.dump(i));x["anchor_registry"]["anchors"].pop;x["expected_anchor_registry_digest"]=E.sha(E.json(x["anchor_registry"]));check("missing anchor held",E.evaluate(x)["decision"]=="hold")
 x=Marshal.load(Marshal.dump(i));x["anchor_registry"]["anchors"][1]["issuer_domain"]="domain-a";check("issuer-domain quorum enforced",E.evaluate(x)["holds"].include?("independent_anchor_issuer_quorum_not_met"))
 x=Marshal.load(Marshal.dump(i));x["revocation_snapshot"]["revoked_key_ids"]=["c"];check("revoked coordinator quarantined",E.evaluate(x)["quarantine_reasons"].include?("barrier_coordinator_key_revoked"))
 x=Marshal.load(Marshal.dump(i));x["expected_root_registry_digest"]="sha256:#{"0"*64}";check("root pin mismatch quarantined",E.evaluate(x)["quarantine_reasons"].include?("root_registry_pin_mismatch"))
