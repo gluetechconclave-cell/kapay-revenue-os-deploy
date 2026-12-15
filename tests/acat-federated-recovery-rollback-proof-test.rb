@@ -37,7 +37,7 @@ x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["generation"]=6; check("che
 x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["journal_sequence"]=119; check("journal rollback quarantined",R.evaluate(x)["quarantine_reasons"].any?{|z|z.start_with?("journal_rollback_detected:")})
 x=Marshal.load(Marshal.dump(i)); x["checkpoints"].pop; check("missing satellite held",R.evaluate(x)["decision"]=="hold")
 x=Marshal.load(Marshal.dump(i)); x["checkpoints"][1]["barrier_epoch"]="epoch-0"; check("barrier conflict quarantined",R.evaluate(x)["decision"]=="quarantine")
-x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["policy_digest"]=R.sha("wrong"); check("policy drift held",R.evaluate(x)["decision"]=="hold")
+x=Marshal.load(Marshal.dump(i)); x["expected_policy_digests"]["research"]=R.sha("wrong"); check("policy drift held",R.evaluate(x)["decision"]=="hold")
 x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["authority"]["allowed_capabilities"]<< "production_write"; check("authority expansion quarantined",R.evaluate(x)["decision"]=="quarantine")
 x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["authority"]["denied_capabilities"].delete("credential_access"); check("weakened deny quarantined",R.evaluate(x)["decision"]=="quarantine")
 x=Marshal.load(Marshal.dump(i)); x["revocation_snapshot"]["revoked_key_ids"]=["rk"]; check("revoked issuer quarantined",R.evaluate(x)["decision"]=="quarantine")
@@ -45,5 +45,5 @@ x=Marshal.load(Marshal.dump(i)); x["expected_trust_registry_digest"]=R.sha("wron
 x=Marshal.load(Marshal.dump(i)); x["recovery_manifest"]["checkpoint_digests"]["research"]=R.sha("wrong"); check("manifest fork quarantined",R.evaluate(x)["decision"]=="quarantine")
 x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["signature"]["value"]=Base64.strict_encode64("x"*64); check("bad signature quarantined",R.evaluate(x)["decision"]=="quarantine")
 x=Marshal.load(Marshal.dump(i)); x["trusted_anchors"].delete("research"); check("missing anchor held",R.evaluate(x)["decision"]=="hold")
-x=Marshal.load(Marshal.dump(i)); x["checkpoints"][0]["capability_contract_digest"]=R.sha("wrong"); check("capability drift held",R.evaluate(x)["decision"]=="hold")
+x=Marshal.load(Marshal.dump(i)); x["expected_capability_digests"]["research"]=R.sha("wrong"); check("capability drift held",R.evaluate(x)["decision"]=="hold")
 puts "All federated recovery/rollback proof checks passed."
