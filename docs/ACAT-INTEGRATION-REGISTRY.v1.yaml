@@ -2690,3 +2690,76 @@ authentic_autonomous_automation_credential_governance_3a67:
     merge_authorized: false
     human_review_required: true
   status: "draft_offline_credential_governance_contract_review_only"
+
+
+# ACAT 3A.68 — Paper Trading & Live Trading Integration
+paper_live_trading_integration_3a68:
+  evidence_document: "docs/ACAT-3A68-PAPER-LIVE-TRADING-INTEGRATION.md"
+  priority: P0
+  status: "research_connectors_observed_paper_engine_unverified_live_execution_disabled"
+  execution_modes:
+    - research_read_only
+    - historical_backtest
+    - forward_paper
+    - exchange_testnet
+    - live
+  mode_isolation:
+    paper_to_live_upgrade_forbidden: true
+    separate_credentials_and_secret_stores: true
+    live_disabled_by_default: true
+  satellites:
+    - id: trading.market_data.binance
+      provider: Binance
+      assistant_connector: "read_only_market_data_methods_observed"
+      runtime_status: unverified
+      capabilities: [spot_quotes, futures_quotes, candles, order_books, trades, funding, open_interest, exchange_metadata]
+      order_execution: not_observed
+      withdrawal: forbidden
+    - id: trading.signals.traderspy
+      provider: TraderSpy
+      assistant_connector: "signals_technical_derivatives_and_smart_money_analytics_observed"
+      runtime_status: unverified
+      capabilities: [market_prices, candles, indicators, derivatives, screening, signals, signal_outcomes, trader_analytics]
+      direct_copy_execution: forbidden
+    - id: trading.research.coinmarketcap
+      provider: CoinMarketCap
+      assistant_connector: "quotes_technical_analysis_and_research_observed"
+      runtime_status: unverified
+      capabilities: [quotes, technical_analysis, global_metrics, derivatives_metrics, deep_research]
+      trading_authority: none
+    - id: trading.strategy.trader_ai
+      provider: Trader AI
+      assistant_connector: "strategy_dsl_backtesting_optimization_and_public_live_leaderboard_observed"
+      runtime_status: unverified
+      capabilities: [strategy_validation, historical_backtest, backtest_analysis, optimization, third_party_live_bot_observation]
+      user_account_execution: not_observed
+    - id: trading.audit.hyperliquid
+      provider: Hyperliquid PnL Auditor
+      assistant_connector: read_only
+      runtime_status: unverified
+      capabilities: [public_address_snapshot, pnl_history, recent_activity_audit]
+      signing_or_order_execution: forbidden
+  paper_execution:
+    status: not_implemented_or_verified
+    required: [virtual_ledger, deterministic_fill_model, fees, spread, slippage, funding, idempotency, replay, reconciliation, kill_switch]
+    live_order_network_path: forbidden
+  live_execution:
+    status: disabled
+    prerequisites: [owner_scoped_approval, dedicated_trade_only_key, withdrawal_disabled, ip_allowlist_where_supported, server_side_risk_engine, order_caps, daily_loss_cap, drawdown_cap, kill_switch, reconciliation, incident_runbook]
+  risk_invariants:
+    fail_closed_on_stale_or_missing_critical_data: true
+    ai_cannot_raise_hard_risk_limits: true
+    signals_never_auto_copy_to_orders: true
+    no_withdrawal_or_transfer_capability: true
+    immutable_execution_mode_per_order: true
+    owner_approval_for_live_activation: true
+  authority:
+    exchange_credentials_accessed: false
+    paper_order_submitted: false
+    live_order_submitted: false
+    account_linked: false
+    trading_runtime_deployed: false
+    database_written: false
+    production_changed: false
+    paid_services_activated: false
+  status_note: "Architecture and connector-surface inventory only; not proof of paper engine or live trading readiness."
