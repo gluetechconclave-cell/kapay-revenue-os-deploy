@@ -18,7 +18,7 @@ module ACATPaperJournalStorageContract
 
     def append_batch(stream_id:, expected_checkpoint_digest:, events:, checkpoint:)
       return ACATPaperJournalStorageContract.response("quarantine", ["invalid_stream_or_batch"]) unless
-        stream_id.is_a?(String) && !stream_id.strip.empty? && events.is_a?(Array) && !events.empty? && checkpoint.is_a?(Hash)
+        stream_id.is_a?(String) && !stream_id.strip.empty? && events.is_a?(Array) && !events.empty?
 
       @mutex.synchronize do
         state = @streams[stream_id] || { "events" => [], "checkpoint" => nil }
