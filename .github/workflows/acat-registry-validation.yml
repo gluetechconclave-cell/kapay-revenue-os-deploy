@@ -61,6 +61,10 @@ on:
       - "docs/registry/ACAT-3A32-SIGNED-PROVENANCE-MEMORY-MESH.yaml"
       - "scripts/acat-cross-system-drift-reconciler.rb"
       - "tests/acat-cross-system-drift-reconciler-test.rb"
+      - "docs/ACAT-3A35-LIVE-FEDERATION-EVIDENCE-RECONCILIATION.md"
+      - "docs/registry/ACAT-3A35-FEDERATED-EVIDENCE-SNAPSHOT.json"
+      - "docs/schemas/acat-federation-observation.schema.json"
+      - "tests/acat-federation-evidence-test.rb"
       - "docs/schemas/acat-cross-system-drift-report.schema.json"
       - "docs/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.md"
       - "docs/registry/ACAT-3A33-VERIFIED-CROSS-SYSTEM-DRIFT-RECONCILIATION.yaml"
@@ -178,3 +182,8 @@ jobs:
         run: ruby -rjson -e "JSON.parse(File.read(%q[docs/schemas/acat-federated-capability.schema.json]))"
       - name: Run federated capability registry tests
         run: ruby tests/acat-federated-capability-registry-test.rb
+
+      - name: Validate federation observation schema and snapshot
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federation-observation.schema.json")); JSON.parse(File.read("docs/registry/ACAT-3A35-FEDERATED-EVIDENCE-SNAPSHOT.json"))'
+      - name: Run federation evidence reconciliation tests
+        run: ruby tests/acat-federation-evidence-test.rb
