@@ -1705,3 +1705,14 @@ The implementation has no HTTP client, exchange SDK, credentials, signing code, 
 The initial kernel deliberately excludes streaming subscriptions, durable ledger persistence, partial/depth fills, funding/borrow accrual, portfolio-level drawdown enforcement and a deployed kill switch. These remain explicit acceptance gates. Persistent user portfolio state cannot be added to Supabase until the recorded tenant-isolation/RLS blockers are resolved and reviewed.
 
 Live trading remains disabled and separate. Any future live pilot requires a dedicated venue/account integration, trade-only least-privilege credentials in external secret storage, exact order-digest approval, independent risk and kill-switch controls, reconciliation, failure-injection evidence and explicit owner approval. No 3A.70 action grants live execution authority.
+
+
+---
+
+## 33. ACAT 3A.71 — Market Feed Adapter & Paper Data Boundary
+
+3A.71 implements a deterministic normalization boundary for a Binance Spot public REST ticker payload. It validates provider/venue/market identity, exact native-symbol mapping, top-of-book integrity, event/receive timestamps and TTL. It emits a versioned ACAT market observation with deterministic event identity, idempotency key, payload digest, freshness and provenance. Invalid, stale, future-dated, crossed-book or mismatched-symbol events are quarantined.
+
+The adapter consumes a supplied provider payload; it does not open a socket, poll an endpoint or access exchange credentials. The fixture is synthetic. CI proves normalization and fail-closed behavior only, not live connectivity or continuous Paper Trading. The adapter has no order, account, signing, transfer or withdrawal capability and cannot invoke an executor.
+
+The next implementation gate is a bounded read-only public feed transport and deterministic event-time replay into the 3A.70 simulator. Durable portfolio persistence remains blocked pending tenant isolation and RLS negative tests in the existing Supabase project. Live execution remains a separate gated architecture with a dedicated trade-only connector, independent risk authority, kill switch, reconciliation, failure injection and explicit owner approval.
