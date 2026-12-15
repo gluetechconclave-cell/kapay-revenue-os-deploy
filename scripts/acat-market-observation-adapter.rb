@@ -8,6 +8,8 @@ module ACAT
   module MarketObservationAdapter
     module_function
 
+    SUPPORTED_INSTRUMENTS = { "BTCUSDT" => ["binance:spot:BTC/USDT", "USDT"] }.freeze
+
     def quarantine(reason)
       { "schema" => "acat.market-observation", "schema_version" => 1,
         "quality" => { "status" => "quarantined", "warnings" => [reason] },
@@ -34,6 +36,8 @@ module ACAT
       symbol = meta["symbol_native"]
       return quarantine("unsupported source identity") unless provider == "binance.public.rest" && venue == "binance" && market == "spot"
       return quarantine("missing canonical instrument mapping") if [instrument, symbol].any? { |v| v.to_s.empty? }
+      mapping = SUPPORTED_INSTRUMENTS[symbol]
+      return quarantine("unsupported canonical instrument mapping") unless mapping && mapping[0] == instrument && mapping[1] == meta["quote_currency"]
       return quarantine("provider symbol mismatch") unless payload["symbol"] == symbol
 
       bid = positive(payload["bidPrice"])
@@ -48,6 +52,7 @@ module ACAT
         return quarantine("timestamps and ttl must be non-negative integers")
       end
       return quarantine("future-dated source event") if event_time > as_of || received_at > as_of
+      return quarantine("receive time precedes source event time") if received_at < event_time
       return quarantine("invalid ttl") unless ttl.positive?
       age = as_of - event_time
       return quarantine("stale source event") if age > ttl
