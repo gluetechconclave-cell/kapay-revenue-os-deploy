@@ -16,7 +16,7 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
   end
 
   def request(overrides = {})
-    {"operation"=>"read","resource"=>"repo:gluetechconclave-cell/kapay-revenue-os-deploy",
+    {"operation"=>"read","environment"=>"development","resource"=>"repo:gluetechconclave-cell/kapay-revenue-os-deploy",
      "capability"=>"github.repository.read","path"=>"repos/gluetechconclave-cell/kapay-revenue-os-deploy"}.merge(overrides)
   end
 
@@ -64,7 +64,18 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
 
   def test_path_traversal_and_unlisted_path_rejected
     out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request("path"=>"../admin"))
+    assert_includes out["errors"], "resource_path_binding_mismatch"
     assert_includes out["errors"], "endpoint_path_not_allowlisted"
+  end
+
+  def test_path_cannot_escape_declared_repository
+    out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request("path"=>"repos/another-owner/another-repo"))
+    assert_includes out["errors"], "resource_path_binding_mismatch"
+  end
+
+  def test_production_environment_rejected
+    out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest("environments"=>["production"]), request: request("environment"=>"production"))
+    assert_includes out["errors"], "environment_not_allowed"
   end
 
   def test_redacts_secret_fields_and_bearer_values
