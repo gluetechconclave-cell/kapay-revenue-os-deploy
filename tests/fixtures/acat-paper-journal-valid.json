@@ -9,21 +9,21 @@
       "sequence": 1,
       "event_time_ms": 1730000000100,
       "payload": { "symbol": "BTCUSDT", "bid": "67400.10", "ask": "67400.20", "source": "public_book_ticker" },
-      "payload_digest": "sha256:PLACEHOLDER"
+      "payload_digest": "sha256:9d7e7eb0904338a6fd283c3e929e2404acfaa5e868c998cf71383615afe61292"
     },
     {
       "event_id": "btc-book-000002",
       "sequence": 2,
       "event_time_ms": 1730000000200,
       "payload": { "symbol": "BTCUSDT", "bid": "67401.10", "ask": "67401.20", "source": "public_book_ticker" },
-      "payload_digest": "sha256:PLACEHOLDER"
+      "payload_digest": "sha256:0c5f543762feba5eb981521e8eeed571cfc9ec3b1a5fabe2ef4286dc0f68021a"
     },
     {
       "event_id": "btc-book-000003",
       "sequence": 3,
       "event_time_ms": 1730000000300,
       "payload": { "symbol": "BTCUSDT", "bid": "67402.10", "ask": "67402.20", "source": "public_book_ticker" },
-      "payload_digest": "sha256:PLACEHOLDER"
+      "payload_digest": "sha256:43ab6eeae9e7e7573e39e3cd9473bf3a27f1e82947abf7ac619100bfc87793cf"
     }
   ]
 }
