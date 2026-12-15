@@ -1,0 +1,119 @@
+{
+  "schema": "acat.continuous-paper-shadow-request",
+  "version": 1,
+  "market_stream": {
+    "schema": "acat.persistent-market-data-runtime",
+    "version": 1,
+    "venue": "binance",
+    "symbol": "BTCUSDT",
+    "source_id": "binance-public-market-data",
+    "initial_sequence": 1,
+    "final_sequence": 4,
+    "events": [
+      {
+        "event_id": "e1",
+        "sequence": 1,
+        "event_time_ms": 1000,
+        "captured_at_ms": 1100,
+        "event_type": "book_ticker",
+        "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      {
+        "event_id": "e2",
+        "sequence": 2,
+        "event_time_ms": 2000,
+        "captured_at_ms": 2100,
+        "event_type": "book_ticker",
+        "payload_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      {
+        "event_id": "e3",
+        "sequence": 3,
+        "event_time_ms": 3000,
+        "captured_at_ms": 3100,
+        "event_type": "book_ticker",
+        "payload_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      {
+        "event_id": "e4",
+        "sequence": 4,
+        "event_time_ms": 4000,
+        "captured_at_ms": 4100,
+        "event_type": "heartbeat",
+        "payload_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    ],
+    "reconnects": [],
+    "max_buffer": 16,
+    "heartbeat_timeout_ms": 5000
+  },
+  "paper_shadow": {
+    "schema": "acat.paper-shadow-request",
+    "version": 1,
+    "mode": "paper_shadow_only",
+    "venue": "binance",
+    "symbol": "BTCUSDT",
+    "source_id": "binance-public-market-data",
+    "events": [
+      {
+        "event_id": "e1",
+        "sequence": 1,
+        "event_time_ms": 1000,
+        "captured_at_ms": 1100,
+        "event_type": "book_ticker",
+        "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "bid": 100,
+        "ask": 100.1
+      },
+      {
+        "event_id": "e2",
+        "sequence": 2,
+        "event_time_ms": 2000,
+        "captured_at_ms": 2100,
+        "event_type": "book_ticker",
+        "payload_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "bid": 100.2,
+        "ask": 100.3
+      },
+      {
+        "event_id": "e3",
+        "sequence": 3,
+        "event_time_ms": 3000,
+        "captured_at_ms": 3100,
+        "event_type": "book_ticker",
+        "payload_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "bid": 100.3,
+        "ask": 100.4
+      },
+      {
+        "event_id": "e4",
+        "sequence": 4,
+        "event_time_ms": 4000,
+        "captured_at_ms": 4100,
+        "event_type": "heartbeat",
+        "payload_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "bid": 100.4,
+        "ask": 100.5
+      }
+    ],
+    "max_quote_age_ms": 5000,
+    "fee_bps": 4,
+    "quantity": 0.01,
+    "strategies": [
+      {
+        "id": "momentum-q1",
+        "algorithm": "momentum",
+        "threshold_bps": 5
+      },
+      {
+        "id": "mean-reversion-q2",
+        "algorithm": "mean_reversion",
+        "threshold_bps": 5
+      }
+    ]
+  },
+  "risk_limits": {
+    "max_loss_per_branch": 0.05,
+    "max_spread_bps": 30
+  }
+}

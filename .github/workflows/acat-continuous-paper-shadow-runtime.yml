@@ -1,0 +1,32 @@
+name: ACAT Continuous Paper Shadow Runtime
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-continuous-paper-shadow-runtime.rb'
+      - 'scripts/acat-persistent-market-data-runtime.rb'
+      - 'scripts/acat-paper-shadow-runtime.rb'
+      - 'tests/acat-continuous-paper-shadow-runtime-test.rb'
+      - 'tests/fixtures/acat-continuous-paper-shadow-valid.json'
+      - 'docs/schemas/acat-continuous-paper-shadow.schema.json'
+      - '.github/workflows/acat-continuous-paper-shadow-runtime.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-continuous-paper-shadow-runtime.rb'
+      - 'scripts/acat-persistent-market-data-runtime.rb'
+      - 'scripts/acat-paper-shadow-runtime.rb'
+      - 'tests/acat-continuous-paper-shadow-runtime-test.rb'
+      - 'tests/fixtures/acat-continuous-paper-shadow-valid.json'
+      - 'docs/schemas/acat-continuous-paper-shadow.schema.json'
+      - '.github/workflows/acat-continuous-paper-shadow-runtime.yml'
+jobs:
+  continuous-paper-shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-continuous-paper-shadow-runtime-test.rb
+      - run: ruby tests/acat-persistent-market-data-runtime-test.rb
+      - run: ruby tests/acat-paper-shadow-runtime-test.rb

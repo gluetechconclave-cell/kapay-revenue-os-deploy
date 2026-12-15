@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Continuous Paper Shadow Request",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "market_stream",
+    "paper_shadow",
+    "risk_limits"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.continuous-paper-shadow-request"
+    },
+    "version": {
+      "const": 1
+    },
+    "market_stream": {
+      "type": "object"
+    },
+    "paper_shadow": {
+      "type": "object"
+    },
+    "risk_limits": {
+      "type": "object",
+      "required": [
+        "max_loss_per_branch",
+        "max_spread_bps"
+      ],
+      "properties": {
+        "max_loss_per_branch": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_spread_bps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

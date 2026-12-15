@@ -3183,3 +3183,37 @@ federated_live_execution_authorization_3a80:
     funds_transferred: false
     live_mode_enabled: false
   status: "draft_offline_authorization_review_only"
+
+
+# ACAT 3A.82 — Continuous Federated Paper/Shadow Runtime
+continuous_federated_paper_shadow_runtime_3a82:
+  evidence_document: "docs/ACAT-3A82-CONTINUOUS-FEDERATED-PAPER-SHADOW-RUNTIME.md"
+  implementation:
+    evaluator: "scripts/acat-continuous-paper-shadow-runtime.rb"
+    tests: "tests/acat-continuous-paper-shadow-runtime-test.rb"
+    fixture: "tests/fixtures/acat-continuous-paper-shadow-valid.json"
+    schema: "docs/schemas/acat-continuous-paper-shadow.schema.json"
+    workflow: ".github/workflows/acat-continuous-paper-shadow-runtime.yml"
+  capabilities:
+    - compose_verified_market_stream_and_paper_strategy_reports
+    - exact_event_window_identity_binding
+    - shared_q_branch_market_window
+    - spread_and_per_branch_loss_ceiling_checks
+    - deterministic_digest_verified_review_report
+  controls:
+    offline_window_runner_only: true
+    public_market_data_only: true
+    human_review_required: true
+    automatic_strategy_promotion: false
+    account_stream_connected: false
+    credentials_accessed: false
+    order_api_connected: false
+    live_trading_enabled: false
+  authority:
+    real_order_created: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    live_mode_enabled: false
+  status: "draft_offline_continuous_paper_shadow_review_only"
