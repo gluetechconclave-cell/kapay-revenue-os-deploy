@@ -1,0 +1,32 @@
+name: ACAT Satellite Adapter Contract
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-satellite-adapter-contract.rb"
+      - "tests/acat-satellite-adapter-contract-test.rb"
+      - "docs/schemas/acat-satellite-adapter-manifest-v1.schema.json"
+      - ".github/workflows/acat-satellite-adapter-contract.yml"
+  push:
+    branches:
+      - "feature/acat-3a53-satellite-adapter-runtime-contract"
+    paths:
+      - "scripts/acat-satellite-adapter-contract.rb"
+      - "tests/acat-satellite-adapter-contract-test.rb"
+      - "docs/schemas/acat-satellite-adapter-manifest-v1.schema.json"
+      - ".github/workflows/acat-satellite-adapter-contract.yml"
+permissions:
+  contents: read
+jobs:
+  adapter-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Syntax
+        run: ruby -c scripts/acat-satellite-adapter-contract.rb && ruby -c tests/acat-satellite-adapter-contract-test.rb
+      - name: Schema JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-satellite-adapter-manifest-v1.schema.json"))'
+      - name: Offline conformance tests
+        run: ruby tests/acat-satellite-adapter-contract-test.rb
