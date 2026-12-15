@@ -495,6 +495,30 @@ integrations:
     health_check: replay_fixture_and_sequence_heartbeat_adversarial_suite
     risk: high
 
+  - id: acat.paper_journal.checkpoint_recovery
+    provider: ACAT Core
+    role: deterministic_paper_event_journal_and_checkpoint_integrity
+    status: configured
+    environment: offline_contract
+    capabilities:
+      - canonical_event_payload_digest_validation
+      - event_id_and_sequence_idempotency
+      - hash_chained_journal_replay
+      - sequence_gap_hold_and_conflict_quarantine
+      - deterministic_checkpoint_reconstruction
+    evidence:
+      - PR_3A84_offline_evaluator_schema_fixture_adversarial_tests_and_CI
+      - no_durable_storage_adapter_or_database_write_confirmed
+    permissions_policy:
+      - public_market_data_only
+      - no_account_stream_or_credentials
+      - no_order_api_or_live_execution
+      - checkpoint_digest_is_not_a_signature_or_trusted_storage_attestation
+      - storage_adapter_requires_atomicity_backup_and_tenant_isolation_review
+    health_check: replay_fixture_duplicate_collision_gap_and_checkpoint_recovery_suite
+    risk: high
+
+
 event_contract:
   required_fields:
     - event_id
@@ -3217,27 +3241,3 @@ continuous_federated_paper_shadow_runtime_3a82:
     database_written: false
     live_mode_enabled: false
   status: "draft_offline_continuous_paper_shadow_review_only"
-
-
-  - id: acat.paper_journal.checkpoint_recovery
-    provider: ACAT Core
-    role: deterministic_paper_event_journal_and_checkpoint_integrity
-    status: configured
-    environment: offline_contract
-    capabilities:
-      - canonical_event_payload_digest_validation
-      - event_id_and_sequence_idempotency
-      - hash_chained_journal_replay
-      - sequence_gap_hold_and_conflict_quarantine
-      - deterministic_checkpoint_reconstruction
-    evidence:
-      - PR_3A84_offline_evaluator_schema_fixture_adversarial_tests_and_CI
-      - no_durable_storage_adapter_or_database_write_confirmed
-    permissions_policy:
-      - public_market_data_only
-      - no_account_stream_or_credentials
-      - no_order_api_or_live_execution
-      - checkpoint_digest_is_not_a_signature_or_trusted_storage_attestation
-      - storage_adapter_requires_atomicity_backup_and_tenant_isolation_review
-    health_check: replay_fixture_duplicate_collision_gap_and_checkpoint_recovery_suite
-    risk: high
