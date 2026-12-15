@@ -1684,3 +1684,33 @@ adaptive_q_branch_evolution_lab_3a43:
     database_writes: false
     production_mutations: false
   status: "draft_offline_q_branch_comparator"
+
+
+# ACAT 3A.44 — Verified Knowledge Integration Gate
+verified_knowledge_integration_gate_3a44:
+  evidence_document: "docs/ACAT-3A44-VERIFIED-KNOWLEDGE-INTEGRATION-GATE.md"
+  implementation:
+    evaluator: "scripts/acat-verified-knowledge-integration-gate.rb"
+    tests: "tests/acat-verified-knowledge-integration-gate-test.rb"
+    schema: "docs/schemas/acat-verified-knowledge-integration-report.schema.json"
+    fixture: "tests/fixtures/acat-verified-knowledge-integration-gate-valid.json"
+    workflow: ".github/workflows/acat-verified-knowledge-integration-gate.yml"
+  upstream_contracts:
+    - "3A.40 cryptographic attestation"
+    - "3A.41 semantic evidence graph"
+    - "3A.42 cross-satellite benchmark"
+    - "3A.43 Q-Branch evolution lab"
+  decisions: [eligible_for_human_knowledge_review, hold, quarantine]
+  authority:
+    knowledge_promotion: false
+    artifact_transfer: false
+    model_update: false
+    trust_or_permission_change: false
+    execution_authority: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_knowledge_integration_gate"

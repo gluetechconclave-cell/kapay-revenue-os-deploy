@@ -1,0 +1,61 @@
+{
+  "policy": {
+    "minimum_independent_providers": 2,
+    "minimum_benchmark_cases": 20,
+    "minimum_reviewers": 2
+  },
+  "reports": {
+    "cryptographic_attestation": {
+      "schema": "acat.cryptographic-attestation-report",
+      "decision": "eligible_for_cryptographic_shadow_review",
+      "evidence_count": 4,
+      "cryptographically_verified_count": 4,
+      "verified_providers": [
+        "provider-a",
+        "provider-b"
+      ]
+    },
+    "semantic_evidence_graph": {
+      "schema": "acat.semantic-evidence-graph-report",
+      "decision": "coherent_for_review",
+      "unresolved_contradictions": []
+    },
+    "cross_satellite_benchmark": {
+      "schema": "acat.cross-satellite-benchmark-report",
+      "decision": "benchmark_valid_for_review",
+      "metrics": {
+        "valid_case_count": 30
+      }
+    },
+    "q_branch_evolution": {
+      "schema": "acat.q-branch-evolution-report",
+      "decision": "eligible_for_comparative_review",
+      "branch_count": 2,
+      "comparable_branch_count": 2,
+      "pareto_frontier_branch_ids": [
+        "candidate-a"
+      ],
+      "comparisons": [
+        {
+          "artifact_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "artifact_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      ]
+    }
+  },
+  "expected_report_digests": {
+    "cryptographic_attestation": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "semantic_evidence_graph": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "cross_satellite_benchmark": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "q_branch_evolution": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "independent_review": {
+    "reviewer_ids": [
+      "reviewer-a",
+      "reviewer-b"
+    ],
+    "record_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  }
+}
