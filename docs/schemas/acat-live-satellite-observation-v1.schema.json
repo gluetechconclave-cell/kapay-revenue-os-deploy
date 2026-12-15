@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-live-satellite-observation-v1.schema.json",
+  "title": "ACAT Live Satellite Observation Batch v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observation_batch_id",
+    "observed_at",
+    "observations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "observation_batch_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "provider",
+          "resource_type",
+          "resource_id",
+          "observed_at",
+          "status",
+          "access_mode",
+          "source_method",
+          "facts",
+          "limitations"
+        ],
+        "properties": {
+          "evidence_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "provider": {
+            "enum": [
+              "github",
+              "cloudflare",
+              "supabase"
+            ]
+          },
+          "resource_type": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "const": "observed"
+          },
+          "access_mode": {
+            "const": "read_only"
+          },
+          "source_method": {
+            "enum": [
+              "connected_github_api",
+              "connected_cloudflare_api",
+              "connected_supabase_api"
+            ]
+          },
+          "facts": {
+            "type": "object"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

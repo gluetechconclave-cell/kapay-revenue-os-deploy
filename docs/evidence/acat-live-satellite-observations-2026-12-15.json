@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.0",
+  "observation_batch_id": "acat-3a56-2026-12-15-live-readonly",
+  "observed_at": "2026-12-15T04:35:26.173Z",
+  "observations": [
+    {
+      "evidence_id": "github-pr-93",
+      "provider": "github",
+      "resource_type": "pull_request",
+      "resource_id": "gluetechconclave-cell/kapay-revenue-os-deploy#93",
+      "observed_at": "2026-12-15T04:33:07.544Z",
+      "status": "observed",
+      "access_mode": "read_only",
+      "source_method": "connected_github_api",
+      "facts": {
+        "state": "open",
+        "draft": true,
+        "mergeable": true,
+        "merged": false,
+        "head_branch": "feature/acat-3a55-federated-evidence-binding-gate",
+        "head_sha": "bfdad3a94fd5f2df4c9431dd29554cce5d1ae827",
+        "checks": {
+          "total": 9,
+          "completed": 9,
+          "successful": 9,
+          "failed": 0,
+          "names": [
+            "Validate application JavaScript",
+            "ACAT integration registry validation",
+            "ACAT provider evidence protocol",
+            "ACAT cryptographic attestation",
+            "ACAT federated capability governance",
+            "ACAT Federated Evidence Binding Gate",
+            "Release browser and endpoint smoke tests",
+            "ACAT deployment surface audit",
+            "ACAT persistent runtime recovery validation"
+          ]
+        }
+      },
+      "limitations": [
+        "GitHub connector access does not imply project runtime credentials or provider-side execution authority.",
+        "Workflow success is bound to the exact observed head SHA."
+      ]
+    },
+    {
+      "evidence_id": "cloudflare-pages-and-workers",
+      "provider": "cloudflare",
+      "resource_type": "account_resources",
+      "resource_id": "account:gluetech-conclave",
+      "observed_at": "2026-12-15T04:33:07.544Z",
+      "status": "observed",
+      "access_mode": "read_only",
+      "source_method": "connected_cloudflare_api",
+      "facts": {
+        "pages": {
+          "kapay-revenue-os": {
+            "production_branch": "main",
+            "preview_deployment_setting": "all",
+            "production_deployments_enabled": true,
+            "canonical_production": {
+              "commit_sha": "adcea1cd596c150acf5866bf9f977177dda98b6b",
+              "stage": "deploy",
+              "status": "success"
+            },
+            "acat_3a55_preview": {
+              "commit_sha": "bfdad3a94fd5f2df4c9431dd29554cce5d1ae827",
+              "deployment_id": "3bc58ade-49ba-421a-b80f-8356b29a0ef5",
+              "url": "https://3bc58ade.kapay-revenue-os.pages.dev",
+              "stage": "deploy",
+              "status": "success"
+            }
+          },
+          "kapay-revenue-os-react-preview": {
+            "root_dir": "react-app",
+            "build_command": "npm ci && npm run build",
+            "destination_dir": "dist",
+            "production_deployments_enabled": false,
+            "preview_branch_allowlist": [
+              "migration/react-foundation",
+              "feature/affiliate-catalog-ownership-v1",
+              "feature/affiliate-workspace-ui-v1"
+            ],
+            "acat_3a55_attempt": {
+              "status": "not_verified",
+              "reason": "branch_not_in_preview_allowlist"
+            },
+            "latest_observed_attempt": {
+              "branch": "feature/acat-3a53-federated-meta-learning-calibration",
+              "status": "skipped",
+              "skip_reason": "branch_config"
+            }
+          }
+        },
+        "workers_inventory": [
+          "acat-github-observer",
+          "autonomous-crypto-agi-trader",
+          "kapay-revenue-os-deploy",
+          "saas-admin-template"
+        ]
+      },
+      "limitations": [
+        "Worker inventory does not prove bindings, routes, triggers, caller paths or runtime integration.",
+        "No Pages allowlist, Worker configuration, route, binding, secret or deployment was changed.",
+        "The React Preview allowlist excludes the current ACAT feature branch; do not widen it without approval."
+      ]
+    },
+    {
+      "evidence_id": "supabase-project-and-edge-functions",
+      "provider": "supabase",
+      "resource_type": "project",
+      "resource_id": "oliyosohbvroweyywzhf",
+      "observed_at": "2026-12-15T04:33:07.544Z",
+      "status": "observed",
+      "access_mode": "read_only",
+      "source_method": "connected_supabase_api",
+      "facts": {
+        "project_name": "kapay-revenue-os",
+        "region": "ap-southeast-1",
+        "status": "ACTIVE_HEALTHY",
+        "postgres_major_version": 17,
+        "migration_ledger_count": 20,
+        "edge_functions": [
+          {
+            "name": "affiliate-click",
+            "status": "ACTIVE",
+            "version": 1,
+            "verify_jwt": false
+          },
+          {
+            "name": "affiliate-postback",
+            "status": "ACTIVE",
+            "version": 2,
+            "verify_jwt": false
+          }
+        ],
+        "security_findings": [
+          {
+            "id": "auth_leaked_password_protection",
+            "severity": "warning",
+            "status": "open"
+          }
+        ],
+        "health_checks": {
+          "status": "complete",
+          "warning_findings": 0
+        }
+      },
+      "limitations": [
+        "Function status and verify_jwt values are configuration observations, not a security approval.",
+        "Only security and health issue categories were queried in this refresh; no schema, RLS, or production data mutation was performed."
+      ]
+    },
+    {
+      "evidence_id": "cloudflare-worker-topology",
+      "provider": "cloudflare",
+      "resource_type": "worker_architecture_inventory",
+      "resource_id": "account:gluetech-conclave",
+      "observed_at": "2026-12-15T04:35:26.173Z",
+      "status": "observed",
+      "access_mode": "read_only",
+      "source_method": "connected_cloudflare_api",
+      "facts": {
+        "workers": {
+          "acat-github-observer": {
+            "workers_dev_enabled": false,
+            "logs_enabled": true,
+            "traces_enabled": true,
+            "previews_enabled": false,
+            "discovered_relationships": [
+              {
+                "kind": "workersDev",
+                "enabled": false
+              }
+            ]
+          },
+          "kapay-revenue-os-deploy": {
+            "workers_dev_enabled": true,
+            "logs_enabled": true,
+            "traces_enabled": false,
+            "previews_enabled": true,
+            "discovered_relationships": [
+              {
+                "kind": "workersDev",
+                "enabled": true
+              },
+              {
+                "kind": "preview",
+                "enabled": true
+              }
+            ]
+          },
+          "autonomous-crypto-agi-trader": {
+            "workers_dev_enabled": true,
+            "logs_enabled": false,
+            "traces_enabled": false,
+            "previews_enabled": false,
+            "discovered_relationships": [
+              {
+                "kind": "workersDev",
+                "enabled": true
+              }
+            ]
+          },
+          "saas-admin-template": {
+            "workers_dev_enabled": true,
+            "logs_enabled": true,
+            "traces_enabled": false,
+            "previews_enabled": true,
+            "discovered_relationships": [
+              {
+                "kind": "workersDev",
+                "enabled": true
+              },
+              {
+                "kind": "preview",
+                "enabled": true
+              },
+              {
+                "kind": "resourceBinding",
+                "resource_type": "d1",
+                "resource_name": "admin-db",
+                "binding_name": "DB"
+              },
+              {
+                "kind": "resourceBinding",
+                "resource_type": "workflow",
+                "resource_name": "saas-admin-template-customer-workflow",
+                "binding_name": "CUSTOMER_WORKFLOW"
+              }
+            ]
+          }
+        }
+      },
+      "limitations": [
+        "Architecture discovery is configuration evidence, not observed traffic or proof of exclusive reachability.",
+        "The saas-admin-template D1 and Workflow resources are template-owned candidates and must not be copied into KAPAY without ownership and data-boundary review.",
+        "The acat-github-observer workers.dev endpoint is disabled; do not treat its inventory presence as an externally reachable runtime API."
+      ]
+    }
+  ]
+}
