@@ -7,6 +7,11 @@ on:
       - 'tests/fixtures/acat-paper-journal-valid.json'
       - 'docs/schemas/acat-paper-journal-recovery.schema.json'
       - '.github/workflows/acat-paper-journal-checkpoint-recovery.yml'
+      - 'scripts/acat-paper-journal-storage-contract.rb'
+      - 'tests/acat-paper-journal-storage-contract-test.rb'
+      - 'tests/fixtures/acat-paper-journal-storage-append-valid.json'
+      - 'docs/schemas/acat-paper-journal-storage-append.schema.json'
+      - '.github/workflows/acat-paper-journal-storage-contract.yml'
   push:
     branches: [main]
     paths:
