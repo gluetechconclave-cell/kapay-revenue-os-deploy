@@ -2509,3 +2509,45 @@ adaptive_cognitive_orchestration_3a63:
     database_writes: false
     production_mutations: false
   status: "draft_offline_adaptive_route_proposal_only"
+
+
+# ACAT 3A.64 — Federated Adapter Conformance & Drift Reconciliation
+federated_adapter_conformance_3a64:
+  evidence_document: "docs/ACAT-3A64-FEDERATED-ADAPTER-CONFORMANCE-DRIFT.md"
+  implementation:
+    evaluator: "scripts/acat-federated-adapter-conformance.rb"
+    tests: "tests/acat-federated-adapter-conformance-test.rb"
+    fixture: "tests/fixtures/acat-federated-adapter-conformance-valid.json"
+    schema: "docs/schemas/acat-federated-adapter-conformance.schema.json"
+    workflow: ".github/workflows/acat-federated-adapter-conformance.yml"
+  upstream_contracts: ["3A.53 adapter contract", "3A.60 signed supply-chain lineage", "3A.61 capability firewall", "3A.62 evidence exchange", "3A.63 adaptive orchestration"]
+  controls:
+    exact_scope_and_capability_subset: true
+    wildcard_and_secret_field_denial: true
+    assistant_vs_project_runtime_plane_separation: true
+    data_classification_ceiling: true
+    environment_and_provider_status_check: true
+    evidence_freshness_limit: true
+    paid_capability_requires_approval: true
+    mutating_operations_require_human_approval_and_audit: true
+    financial_and_write_idempotency_review: true
+    deterministic_secret_free_report: true
+  decisions: [adapter_conformance_ready_for_human_review, hold, quarantine]
+  authority:
+    provider_invoked: false
+    credentials_accessed: false
+    token_minted: false
+    scopes_granted: false
+    webhook_activated: false
+    event_dispatched: false
+    database_written: false
+    route_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_adapter_conformance_review_only"
