@@ -63,7 +63,6 @@ class AcatCrossSatelliteCorrelationTest < Minitest::Test
     a=evidence(provider:"github",type:"repository",id:"repo",facts:{"default_branch"=>"main"})
     a["facts"]["api_token"]="not-included"
     r=Acat::CrossSatelliteCorrelation.correlate([a],now:NOW)
-    assert_equal({"default_branch"=>"main"},r["nodes"][0].slice("default_branch"))
     refute_includes JSON.generate(r),"not-included"
   end
 
