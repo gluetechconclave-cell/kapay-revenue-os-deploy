@@ -11,7 +11,7 @@ class ACATReadOnlySnapshotTest < Minitest::Test
     assert_equal a["report_digest"],b["report_digest"]
   end
   def test_stale_snapshot_holds
-    x=fixture;x["captured_at_ms"]=5000
+    x=fixture;x["event_time_ms"]=1000;x["captured_at_ms"]=5000
     assert_equal "hold",E.evaluate(x)["decision"]
   end
   def test_non_trading_symbol_quarantines
@@ -19,7 +19,7 @@ class ACATReadOnlySnapshotTest < Minitest::Test
     assert_equal "quarantine",E.evaluate(x)["decision"]
   end
   def test_crossed_market_quarantines
-    x=fixture;x["bid_price"]=101.0
+    x=fixture;x["bid_price"]=45022.0
     assert_equal "quarantine",E.evaluate(x)["decision"]
   end
   def test_locked_market_quarantines
@@ -39,7 +39,7 @@ class ACATReadOnlySnapshotTest < Minitest::Test
     assert_equal "quarantine",E.evaluate(x)["decision"]
   end
   def test_wrong_quantity_step_quarantines
-    x=fixture;x["ask_quantity"]=1.2345
+    x=fixture;x["ask_quantity"]=1.23456
     assert_equal "quarantine",E.evaluate(x)["decision"]
   end
   def test_update_id_must_be_positive
