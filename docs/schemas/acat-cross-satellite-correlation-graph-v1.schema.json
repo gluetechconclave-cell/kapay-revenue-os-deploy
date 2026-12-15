@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-cross-satellite-correlation-graph-v1.schema.json",
+  "title": "ACAT Cross-Satellite Correlation Graph v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_id",
+    "observed_at",
+    "correlation_policy",
+    "nodes",
+    "edges"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "graph_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlation_policy": {
+      "type": "object",
+      "required": [
+        "freshness_window_seconds",
+        "future_clock_skew_seconds",
+        "require_exact_commit_for_deployment",
+        "unproven_edges_never_promote"
+      ],
+      "properties": {
+        "freshness_window_seconds": {
+          "type": "integer",
+          "minimum": 60
+        },
+        "future_clock_skew_seconds": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "require_exact_commit_for_deployment": {
+          "type": "boolean"
+        },
+        "unproven_edges_never_promote": {
+          "type": "boolean"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "resource_type",
+          "resource_id",
+          "observed_at",
+          "status",
+          "facts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "provider": {
+            "enum": [
+              "github",
+              "cloudflare",
+              "supabase"
+            ]
+          },
+          "resource_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "facts": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to",
+          "relation",
+          "status",
+          "evidence"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "relation": {
+            "enum": [
+              "head_matches_commit",
+              "validated_by_exact_commit",
+              "deployed_as_preview",
+              "skipped_by_branch_policy",
+              "contains_migration_ledger",
+              "hosts_edge_function",
+              "contains_table_schema",
+              "release_lineage",
+              "runtime_source_lineage"
+            ]
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "observed",
+              "unproven",
+              "blocked"
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

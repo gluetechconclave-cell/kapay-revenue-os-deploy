@@ -1,35 +1,40 @@
-name: ACAT Cross-Satellite Evidence Correlation
-
+name: ACAT Cross-Satellite Correlation
 on:
   pull_request:
     paths:
+      - "docs/ACAT-3A57-ADAPTIVE-CROSS-SATELLITE-CORRELATION.md"
+      - "docs/schemas/acat-cross-satellite-correlation-graph-v1.schema.json"
+      - "docs/evidence/acat-cross-satellite-correlation-2026-12-15.json"
       - "scripts/acat-cross-satellite-correlation.rb"
       - "tests/acat-cross-satellite-correlation-test.rb"
-      - "docs/schemas/acat-cross-satellite-correlation.schema.json"
+      - "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md"
       - ".github/workflows/acat-cross-satellite-correlation.yml"
   push:
     branches:
-      - "feature/acat-3a49-cross-satellite-evidence-correlation"
+      - "feature/acat-3a57-cross-satellite-correlation"
     paths:
+      - "docs/ACAT-3A57-ADAPTIVE-CROSS-SATELLITE-CORRELATION.md"
+      - "docs/schemas/acat-cross-satellite-correlation-graph-v1.schema.json"
+      - "docs/evidence/acat-cross-satellite-correlation-2026-12-15.json"
       - "scripts/acat-cross-satellite-correlation.rb"
       - "tests/acat-cross-satellite-correlation-test.rb"
-      - "docs/schemas/acat-cross-satellite-correlation.schema.json"
+      - "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md"
       - ".github/workflows/acat-cross-satellite-correlation.yml"
-
 permissions:
   contents: read
-
 jobs:
-  validate:
+  correlation-contract:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
-      - name: Validate Ruby syntax
-        run: ruby -c scripts/acat-cross-satellite-correlation.rb
-      - name: Validate JSON schema syntax
-        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cross-satellite-correlation.schema.json"))'
-      - name: Run offline tests
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-cross-satellite-correlation.rb && ruby -c tests/acat-cross-satellite-correlation-test.rb
+      - name: JSON syntax
+        run: ruby -rjson -e 'ARGV.each { |path| JSON.parse(File.read(path)) }' docs/schemas/acat-cross-satellite-correlation-graph-v1.schema.json docs/evidence/acat-cross-satellite-correlation-2026-12-15.json
+      - name: Verify cross-satellite correlation
+        run: ruby scripts/acat-cross-satellite-correlation.rb --verify docs/evidence/acat-cross-satellite-correlation-2026-12-15.json
+      - name: Synthetic adversarial tests
         run: ruby tests/acat-cross-satellite-correlation-test.rb
