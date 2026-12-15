@@ -3,13 +3,20 @@
 require "json"
 require_relative "acat-strategy-risk-authority"
 require_relative "acat-paper-trading-cycle"
+require_relative "acat-paper-portfolio-ledger"
 
 module ACAT
   module GovernedPaperCycle
     module_function
     def run(input)
       return { "decision" => "deny", "reason" => "mode must be exactly paper" } unless input.is_a?(Hash) && input["mode"] == "paper"
-      risk_input = input.slice("mode", "risk_policy", "strategy_intent", "market_observation", "paper_order", "risk_context", "as_of_ms", "portfolio", "portfolio_ledger")
+      return { "decision" => "deny", "reason" => "portfolio and prior_events are required" } unless input["portfolio"].is_a?(Hash) && input["prior_events"].is_a?(Array)
+      ledger = PaperPortfolioLedger.run({
+        "schema" => "acat.paper-portfolio-input", "version" => 1, "mode" => "paper",
+        "portfolio" => input["portfolio"], "events" => input["prior_events"]
+      })
+      risk_input = input.slice("mode", "risk_policy", "strategy_intent", "market_observation", "paper_order", "risk_context", "as_of_ms", "portfolio")
+      risk_input["portfolio_ledger"] = ledger
       risk = StrategyRiskAuthority.evaluate(risk_input)
       unless risk["decision"] == "allow_paper_only"
         return { "schema" => "acat.governed-paper-cycle-report", "version" => 1,
