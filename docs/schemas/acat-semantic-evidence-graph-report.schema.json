@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Semantic Evidence Graph Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "claim_count",
+    "evidence_count",
+    "relation_count",
+    "supported_claim_ids",
+    "refuted_claim_ids",
+    "unresolved_contradictions",
+    "reasons",
+    "quarantine_reasons",
+    "authority",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.semantic-evidence-graph-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "coherent_for_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "claim_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "evidence_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "relation_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "supported_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "refuted_claim_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "unresolved_contradictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "truth_selected_automatically",
+        "knowledge_promoted",
+        "authority_transferred",
+        "runtime_actions",
+        "human_review_required"
+      ],
+      "properties": {
+        "truth_selected_automatically": {
+          "const": false
+        },
+        "knowledge_promoted": {
+          "const": false
+        },
+        "authority_transferred": {
+          "const": false
+        },
+        "runtime_actions": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

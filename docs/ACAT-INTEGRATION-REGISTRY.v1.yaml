@@ -1593,3 +1593,32 @@ runtime_attestation_disposable_environment_3a38:
   production_access: false
   execution_authorized: false
   status: "draft_offline_attestation_evaluator"
+
+# ACAT 3A.41 — Semantic Evidence Graph & Contradiction Resolution
+semantic_evidence_graph_3a41:
+  evidence_document: "docs/ACAT-3A41-SEMANTIC-EVIDENCE-GRAPH-AND-CONTRADICTION-RESOLUTION.md"
+  implementation:
+    evaluator: "scripts/acat-semantic-evidence-graph.rb"
+    tests: "tests/acat-semantic-evidence-graph-test.rb"
+    schema: "docs/schemas/acat-semantic-evidence-graph-report.schema.json"
+    fixture: "tests/fixtures/acat-semantic-evidence-graph-valid.json"
+    workflow: ".github/workflows/acat-semantic-evidence-graph.yml"
+  graph:
+    entities: [claims, evidence, relations]
+    relation_types: [supports, refutes, depends_on, contradicts, derived_from]
+    explicit_provenance_required: true
+    unresolved_conflicts_preserved: true
+    automatic_truth_selection: false
+  decisions: [coherent_for_review, hold, quarantine]
+  authority:
+    derived_view_only: true
+    human_review_required: true
+    automatic_truth_promotion: false
+    authority_transfer: false
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_semantic_graph_evaluator"

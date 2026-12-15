@@ -1417,3 +1417,18 @@ The evaluator is offline. SHA-256 binds canonical content but does not authentic
 3A.39 introduces a common evidence boundary across provider satellites. Envelopes bind evidence identity, provider/issuer, source, correlation ID, observation and expiry times, classification, payload digest, external signature-verification assertion and structured claims. The offline evaluator checks freshness, provenance fields, allowlisted provider identity, correlation, quorum and contradictions. Outcomes are eligible for cross-system shadow review, hold or quarantine.
 
 Distinct provider IDs are only an independence proxy. Signature verification, issuer trust, payload retrieval and actual provider connectivity remain external. Q-Branches support parallel experiments and verified artifact transfer, never identity, credentials, trust, permissions, budgets or execution authority transfer. No provider calls, credentials, DB writes, dispatch, skill promotion, deployments or production mutations occur in this stage.
+
+
+## ACAT 3A.41 — Semantic Evidence Graph & Contradiction Resolution
+
+3A.41 adds a semantic layer above the 3A.39 evidence envelope and 3A.40 cryptographic attestation. It models claims, evidence records and typed relations in one deterministic graph. Claims may be supported or refuted by evidence; claims may depend on other claims; explicit contradiction edges preserve conflicts rather than collapsing them into a single score.
+
+The offline evaluator validates unique identities, relation endpoints, allowed relation types, provenance references, evidence freshness and cryptographic-verification state supplied by the upstream attestation report. It detects contradictory support/refutation and explicit contradiction edges. Unresolved conflict, missing evidence, stale evidence or unverified upstream attestation produces HOLD. Structural ambiguity such as duplicate identities, dangling references, invalid relation direction or self-contradictory graph structure is quarantined.
+
+No majority vote is treated as truth. Provider count and cryptographic validity do not establish factual correctness or organizational independence. The evaluator emits a deterministic SHA-256 report digest and preserves claim-level reasons for human review. A coherent result means only that the supplied graph is internally consistent and eligible for review; it is not a factual truth certificate.
+
+The graph is a derived view, not a new system of record. It reuses the existing Integration Registry, evidence envelope and cryptographic attestation contract. Provider-specific source records remain owned by their existing systems; no duplicate event ledger, database, queue or memory store is introduced.
+
+Q-Branches may independently construct and compare alternative claim graphs using identical fixtures and pinned evaluation policies. Only reproducible graph specifications, schemas, tests and reviewed knowledge artifacts may transfer with provenance and rollback. No model weights, identity, credentials, trust, permissions, budget or execution authority transfer.
+
+This stage is offline only: no provider calls, credentials, network access, DB writes, event dispatch, runtime execution, automatic truth selection, skill promotion, deployment or production mutation. Next steps are calibrated cross-satellite benchmarks and signed revocation/trust-state integration; live runtime remains blocked by the separately documented Cloudflare Pages/Workers topology and runtime attestation gates.
