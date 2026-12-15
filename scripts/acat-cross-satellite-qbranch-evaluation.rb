@@ -94,7 +94,7 @@ module ACAT
       quarantine << "cloudflare_production_branch_mismatch" unless cloudflare["production_branch"] == github_branch
       quarantine << "preview_commit_identity_mismatch" unless preview["commit_sha"] == github_head
       reasons << "cloudflare_preview_not_successful" unless preview["status"] == "success"
-      quarantine << "cloudflare_preview_url_invalid" unless preview["url"].to_s.match?(/\Ahttps:\/\/[a-z0-9-]+\.pages\.dev\z/)
+      quarantine << "cloudflare_preview_url_invalid" unless preview["url"].to_s.match?(/\Ahttps:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.pages\.dev\z/)
 
       reasons << "supabase_project_not_active_healthy" unless supabase["project_status"] == "ACTIVE_HEALTHY"
       reasons << "supabase_migration_count_invalid" unless supabase["migration_count"].is_a?(Integer) && supabase["migration_count"] >= 0
