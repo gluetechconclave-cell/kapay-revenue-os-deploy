@@ -1,0 +1,13 @@
+{
+  "schema": "acat.paper-portfolio-input",
+  "version": 1,
+  "mode": "paper",
+  "portfolio": { "portfolio_id": "fixture-paper-001", "base_currency": "USDT", "initial_cash": "10000" },
+  "events": [
+    { "type": "fill", "event_id": "fill-001", "idempotency_key": "order-001-partial-001", "occurred_at_ms": 1000, "base_asset": "BTC", "quote_asset": "USDT", "side": "buy", "quantity": "0.5", "price": "100", "fee": "1", "fee_currency": "USDT", "order_id": "paper-order-001", "fill_sequence": 1 },
+    { "type": "fill", "event_id": "fill-002", "idempotency_key": "order-001-partial-002", "occurred_at_ms": 2000, "base_asset": "BTC", "quote_asset": "USDT", "side": "buy", "quantity": "0.5", "price": "102", "fee": "1", "fee_currency": "USDT", "order_id": "paper-order-001", "fill_sequence": 2 },
+    { "type": "fill", "event_id": "fill-003", "idempotency_key": "order-002-partial-001", "occurred_at_ms": 3000, "base_asset": "BTC", "quote_asset": "USDT", "side": "sell", "quantity": "0.2", "price": "110", "fee": "0", "fee_currency": "USDT", "order_id": "paper-order-002", "fill_sequence": 1 },
+    { "type": "funding", "event_id": "funding-001", "idempotency_key": "funding-001", "occurred_at_ms": 4000, "asset": "USDT", "amount": "0.5" },
+    { "type": "mark", "event_id": "mark-001", "idempotency_key": "mark-001", "occurred_at_ms": 5000, "base_asset": "BTC", "quote_asset": "USDT", "price": "110" }
+  ]
+}
