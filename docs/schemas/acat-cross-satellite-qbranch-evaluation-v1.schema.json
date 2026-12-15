@@ -124,13 +124,39 @@
       }
     },
     "lineage": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "signed_release_manifest_present": {
+          "type": "boolean"
+        },
+        "manifest_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "independent_verifier_report_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "trust_root_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
     },
     "authority": {
       "type": "object",
       "additionalProperties": {
         "type": "boolean"
-      }
+      },
+      "required": [
+        "provider_invocations",
+        "credentials_accessed",
+        "database_written",
+        "production_mutation",
+        "route_changed",
+        "adapter_activated"
+      ]
     }
   }
 }
