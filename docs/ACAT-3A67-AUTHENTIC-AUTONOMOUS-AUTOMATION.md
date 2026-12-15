@@ -153,6 +153,10 @@ Only reviewed source code, tests, schemas and documentation may be replicated. N
 - The existing integration registry points to this stage and the credential inventory.
 - Tests are deterministic and require no network, API tokens or paid services.
 
-## 11. Explicit non-goals of 3A.67
+## 11. CI execution contract
+
+The existing integration registry validation workflow also runs on pushes to this isolated 3A.67 candidate branch. It executes Ruby syntax checks, adversarial credential lifecycle tests, JSON fixture/schema parsing, YAML registry validation and the design-only evaluator. It requires no provider credentials, network access or paid services.
+
+## 12. Explicit non-goals of 3A.67
 
 No token generation, secret retrieval or secret write; no API handshake; no OAuth authorization; no external provider invocation; no live event delivery; no new gateway infrastructure; no Supabase schema/RLS/Auth change; no Cloudflare binding/route/secret change; no GitHub Actions secret write; no CircleCI/Buildkite/Vercel/PostHog/CMC/Context7 activation; no merge or production deployment.
