@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Forward Paper Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "mode",
+    "decision",
+    "fills",
+    "ledger_entries",
+    "authority"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.forward-paper-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "paper"
+    },
+    "decision": {
+      "enum": [
+        "paper_fill_simulated",
+        "paper_order_unfilled",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "fills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "fill_id",
+          "instrument_id",
+          "side",
+          "quantity",
+          "reference_price",
+          "fill_price",
+          "notional",
+          "fee",
+          "quote_currency",
+          "assumptions"
+        ],
+        "properties": {
+          "fill_id": {
+            "type": "string"
+          },
+          "instrument_id": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "reference_price": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fill_price": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "notional": {
+            "type": "number",
+            "minimum": 0
+          },
+          "fee": {
+            "type": "number",
+            "minimum": 0
+          },
+          "quote_currency": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "ledger_entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entry_id",
+          "entry_type",
+          "idempotency_key",
+          "source_event_id",
+          "fill_id",
+          "immutable"
+        ],
+        "properties": {
+          "entry_id": {
+            "type": "string"
+          },
+          "entry_type": {
+            "const": "simulated_fill"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "source_event_id": {
+            "type": "string"
+          },
+          "fill_id": {
+            "type": "string"
+          },
+          "immutable": {
+            "const": true
+          }
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "exchange_contacted",
+        "credentials_accessed",
+        "real_order_created",
+        "real_order_cancelled",
+        "funds_transferred",
+        "live_mode_enabled"
+      ],
+      "properties": {
+        "exchange_contacted": {
+          "const": false
+        },
+        "credentials_accessed": {
+          "const": false
+        },
+        "real_order_created": {
+          "const": false
+        },
+        "real_order_cancelled": {
+          "const": false
+        },
+        "funds_transferred": {
+          "const": false
+        },
+        "live_mode_enabled": {
+          "const": false
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}
