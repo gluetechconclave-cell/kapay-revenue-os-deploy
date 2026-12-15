@@ -40,7 +40,9 @@ module ACATProviderNeutralExecutionContract
       end
       h=digest(e)
       if seen.key?(e["event_id"])
-        reasons << (seen[e["event_id"]]==h ? "duplicate_event_#{i}" : "event_id_collision_#{i}")
+        if seen[e["event_id"]]!=h
+          reasons << "event_id_collision_#{i}"
+        end
         next
       end
       seen[e["event_id"]]=h
