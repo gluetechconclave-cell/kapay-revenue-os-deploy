@@ -2551,3 +2551,47 @@ federated_adapter_conformance_3a64:
     database_writes: false
     production_mutations: false
   status: "draft_offline_adapter_conformance_review_only"
+
+
+# ACAT 3A.65 — Federated Integration Supermesh & Cognitive Collaboration
+federated_integration_supermesh_3a65:
+  evidence_document: "docs/ACAT-3A65-FEDERATED-INTEGRATION-SUPERMESH.md"
+  parent: "3A.64 federated adapter conformance and drift reconciliation"
+  planes:
+    assistant_control_plane: true
+    project_runtime_plane: true
+    governance_plane: true
+    cross_plane_authority_transfer: false
+  lifecycle: [discovered, declared, connected, authenticated, authorized, tested, preview_verified, production_approved]
+  controls:
+    provider_neutral_versioned_adapter_contract: true
+    exact_scope_and_capability_allowlists: true
+    secret_free_evidence_envelopes: true
+    evidence_freshness_and_provenance: true
+    versioned_allowlisted_event_contract: true
+    correlation_and_idempotency: true
+    classification_and_environment_boundaries: true
+    cost_quota_and_latency_budgets: true
+    graceful_degradation_without_policy_weakening: true
+    q_branch_reproducible_benchmarking: true
+    human_review_for_promotion: true
+  infrastructure:
+    duplicate_database_created: false
+    duplicate_event_bus_created: false
+    duplicate_scheduler_created: false
+    new_identity_provider_created: false
+    provider_transport_activated: false
+  authority:
+    provider_invoked: false
+    credentials_accessed: false
+    secrets_changed: false
+    oauth_scopes_changed: false
+    webhooks_activated: false
+    events_dispatched: false
+    database_written: false
+    runtime_routes_changed: false
+    production_deployed: false
+    production_mutation: false
+    execution_authorized: false
+    human_approval_required: true
+  status: "draft_architecture_and_registry_only_no_runtime_activation"
