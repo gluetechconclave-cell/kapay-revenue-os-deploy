@@ -10,6 +10,11 @@ on:
       - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
       - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
       - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - 'scripts/acat-automation-credential-governance.rb'
+      - 'tests/acat-automation-credential-governance-test.rb'
+      - 'tests/fixtures/acat-automation-credential-governance-valid.json'
+      - 'docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml'
+      - 'docs/schemas/acat-automation-credential-governance-report.schema.json'
       - '.github/workflows/acat-verified-evolution-loop.yml'
   push:
     branches: ['feature/acat-3a64-verified-evolution-loop']
@@ -29,3 +34,14 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-verified-evolution-loop-report.schema.json"))'
       - name: Fixture evaluation
         run: ruby scripts/acat-verified-evolution-loop.rb tests/fixtures/acat-verified-evolution-loop-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="evolution_candidate_valid_for_human_review"'
+
+      - name: 3A.67 credential governance Ruby syntax
+        run: ruby -c scripts/acat-automation-credential-governance.rb
+      - name: 3A.67 credential governance adversarial tests
+        run: ruby tests/acat-automation-credential-governance-test.rb
+      - name: 3A.67 credential schema and fixture parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-automation-credential-governance-report.schema.json")); JSON.parse(File.read("tests/fixtures/acat-automation-credential-governance-valid.json"))'
+      - name: 3A.67 credential registry validation
+        run: ruby -ryaml -e 'x=YAML.safe_load_file("docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml", aliases: false); abort "invalid credential registry" unless x.is_a?(Hash) && x["credentials"].is_a?(Array) && x["credentials"].length == 9'
+      - name: 3A.67 design-only plan evaluation
+        run: ruby scripts/acat-automation-credential-governance.rb tests/fixtures/acat-automation-credential-governance-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="credential_plan_coherent_for_human_review" && j["verified_credential_count"]==0 && j["authority"]["secrets_written"]==false'
