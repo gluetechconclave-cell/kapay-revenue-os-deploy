@@ -1,0 +1,81 @@
+schema: acat.collaboration_capability_mesh
+version: 1
+snapshot_at: "2026-12-15T01:48:00Z"
+status_semantics:
+  live_read_only_observation_confirmed: "A bounded read-only operation succeeded in the current assistant control plane."
+  assistant_tool_surface_available: "A connector tool surface exists; project account linkage and runtime access are not established."
+  no_connector_tool_observed: "No matching connector tool was present in the current session."
+  unknown: "Evidence is missing, stale, contradictory or incomplete."
+trust_boundaries:
+  assistant_connector_plane: "Tool discovery and explicitly authorized bounded observations."
+  project_runtime_plane: "Versioned adapters executing under explicit runtime identities and scopes."
+  governance_plane: "Approval, provenance, policy, revocation, audit and cost controls."
+promotion_policy:
+  connected_requires_project_handshake: true
+  runtime_integration_requires_runtime_evidence: true
+  unknown_blocks_promotion: true
+  write_capabilities_default: false
+  automatic_merge: false
+  automatic_deploy: false
+  production_mutations: false
+providers:
+  - id: github
+    capabilities: [repository_metadata, pull_requests, workflow_runs, source_provenance]
+    evidence_state: live_read_only_observation_confirmed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: cloudflare
+    capabilities: [worker_architecture_observation, pages_preview_evidence, runtime_metadata]
+    evidence_state: live_read_only_observation_confirmed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: supabase
+    capabilities: [project_health, migration_ledger, edge_function_metadata, security_issues]
+    evidence_state: live_read_only_observation_confirmed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: exa
+    capabilities: [web_research, source_discovery]
+    evidence_state: assistant_tool_surface_available
+    runtime_integration: unknown
+    write_enabled: false
+  - id: tinyfish
+    capabilities: [browser_automation, web_extraction, monitoring]
+    evidence_state: assistant_tool_surface_available
+    runtime_integration: unknown
+    write_enabled: false
+  - id: posthog
+    capabilities: [product_analytics_tool_surface]
+    evidence_state: assistant_tool_surface_available
+    runtime_integration: unknown
+    write_enabled: false
+  - id: vercel
+    capabilities: [deployment_observation, runtime_observability_tool_surface]
+    evidence_state: assistant_tool_surface_available
+    runtime_integration: unknown
+    write_enabled: false
+  - id: n8n
+    capabilities: [workflow_orchestration]
+    evidence_state: no_connector_tool_observed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: apps_script
+    capabilities: [lightweight_automation]
+    evidence_state: no_connector_tool_observed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: telegram
+    capabilities: [human_approval_notifications]
+    evidence_state: no_connector_tool_observed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: admitad
+    capabilities: [affiliate_clicks, conversions, payouts]
+    evidence_state: no_connector_tool_observed
+    runtime_integration: unknown
+    write_enabled: false
+  - id: rewardful
+    capabilities: [affiliate_referrals, commissions]
+    evidence_state: no_connector_tool_observed
+    runtime_integration: unknown
+    write_enabled: false
