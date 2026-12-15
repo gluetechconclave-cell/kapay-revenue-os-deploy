@@ -138,3 +138,8 @@ Q-Branch кандидаты могут экспериментировать с g
 - Связи Supabase release lineage остаются unproven до появления immutable release manifest и независимого verification.
 
 **Правило:** correlate exact identities, preserve uncertainty, surface drift, never invent lineage.
+
+
+## 10. Совместимость с ранее созданным 3A.49
+
+Реализация 3A.57 использует отдельные имена файлов `acat-adaptive-satellite-drift-*`. Существующие schema, script, tests и workflow 3A.49 сохранены без изменений. Новая корреляционная модель не подменяет и не ломает прежний evidence correlation contract.
