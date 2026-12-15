@@ -31,6 +31,8 @@ module ACATFederatedStrategyLearning
         end
         trade_ids=b["trades"].map { |t| t.is_a?(Hash) ? t["sample_id"] : nil }
         errors << "trade_sample_ids_must_be_unique" unless trade_ids.compact.uniq.length == trade_ids.length
+        signal_ids=b["signals"].map { |s| s.is_a?(Hash) ? s["sample_id"] : nil }
+        errors << "trade_signal_sample_sets_must_match" unless trade_ids.sort == signal_ids.sort
         b["trades"].each do |t|
           errors << "invalid_trade_record" unless t.is_a?(Hash) && t["sample_id"].is_a?(String) &&
             %w[gross_pnl fees slippage funding].all? { |k| t[k].is_a?(Numeric) && t[k].finite? }
@@ -64,6 +66,8 @@ module ACATFederatedStrategyLearning
         if branches.is_a?(Array) && branches.all? { |b| b.is_a?(Hash) && b["trades"].is_a?(Array) && b["signals"].is_a?(Array) }
           trade_ids=branches.first["trades"].map { |t| t["sample_id"] }
           signal_ids=branches.first["signals"].map { |s| s["sample_id"] }
+          errors << "train_trade_sample_missing" unless (f["train_sample_ids"]-trade_ids).empty?
+          errors << "train_calibration_sample_missing" unless (f["train_sample_ids"]-signal_ids).empty?
           errors << "holdout_trade_sample_missing" unless (f["test_sample_ids"]-trade_ids).empty?
           errors << "holdout_calibration_sample_missing" unless (f["test_sample_ids"]-signal_ids).empty?
         end

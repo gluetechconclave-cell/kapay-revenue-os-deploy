@@ -7,19 +7,23 @@ class ACATFederatedStrategyLearningTest < Minitest::Test
     { "branch_id"=>id,
       "trades"=>[
         {"sample_id"=>"s1","gross_pnl"=>pnl,"fees"=>0.1,"slippage"=>0.05,"funding"=>0.01},
-        {"sample_id"=>"s2","gross_pnl"=>-0.2,"fees"=>0.01,"slippage"=>0.02,"funding"=>0}
+        {"sample_id"=>"s2","gross_pnl"=>-0.2,"fees"=>0.01,"slippage"=>0.02,"funding"=>0},
+        {"sample_id"=>"s3","gross_pnl"=>0.12,"fees"=>0.01,"slippage"=>0.01,"funding"=>0},
+        {"sample_id"=>"s4","gross_pnl"=>-0.04,"fees"=>0.01,"slippage"=>0.01,"funding"=>0}
       ],
       "signals"=>[
         {"sample_id"=>"s1","probability"=>0.8,"outcome"=>1},
-        {"sample_id"=>"s2","probability"=>0.3,"outcome"=>0}
+        {"sample_id"=>"s2","probability"=>0.3,"outcome"=>0},
+        {"sample_id"=>"s3","probability"=>0.65,"outcome"=>1},
+        {"sample_id"=>"s4","probability"=>0.25,"outcome"=>0}
       ] }
   end
   def input
     { "market_window_digest"=>"sha256:window-abc", "baseline_branch_id"=>"baseline",
       "branches"=>[branch("baseline",0.5),branch("candidate",0.8)],
       "walk_forward_folds"=>[
-        {"fold_id"=>"wf-1","train_sample_ids"=>%w[t1 t2],"test_sample_ids"=>%w[h1 h2]},
-        {"fold_id"=>"wf-2","train_sample_ids"=>%w[t1 t2 h1],"test_sample_ids"=>%w[h2 h3]}
+        {"fold_id"=>"wf-1","train_sample_ids"=>%w[s1 s2],"test_sample_ids"=>%w[s3 s4]},
+        {"fold_id"=>"wf-2","train_sample_ids"=>%w[s1 s3],"test_sample_ids"=>%w[s2 s4]}
       ] }
   end
 
