@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Task Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "task_type",
+    "required_scopes",
+    "data_class",
+    "environment",
+    "allow_paid"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "required_scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "data_class": {
+      "enum": [
+        "public",
+        "internal",
+        "personal",
+        "sensitive",
+        "financial",
+        "secret"
+      ]
+    },
+    "environment": {
+      "enum": [
+        "development",
+        "preview",
+        "staging",
+        "production"
+      ]
+    },
+    "allow_paid": {
+      "type": "boolean"
+    },
+    "requires_external_side_effect": {
+      "type": "boolean"
+    },
+    "preferred_provider": {
+      "type": "string"
+    }
+  }
+}
