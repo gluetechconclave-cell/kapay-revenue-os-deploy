@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-resilient-event-v1.schema.json",
+  "title": "ACAT Resilient Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "event_id", "task_id", "correlation_id", "partition_key", "sequence", "event_type", "occurred_at", "expires_at", "idempotency_key", "payload_digest", "operation", "idempotency", "delivery", "attempts"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "event_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "task_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "correlation_id": {"type": "string", "minLength": 8, "maxLength": 128},
+    "partition_key": {"type": "string", "minLength": 1, "maxLength": 128},
+    "sequence": {"type": "integer", "minimum": 1},
+    "event_type": {"type": "string", "minLength": 3, "maxLength": 128},
+    "occurred_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "idempotency_key": {"type": "string", "minLength": 8, "maxLength": 256},
+    "payload_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "operation": {"enum": ["read", "write", "deploy", "delete", "message", "financial", "permission_change"]},
+    "idempotency": {"enum": ["provider_supported", "adapter_enforced", "not_supported"]},
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["semantics", "max_attempts", "base_delay_ms", "max_delay_ms", "jitter_percent"],
+      "properties": {
+        "semantics": {"const": "at_least_once"},
+        "max_attempts": {"type": "integer", "minimum": 1, "maximum": 6},
+        "base_delay_ms": {"type": "integer", "minimum": 100, "maximum": 300000},
+        "max_delay_ms": {"type": "integer", "minimum": 100, "maximum": 3600000},
+        "jitter_percent": {"type": "integer", "minimum": 0, "maximum": 30}
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["attempt", "outcome", "occurred_at"],
+        "properties": {
+          "attempt": {"type": "integer", "minimum": 1, "maximum": 6},
+          "outcome": {"enum": ["transient_failure", "timeout", "permanent_failure", "acknowledged"]},
+          "occurred_at": {"type": "string", "format": "date-time"},
+          "evidence_ref": {"type": "string", "maxLength": 512}
+        }
+      }
+    },
+    "replay_approval_ref": {"type": "string", "minLength": 8, "maxLength": 256}
+  }
+}
