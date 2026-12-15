@@ -3107,3 +3107,51 @@ strategy_intent_risk_authority_3a74:
     - "add shadow strategy evaluator without order authority"
     - "review risk policy with owner before enabling paper automation"
     - "retain independent testnet and live execution gates"
+
+# ACAT 3A.75 — Testnet Execution Contract & Reconciliation
+testnet_execution_contract_3a75:
+  evidence_document: "docs/ACAT-3A75-TESTNET-EXECUTION-CONTRACT.md"
+  implementation:
+    evaluator: "scripts/acat-testnet-execution-adapter.rb"
+    tests: "tests/acat-testnet-execution-adapter-test.rb"
+    report_schema: "docs/schemas/acat-testnet-execution-report.schema.json"
+    workflow: ".github/workflows/acat-paper-portfolio-ledger.yml"
+  status: "provider_neutral_simulator_implemented_test_evidence_pending"
+  parent: "strategy_intent_risk_authority_3a74"
+  mode: "testnet_simulation_only"
+  lifecycle:
+    statuses: ["accepted", "partially_filled", "filled", "cancelled", "rejected", "expired"]
+    partial_fills: true
+    fee_reconciliation: true
+    event_sequence_enforced: true
+    event_time_monotonic: true
+    idempotent_replay: true
+    identity_collision_quarantine: true
+  policy:
+    venue_allowlist: true
+    instrument_allowlist: true
+    side_allowlist: true
+    max_order_notional: true
+    max_fee: true
+  authority:
+    external_exchange_contacted: false
+    credentials_accessed: false
+    request_signed: false
+    real_order_created: false
+    real_order_cancelled: false
+    funds_transferred: false
+    withdrawal_enabled: false
+    database_written: false
+    live_order_authorized: false
+  limitations:
+    real_testnet_connected: false
+    provider_specific_adapter: false
+    durable_execution_journal: false
+    production_runtime_activated: false
+  next_gates:
+    - "verify focused tests and full paper/risk/live-gate regression on exact PR head"
+    - "select venue and exact testnet environment before provider adapter implementation"
+    - "store testnet-only credentials in an approved secret manager; never source-control credentials"
+    - "prove submit/query/cancel idempotency, timeout recovery and partial-fill reconciliation"
+    - "resolve Supabase tenant isolation and RLS before durable ledger persistence"
+    - "require separate owner approval before any Live pilot"
