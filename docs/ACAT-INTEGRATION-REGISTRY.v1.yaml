@@ -3065,3 +3065,45 @@ paper_portfolio_ledger_3a73:
     - "resolve tenant isolation and RLS before persistence"
     - "add portfolio risk limits and shadow reconciliation"
     - "retain independent live execution approval gate"
+
+# ACAT 3A.74 — Strategy Intent & Independent Risk Authority
+strategy_intent_risk_authority_3a74:
+  evidence_document: "docs/ACAT-3A74-STRATEGY-INTENT-RISK-AUTHORITY.md"
+  implementation:
+    risk_authority: "scripts/acat-strategy-risk-authority.rb"
+    governed_paper_cycle: "scripts/acat-governed-paper-cycle.rb"
+    risk_tests: "tests/acat-strategy-risk-authority-test.rb"
+    integration_tests: "tests/acat-governed-paper-cycle-test.rb"
+    policy_fixture: "tests/fixtures/acat-strategy-risk-valid.json"
+    decision_schema: "docs/schemas/acat-strategy-risk-decision.schema.json"
+  status: "implemented_in_isolated_draft_branch_ci_pending"
+  parent: "paper_portfolio_ledger_3a73"
+  policy:
+    deterministic_digest: true
+    kill_switch: true
+    instrument_side_allowlist: true
+    order_and_position_notional_caps: true
+    gross_exposure_cap: true
+    portfolio_exposure_pct_cap: true
+    daily_loss_and_drawdown_caps: true
+    spread_and_observation_freshness_caps: true
+    open_position_count_cap: true
+  authority:
+    autonomous_signal_generation: false
+    paper_only_decisions: true
+    live_order_authorized: false
+    exchange_contacted: false
+    credentials_accessed: false
+    funds_transferred: false
+  limitations:
+    policy_signature_verified: false
+    risk_context_durable_or_attested: false
+    production_policy_store: false
+    production_strategy_enabled: false
+    live_gateway_unlocked: false
+  next_gates:
+    - "validate risk authority tests and complete regression matrix"
+    - "derive daily loss and peak equity from trusted durable ledger"
+    - "add shadow strategy evaluator without order authority"
+    - "review risk policy with owner before enabling paper automation"
+    - "retain independent testnet and live execution gates"
