@@ -71,7 +71,7 @@ module ACATPaperJournalCheckpointRecovery
     stream_id = input["stream_id"]
     events = input["events"]
     unless stream_id.is_a?(String) && !stream_id.strip.empty? &&
-           events.is_a?(Array) && events.length <= 5_000
+           events.is_a?(Array) && !events.empty? && events.length <= 5_000
       return report("quarantine", ["invalid_stream_or_event_collection"])
     end
 
