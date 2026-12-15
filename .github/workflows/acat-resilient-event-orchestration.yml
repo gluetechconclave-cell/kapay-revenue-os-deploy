@@ -1,0 +1,32 @@
+name: ACAT Resilient Event Orchestration
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-resilient-event-planner.rb"
+      - "tests/acat-resilient-event-planner-test.rb"
+      - "docs/schemas/acat-resilient-event-v1.schema.json"
+      - ".github/workflows/acat-resilient-event-orchestration.yml"
+  push:
+    branches:
+      - "feature/acat-3a54-resilient-event-orchestration"
+    paths:
+      - "scripts/acat-resilient-event-planner.rb"
+      - "tests/acat-resilient-event-planner-test.rb"
+      - "docs/schemas/acat-resilient-event-v1.schema.json"
+      - ".github/workflows/acat-resilient-event-orchestration.yml"
+permissions:
+  contents: read
+jobs:
+  resilient-event-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-resilient-event-planner.rb && ruby -c tests/acat-resilient-event-planner-test.rb
+      - name: Schema JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-resilient-event-v1.schema.json"))'
+      - name: Offline tests
+        run: ruby tests/acat-resilient-event-planner-test.rb
