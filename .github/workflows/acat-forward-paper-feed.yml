@@ -1,0 +1,64 @@
+name: ACAT Forward Paper Market Feed
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/acat-market-observation-adapter.rb'
+      - 'scripts/acat-paper-feed-cycle.rb'
+      - 'scripts/acat-live-execution-gate.rb'
+      - 'tests/acat-paper-feed-cycle-test.rb'
+      - 'tests/acat-live-execution-gate-test.rb'
+      - 'tests/fixtures/acat-market-observation-valid.json'
+      - '.github/workflows/acat-forward-paper-feed.yml'
+permissions:
+  contents: read
+concurrency:
+  group: acat-forward-paper-feed
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: |
+          ruby -c scripts/acat-market-observation-adapter.rb
+          ruby -c scripts/acat-paper-feed-cycle.rb
+          ruby -c scripts/acat-live-execution-gate.rb
+      - name: Feed cycle tests
+        run: ruby tests/acat-paper-feed-cycle-test.rb
+      - name: Live gate fail-closed tests
+        run: ruby tests/acat-live-execution-gate-test.rb
+      - name: Existing paper engine regression
+        run: ruby tests/acat-forward-paper-engine-test.rb
+  public-market-observation:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Fetch public Binance Spot top-of-book
+        run: |
+          mkdir -p artifacts
+          curl --fail --silent --show-error --retry 3 --retry-delay 2 --max-time 12 \
+            'https://api.binance.com/api/v3/ticker/bookTicker?symbol=BTCUSDT' \
+            -o /tmp/acat-book-ticker.json
+      - name: Normalize and record paper observation
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: ruby scripts/acat-paper-feed-cycle.rb < /tmp/acat-book-ticker.json > artifacts/market-observation.json
+      - name: Upload bounded evidence artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: acat-paper-market-observation-${{ github.run_id }}
+          path: artifacts/market-observation.json
+          retention-days: 7
+          if-no-files-found: error
