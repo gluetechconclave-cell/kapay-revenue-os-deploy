@@ -1730,3 +1730,6 @@ The feed cycle intentionally emits no trade without an approved strategy intent.
 
 
 3A.72 storage reconnaissance: the existing Cloudflare D1 `admin-db` contains customer/subscription tables and is not approved for trading-ledger reuse; no Workers KV namespaces exist; R2 is not enabled; the deployed Worker has no resource bindings. No new database, bucket, namespace, or Worker was created. Short-lived GitHub Actions artifacts remain evidence-only, not portfolio persistence.
+
+
+3A.72 deployment-surface finding: Pages Preview is successful, while the existing Worker preview build fails because its `npx wrangler preview` command has no Wrangler `previews` block. The branch has no authoritative Wrangler config or Worker entrypoint to repair safely, and the deployed Worker has no resource bindings. The failure is documented; no Worker or production changes were made.
