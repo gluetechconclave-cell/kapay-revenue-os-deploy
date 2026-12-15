@@ -15,6 +15,7 @@ class ACATAutomationCredentialGovernanceTest < Minitest::Test
     assert_equal "credential_plan_coherent_for_human_review", result["decision"]
     assert_equal 9, result["provider_count"]
     assert_equal 0, result["verified_credential_count"]
+    assert_equal 9, result["limitations"].length
   end
 
   def test_missing_provider_holds
