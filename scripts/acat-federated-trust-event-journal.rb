@@ -20,10 +20,15 @@ module ACAT
     def digest_event(e) = sha256(canonical_json(e.reject { |k,_| k=="event_digest" }))
     def signed_bytes(e) = canonical_json(e.reject { |k,_| %w[signature event_digest].include?(k) })
     def parse_time(v) = Time.iso8601(v.to_s)
+    def safe_time(v)
+      parse_time(v)
+    rescue ArgumentError, TypeError
+      nil
+    end
 
     def evaluate(input)
       policy=input["policy"].is_a?(Hash) ? input["policy"] : {}
-      now=(begin parse_time(input["evaluation_time"]) rescue ArgumentError,TypeError; nil end)
+      now=safe_time(input["evaluation_time"])
       trust=input["trust_registry"].is_a?(Hash) ? input["trust_registry"] : {}
       rev=input["revocation_snapshot"].is_a?(Hash) ? input["revocation_snapshot"] : {}
       journals=input["journals"].is_a?(Array) ? input["journals"] : []
@@ -31,8 +36,8 @@ module ACAT
       trust_digest=sha256(canonical_json(trust))
       quarantine << "trust_registry_digest_mismatch" unless input["expected_trust_registry_digest"]==trust_digest
       reasons << "evaluation_time_invalid" unless now
-      ro=(begin parse_time(rev["observed_at"]) rescue ArgumentError,TypeError; nil end)
-      rx=(begin parse_time(rev["expires_at"]) rescue ArgumentError,TypeError; nil end)
+      ro=safe_time(rev["observed_at"])
+      rx=safe_time(rev["expires_at"])
       reasons << "revocation_snapshot_invalid" unless ro && rx && rev["revoked_key_ids"].is_a?(Array)
       if now && ro
         reasons << "revocation_snapshot_future_dated" if ro>now
@@ -73,7 +78,7 @@ module ACAT
           quarantine << "event_type_missing:#{label}" if e["event_type"].to_s.empty?
           quarantine << "event_correlation_missing:#{label}" if e["correlation_id"].to_s.empty?
           quarantine << "event_payload_invalid:#{label}" unless e["payload"].is_a?(Hash)
-          ts=(begin parse_time(e["occurred_at"]) rescue ArgumentError,TypeError; nil end)
+          ts=safe_time(e["occurred_at"])
           reasons << "event_timestamp_invalid:#{label}" unless ts
           reasons << "event_timestamp_future_dated:#{label}" if now && ts && ts>now
           expected=digest_event(e)
@@ -89,8 +94,8 @@ module ACAT
           elsif key["issuer"]!=e["issuer"] || key["provider"]!=e["provider"] || key["algorithm"]!="Ed25519"
             quarantine << "event_issuer_provider_binding_mismatch:#{label}"
           else
-            kf=(begin parse_time(key["valid_from"]) rescue ArgumentError,TypeError; nil end)
-            ku=(begin parse_time(key["valid_until"]) rescue ArgumentError,TypeError; nil end)
+            kf=safe_time(key["valid_from"])
+            ku=safe_time(key["valid_until"])
             reasons << "event_key_validity_invalid:#{label}" unless kf && ku
             reasons << "event_key_not_yet_valid:#{label}" if ts && kf && ts<kf
             reasons << "event_key_expired:#{label}" if ts && ku && ts>=ku
