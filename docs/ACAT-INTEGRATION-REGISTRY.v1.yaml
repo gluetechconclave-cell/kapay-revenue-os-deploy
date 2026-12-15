@@ -1622,3 +1622,35 @@ semantic_evidence_graph_3a41:
     database_writes: false
     production_mutations: false
   status: "draft_offline_semantic_graph_evaluator"
+
+
+# ACAT 3A.42 — Cross-Satellite Benchmarking & Calibration
+cross_satellite_benchmarking_3a42:
+  evidence_document: "docs/ACAT-3A42-CROSS-SATELLITE-BENCHMARKING-AND-CALIBRATION.md"
+  implementation:
+    evaluator: "scripts/acat-cross-satellite-benchmark.rb"
+    tests: "tests/acat-cross-satellite-benchmark-test.rb"
+    schema: "docs/schemas/acat-cross-satellite-benchmark-report.schema.json"
+    fixture: "tests/fixtures/acat-cross-satellite-benchmark-valid.json"
+    workflow: ".github/workflows/acat-cross-satellite-benchmark.yml"
+  benchmark:
+    labels: [supported, refuted, conflict, insufficient]
+    provenance_required: true
+    independent_review_required: true
+    fixed_evaluation_time: true
+    calibration_metrics: [accuracy, conflict_precision, conflict_recall, conflict_f1, brier_score, expected_calibration_error]
+    source_overlap_reported: true
+    source_independence_proven: false
+  decisions: [benchmark_valid_for_review, hold, quarantine]
+  authority:
+    automatic_model_update: false
+    automatic_skill_promotion: false
+    authority_transfer: false
+    human_review_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_benchmark_evaluator"

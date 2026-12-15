@@ -1432,3 +1432,16 @@ The graph is a derived view, not a new system of record. It reuses the existing 
 Q-Branches may independently construct and compare alternative claim graphs using identical fixtures and pinned evaluation policies. Only reproducible graph specifications, schemas, tests and reviewed knowledge artifacts may transfer with provenance and rollback. No model weights, identity, credentials, trust, permissions, budget or execution authority transfer.
 
 This stage is offline only: no provider calls, credentials, network access, DB writes, event dispatch, runtime execution, automatic truth selection, skill promotion, deployment or production mutation. Next steps are calibrated cross-satellite benchmarks and signed revocation/trust-state integration; live runtime remains blocked by the separately documented Cloudflare Pages/Workers topology and runtime attestation gates.
+
+
+## ACAT 3A.42 — Cross-Satellite Benchmarking & Calibration
+
+3A.42 establishes a reproducible, label-grounded measurement contract for comparing cognitive satellites and Q-Branch candidates. It consumes a pinned benchmark manifest and per-case gold label, predicted label, confidence, source IDs, dataset digest, label provenance and independent-review record. It does not retrieve data from providers or assume that a provider's own confidence is calibrated.
+
+Metrics include overall accuracy, conflict precision/recall/F1, binary conflict Brier score and expected calibration error (ECE) over fixed confidence bins. Source overlap is measured and reported as a dependence warning; distinct source IDs or provider names are not proof of organizational independence. Empty denominators remain null rather than being silently converted to zero. The benchmark is invalid for comparative conclusions if labels or review provenance are incomplete.
+
+The evaluator uses a fixed evaluation timestamp and deterministic canonical SHA-256 report digest. Decisions are benchmark_valid_for_review, hold or quarantine. A valid benchmark report is measurement evidence for human review only: it does not update models, change trust weights, promote skills, select routes or grant execution authority. Q-Branches must run identical pinned cases and policy versions; results must include cost/latency only when measured evidence is supplied, never inferred.
+
+The benchmark contract reuses 3A.41 semantic claim/evidence graph, 3A.39 evidence envelopes, 3A.40 issuer trust, the existing Integration Registry and capability graph. It creates no duplicate dataset store, event ledger, telemetry platform or memory database. Raw customer payloads and credentials are excluded; benchmark cases should be synthetic or explicitly approved and minimized.
+
+No network/provider calls, credentials, DB writes, dispatch, model updates, skill promotion, authority transfer, deployments, paid services or production mutations occur. Future calibration claims require adequately sized, representative, independently labeled datasets and ongoing drift monitoring. Brier score/ECE are descriptive on the supplied sample and do not guarantee future performance.
