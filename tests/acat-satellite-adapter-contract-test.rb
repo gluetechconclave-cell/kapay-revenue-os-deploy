@@ -16,7 +16,7 @@ class ACSatelliteAdapterContractTest < Minitest::Test
   def test_valid_manifest; assert validate(manifest)["valid"]; end
   def test_unknown_provider_rejected; refute validate(manifest("provider"=>"unknown"))["valid"]; end
   def test_wildcard_scope_rejected; refute validate(manifest("scopes"=>["*"]))["valid"]; end
-  def test_duplicate_capability_rejected; refute validate(manifest("capabilities"=>["x.read","x.read"))["valid"]; end
+  def test_duplicate_capability_rejected; refute validate(manifest("capabilities"=>["x.read","x.read"]))["valid"]; end
   def test_read_only_side_effect_rejected; refute validate(manifest("side_effects"=>["external"]))["valid"]; end
   def test_paid_tier_rejected; refute validate(manifest("cost_tier"=>"paid"))["valid"]; end
   def test_enabled_by_default_rejected; refute validate(manifest("enabled"=>true))["valid"]; end
