@@ -183,14 +183,14 @@ module ACAT
     def resource_path_match?(provider, resource, path)
       case provider
       when "github"
-        match = resource.to_s.match(/\\Arepo:([A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)\\z/)
+        match = resource.to_s.match(%r{\Arepo:([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\z})
         match && (path == "repos/#{match[1]}" || path.start_with?("repos/#{match[1]}/"))
       when "cloudflare"
-        match = resource.to_s.match(/\\Apages:([a-f0-9]{32}\\/[a-z0-9-]+)\\z/)
+        match = resource.to_s.match(%r{\Apages:([a-f0-9]{32}/[a-z0-9-]+)\z})
         base = match && "/client/v4/accounts/#{match[1].split("/").first}/pages/projects/#{match[1].split("/").last}"
         match && [base, "#{base}/deployments"].include?(path)
       when "supabase"
-        match = resource.to_s.match(/\\Aproject:([a-z0-9]{20})\\z/)
+        match = resource.to_s.match(%r{\Aproject:([a-z0-9]{20})\z})
         match && path.start_with?("/v1/projects/#{match[1]}")
       else
         false
