@@ -116,8 +116,8 @@ module ACAT
       reasons << "supabase_function_lineage_unproven" unless supabase["edge_function_source_lineage_to_github"] == "verified"
       manifest = input["lineage"].is_a?(Hash) ? input["lineage"] : {}
       if manifest["signed_release_manifest_present"] == true
-        reasons << "signed_release_manifest_digest_invalid" unless manifest["manifest_digest"].to_s.match?(/\\Asha256:[0-9a-f]{64}\\z/)
-        reasons << "independent_verifier_report_digest_invalid" unless manifest["independent_verifier_report_digest"].to_s.match?(/\\Asha256:[0-9a-f]{64}\\z/)
+        reasons << "signed_release_manifest_digest_invalid" unless manifest["manifest_digest"].to_s.match?(/\Asha256:[0-9a-f]{64}\z/)
+        reasons << "independent_verifier_report_digest_invalid" unless manifest["independent_verifier_report_digest"].to_s.match?(/\Asha256:[0-9a-f]{64}\z/)
         reasons << "release_manifest_trust_root_missing" if manifest["trust_root_ref"].to_s.empty?
       else
         reasons << "signed_release_manifest_missing"
