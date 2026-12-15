@@ -3241,3 +3241,33 @@ continuous_federated_paper_shadow_runtime_3a82:
       - human_review_before_any_adapter_promotion
     health_check: run_acat_testnet_execution_gateway_test
     risk: critical
+
+# ACAT 3A.83 — Federated Testnet Execution Gateway
+testnet_execution_gateway_3a83:
+  evidence_document: "docs/ACAT-3A83-FEDERATED-TESTNET-EXECUTION-GATEWAY.md"
+  implementation:
+    evaluator: "scripts/acat-testnet-execution-gateway.rb"
+    tests: "tests/acat-testnet-execution-gateway-test.rb"
+    fixture: "tests/fixtures/acat-testnet-execution-valid.json"
+    schema: "docs/schemas/acat-testnet-execution-request.schema.json"
+    workflow: ".github/workflows/acat-testnet-execution-gateway.yml"
+  capabilities:
+    - offline_mock_order_lifecycle
+    - testnet_environment_only
+    - client_order_id_uniqueness
+    - tick_step_min_notional_validation
+    - partial_fill_reconciliation
+    - expiry_notional_loss_and_kill_switch_guards
+  controls:
+    exchange_connected: false
+    credentials_accessed: false
+    testnet_orders_submitted: false
+    live_trading_enabled: false
+    human_review_required: true
+  authority:
+    real_order_created: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+  status: "draft_offline_testnet_simulation_review_only"
