@@ -1,0 +1,60 @@
+schema: acat.lineage_convergence
+version: 1
+snapshot_at: "2026-12-15T02:04:00Z"
+canonical_parent:
+  branch: "feature/acat-3a43-collaborative-capability-federation"
+  commit: "182e9e31aa118574b65e41baec3625a9929c2473"
+candidate_lines:
+  - id: federation_mesh
+    branch: "feature/acat-3a43-collaborative-capability-federation"
+    head: "182e9e31aa118574b65e41baec3625a9929c2473"
+    parent: "9da60a8910738ccd0e79e8ef8757ab3deb33ba3d"
+    common_ancestor: "9da60a8910738ccd0e79e8ef8757ab3deb33ba3d"
+    ahead_by: 9
+    behind_by: 0
+    status: "draft_pull_request"
+    pull_request: 73
+    ci:
+      registry: "success"
+      application_javascript: "success"
+      browser_endpoint_smoke: "success"
+    pages_preview: "success"
+    worker_deployment_for_head: "not_observed"
+  - id: knowledge_q_branch
+    branch: "feature/acat-3a44-verified-knowledge-integration-gate"
+    head: "12e773f498f4905bcbdd87902e63532e480c1b1b"
+    parent: "2bdb68a03b3fb803efc2b9c3ef2eca9106720202"
+    common_ancestor: "e41758c65dffa030019f5c08448077c8df208a9b"
+    ahead_by: 6
+    behind_by: 20
+    status: "isolated_candidate_no_open_pr_observed"
+    ci:
+      q_branch_evolution_lab: "success"
+      other_candidate_checks: "not_observed"
+    pages_preview: "success"
+    worker_deployment_for_head: "not_observed"
+shared_paths:
+  - "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md"
+  - "docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"
+divergence:
+  federation_vs_knowledge:
+    status: "diverged"
+    ahead_by: 6
+    behind_by: 20
+    common_ancestor: "e41758c65dffa030019f5c08448077c8df208a9b"
+  knowledge_vs_3a42_base:
+    status: "diverged"
+    ahead_by: 6
+    behind_by: 11
+    common_ancestor: "e41758c65dffa030019f5c08448077c8df208a9b"
+policy:
+  automatic_merge: false
+  automatic_rebase: false
+  automatic_cherry_pick: false
+  branch_deletion: false
+  production_deploy: false
+  provider_writes: false
+  supabase_migrations: false
+  permission_changes: false
+  human_review_required: true
+decision: "manual_reconciliation_required"
