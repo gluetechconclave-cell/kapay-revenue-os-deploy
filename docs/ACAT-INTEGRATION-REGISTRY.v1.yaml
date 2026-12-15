@@ -2466,3 +2466,46 @@ cross_system_evidence_gate_3a62:
     production_mutation: false
     human_review_required: true
   status: "draft_offline_event_contract_review_only"
+
+
+# ACAT 3A.63 — Adaptive Cognitive Orchestration
+adaptive_cognitive_orchestration_3a63:
+  evidence_document: "docs/ACAT-3A63-ADAPTIVE-COGNITIVE-ORCHESTRATION.md"
+  implementation:
+    evaluator: "scripts/acat-adaptive-cognitive-orchestration.rb"
+    tests: "tests/acat-adaptive-cognitive-orchestration-test.rb"
+    fixture: "tests/fixtures/acat-adaptive-cognitive-orchestration-valid.json"
+    schema: "docs/schemas/acat-adaptive-cognitive-orchestration-report.schema.json"
+    workflow: ".github/workflows/acat-adaptive-cognitive-orchestration.yml"
+  upstream_contracts: ["3A.56 task DAG", "3A.61 least-privilege capability review", "3A.62 cross-system evidence exchange"]
+  controls:
+    capability_superset_matching: true
+    data_classification_ceiling: true
+    trust_health_benchmark_digest_binding: true
+    pareto_frontier_quality_latency_cost: true
+    ambiguous_frontier_holds: true
+    dependency_cycle_and_unknown_dependency_quarantine: true
+    per_task_deadline_and_aggregate_budget_latency: true
+    deterministic_report_digest: true
+  decisions: [route_proposal_ready_for_human_review, hold, quarantine]
+  authority:
+    route_changed: false
+    provider_invoked: false
+    task_dispatched: false
+    event_dispatched: false
+    credentials_accessed: false
+    memory_written: false
+    database_written: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    task_dispatch: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_adaptive_route_proposal_only"

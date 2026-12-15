@@ -1627,3 +1627,8 @@ The Cognitive Engine and Orchestrator may propose work, but cannot directly inhe
 ## 26. ACAT 3A.62 — Cross-system evidence exchange
 
 3A.62 defines a shared event contract across Cognitive, Research, Memory, Evolution, Alignment, Verification and external adapters. It composes with 3A.61 capability review and 3A.60 supply-chain evidence. The evaluator checks allowlisted source/target/type, correlation/idempotency, monotonic source sequence, classification, TTL and digest references. It does not create a message bus, deliver events, persist state or consume replay guards atomically. Existing approved services remain the transport/storage layer; no duplicate database, scheduler or event bus is introduced.
+
+
+## 3A.63 — Adaptive Cognitive Orchestration
+
+The next layer composes 3A.56 task DAGs, 3A.61 least-privilege capability declarations and 3A.62 evidence envelopes into an offline route proposal. The evaluator filters satellites by declared capability and data classification, binds trust/health/benchmark report digests, compares quality/latency/cost on a Pareto frontier, enforces task deadlines and aggregate ceilings, and returns route_proposal_ready_for_human_review / hold / quarantine. A non-unique frontier is held; no automatic winner is selected. This is not a scheduler, broker, model registry, event bus or executor. GitHub remains source/CI, Pages remains preview surface, Workers remain a separate unresolved execution surface, and Supabase remains the existing data surface. No new infrastructure is introduced.

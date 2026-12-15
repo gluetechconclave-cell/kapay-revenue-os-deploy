@@ -1,0 +1,31 @@
+name: ACAT Adaptive Cognitive Orchestration
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-adaptive-cognitive-orchestration.rb'
+      - 'tests/acat-adaptive-cognitive-orchestration-test.rb'
+      - 'tests/fixtures/acat-adaptive-cognitive-orchestration-valid.json'
+      - 'docs/schemas/acat-adaptive-cognitive-orchestration-report.schema.json'
+      - 'docs/ACAT-3A63-*'
+      - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-adaptive-cognitive-orchestration.yml'
+  push:
+    branches: ['feature/acat-3a63-adaptive-cognitive-orchestration']
+permissions:
+  contents: read
+jobs:
+  adaptive-orchestration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-adaptive-cognitive-orchestration.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-adaptive-cognitive-orchestration-test.rb
+      - name: Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-adaptive-cognitive-orchestration-report.schema.json"))'
+      - name: Fixture evaluation
+        run: ruby scripts/acat-adaptive-cognitive-orchestration.rb tests/fixtures/acat-adaptive-cognitive-orchestration-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="route_proposal_ready_for_human_review"'

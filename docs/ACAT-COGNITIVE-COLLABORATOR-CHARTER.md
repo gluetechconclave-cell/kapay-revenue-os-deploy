@@ -138,3 +138,8 @@ Every satellite and external adapter must declare subject, adapter, resource, ac
 ## 13. Cross-system evidence exchange (3A.62)
 
 All satellites and adapters use a versioned event envelope with source/target identity, event/correlation/idempotency IDs, source sequence, classification, TTL and digest-bound provenance/capability evidence. Unknown producers/consumers, duplicates, sequence rollback and classification escalation are quarantined. Raw evidence and secrets are not transported in the envelope. The offline validator does not deliver or persist events; durable transport, atomic idempotency and retention require an independently approved adapter.
+
+
+## 14. Adaptive cognitive orchestration (3A.63)
+
+The orchestration proposal layer maps a validated task DAG to registered satellites using exact capability matching, data-classification ceilings, pinned trust/health/benchmark evidence references, per-task deadlines, aggregate budget and latency ceilings. Candidate trade-offs are evaluated on a Pareto frontier; ambiguous frontiers produce hold rather than arbitrary selection. The result is a human-review proposal only. No provider invocation, task dispatch, route mutation, credential use, Memory/DB write or authority expansion is permitted.
