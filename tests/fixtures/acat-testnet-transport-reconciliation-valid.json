@@ -1,0 +1,23 @@
+{
+  "schema": "acat.testnet-transport-reconciliation",
+  "version": 1,
+  "request": {
+    "environment": "testnet",
+    "live": false,
+    "client_order_id": "acat-fixture-001",
+    "idempotency_key": "acat-fixture-idem-001",
+    "timestamp_ms": 1000000,
+    "recv_window_ms": 5000,
+    "symbol": "BTCUSDT",
+    "side": "BUY",
+    "quantity": "0.001"
+  },
+  "events": [
+    {"client_order_id":"acat-fixture-001","sequence":1,"state":"accepted","cumulative_filled_qty":0,"environment":"testnet"},
+    {"client_order_id":"acat-fixture-001","sequence":2,"state":"partially_filled","cumulative_filled_qty":0.0004,"environment":"testnet"},
+    {"client_order_id":"acat-fixture-001","sequence":3,"state":"pending_cancel","cumulative_filled_qty":0.0004,"environment":"testnet"},
+    {"client_order_id":"acat-fixture-001","sequence":4,"state":"cancelled","cumulative_filled_qty":0.0004,"environment":"testnet"}
+  ],
+  "transport": "injected_mock",
+  "network_io_performed": false
+}

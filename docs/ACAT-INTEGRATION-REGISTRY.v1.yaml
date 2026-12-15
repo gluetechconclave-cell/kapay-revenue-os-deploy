@@ -3272,3 +3272,39 @@ testnet_adapter_contract_3a84:
     withdrawals_enabled: false
     human_review_required: true
   status: "draft_offline_adapter_conformance_review_only"
+
+
+# ACAT 3A.85 — Testnet Transport Signing & Order Reconciliation
+testnet_transport_signing_reconciliation_3a85:
+  evidence_document: "docs/ACAT-3A85-TESTNET-TRANSPORT-SIGNING-RECONCILIATION.md"
+  implementation:
+    evaluator: "scripts/acat-testnet-transport-reconciliation.rb"
+    tests: "tests/acat-testnet-transport-reconciliation-test.rb"
+    fixture: "tests/fixtures/acat-testnet-transport-reconciliation-valid.json"
+    schema: "docs/schemas/acat-testnet-transport-reconciliation.schema.json"
+    workflow: ".github/workflows/acat-testnet-transport-reconciliation.yml"
+  capabilities:
+    - canonical_request_signing_with_injected_signer
+    - timestamp_clock_skew_and_receive_window_validation
+    - bounded_rate_limit_retry_and_ambiguous_submit_reconciliation
+    - monotonic_order_event_sequence_validation
+    - partial_fill_cancel_race_and_terminal_state_reconciliation
+    - secret_redaction_and_deterministic_evidence_digest
+  controls:
+    injected_signer_only: true
+    network_io_enabled: false
+    credentials_read: false
+    endpoint_contacted: false
+    testnet_orders_submitted: false
+    live_trading_enabled: false
+    withdrawals_enabled: false
+    human_review_required: true
+  authority:
+    exchange_contacted: false
+    account_accessed: false
+    credentials_accessed: false
+    order_created: false
+    order_cancelled: false
+    funds_transferred: false
+    live_mode_enabled: false
+  status: "draft_offline_signing_and_reconciliation_contract_review_only"
