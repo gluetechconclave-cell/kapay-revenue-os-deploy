@@ -62,5 +62,5 @@ test("subscription is public read-only and symbol-bounded", () => {
   assert.equal(feed.status().order_api_enabled, false);
   assert.equal(feed.status().live_execution_enabled, false);
   feed.stop();
-  assert.throws(() => createBinancePublicFeed({ symbols:Array(21).fill("BTCUSDT"), WebSocketImpl:FakeSocket }), /invalid_symbol_subscription/);
+  assert.throws(() => createBinancePublicFeed({ symbols:Array.from({ length: 21 }, (_, i) => `TKN${i}USDT`), WebSocketImpl:FakeSocket }), /invalid_symbol_subscription/);
 });
