@@ -1647,3 +1647,18 @@ This layer closes the evidence-based improvement cycle across Cognitive, Researc
 ## 28. ACAT 3A.66 — Federated Runtime Coordination
 
 3A.66 defines an adapter readiness and compatibility contract across existing GitHub, Cloudflare Pages/Workers, Supabase and approved external AI surfaces. It binds protocol/schema versions, capability/scope declarations, classification ceilings and trust/health/observability evidence. This composes 3A.61 capability policy, 3A.62 evidence exchange, 3A.63 route proposals and 3A.65 observability. The evaluator is offline: it does not perform handshakes, establish sessions, issue credentials, poll endpoints, dispatch work or deliver events. A structurally coherent contract is only eligible for human review, not evidence that a service is live. Existing infrastructure is reused; no duplicate gateway, service mesh, database, queue or scheduler is introduced.
+
+
+## 29. ACAT 3A.67 — Authentic Autonomous Automation & Credential Governance
+
+3A.67 operationalizes the project principle that every claim must match independently observed reality. It separates provider discovery, credential issuance, storage, binding, authentication, authorization, capability testing, preview verification and production approval into distinct evidence-backed lifecycle states. Missing evidence remains unknown and causes hold; malformed scope, duplicate identity or secret leakage causes quarantine.
+
+The canonical provider-specific automation identifiers are maintained in `docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml`: GitHub, Cloudflare, Supabase, CircleCI, Buildkite, Vercel, PostHog, CoinMarketCap and Context7. The generic `API_TOKEN_AUTOMATION` alias is forbidden as a global or shared master secret. Provider-prefixed names are identifiers only and do not prove token issuance or connectivity.
+
+The Assistant Control Plane uses existing authorized connectors; the Project Runtime Plane uses only credentials stored in the exact Worker or Supabase Edge Function that consumes them; the Governance Plane stores contracts, secret names, lifecycle evidence and audit metadata, never credential values. Supabase PATs are management-plane credentials only and are not runtime database keys. GitHub App/OIDC and short-lived tokens are preferred where supported. Provider-specific API scopes must be verified against current provider documentation before issuance.
+
+3A.67 adds an offline Ruby evaluator, adversarial tests, JSON Schema and a design-only fixture. A coherent design plan is eligible for human review only; it does not establish live authentication, authorization, operational connectivity or production readiness. No credentials are minted/read/copied/rotated, no secrets are written, no provider is invoked, and no API gateway, broker, queue, database or scheduler is provisioned. Existing Workers and Edge Functions remain candidate adapter surfaces subject to separate runtime review.
+
+Autonomous authority is limited to evidence inspection, deterministic validation, documentation, isolated branch work and approved previews. Credential changes, OAuth/scopes, RLS/Auth, webhooks, financial actions, merge and production deployment remain explicitly approval-gated. Q-Branches replicate reviewed code, schemas, tests and documentation only—not identities, credentials, trust roots, permissions, user data or production authority.
+
+Current blockers carried forward from the state dump remain active: the 3A.66 Workers Builds check failure and skipped Supabase Preview, KAPAY `accounts`/`contacts` tenant-isolation gap, and ACAT Supabase security findings. 3A.67 does not waive or remediate them.
