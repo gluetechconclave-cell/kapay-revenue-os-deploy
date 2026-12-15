@@ -10,9 +10,9 @@ def fx
  c={"capability"=>t["capability"],"scopes"=>t["required_scopes"],"provider_id"=>p["satellite_id"],"execution_status"=>"not_executed","provider_invoked"=>false};c["plan_digest"]=E.digest(c)
  ev=[{"evidence_id"=>"ev-001","digest"=>"sha256:#{"3"*64}","source"=>"public-source-1","provider_id"=>p["satellite_id"],"observed_at"=>"2026-12-15T08:00:00Z","expires_at"=>"2026-12-16T08:00:00Z","signature_verified"=>true,"classification"=>"public"}]
  s={"state"=>"completed_for_review","task_id"=>t["task_id"],"task_revision"=>3,"correlation_id"=>"corr-001","request_digest"=>q["digest"],"provider_id"=>p["satellite_id"],"evidence_refs"=>ev,"review_record_digest"=>"sha256:#{"4"*64}"};s["digest"]=E.digest(s)
- [{"protocol"=>"acat.federated_cognitive_interoperability","protocol_version"=>1,"exchange_id"=>"exchange-001","correlation_id"=>"corr-001","idempotency_key"=>"idem-001","task"=>t,"requester"=>rq,"provider"=>p,"request"=>q,"capability"=>c,"response"=>s}]
+ {"protocol"=>"acat.federated_cognitive_interoperability","protocol_version"=>1,"exchange_id"=>"exchange-001","correlation_id"=>"corr-001","idempotency_key"=>"idem-001","task"=>t,"requester"=>rq,"provider"=>p,"request"=>q,"capability"=>c,"response"=>s}]
 end
-x=fx;r=E.evaluate(x);puts JSON.pretty_generate(r)
+x=fx;r=E.evaluate(x)
 ck("valid exchange reviewable",r["decision"]=="exchange_coherent_for_human_review")
 ck("authority disabled",r["authority"].values_at("provider_invocation","task_execution","memory_write","production_mutation").all?{|v|v==false})
 ck("deterministic report",r["report_digest"]==E.evaluate(x)["report_digest"])
