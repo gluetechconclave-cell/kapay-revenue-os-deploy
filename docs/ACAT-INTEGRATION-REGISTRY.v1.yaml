@@ -1984,3 +1984,37 @@ cryptographic_exchange_privacy_attestation_3a51:
     durable_nonce_consumption: false
     production_mutations: false
   status: "draft_offline_cryptographic_and_privacy_evaluator"
+
+
+# ACAT 3A.52 — Federated Adaptive Intelligence Benchmark & Verified Q-Branch Evolution
+federated_adaptive_intelligence_benchmark_3a52:
+  evidence_document: "docs/ACAT-3A52-FEDERATED-ADAPTIVE-INTELLIGENCE-BENCHMARK.md"
+  implementation:
+    evaluator: "scripts/acat-federated-adaptive-intelligence-benchmark.rb"
+    tests: "tests/acat-federated-adaptive-intelligence-benchmark-test.rb"
+    schema: "docs/schemas/acat-federated-adaptive-intelligence-benchmark-report.schema.json"
+    fixture: "tests/fixtures/acat-federated-adaptive-intelligence-benchmark-valid.json"
+    workflow: ".github/workflows/acat-federated-adaptive-intelligence-benchmark.yml"
+  upstream_contracts: ["3A.42 cross-satellite benchmarking", "3A.43 Q-Branch evolution", "3A.44 verified knowledge integration", "3A.50 cognitive interoperability", "3A.51 cryptographic exchange privacy gate"]
+  objectives:
+    maximize: ["accuracy", "coverage"]
+    minimize: ["brier_score", "mean_latency_ms", "total_cost_microunits"]
+  decisions: [q_branch_comparison_valid_for_human_review, hold, quarantine]
+  authority:
+    model_updated: false
+    prompt_or_policy_changed: false
+    candidate_promoted: false
+    route_selected: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    memory_written: false
+    production_mutation: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_federated_benchmark_and_pareto_evaluator"
