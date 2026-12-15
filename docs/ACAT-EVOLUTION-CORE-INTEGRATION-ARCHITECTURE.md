@@ -1458,3 +1458,16 @@ Distinct provider IDs are only an independence proxy. Signature verification, is
 Статусы не выводятся друг из друга автоматически. Например, connected не означает tested; preview не означает production; успешный CI не означает deployment; production deployment не означает production approval.
 
 Подробная композиция и fail-closed gate: docs/ACAT-3A55-FEDERATED-EVIDENCE-BINDING-AND-READINESS-GATE.md.
+
+
+## ACAT 3A.57 — Adaptive Cross-Satellite Correlation & Drift Intelligence
+
+3A.57 composes normalized provider observations into a typed correlation graph. It verifies exact PR-head-to-commit, workflow-to-commit and Pages-deployment-to-commit links using immutable SHA/resource identifiers. It keeps resource containment separate from release lineage: a Supabase project may be observed to contain a migration ledger and Edge Functions without proving that a particular GitHub commit produced those deployed artifacts.
+
+Edges use four explicit states: verified, observed, unproven, and blocked. Missing or ambiguous lineage remains unproven; timestamps, branch names and matching function versions are not substitutes for an immutable release manifest. Drift findings include skipped Preview surfaces, missing commit-to-migration/function lineage, CRM scope-model gaps and Edge Function authentication-posture review.
+
+The offline evaluator checks unique graph identities, evidence references, freshness, exact commit binding, deployment outcome, secret-like fields and deterministic graph digest. It emits review candidates only; it does not dispatch provider calls, mutate resources, grant authority, approve production or change credentials.
+
+Observed baseline: GitHub PR #95 exact HEAD 813cf750f5928a4e9ff1c12d73349ee312b1c69d has three successful checks. Cloudflare Pages kapay-revenue-os has a successful Preview for the exact SHA; kapay-revenue-os-react-preview skipped the same branch due to branch_config. Supabase project oliyosohbvroweyywzhf is ACTIVE_HEALTHY with 20 migration records and two active Edge Functions, but no immutable commit-to-migration/function release lineage was observed. CRM account/contact schema lacks workspace_id and direction_id; previously identified RLS risks remain open.
+
+The next architectural step is 3A.60, a signed release-lineage manifest binding commit, migration bundle, function artifact and deployment resource, independently verified before any production promotion.
