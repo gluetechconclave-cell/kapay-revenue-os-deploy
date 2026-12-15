@@ -1662,3 +1662,18 @@ The Assistant Control Plane uses existing authorized connectors; the Project Run
 Autonomous authority is limited to evidence inspection, deterministic validation, documentation, isolated branch work and approved previews. Credential changes, OAuth/scopes, RLS/Auth, webhooks, financial actions, merge and production deployment remain explicitly approval-gated. Q-Branches replicate reviewed code, schemas, tests and documentation only—not identities, credentials, trust roots, permissions, user data or production authority.
 
 Current blockers carried forward from the state dump remain active: the 3A.66 Workers Builds check failure and skipped Supabase Preview, KAPAY `accounts`/`contacts` tenant-isolation gap, and ACAT Supabase security findings. 3A.67 does not waive or remediate them.
+
+
+---
+
+## 30. ACAT 3A.68 — Paper Trading & Live Trading
+
+3A.68 establishes a P0 trading integration domain with strict separation between research, historical backtesting, forward paper execution, exchange testnet and real-money execution. Paper Trading is the first implementation milestone; Live Trading remains disabled by default and requires separate owner-scoped authorization.
+
+The current assistant connector surface includes Binance read-only market data, TraderSpy signal/technical/derivatives analytics, CoinMarketCap market research, Trader AI strategy DSL/historical backtests and a public leaderboard of third-party real-money bots, plus read-only Hyperliquid portfolio auditing. These connector capabilities do not prove application-runtime connectivity. A third-party leaderboard bot is not an agent trading the user's account. Historical backtesting is not forward paper execution. The currently exposed Binance tool catalog does not show order placement, cancellation, account balance or withdrawal methods.
+
+The target trading plane consists of provider-neutral market-data adapters, normalized evidence, a versioned strategy research lab, independent pre-trade risk gates, a deterministic paper ledger/fill simulator, a separate testnet adapter, and a disabled-by-default live execution adapter. Paper mode has no route to real order endpoints. Paper, testnet and live use separate identities and secret stores; an order's execution mode is immutable.
+
+The risk authority enforces instrument/strategy/account allowlists, freshness checks, per-order and aggregate notional caps, leverage and exposure limits, daily loss and drawdown limits, spread/slippage guards, idempotency, reconciliation and an independent kill switch. Unknown critical inputs fail closed. AI agents may propose tighter constraints but cannot relax hard risk limits. Withdrawals, transfers and collateral movement are outside the trading adapter's capabilities.
+
+The canonical specification and current evidence inventory are in `docs/ACAT-3A68-PAPER-LIVE-TRADING-INTEGRATION.md` and `paper_live_trading_integration_3a68` in the Integration Registry. Current status: research connectors observed; project-native forward paper engine not verified; no exchange account linked, no trading key accessed, no order router deployed, and live execution disabled. Existing Supabase RLS/tenant-isolation and deployment preview blockers remain active. No DB, secrets, account, trading, production or paid changes were performed.
