@@ -1,0 +1,26 @@
+name: ACAT federation convergence
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federation-convergence.rb'
+      - 'tests/acat-federation-convergence-test.rb'
+      - 'docs/registry/ACAT-3A42-FEDERATION-CONVERGENCE.yaml'
+      - 'docs/schemas/acat-federation-convergence-manifest.schema.json'
+      - 'docs/ACAT-3A42-*'
+      - '.github/workflows/acat-federation-convergence.yml'
+  push:
+    branches: ['feature/acat-3a42-federation-convergence-control']
+permissions:
+  contents: read
+jobs:
+  convergence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federation-convergence.rb
+      - name: Offline convergence tests
+        run: ruby tests/acat-federation-convergence-test.rb
+      - name: YAML and JSON parse
+        run: ruby -ryaml -rjson -e 'YAML.safe_load_file("docs/registry/ACAT-3A42-FEDERATION-CONVERGENCE.yaml", aliases: false); JSON.parse(File.read("docs/schemas/acat-federation-convergence-manifest.schema.json"))'

@@ -1,0 +1,48 @@
+schema: acat.federation_convergence_manifest
+version: 1
+snapshot_at: "2026-12-15T00:00:00Z"
+status_semantics:
+  observed: "Provider or repository fact captured at a point in time."
+  verified: "Evidence passed its declared validation and freshness checks."
+  unknown: "Missing, stale, contradictory or unauthenticated evidence."
+promotion_policy:
+  automatic_merge: false
+  automatic_deploy: false
+  unknown_blocks_promotion: true
+  require_exact_head_ci: true
+  require_human_approval: true
+candidates:
+  - pr: 55
+    stage: "3A.34"
+    workstream: authorization_provenance_rls
+    base_line: "3A.33 transaction coordinator"
+    relationship: parallel_candidate
+    promotion: blocked_pending_contract_reconciliation
+  - pr: 65
+    stage: "3A.34"
+    workstream: external_capability_ecosystem
+    base_line: "3A.33 drift reconciliation"
+    relationship: parallel_candidate
+    promotion: blocked_pending_contract_reconciliation
+  - pr: 56
+    stage: "3A.35"
+    workstream: capability_governance
+    base_pr: 55
+    relationship: dependent_candidate
+    promotion: blocked_pending_parent_reconciliation
+  - pr: 66
+    stage: "3A.35"
+    workstream: live_evidence_reconciliation
+    base_pr: 65
+    relationship: dependent_candidate
+    promotion: blocked_pending_parent_reconciliation
+  - pr: 68
+    stage: "3A.41"
+    workstream: semantic_evidence_graph
+    relationship: parallel_candidate
+    promotion: blocked_pending_shared_contract_review
+  - pr: 69
+    stage: "3A.41"
+    workstream: trust_continuity_revocation
+    relationship: parallel_candidate
+    promotion: blocked_pending_shared_contract_review
