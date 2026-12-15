@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Observability Measurement v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "provider",
+    "resource",
+    "environment",
+    "metric",
+    "unit",
+    "value",
+    "window_start",
+    "window_end",
+    "sample_count",
+    "measured_at",
+    "expires_at",
+    "provenance_ref"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.observability_measurement"
+    },
+    "version": {
+      "const": 1
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "enum": [
+        "development",
+        "preview",
+        "production",
+        "unknown"
+      ]
+    },
+    "metric": {
+      "enum": [
+        "availability",
+        "latency_p50",
+        "latency_p95",
+        "error_rate",
+        "retry_rate",
+        "queue_age",
+        "quota_headroom",
+        "evidence_freshness"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "ratio",
+        "milliseconds",
+        "seconds"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "minimum": 0
+    },
+    "window_start": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window_end": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sample_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "measured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "provenance_ref": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}
