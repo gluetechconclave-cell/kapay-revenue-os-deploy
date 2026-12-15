@@ -1754,3 +1754,8 @@ Promote only with reproducible out-of-sample evidence, net-of-fees and funding e
 ## 3A.71 — Federated Paper Trading & Strategy Benchmarking
 
 The market-intelligence federation now has a deterministic paper-evaluation lane: pinned trade snapshots → normalized assumptions → adverse fill-cost simulation → gross/net metrics → drawdown → human review. Competing strategy branches must share the same dataset and cost model. Preserve negative results and regime-specific degradation; do not infer future performance from synthetic fixtures or a single historical window. The evaluator is offline-only and cannot access exchange/account endpoints, credentials, create orders, persist portfolio state, change risk policy or enable Live execution. Next: portfolio-level exposure and capital-allocation stress testing.
+
+
+## 3A.72 — Federated Portfolio Risk & Capital Allocation
+
+A portfolio risk plane sits between strategy research/paper evaluation and any future execution gateway. It evaluates pinned exposure snapshots against explicit leverage, concentration, daily-loss, drawdown and stress limits. It reports remaining headroom and deterministic reason codes; it does not allocate or move capital. Research Q-Branches cannot author or override risk policy. Missing inputs hold/quarantine rather than being coerced to zero. The evaluator is offline and has no exchange, account, credential, order, portfolio-write or live-mode authority. Next gate: a separately reviewed exchange adapter and reconciliation contract.

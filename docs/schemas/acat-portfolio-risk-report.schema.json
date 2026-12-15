@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Portfolio Risk Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "metrics",
+    "reasons",
+    "input_digest",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.portfolio-risk-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "portfolio_within_declared_limits_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "input_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "exchange_contacted",
+        "account_accessed",
+        "credentials_accessed",
+        "order_created",
+        "order_cancelled",
+        "funds_transferred",
+        "portfolio_written",
+        "memory_written",
+        "database_written",
+        "risk_policy_changed",
+        "live_mode_enabled",
+        "human_review_required"
+      ],
+      "properties": {
+        "exchange_contacted": {
+          "const": false
+        },
+        "account_accessed": {
+          "const": false
+        },
+        "credentials_accessed": {
+          "const": false
+        },
+        "order_created": {
+          "const": false
+        },
+        "order_cancelled": {
+          "const": false
+        },
+        "funds_transferred": {
+          "const": false
+        },
+        "portfolio_written": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "risk_policy_changed": {
+          "const": false
+        },
+        "live_mode_enabled": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

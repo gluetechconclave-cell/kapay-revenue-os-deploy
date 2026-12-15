@@ -220,3 +220,13 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Evaluate drawdown, tail risk, regime stability and cost sensitivity; never promote on gross return alone.
 - Paper simulation is offline and cannot access accounts, credentials or exchange endpoints, create orders or enable Live mode.
 - Live execution remains disabled by default and requires separate governance, security review and explicit owner approval.
+
+
+## 15. Federated Portfolio Risk & Capital Allocation (3A.72)
+
+- Keep portfolio risk evaluation independent from strategy authors and execution credentials.
+- Evaluate gross/net leverage, symbol and asset-class concentration, daily loss, drawdown and declared stress scenarios.
+- Unknown or missing inputs are never zero-filled; malformed identities and impossible ranges quarantine.
+- Report limit headroom, but do not choose assets, size orders, rebalance or move capital.
+- Risk-limit changes require explicit owner approval and independent review; agents cannot relax their own constraints.
+- Offline evaluation cannot access exchange accounts, credentials or endpoints, write portfolio state or enable Live mode.

@@ -2833,3 +2833,41 @@ federated_paper_trading_benchmark_3a71:
     live_mode_enabled: false
     risk_policy_changed: false
   status: "draft_offline_paper_benchmark_review_only"
+
+
+# ACAT 3A.72 — Federated Portfolio Risk & Capital Allocation
+federated_portfolio_risk_capital_allocation_3a72:
+  evidence_document: "docs/ACAT-3A72-FEDERATED-PORTFOLIO-RISK-CAPITAL-ALLOCATION.md"
+  implementation:
+    evaluator: "scripts/acat-portfolio-risk-evaluator.rb"
+    tests: "tests/acat-portfolio-risk-evaluator-test.rb"
+    fixture: "tests/fixtures/acat-portfolio-risk-valid.json"
+    schema: "docs/schemas/acat-portfolio-risk-report.schema.json"
+    workflow: ".github/workflows/acat-portfolio-risk-evaluator.yml"
+  capabilities:
+    - gross_net_leverage_evaluation
+    - symbol_and_asset_class_concentration_checks
+    - daily_loss_and_drawdown_limits
+    - declared_portfolio_stress_scenarios
+    - capital_headroom_reporting
+  controls:
+    pinned_input_digest: true
+    missing_values_quarantined: true
+    human_review_required: true
+    automatic_capital_allocation: false
+    automatic_rebalancing: false
+    autonomous_risk_limit_changes: false
+    live_trading_enabled: false
+  authority:
+    exchange_contacted: false
+    account_accessed: false
+    credentials_accessed: false
+    order_created: false
+    order_cancelled: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    risk_policy_changed: false
+    live_mode_enabled: false
+  status: "draft_offline_portfolio_risk_review_only"

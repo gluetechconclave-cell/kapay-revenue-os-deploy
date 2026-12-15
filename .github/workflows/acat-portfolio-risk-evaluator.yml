@@ -1,0 +1,24 @@
+name: ACAT Portfolio Risk Evaluator
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-portfolio-risk-evaluator.rb'
+      - 'tests/acat-portfolio-risk-evaluator-test.rb'
+      - 'tests/fixtures/acat-portfolio-risk-valid.json'
+      - 'docs/schemas/acat-portfolio-risk-report.schema.json'
+      - '.github/workflows/acat-portfolio-risk-evaluator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portfolio-risk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -c scripts/acat-portfolio-risk-evaluator.rb
+      - run: ruby tests/acat-portfolio-risk-evaluator-test.rb
+      - run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-portfolio-risk-valid.json")); JSON.parse(File.read("docs/schemas/acat-portfolio-risk-report.schema.json"))'
+      - run: ruby scripts/acat-portfolio-risk-evaluator.rb tests/fixtures/acat-portfolio-risk-valid.json
