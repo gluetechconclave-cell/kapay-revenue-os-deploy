@@ -50,16 +50,23 @@ module ACAT
     end
 
     def reject(reason, portfolio_id = nil)
-      {
+      report = {
         "schema" => "acat.paper-portfolio-ledger-report", "version" => 1,
         "decision" => "quarantine", "reason" => reason, "portfolio_id" => portfolio_id,
-        "journal" => [], "duplicates_ignored" => [], "authority" => authority
+        "journal" => [], "duplicates_ignored" => [], "balances" => {}, "positions" => [],
+        "pnl" => { "realized" => "0", "unrealized" => "0", "total" => "0" },
+        "valuation" => { "cash" => "0", "marked_positions" => "0", "equity" => "0", "unmarked_position_count" => 0 },
+        "reconciliation" => { "input_event_count" => 0, "applied_event_count" => 0, "duplicate_event_count" => 0, "journal_head" => "GENESIS", "balanced" => false },
+        "authority" => authority
       }
+      report["report_digest"] = digest(report)
+      report
     end
 
     def run(input)
       return reject("input must be an object") unless input.is_a?(Hash)
       return reject("schema/version mismatch") unless input["schema"] == "acat.paper-portfolio-input" && input["version"] == 1
+      return reject("mode must be exactly paper") unless input["mode"] == "paper"
       portfolio = input["portfolio"]
       return reject("portfolio must be an object") unless portfolio.is_a?(Hash)
       portfolio_id = portfolio["portfolio_id"]
