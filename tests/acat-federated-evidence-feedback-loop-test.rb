@@ -15,7 +15,11 @@ class FederatedEvidenceFeedbackLoopTest < Minitest::Test
   assert_includes r["holds"],"claim-1:conflicting_feedback_requires_semantic_review"
  end
  def test_duplicate_event_quarantines;x=fixture;x["feedback_events"]<<x["feedback_events"][0].dup;assert_equal "quarantine",E.evaluate(x)["decision"];end
- def test_duplicate_sequence_quarantines;x=fixture;x["feedback_events"][1]["sequence"]=1;assert_equal "quarantine",E.evaluate(x)["decision"];end
+ def test_duplicate_sequence_quarantines
+  x=fixture;duplicate=x["feedback_events"][1].dup;duplicate["event_id"]="fb-3";duplicate["satellite_id"]="cognitive";duplicate["sequence"]=1
+  x["feedback_events"]<<duplicate
+  assert_equal "quarantine",E.evaluate(x)["decision"]
+ end
  def test_bad_attestation_digest_quarantines;x=fixture;x["feedback_events"][0]["trust_report_digest"]="bad";assert_equal "quarantine",E.evaluate(x)["decision"];end
  def test_missing_reviewer_holds;x=fixture;x["feedback_events"][0]["independent_review"]=false;assert_equal "hold",E.evaluate(x)["decision"];end
  def test_insufficient_sample_holds;x=fixture;x["feedback_events"].pop;assert_equal "hold",E.evaluate(x)["decision"];end
