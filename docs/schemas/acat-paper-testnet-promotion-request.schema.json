@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/acat-paper-testnet-promotion-request.schema.json",
+  "title": "ACAT Paper-to-Testnet Promotion Evidence Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "evaluation_time",
+    "venue",
+    "evidence",
+    "promotion_policy"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.paper-testnet-promotion-request"
+    },
+    "version": {
+      "const": 1
+    },
+    "evaluation_time": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "venue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "product",
+        "environment"
+      ],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1
+        },
+        "environment": {
+          "const": "testnet"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "minProperties": 6,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "commit",
+          "checked_at",
+          "max_age_seconds",
+          "checks"
+        ],
+        "properties": {
+          "status": {
+            "const": "passed"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "checked_at": {
+            "type": "integer"
+          },
+          "max_age_seconds": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "checks": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "const": "success"
+            }
+          }
+        }
+      }
+    },
+    "promotion_policy": {
+      "const": {
+        "automatic_promotion": false,
+        "human_review_required": true
+      }
+    }
+  }
+}\n
