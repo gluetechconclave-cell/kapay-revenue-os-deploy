@@ -44,7 +44,9 @@ module ACAT
       ask = positive(payload["askPrice"])
       return quarantine("invalid top of book") unless bid && ask && ask >= bid
 
-      event_time = payload["closeTime"] || payload["eventTime"] || payload["E"]
+      provider_event_time = payload["closeTime"] || payload["eventTime"] || payload["E"]
+      timestamp_basis = provider_event_time ? "provider_event_time" : input["timestamp_basis"]
+      event_time = provider_event_time || (timestamp_basis == "client_observed_snapshot" ? input["observation_time_ms"] : nil)
       received_at = input["received_at_ms"]
       as_of = input["as_of_ms"]
       ttl = input["ttl_ms"]
@@ -53,6 +55,8 @@ module ACAT
       end
       return quarantine("future-dated source event") if event_time > as_of || received_at > as_of
       return quarantine("receive time precedes source event time") if received_at < event_time
+      return quarantine("unsupported timestamp basis") unless %w[provider_event_time client_observed_snapshot].include?(timestamp_basis)
+      return quarantine("client observation timestamp missing") if timestamp_basis == "client_observed_snapshot" && !input["observation_time_ms"].is_a?(Integer)
       return quarantine("invalid ttl") unless ttl.positive?
       age = as_of - event_time
       return quarantine("stale source event") if age > ttl
@@ -77,6 +81,7 @@ module ACAT
         "symbol_native" => symbol,
         "symbol_canonical" => instrument,
         "event_time" => event_time,
+        "event_time_basis" => timestamp_basis,
         "received_at" => received_at,
         "normalized_at" => as_of,
         "valid_until" => event_time + ttl,
@@ -85,9 +90,10 @@ module ACAT
         "quality" => {
           "status" => "accepted",
           "freshness_ms" => age,
+          "freshness_basis" => timestamp_basis == "provider_event_time" ? "provider_event_time" : "client_capture_age",
           "completeness" => 1.0,
           "conflict_group" => nil,
-          "warnings" => []
+          "warnings" => (timestamp_basis == "client_observed_snapshot" ? ["provider response has no exchange event timestamp; client capture time used"] : [])
         },
         "classification" => "public_market_data",
         "retention_class" => "bounded",
