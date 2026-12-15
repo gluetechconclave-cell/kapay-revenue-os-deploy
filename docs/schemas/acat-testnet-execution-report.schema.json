@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "acat-testnet-execution-report.schema.json",
+  "title": "ACAT Testnet Execution Report",
+  "type": "object",
+  "required": ["schema", "version", "decision", "order", "reconciliation", "authority", "report_digest"],
+  "properties": {
+    "schema": { "const": "acat.testnet-execution-report" },
+    "version": { "const": 1 },
+    "decision": { "enum": ["reconciled", "quarantine"] },
+    "reason": { "type": "string" },
+    "order": {
+      "type": "object",
+      "required": ["client_order_id", "status", "requested_quantity", "filled_quantity", "remaining_quantity", "filled_notional", "fees", "fills"],
+      "properties": {
+        "client_order_id": { "type": ["string", "null"] },
+        "exchange_order_id": { "type": ["string", "null"] },
+        "venue": { "type": ["string", "null"] },
+        "instrument_id": { "type": ["string", "null"] },
+        "side": { "enum": ["buy", "sell", null] },
+        "status": { "enum": ["submitted", "accepted", "partially_filled", "filled", "cancelled", "rejected", "expired", "quarantined"] },
+        "requested_quantity": { "type": ["string", "null"] },
+        "filled_quantity": { "type": "string" },
+        "remaining_quantity": { "type": ["string", "null"] },
+        "filled_notional": { "type": "string" },
+        "fees": { "type": "string" },
+        "fills": { "type": "array" }
+      }
+    },
+    "reconciliation": {
+      "type": "object",
+      "required": ["input_event_count", "applied_event_count", "duplicates_ignored", "balanced"],
+      "properties": {
+        "input_event_count": { "type": "integer", "minimum": 0 },
+        "applied_event_count": { "type": "integer", "minimum": 0 },
+        "duplicates_ignored": { "type": "integer", "minimum": 0 },
+        "balanced": { "type": "boolean" }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": ["exchange_contacted", "credentials_accessed", "request_signed", "real_order_created", "real_order_cancelled", "funds_transferred", "withdrawal_enabled", "database_written", "live_order_authorized"],
+      "properties": {
+        "exchange_contacted": { "const": false },
+        "credentials_accessed": { "const": false },
+        "request_signed": { "const": false },
+        "real_order_created": { "const": false },
+        "real_order_cancelled": { "const": false },
+        "funds_transferred": { "const": false },
+        "withdrawal_enabled": { "const": false },
+        "database_written": { "const": false },
+        "live_order_authorized": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  },
+  "additionalProperties": false
+}
