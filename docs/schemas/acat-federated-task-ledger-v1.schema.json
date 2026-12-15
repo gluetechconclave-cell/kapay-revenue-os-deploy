@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-federated-task-ledger-v1.schema.json",
+  "title": "ACAT Federated Task Ledger Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "correlation_id",
+    "idempotency_key",
+    "task_digest",
+    "event_id",
+    "sequence",
+    "event_type",
+    "occurred_at",
+    "actor_class",
+    "previous_event_digest",
+    "event_digest",
+    "evidence_ref"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 256
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event_type": {
+      "enum": [
+        "received",
+        "validated",
+        "planned",
+        "approval_pending",
+        "approved",
+        "rejected",
+        "dispatched",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "expired"
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "actor_class": {
+      "enum": [
+        "requester",
+        "validator",
+        "planner",
+        "approver",
+        "executor",
+        "provider",
+        "reconciler"
+      ]
+    },
+    "previous_event_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "event_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512
+    },
+    "reason_code": {
+      "type": "string",
+      "maxLength": 128
+    }
+  }
+}
