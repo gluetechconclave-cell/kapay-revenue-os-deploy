@@ -4,7 +4,7 @@ require "digest"
 module ACAT
   module SkillSupplyChainGate
     module_function
-    D=/\\Asha256:[0-9a-f]{64}\\z/; I=/\\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\\z/
+    D=/\Asha256:[0-9a-f]{64}\z/; I=/\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\z/
     ALLOWED=%w[procedure prompt_template evaluation_rubric code_module adapter_spec workflow_template documentation].freeze
     REQUIRED=%w[static_analysis dependency_audit malware_scan secret_scan].freeze
     DENY=%w[credentials secrets api_keys tokens passwords private_keys model_weights model_identity agent_identity trust_roots permissions capabilities execution_authority budget_ceiling oauth_scopes system_policy].freeze
@@ -28,7 +28,7 @@ module ACAT
       q<<"artifact_path_invalid_or_duplicate" if paths.any?{|v|!v.is_a?(String)||v.empty?||v.start_with?("/")||v.split("/").include?("..")}||paths.uniq.length!=paths.length
       fs.each{|f|next unless f.is_a?(Hash);h<<"file_digest_invalid" unless vd(f["digest"]);h<<"file_size_invalid" unless f["size_bytes"].is_a?(Integer)&&f["size_bytes"]>=0}
       h<<"artifact_digest_invalid" unless vd(a["artifact_digest"]);c["artifact_inventory_valid"]=h.none?{|v|v.start_with?("artifact_")||v.start_with?("file_")}
-      q<<"provenance_subject_mismatch" unless p["subject_digest"]==a["artifact_digest"];h<<"provenance_source_missing" unless vi(p["source_id"]);h<<"provenance_builder_missing" unless vi(p["builder_id"]);h<<"provenance_timestamp_invalid" unless p["created_at"].is_a?(String)&&p["created_at"].match?(/\\A\\d{4}-\\d{2}-\\d{2}T/);h<<"signature_reference_missing" unless vd(p["signature_digest"]);h<<"trust_root_pin_missing" unless vd(p["trust_root_digest"]);c["provenance_bound"]=h.none?{|v|v.start_with?("provenance_")||v.start_with?("signature_")||v.start_with?("trust_root_")}&&q.none?{|v|v.start_with?("provenance_")}
+      q<<"provenance_subject_mismatch" unless p["subject_digest"]==a["artifact_digest"];h<<"provenance_source_missing" unless vi(p["source_id"]);h<<"provenance_builder_missing" unless vi(p["builder_id"]);h<<"provenance_timestamp_invalid" unless p["created_at"].is_a?(String)&&p["created_at"].match?(/\A\d{4}-\d{2}-\d{2}T/);h<<"signature_reference_missing" unless vd(p["signature_digest"]);h<<"trust_root_pin_missing" unless vd(p["trust_root_digest"]);c["provenance_bound"]=h.none?{|v|v.start_with?("provenance_")||v.start_with?("signature_")||v.start_with?("trust_root_")}&&q.none?{|v|v.start_with?("provenance_")}
       deps=s["dependencies"].is_a?(Array) ? s["dependencies"] : [];h<<"sbom_format_invalid" unless %w[SPDX-2.3 CycloneDX-1.6].include?(s["format"]);h<<"sbom_inventory_missing" if deps.empty?;deps.each{|d|h<<"sbom_dependency_incomplete" unless d.is_a?(Hash)&&%w[name version license].all?{|k|vi(d[k])}};h<<"sbom_digest_invalid" unless vd(s["digest"]);c["sbom_declared"]=h.none?{|v|v.start_with?("sbom_")}
       names=sc.map{|v|v.is_a?(Hash) ? v["name"] : nil};missing=REQUIRED-names;h<<"required_scan_missing" unless missing.empty?;q<<"duplicate_scan_record" if names.compact.uniq.length!=names.compact.length
       sc.each{|v|next unless v.is_a?(Hash);h<<"scan_tool_missing" unless vi(v["tool_id"]);h<<"scan_evidence_digest_invalid" unless vd(v["evidence_digest"]);q<<"malware_finding" if v["name"]=="malware_scan"&&v["status"]=="malicious";h<<"scan_not_clean" unless v["status"]=="clean";h<<"scan_stale" unless v["fresh"]==true};c["required_scans_present"]=missing.empty?
