@@ -150,7 +150,7 @@ module ACAT
           next
         end
         id = candidate["candidate_id"]
-        unless id.is_a?(String) && id.match?(/\\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\\z/) && !seen_ids[id]
+        unless id.is_a?(String) && id.match?(/\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\z/) && !seen_ids[id]
           invalid_records += 1
           next
         end
