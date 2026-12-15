@@ -61,7 +61,7 @@ class ACATPaperPortfolioLedgerTest < Minitest::Test
       fill(id: "b1", side: "buy", quantity: "1", price: "100", fee: "0.01", fee_asset: "BTC")
     ], opening: { "USDT" => "1000", "BTC" => "0" }))
     assert_equal "0.99", r["positions"]["BTC/USDT"]["quantity"]
-    assert_equal "100", r["positions"]["BTC/USDT"]["average_cost"]
+    assert_equal "101.01010101010101010101010101", r["positions"]["BTC/USDT"]["average_cost"]
   end
 
   def test_exact_duplicate_fill_is_idempotent
