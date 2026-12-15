@@ -3191,3 +3191,21 @@ paper_to_testnet_promotion_gate_3a81:
   database_writes: false
   human_review_required: true
   status: "draft_offline_evidence_gate"
+# ACAT 3A.82 — Provider-neutral execution adapter contract
+provider_neutral_execution_contract_3a82:
+  evidence_document: "docs/ACAT-3A82-PROVIDER-NEUTRAL-EXECUTION-ADAPTER-CONTRACT.md"
+  evaluator: "scripts/acat-provider-neutral-execution-contract.rb"
+  tests: "tests/acat-provider-neutral-execution-contract-test.rb"
+  schema: "docs/schemas/acat-provider-neutral-execution-contract.schema.json"
+  workflow: ".github/workflows/acat-provider-neutral-execution-contract.yml"
+  environment: "testnet_only_contract_simulation"
+  lifecycle: [submitted, accepted, partially_filled, filled, cancel_pending, cancelled, rejected, expired, uncertain]
+  idempotency: "event_id_payload_digest"
+  timeout_recovery: "query_before_retry_same_client_order_id"
+  transfer: false
+  withdrawal: false
+  live: false
+  network_connectivity: false
+  credential_access: false
+  order_dispatch: false
+  status: "draft_offline_contract"
