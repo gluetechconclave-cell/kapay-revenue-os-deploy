@@ -1606,3 +1606,7 @@ Q-Branch «квантовая репликация» трактуется как
 3A.59 вводит artifact-only transfer между сателлитами. Q-Branches обязаны использовать общий benchmark и artifact digest, независимые ветви, непересекающиеся train/holdout case IDs и единые acceptance guardrails. Сравниваются accuracy, Brier, latency и cost; ухудшение приводит к hold, а leakage, identity collisions, benchmark mismatch и попытки передачи секретов/полномочий — к quarantine.
 
 Положительный report не исполняет и не продвигает skill. Он лишь формирует human-review candidate. Модельные веса, identity, credentials, trust, permissions, capabilities, budget и execution authority никогда не входят в переносимый пакет. Supply-chain scanning, sandbox и реальное внедрение остаются отдельными будущими контурами.
+
+## 24. ACAT 3A.60 — Skill supply-chain gate
+
+3A.60 добавляет offline gate: artifact inventory, provenance binding, SBOM, scan evidence, constrained read-only sandbox plan и rollback proof. Результаты: `skill_package_eligible_for_human_review`, `hold`, `quarantine`. Реализация проверяет переданные метаданные, не исполняет артефакты, не создаёт OS/container isolation, не проводит malware scanning и не верифицирует подписи. Для реального promotion необходимы isolated runner, cryptographic verifier с независимым trust root, egress/secret isolation, quotas, security review, human approval и rollback rehearsal. Production authority выключена.

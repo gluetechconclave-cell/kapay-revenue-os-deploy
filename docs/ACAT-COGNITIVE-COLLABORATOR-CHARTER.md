@@ -126,3 +126,7 @@ Evidence оценивается по provenance, свежести, полнот�
 Q-Branches сравнивают альтернативы на одинаковых benchmark и policy digests. Они не получают production write access и не обмениваются identity, model weights, credentials, trust roots, permissions, capabilities, budgets или execution authority. Положительный результат означает только eligibility for human review. Реальное продвижение навыка требует отдельного approval, supply-chain проверки, sandbox и rollback plan.
 
 Контур самоулучшения измеряет не число новых агентов, а воспроизводимый прирост качества без ухудшения калибровки, безопасности, стоимости и управляемости.
+
+## 11. Supply-chain safety and controlled skill promotion
+
+Каждый skill package проходит inventory, provenance binding, SBOM, static/dependency/malware/secret scan evidence, read-only sandbox plan и rollback proof. Неполные evidence дают hold; malware, path traversal, запрещённые поля и расширение capabilities дают quarantine. Offline gate не запускает артефакты и не является настоящим sandbox. Promotion требует отдельного human approval, криптографически проверенной provenance, реально изолированного runner, независимого security review и rollback rehearsal.
