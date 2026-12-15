@@ -1748,3 +1748,14 @@ This stage is an offline reducer only. Its append-only journal is generated in m
 The existing Q-Branch Lab is reused to compare accounting variants against identical replay fixtures and pinned policy/benchmark digests. It reports evidence for comparative review and does not autonomously promote a candidate. Binance remains public market-data-only; research satellites have no order authority. The Live Execution Gate remains fail-closed and independent from the Paper Ledger.
 
 3A.73 acceptance requires deterministic replay, accounting regression tests, idempotency/collision tests, hash-chain stability and all-false authority flags. No database write, production deployment, merge, secret provisioning, real order, transfer, withdrawal or paid action is authorized by this stage.
+
+---
+## 36. ACAT 3A.74 — Strategy Intent & Independent Risk Authority
+
+3A.74 introduces a deterministic, fail-closed Strategy Risk Authority and a governed paper-cycle orchestrator. A strategy intent is an explicit proposal envelope; the stage does not invent signals, optimize a live strategy, or autonomously choose an instrument. The risk authority checks the approved intent against a versioned policy digest, instrument/side allowlists, order and position notional caps, gross exposure, portfolio exposure percentage, daily loss, drawdown, spread, observation freshness, open-position count and a kill switch.
+
+The governed cycle derives current portfolio state by replaying the supplied prior paper events through the 3A.73 reducer before evaluating risk. If any risk check denies, the Paper Engine is not called. If risk allows, the cycle passes the intent to the existing paper-only engine and portfolio reducer. All reports retain explicit non-live authority flags.
+
+The present approval state and risk context are fixture-level/offline inputs. The policy digest is a deterministic integrity identifier, not a cryptographic human signature. Daily realized PnL, peak-equity and open-position context are not yet durably attested. Accordingly, this stage is a testable paper policy evaluator, not a production autonomous risk service. It must not be activated for unattended trading until a trusted policy store, authenticated approval, durable portfolio history and independently verified risk context exist.
+
+Q-Branch candidates may compare policy variants on identical replay datasets and benchmarks. Candidate promotion remains a separate reviewed action; no branch can grant itself execution authority. Market-data satellites remain read-only and research connectors cannot bypass the Risk Authority. Live Execution Gate remains independently fail-closed.
