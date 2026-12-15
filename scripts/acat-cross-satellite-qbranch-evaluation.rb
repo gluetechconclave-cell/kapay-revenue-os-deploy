@@ -46,6 +46,12 @@ module ACAT
       quarantine = []
       providers = input["providers"].is_a?(Array) ? input["providers"] : []
       policy = input["policy"].is_a?(Hash) ? input["policy"] : {}
+      reasons << "collection_mode_not_read_only" unless input["collection_mode"] == "read_only_connected_control_plane"
+      snapshot_authority = input["authority"].is_a?(Hash) ? input["authority"] : {}
+      required_false_flags = %w[provider_invocations credentials_accessed database_written production_mutation route_changed adapter_activated]
+      required_false_flags.each do |flag|
+        quarantine << "snapshot_authority_not_false:#{flag}" unless snapshot_authority[flag] == false
+      end
       max_age = policy["max_evidence_age_seconds"]
       now = parse_time(input["evaluation_time"] || input["observed_at"])
       reasons << "evaluation_time_invalid" unless now
@@ -108,7 +114,14 @@ module ACAT
       reasons.concat(risks.map { |risk| "supabase_risk:#{risk}" })
       reasons << "supabase_migration_lineage_unproven" unless supabase["release_lineage_to_github"] == "verified"
       reasons << "supabase_function_lineage_unproven" unless supabase["edge_function_source_lineage_to_github"] == "verified"
-      reasons << "signed_release_manifest_missing" unless input.dig("lineage", "signed_release_manifest_present") == true
+      manifest = input["lineage"].is_a?(Hash) ? input["lineage"] : {}
+      if manifest["signed_release_manifest_present"] == true
+        reasons << "signed_release_manifest_digest_invalid" unless manifest["manifest_digest"].to_s.match?(/\\Asha256:[0-9a-f]{64}\\z/)
+        reasons << "independent_verifier_report_digest_invalid" unless manifest["independent_verifier_report_digest"].to_s.match?(/\\Asha256:[0-9a-f]{64}\\z/)
+        reasons << "release_manifest_trust_root_missing" if manifest["trust_root_ref"].to_s.empty?
+      else
+        reasons << "signed_release_manifest_missing"
+      end
 
       lineage = {
         "github_to_cloudflare_preview_commit" => preview["commit_sha"] == github_head ? "exact_match" : "mismatch",
