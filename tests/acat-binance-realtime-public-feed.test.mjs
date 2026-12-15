@@ -65,7 +65,8 @@ test("continuity confirmation requires a matching external backfill proof", () =
   assert.equal(feed.status().continuity_confirmed, true);
   feed.stop();
 });
-\ntest("bounded buffer refuses overflow without silently dropping evidence", () => {
+
+test("bounded buffer refuses overflow without silently dropping evidence", () => {
   const b = new BoundedEventBuffer(1);
   assert.equal(b.push({ id: 1 }), true);
   assert.equal(b.push({ id: 2 }), false);
