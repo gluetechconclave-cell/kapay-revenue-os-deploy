@@ -18,7 +18,7 @@
 
 ## 2. Свежий cross-satellite baseline
 
-Evidence snapshot: docs/evidence/acat-cross-satellite-correlation-2026-12-15.json.
+Evidence snapshot: docs/evidence/acat-adaptive-satellite-drift-2026-12-15.json.
 
 ### GitHub — подтверждено
 - PR #95 остаётся open, Draft, не merged, mergeable.

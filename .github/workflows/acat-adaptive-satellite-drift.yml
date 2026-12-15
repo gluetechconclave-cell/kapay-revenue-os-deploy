@@ -1,0 +1,40 @@
+name: ACAT Cross-Satellite Correlation
+on:
+  pull_request:
+    paths:
+      - "docs/ACAT-3A57-ADAPTIVE-CROSS-SATELLITE-CORRELATION.md"
+      - "docs/schemas/acat-adaptive-satellite-drift-graph-v1.schema.json"
+      - "docs/evidence/acat-adaptive-satellite-drift-2026-12-15.json"
+      - "scripts/acat-adaptive-satellite-drift.rb"
+      - "tests/acat-adaptive-satellite-drift-test.rb"
+      - "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md"
+      - ".github/workflows/acat-adaptive-satellite-drift.yml"
+  push:
+    branches:
+      - "feature/acat-3a57-cross-satellite-correlation"
+    paths:
+      - "docs/ACAT-3A57-ADAPTIVE-CROSS-SATELLITE-CORRELATION.md"
+      - "docs/schemas/acat-adaptive-satellite-drift-graph-v1.schema.json"
+      - "docs/evidence/acat-adaptive-satellite-drift-2026-12-15.json"
+      - "scripts/acat-adaptive-satellite-drift.rb"
+      - "tests/acat-adaptive-satellite-drift-test.rb"
+      - "docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md"
+      - ".github/workflows/acat-adaptive-satellite-drift.yml"
+permissions:
+  contents: read
+jobs:
+  correlation-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-adaptive-satellite-drift.rb && ruby -c tests/acat-adaptive-satellite-drift-test.rb
+      - name: JSON syntax
+        run: ruby -rjson -e 'ARGV.each { |path| JSON.parse(File.read(path)) }' docs/schemas/acat-adaptive-satellite-drift-graph-v1.schema.json docs/evidence/acat-adaptive-satellite-drift-2026-12-15.json
+      - name: Verify cross-satellite correlation
+        run: ruby scripts/acat-adaptive-satellite-drift.rb --verify docs/evidence/acat-adaptive-satellite-drift-2026-12-15.json
+      - name: Synthetic adversarial tests
+        run: ruby tests/acat-adaptive-satellite-drift-test.rb
