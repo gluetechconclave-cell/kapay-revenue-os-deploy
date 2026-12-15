@@ -1,0 +1,7 @@
+{
+  "evaluation_time": "2026-12-15T06:00:00Z",
+  "policy": {"max_revocation_age_seconds": 3600, "require_ed25519": true},
+  "trust_registry": {"keys": []},
+  "revocation_snapshot": {"observed_at": "2026-12-15T05:59:00Z", "expires_at": "2026-12-15T07:00:00Z", "revoked_key_ids": []},
+  "journals": []
+}

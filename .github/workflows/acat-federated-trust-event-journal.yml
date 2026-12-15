@@ -1,0 +1,30 @@
+name: ACAT Federated Trust & Immutable Event Journal
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-trust-event-journal.rb'
+      - 'tests/acat-federated-trust-event-journal-test.rb'
+      - 'tests/fixtures/acat-federated-trust-event-journal-valid.json'
+      - 'docs/schemas/acat-federated-trust-event-journal-report.schema.json'
+      - 'docs/ACAT-3A46-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-trust-event-journal.yml'
+  push:
+    branches: ['feature/acat-3a46-trust-attestation-event-journal']
+permissions:
+  contents: read
+jobs:
+  federated-trust-event-journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-trust-event-journal.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-trust-event-journal-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-trust-event-journal-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-federated-trust-event-journal-valid.json")); abort "wrong fixture" unless j["journals"].is_a?(Array) && j["trust_registry"].is_a?(Hash)'

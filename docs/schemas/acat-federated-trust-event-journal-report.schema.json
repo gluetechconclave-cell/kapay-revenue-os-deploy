@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"ACAT Federated Trust & Event Journal Report",
+  "type":"object","additionalProperties":false,
+  "required":["schema","version","decision","evaluation_time","journal_count","event_count","cryptographically_verified_event_count","journals","events","reasons","quarantine_reasons","authority","report_digest"],
+  "properties":{
+    "schema":{"const":"acat.federated-trust-event-journal-report"},"version":{"const":1},
+    "decision":{"enum":["journal_coherent_for_review","hold","quarantine"]},"evaluation_time":{"type":"string"},
+    "journal_count":{"type":"integer","minimum":0},"event_count":{"type":"integer","minimum":0},
+    "cryptographically_verified_event_count":{"type":"integer","minimum":0},
+    "journals":{"type":"object","additionalProperties":{"type":"object","required":["last_sequence","last_event_digest"],"properties":{"last_sequence":{"type":["integer","null"]},"last_event_digest":{"type":["string","null"]}}}},
+    "events":{"type":"array","items":{"type":"object","required":["journal_id","event_id","sequence","event_digest","signature_checked"],"properties":{"journal_id":{"type":"string"},"event_id":{"type":["string","null"]},"sequence":{"type":["integer","null"]},"event_digest":{"type":["string","null"]},"signature_checked":{"type":"boolean"}},"additionalProperties":false}},
+    "reasons":{"type":"array","items":{"type":"string"}},"quarantine_reasons":{"type":"array","items":{"type":"string"}},
+    "authority":{"type":"object","required":["trust_promoted","revocation_executed","policy_changed","permissions_changed","event_dispatched","database_writes","runtime_restarted","provider_calls","production_mutations","automatic_execution","human_review_required"],
+      "properties":{"trust_promoted":{"const":false},"revocation_executed":{"const":false},"policy_changed":{"const":false},"permissions_changed":{"const":false},"event_dispatched":{"const":false},"database_writes":{"const":false},"runtime_restarted":{"const":false},"provider_calls":{"const":false},"production_mutations":{"const":false},"automatic_execution":{"const":false},"human_review_required":{"const":true}},"additionalProperties":false},
+    "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+  }
+}

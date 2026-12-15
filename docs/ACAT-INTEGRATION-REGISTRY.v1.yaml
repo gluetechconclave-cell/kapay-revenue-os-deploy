@@ -1743,3 +1743,39 @@ federated_alignment_monitor_3a45:
     database_writes: false
     production_mutations: false
   status: "draft_offline_federation_monitor"
+
+
+# ACAT 3A.46 — Federated Trust Attestation & Immutable Event Journal
+federated_trust_event_journal_3a46:
+  evidence_document: "docs/ACAT-3A46-FEDERATED-TRUST-ATTESTATION-AND-IMMUTABLE-EVENT-JOURNAL.md"
+  implementation:
+    evaluator: "scripts/acat-federated-trust-event-journal.rb"
+    tests: "tests/acat-federated-trust-event-journal-test.rb"
+    schema: "docs/schemas/acat-federated-trust-event-journal-report.schema.json"
+    fixture: "tests/fixtures/acat-federated-trust-event-journal-valid.json"
+    workflow: ".github/workflows/acat-federated-trust-event-journal.yml"
+  upstream_contracts: ["3A.40 cryptographic attestation", "3A.45 federated alignment monitor"]
+  event_integrity:
+    signature_algorithm: "Ed25519"
+    canonical_digest: "SHA-256"
+    sequence_per_journal: true
+    previous_event_digest_chain: true
+    replay_detection: true
+    gap_detection: true
+    fork_detection: true
+    out_of_order_detection: true
+  decisions: [journal_coherent_for_review, hold, quarantine]
+  authority:
+    trust_promotion: false
+    revocation_execution: false
+    policy_or_permission_change: false
+    event_dispatch: false
+    runtime_restart: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_trust_and_journal_evaluator"
