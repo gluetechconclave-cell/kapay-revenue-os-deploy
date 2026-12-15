@@ -107,9 +107,13 @@ module ACAT
       venue = order["venue"]
       instrument = order["instrument_id"]
       side = order["side"]
-      raise ArgumentError, "venue is not allowed" unless policy.fetch("allowed_venues", []).include?(venue)
-      raise ArgumentError, "instrument is not allowed" unless policy.fetch("allowed_instruments", []).include?(instrument)
-      raise ArgumentError, "side is not allowed" unless policy.fetch("allowed_sides", []).include?(side)
+      %w[allowed_venues allowed_instruments allowed_sides].each do |field|
+        value = policy[field]
+        raise ArgumentError, "#{field} must be a non-empty array" unless value.is_a?(Array) && !value.empty?
+      end
+      raise ArgumentError, "venue is not allowed" unless policy["allowed_venues"].include?(venue)
+      raise ArgumentError, "instrument is not allowed" unless policy["allowed_instruments"].include?(instrument)
+      raise ArgumentError, "side is not allowed" unless policy["allowed_sides"].include?(side)
       raise ArgumentError, "side must be buy or sell" unless %w[buy sell].include?(side)
       raise ArgumentError, "time_in_force is invalid" unless %w[GTC IOC FOK].include?(order["time_in_force"])
 
@@ -191,9 +195,21 @@ module ACAT
           fill_id = event["fill_id"]
           raise ArgumentError, "fill_id is required" unless fill_id.is_a?(String) && !fill_id.strip.empty?
           raise ArgumentError, "duplicate fill_id" if fills.any? { |fill| fill["fill_id"] == fill_id }
+          if event.key?("instrument_id") && event["instrument_id"] != instrument
+            raise ArgumentError, "fill instrument does not match order"
+          end
+          if event.key?("side") && event["side"] != side
+            raise ArgumentError, "fill side does not match order"
+          end
           quantity = decimal(event["quantity"], "fill quantity", positive: true)
           price = decimal(event["price"], "fill price", positive: true)
           fee = decimal(event.fetch("fee", "0"), "fill fee", non_negative: true)
+          if side == "buy" && price > limit_price
+            raise ArgumentError, "buy fill price exceeds limit_price"
+          end
+          if side == "sell" && price < limit_price
+            raise ArgumentError, "sell fill price is below limit_price"
+          end
           raise ArgumentError, "fill quantity exceeds requested quantity" if filled_quantity + quantity > requested
           raise ArgumentError, "max_fee exceeded" if total_fees + fee > max_fee
           filled_quantity += quantity
