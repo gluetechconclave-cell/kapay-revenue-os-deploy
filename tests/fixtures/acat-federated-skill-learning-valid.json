@@ -1,0 +1,70 @@
+{
+  "schema": "acat.federated-skill-learning",
+  "version": 1,
+  "human_review_required": true,
+  "minimum_holdout_success_delta": 0.03,
+  "candidate": {
+    "skill_id": "skill-contextual-research-v2",
+    "artifact_type": "procedure",
+    "source_proposal_id": "qbranch-a",
+    "artifact_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "provenance_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "source_evidence_ids": [
+      "evidence-a",
+      "evidence-b"
+    ]
+  },
+  "baseline": {
+    "baseline_id": "baseline-contextual-research-v1",
+    "artifact_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "cohorts": {
+    "train": {
+      "dataset_id": "dataset-train-2026-12",
+      "sample_count": 120,
+      "record_ids": [
+        "tr-1",
+        "tr-2",
+        "tr-3"
+      ]
+    },
+    "holdout": {
+      "dataset_id": "dataset-holdout-2026-12",
+      "sample_count": 40,
+      "record_ids": [
+        "ho-1",
+        "ho-2",
+        "ho-3"
+      ]
+    }
+  },
+  "validation": {
+    "benchmark_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "test_suite_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "reproducible": true,
+    "syntax_tests_passed": true,
+    "adversarial_tests_passed": true
+  },
+  "metrics": {
+    "task_success_rate": {
+      "baseline_holdout": 0.72,
+      "candidate_holdout": 0.78
+    },
+    "factual_accuracy": {
+      "baseline_holdout": 0.91,
+      "candidate_holdout": 0.92
+    },
+    "calibration_error": {
+      "baseline_holdout": 0.08,
+      "candidate_holdout": 0.07
+    },
+    "latency_ms": {
+      "baseline_holdout": 850,
+      "candidate_holdout": 820
+    },
+    "cost_per_task": {
+      "baseline_holdout": 0.012,
+      "candidate_holdout": 0.011
+    }
+  }
+}

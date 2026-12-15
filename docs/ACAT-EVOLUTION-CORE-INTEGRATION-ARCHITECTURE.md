@@ -1677,3 +1677,26 @@ Offline deterministic evaluator only. No network calls, provider invocation, dis
 ### Metrics
 
 Proposal coverage, evidence completeness, independent-review ratio, conflict detection/retention, calibration error, false-accept/false-hold, decision latency, cost per task, regression rate and human override rate. Publish metrics only with denominator and provenance; unknown is not zero.
+
+
+## 3A.68 — Federated Learning & Adaptive Skill Transfer
+
+### Learning boundary
+
+ACAT may refine and transfer inspectable skill artifacts: prompts, procedures, rubrics, adapters, code modules, workflow templates and documentation. This stage does not train or mutate foundation-model weights, copy model identity/hidden state, transfer credentials or expand permissions.
+
+### Evaluation contract
+
+A candidate must identify its source cognitive-mesh proposal, source evidence, artifact type and digest, immutable baseline, train and holdout dataset IDs, sample counts, benchmark digest and reproducibility/test attestations. Train and holdout sets must be nonempty and disjoint. The evaluator checks a predeclared minimum holdout improvement in task-success rate and non-regression guardrails for factual accuracy, calibration error, latency and cost per task. Missing or invalid values are never silently coerced to zero.
+
+### Decisions
+
+- skill_candidate_eligible_for_human_review: all declared structural, provenance, reproducibility, holdout and guardrail checks pass.
+- hold: incomplete evidence, unknown metrics, insufficient sample sizes, absent tests, or improvement below the declared threshold.
+- quarantine: malformed identity/digest, invalid metric ranges, train/holdout leakage, duplicate IDs or unsupported artifact type.
+
+Eligibility is not promotion. Human approval, compatibility review, sandbox validation, supply-chain attestation and rollback proof remain separate gates. No automatic installation, execution, Memory write, provider dispatch or permission change occurs.
+
+### Feedback loop
+
+Verified task outcomes may become labelled benchmark evidence only after provenance, privacy classification, retention and human-admission checks. Negative outcomes and reviewer overrides remain in the evaluation record; they are not discarded to inflate success rates. Strategy updates are compared against a pinned baseline and monitored for regressions across cohorts.

@@ -2682,3 +2682,37 @@ federated_cognitive_mesh_3a67:
     permissions_changed: false
     budget_changed: false
   status: "draft_offline_decision_proposal_review_only"
+
+
+# ACAT 3A.68 — Federated Learning & Adaptive Skill Transfer
+federated_learning_skill_transfer_3a68:
+  evidence_document: "docs/ACAT-3A68-FEDERATED-LEARNING-ADAPTIVE-SKILL-TRANSFER.md"
+  implementation:
+    evaluator: "scripts/acat-federated-skill-learning.rb"
+    tests: "tests/acat-federated-skill-learning-test.rb"
+    fixture: "tests/fixtures/acat-federated-skill-learning-valid.json"
+    schema: "docs/schemas/acat-federated-skill-learning-report.schema.json"
+    workflow: ".github/workflows/acat-federated-skill-learning.yml"
+  artifact_types: [prompt, procedure, evaluation_rubric, adapter, code_module, workflow_template, documentation]
+  controls:
+    train_holdout_disjoint: true
+    baseline_pinned: true
+    holdout_improvement_required: true
+    non_regression_guardrails_required: true
+    human_review_required: true
+    automatic_promotion: false
+    automatic_installation: false
+    model_weight_or_identity_transfer: false
+    credential_or_permission_transfer: false
+  authority:
+    network_accessed: false
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    route_changed: false
+    policy_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+  status: "draft_offline_skill_candidate_evaluation_only"

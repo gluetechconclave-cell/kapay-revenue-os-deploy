@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-federated-skill-learning-report.schema.json",
+  "title": "ACAT Federated Skill Learning Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "holds",
+    "quarantine_reasons",
+    "statistics",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-skill-learning-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "skill_candidate_eligible_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "integer",
+          "number",
+          "null"
+        ]
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "network_accessed",
+        "provider_invoked",
+        "task_dispatched",
+        "memory_written",
+        "database_written",
+        "skill_installed",
+        "skill_promoted",
+        "model_weights_changed",
+        "identity_transferred",
+        "credentials_transferred",
+        "permissions_changed",
+        "human_review_required"
+      ],
+      "properties": {
+        "network_accessed": {
+          "const": false
+        },
+        "provider_invoked": {
+          "const": false
+        },
+        "task_dispatched": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "skill_installed": {
+          "const": false
+        },
+        "skill_promoted": {
+          "const": false
+        },
+        "model_weights_changed": {
+          "const": false
+        },
+        "identity_transferred": {
+          "const": false
+        },
+        "credentials_transferred": {
+          "const": false
+        },
+        "permissions_changed": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}
