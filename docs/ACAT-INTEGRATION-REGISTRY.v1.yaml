@@ -2266,3 +2266,46 @@ federated_runtime_attestation_resilience_3a58:
     database_writes: false
     production_mutations: false
   status: "draft_offline_runtime_attestation_resilience_review_only"
+
+
+
+# ACAT 3A.59 — Live Satellite Evidence & Q-Branch Evaluation
+cross_satellite_qbranch_evaluation_3a59:
+  evidence_document: "docs/ACAT-3A59-LIVE-SATELLITE-EVIDENCE-QBRANCH-EVALUATION.md"
+  live_evidence_snapshot: "docs/evidence/acat-live-satellite-snapshot-2026-12-15.json"
+  implementation:
+    evaluator: "scripts/acat-cross-satellite-qbranch-evaluation.rb"
+    tests: "tests/acat-cross-satellite-qbranch-evaluation-test.rb"
+    fixture: "tests/fixtures/acat-cross-satellite-qbranch-evaluation-valid.json"
+    schema: "docs/schemas/acat-cross-satellite-qbranch-evaluation-v1.schema.json"
+    workflow: ".github/workflows/acat-cross-satellite-qbranch-evaluation.yml"
+  upstream_contracts: ["3A.52 approval and policy gateway", "3A.53 adapter runtime contract", "3A.55 evidence binding", "3A.56 live satellite evidence", "3A.57 runtime safety shadow", "3A.58 runtime attestation and resilience"]
+  live_observations:
+    github_pr_103_exact_head_ci: "34_of_34_success"
+    cloudflare_pages_preview_exact_commit: "success"
+    supabase_project_health: "ACTIVE_HEALTHY"
+    supabase_migration_count: 20
+    supabase_active_edge_functions: 2
+    github_to_cloudflare_preview_lineage: "exact_match"
+    github_to_supabase_migration_lineage: "unproven"
+    github_to_supabase_function_lineage: "unproven"
+  controls:
+    provider_observation_freshness: true
+    cross_provider_repository_and_commit_binding: true
+    supabase_governance_risk_hold: true
+    qbranch_weighted_comparison: true
+    hard_gate_exclusion: true
+    deterministic_report_digest: true
+    human_review_required: true
+  authority:
+    provider_invoked: false
+    credentials_accessed: false
+    task_dispatched: false
+    database_written: false
+    adapter_activated: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    production_mutation: false
+    execution_authorized: false
+  status: "draft_read_only_live_snapshot_and_offline_qbranch_evaluation"

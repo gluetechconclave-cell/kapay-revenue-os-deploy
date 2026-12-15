@@ -1,0 +1,122 @@
+{
+  "schema": "acat.live-satellite-snapshot",
+  "version": 1,
+  "observation_id": "synthetic-qbranch-fixture-001",
+  "observed_at": "2026-12-15T06:00:00Z",
+  "evaluation_time": "2026-12-15T06:00:00Z",
+  "collection_mode": "read_only_connected_control_plane",
+  "policy": {
+    "max_evidence_age_seconds": 3600,
+    "minimum_qbranch_score": 85
+  },
+  "providers": [
+    {
+      "provider": "github",
+      "status": "connected",
+      "evidence_source": "synthetic fixture",
+      "observed_at": "2026-12-15T05:59:30Z",
+      "resource": "example/acat",
+      "risks": [],
+      "details": {
+        "repository": "example/acat",
+        "head_sha": "0123456789abcdef0123456789abcdef01234567",
+        "production_branch": "main",
+        "pull_request_state": "open",
+        "pull_request_draft": true,
+        "all_required_checks_passed": true
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "status": "connected",
+      "evidence_source": "synthetic fixture",
+      "observed_at": "2026-12-15T05:59:30Z",
+      "resource": "pages:acat",
+      "risks": [],
+      "details": {
+        "source_repository": "example/acat",
+        "production_branch": "main",
+        "latest_preview": {
+          "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+          "status": "success",
+          "url": "https://preview.acat.pages.dev"
+        }
+      }
+    },
+    {
+      "provider": "supabase",
+      "status": "connected",
+      "evidence_source": "synthetic fixture",
+      "observed_at": "2026-12-15T05:59:30Z",
+      "resource": "project:syntheticprojectref000",
+      "risks": [],
+      "details": {
+        "project_status": "ACTIVE_HEALTHY",
+        "migration_count": 20,
+        "active_edge_functions": [
+          {
+            "name": "inventory-read",
+            "version": 1,
+            "verify_jwt": true
+          }
+        ],
+        "release_lineage_to_github": "verified",
+        "edge_function_source_lineage_to_github": "verified"
+      }
+    }
+  ],
+  "lineage": {
+    "signed_release_manifest_present": true,
+    "manifest_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "independent_verifier_report_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "trust_root_ref": "synthetic-trust-root"
+  },
+  "authority": {
+    "provider_invocations": false,
+    "credentials_accessed": false,
+    "database_written": false,
+    "production_mutation": false,
+    "route_changed": false,
+    "adapter_activated": false
+  },
+  "qbranch_candidates": [
+    {
+      "candidate_id": "qbranch-strict-rest-v1",
+      "synthetic_benchmark": true,
+      "metrics": {
+        "contract_conformance": 100,
+        "security_controls": 100,
+        "test_pass_rate": 100,
+        "evidence_freshness": 100,
+        "resource_binding": 100
+      },
+      "gates": {
+        "read_only": true,
+        "resource_binding_verified": true,
+        "secret_redaction_verified": true,
+        "exact_head_ci_passed": true,
+        "provider_mutations": false,
+        "production_approved": false
+      }
+    },
+    {
+      "candidate_id": "qbranch-sdk-wrapper-v1",
+      "synthetic_benchmark": true,
+      "metrics": {
+        "contract_conformance": 95,
+        "security_controls": 90,
+        "test_pass_rate": 95,
+        "evidence_freshness": 100,
+        "resource_binding": 90
+      },
+      "gates": {
+        "read_only": true,
+        "resource_binding_verified": true,
+        "secret_redaction_verified": true,
+        "exact_head_ci_passed": true,
+        "provider_mutations": false,
+        "production_approved": false
+      }
+    }
+  ]
+}

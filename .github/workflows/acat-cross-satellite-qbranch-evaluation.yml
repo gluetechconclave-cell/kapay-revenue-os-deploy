@@ -1,0 +1,34 @@
+name: ACAT Cross-Satellite Live Evidence & Q-Branch Evaluation
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-cross-satellite-qbranch-evaluation.rb'
+      - 'tests/acat-cross-satellite-qbranch-evaluation-test.rb'
+      - 'tests/fixtures/acat-cross-satellite-qbranch-evaluation-valid.json'
+      - 'docs/evidence/acat-live-satellite-snapshot-2026-12-15.json'
+      - 'docs/schemas/acat-cross-satellite-qbranch-evaluation-v1.schema.json'
+      - 'docs/ACAT-3A59-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-cross-satellite-qbranch-evaluation.yml'
+  push:
+    branches: ['feature/acat-3a59-live-evidence-qbranch-evaluation']
+permissions:
+  contents: read
+jobs:
+  cross-satellite-qbranch-evaluation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-cross-satellite-qbranch-evaluation.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-cross-satellite-qbranch-evaluation-test.rb
+      - name: JSON schema and evidence snapshot parse
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cross-satellite-qbranch-evaluation-v1.schema.json")); JSON.parse(File.read("docs/evidence/acat-live-satellite-snapshot-2026-12-15.json")); JSON.parse(File.read("tests/fixtures/acat-cross-satellite-qbranch-evaluation-valid.json"))'
+      - name: Synthetic Q-Branch fixture evaluation
+        run: |
+          ruby scripts/acat-cross-satellite-qbranch-evaluation.rb tests/fixtures/acat-cross-satellite-qbranch-evaluation-valid.json > /tmp/acat-3a59-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a59-report.json")); abort "unexpected decision" unless r["decision"]=="cross_satellite_evidence_coherent_for_human_review" && r["qbranch_decision"]=="best_candidate_for_human_review" && r.dig("authority","execution_authorized")==false'
