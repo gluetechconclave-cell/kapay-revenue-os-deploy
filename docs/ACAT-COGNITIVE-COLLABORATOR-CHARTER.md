@@ -172,3 +172,16 @@ ACAT uses a cognitive mesh: specialized satellites independently investigate a t
 - The mesh produces a human-review proposal, never execution, Memory writes or authority changes.
 
 “Quantum replication” means safe branching of hypotheses and transfer of verified skill artifacts. Models, identities, secrets and permissions are never copied.
+
+
+## 11. Federated Learning & Adaptive Skill Transfer (3A.68)
+
+ACAT learns from verified outcomes by improving transferable skill artifacts—not by autonomously modifying foundation-model weights, identity, hidden state or authority. Eligible artifacts include prompts, procedures, evaluation rubrics, adapters, code modules, workflow templates and documentation.
+
+- Every candidate is linked to a reviewed source proposal and provenance-bearing evidence.
+- Training and holdout datasets are distinct; overlap is a quarantine condition.
+- Evaluation compares a pinned baseline against the candidate on the same declared metric contract.
+- Improvements must clear a predeclared minimum delta on holdout data; quality, factual accuracy, calibration, latency and cost guardrails must not regress.
+- Missing denominators, metrics, evidence or reproducibility declarations are unknown and cause hold.
+- Passing the evaluator means eligible for human review only. It does not publish, install, promote or execute the skill.
+- Skill transfer requires versioning, provenance, compatibility review, sandbox tests, rollback evidence and explicit approval.
