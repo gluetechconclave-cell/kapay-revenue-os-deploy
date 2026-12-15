@@ -31,7 +31,7 @@ module ACATPortfolioRisk
     end
     digest="sha256:"+Digest::SHA256.hexdigest(JSON.generate(canonical(input)))
     errors=[];holds=[]
-    required=%w[account_equity max_gross_leverage max_net_leverage max_symbol_weight max_asset_class_weight max_daily_loss_pct max_drawdown_pct max_stress_loss_pct]
+    required=%w[max_gross_leverage max_net_leverage max_symbol_weight max_asset_class_weight max_daily_loss_pct max_drawdown_pct max_stress_loss_pct]
     required.each do |k|
       v=policy[k]
       errors << "invalid_policy_#{k}" unless v.is_a?(Numeric)&&v.finite?&&v>=0
