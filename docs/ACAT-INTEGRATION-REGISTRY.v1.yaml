@@ -2220,3 +2220,49 @@ federated_runtime_safety_shadow_3a57:
     execution_authorized: false
     human_review_required: true
   status: "draft_offline_shadow_trace_validation_only"
+
+
+# ACAT 3A.58 — Federated Runtime Attestation & Adaptive Resilience
+federated_runtime_attestation_resilience_3a58:
+  evidence_document: "docs/ACAT-3A58-FEDERATED-RUNTIME-ATTESTATION-ADAPTIVE-RESILIENCE.md"
+  governance_charter: "docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md"
+  implementation:
+    evaluator: "scripts/acat-federated-runtime-attestation-resilience.rb"
+    tests: "tests/acat-federated-runtime-attestation-resilience-test.rb"
+    fixture: "tests/fixtures/acat-federated-runtime-attestation-resilience-valid.json"
+    schema: "docs/schemas/acat-federated-runtime-attestation-resilience-report.schema.json"
+    workflow: ".github/workflows/acat-federated-runtime-attestation-resilience.yml"
+  upstream_contracts: ["3A.50 interoperability", "3A.51 cryptographic exchange privacy", "3A.53 meta-learning calibration", "3A.54 evidence feedback", "3A.56 cognitive orchestration", "3A.57 runtime safety shadow"]
+  controls:
+    satellite_identity_uniqueness: true
+    attestation_and_verifier_digest_reference_validation: true
+    heartbeat_freshness_and_future_timestamp_checks: true
+    expected_vs_observed_capability_conformance: true
+    undeclared_capability_quarantine: true
+    route_vs_outcome_reconciliation: true
+    latency_ceiling_validation: true
+    circuit_breaker_recovery_evidence_consistency: true
+    deterministic_report_digest: true
+  decisions: [runtime_attestation_resilience_coherent_for_human_review, hold, quarantine]
+  authority:
+    task_dispatched: false
+    provider_invoked: false
+    event_dispatched: false
+    credentials_accessed: false
+    memory_written: false
+    database_written: false
+    route_changed: false
+    circuit_breaker_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_review_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_runtime_attestation_resilience_review_only"

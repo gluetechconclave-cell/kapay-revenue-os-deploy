@@ -1,0 +1,63 @@
+{
+  "evaluation_time": "2026-12-15T06:00:00Z",
+  "policy": {
+    "max_heartbeat_age_seconds": 600
+  },
+  "satellites": [
+    {
+      "satellite_id": "cognitive",
+      "issuer": "issuer-a",
+      "attestation_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "verifier_report_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "independent_verifier": true,
+      "verification_decision": "pass",
+      "heartbeat_at": "2026-12-15T05:59:00Z",
+      "health_status": "healthy",
+      "expected_capabilities": [
+        "reasoning",
+        "retrieval"
+      ],
+      "observed_capabilities": [
+        "reasoning",
+        "retrieval"
+      ]
+    },
+    {
+      "satellite_id": "verification",
+      "issuer": "issuer-b",
+      "attestation_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "verifier_report_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "independent_verifier": true,
+      "verification_decision": "pass",
+      "heartbeat_at": "2026-12-15T05:58:00Z",
+      "health_status": "healthy",
+      "expected_capabilities": [
+        "verification"
+      ],
+      "observed_capabilities": [
+        "verification"
+      ]
+    }
+  ],
+  "route_observations": [
+    {
+      "route_id": "route-1",
+      "selected_satellite_id": "cognitive",
+      "proposal_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "expected_outcome": "success",
+      "actual_outcome": "success",
+      "latency_ms": 120,
+      "latency_ceiling_ms": 500,
+      "security_violation": false
+    }
+  ],
+  "recovery_observations": [
+    {
+      "satellite_id": "cognitive",
+      "circuit_breaker_state": "closed",
+      "successful_probes": 0,
+      "required_successful_probes": 2,
+      "security_violation": false
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/federated-runtime-attestation-resilience-report.schema.json",
+  "title": "ACAT Federated Runtime Attestation & Resilience Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "evaluated_at",
+    "satellites",
+    "reasons",
+    "quarantine_reasons",
+    "metrics",
+    "authority",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-runtime-attestation-resilience-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "runtime_attestation_resilience_coherent_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "evaluated_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "satellites": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+name: ACAT Federated Runtime Attestation & Resilience
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-runtime-attestation-resilience.rb'
+      - 'tests/acat-federated-runtime-attestation-resilience-test.rb'
+      - 'tests/fixtures/acat-federated-runtime-attestation-resilience-valid.json'
+      - 'docs/schemas/acat-federated-runtime-attestation-resilience-report.schema.json'
+      - 'docs/ACAT-3A58-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-runtime-attestation-resilience.yml'
+  push:
+    branches: ['feature/acat-3a58-federated-runtime-attestation-adaptive-resilience']
+permissions:
+  contents: read
+jobs:
+  federated-runtime-attestation-resilience:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-runtime-attestation-resilience.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-runtime-attestation-resilience-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-runtime-attestation-resilience-report.schema.json"))'
+      - name: Fixture evaluation
+        run: |
+          ruby scripts/acat-federated-runtime-attestation-resilience.rb tests/fixtures/acat-federated-runtime-attestation-resilience-valid.json > /tmp/acat-3a58-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a58-report.json")); abort "fixture not coherent" unless r["decision"]=="runtime_attestation_resilience_coherent_for_human_review" && r.dig("authority","execution_authorized")==false'
