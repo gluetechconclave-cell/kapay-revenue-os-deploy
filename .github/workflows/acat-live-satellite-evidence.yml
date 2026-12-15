@@ -1,0 +1,36 @@
+name: ACAT Live Satellite Evidence
+on:
+  pull_request:
+    paths:
+      - "docs/evidence/acat-live-satellite-observations-2026-12-15.json"
+      - "docs/schemas/acat-live-satellite-observation-v1.schema.json"
+      - "scripts/acat-live-satellite-evidence-verifier.rb"
+      - "tests/acat-live-satellite-evidence-verifier-test.rb"
+      - ".github/workflows/acat-live-satellite-evidence.yml"
+  push:
+    branches:
+      - "feature/acat-3a56-live-satellite-evidence"
+    paths:
+      - "docs/evidence/acat-live-satellite-observations-2026-12-15.json"
+      - "docs/schemas/acat-live-satellite-observation-v1.schema.json"
+      - "scripts/acat-live-satellite-evidence-verifier.rb"
+      - "tests/acat-live-satellite-evidence-verifier-test.rb"
+      - ".github/workflows/acat-live-satellite-evidence.yml"
+permissions:
+  contents: read
+jobs:
+  live-evidence-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-live-satellite-evidence-verifier.rb && ruby -c tests/acat-live-satellite-evidence-verifier-test.rb
+      - name: JSON schema and evidence syntax
+        run: ruby -rjson -e 'ARGV.each { |path| JSON.parse(File.read(path)) }' docs/schemas/acat-live-satellite-observation-v1.schema.json docs/evidence/acat-live-satellite-observations-2026-12-15.json
+      - name: Offline evidence verification
+        run: ruby scripts/acat-live-satellite-evidence-verifier.rb --verify docs/evidence/acat-live-satellite-observations-2026-12-15.json
+      - name: Synthetic adversarial tests
+        run: ruby tests/acat-live-satellite-evidence-verifier-test.rb
