@@ -67,8 +67,14 @@ module ACATFederatedRuntimeCoordination
         end
       end
       holds << "human_review_required:#{id}" unless a["human_review_required"]==true
-      holds << "stale_adapter_evidence:#{id}" if a["evidence_age_seconds"].is_a?(Numeric) && a["evidence_age_seconds"]>ttl
-      quarantine << "invalid_evidence_age:#{id}" if !a["evidence_age_seconds"].nil? && (!a["evidence_age_seconds"].is_a?(Numeric) || a["evidence_age_seconds"].negative?)
+      age=a["evidence_age_seconds"]
+      if !age.nil? && (!age.is_a?(Numeric) || age.negative?)
+        quarantine << "invalid_evidence_age:#{id}"
+      elsif age.nil?
+        holds << "unknown_evidence_age:#{id}"
+      elsif ttl.is_a?(Integer) && age>ttl
+        holds << "stale_adapter_evidence:#{id}"
+      end
     end
     decision=!quarantine.empty? ? "quarantine" : (!holds.empty? ? "hold" : "runtime_coordination_contract_coherent_for_human_review")
     report(decision,holds.uniq.sort,quarantine.uniq.sort,adapters)

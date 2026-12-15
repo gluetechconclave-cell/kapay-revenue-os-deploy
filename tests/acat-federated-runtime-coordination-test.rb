@@ -30,6 +30,18 @@ class ACATFederatedRuntimeCoordinationTest < Minitest::Test
     x=fixture; x["adapters"][0].delete("independent_kill_switch")
     assert_equal "hold",E.evaluate(x)["decision"]
   end
+  def test_missing_ttl_holds_without_crashing
+    x=fixture; x["adapters"][0].delete("evidence_ttl_seconds")
+    assert_equal "hold",E.evaluate(x)["decision"]
+  end
+  def test_missing_evidence_age_holds
+    x=fixture; x["adapters"][0].delete("evidence_age_seconds")
+    assert_equal "hold",E.evaluate(x)["decision"]
+  end
+  def test_negative_evidence_age_quarantines
+    x=fixture; x["adapters"][0]["evidence_age_seconds"]=-1
+    assert_equal "quarantine",E.evaluate(x)["decision"]
+  end
   def test_wildcard_scope_quarantines
     x=fixture; x["adapters"][0]["scopes"]=["*"]
     assert_equal "quarantine",E.evaluate(x)["decision"]
