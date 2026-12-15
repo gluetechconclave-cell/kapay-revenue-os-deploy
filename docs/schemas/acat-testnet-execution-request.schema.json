@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Testnet Execution Request",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "environment",
+    "adapter",
+    "live",
+    "real_execution",
+    "now_ms",
+    "expires_at_ms",
+    "market_rules",
+    "risk",
+    "orders"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.testnet-execution-request"
+    },
+    "version": {
+      "const": 1
+    },
+    "environment": {
+      "const": "testnet"
+    },
+    "adapter": {
+      "enum": [
+        "mock",
+        "sandbox"
+      ]
+    },
+    "live": {
+      "const": false
+    },
+    "real_execution": {
+      "const": false
+    },
+    "now_ms": {
+      "type": "integer"
+    },
+    "expires_at_ms": {
+      "type": "integer"
+    },
+    "market_rules": {
+      "type": "object",
+      "required": [
+        "tick_size",
+        "step_size",
+        "min_notional"
+      ]
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "max_order_notional",
+        "max_session_loss",
+        "kill_switch"
+      ]
+    },
+    "orders": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "client_order_id",
+          "side",
+          "type",
+          "price",
+          "quantity"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}\n

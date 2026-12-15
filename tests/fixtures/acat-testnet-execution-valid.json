@@ -1,0 +1,38 @@
+{
+  "schema": "acat.testnet-execution-request",
+  "version": 1,
+  "environment": "testnet",
+  "adapter": "mock",
+  "live": false,
+  "real_execution": false,
+  "now_ms": 1797384000000,
+  "expires_at_ms": 1797387600000,
+  "market_rules": {
+    "tick_size": 0.1,
+    "step_size": 0.1,
+    "min_notional": 5
+  },
+  "risk": {
+    "max_order_notional": 250,
+    "max_session_loss": 100,
+    "kill_switch": false
+  },
+  "orders": [
+    {
+      "client_order_id": "acat-test-0001",
+      "side": "buy",
+      "type": "limit",
+      "price": 100,
+      "quantity": 1,
+      "simulated_fills": [
+        {
+          "quantity": 0.6,
+          "price": 100.1,
+          "timestamp_ms": 1797384001000
+        }
+      ],
+      "cancel_requested": false,
+      "simulated_loss": 0
+    }
+  ]
+}\n

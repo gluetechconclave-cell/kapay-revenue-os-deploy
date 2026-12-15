@@ -1,0 +1,26 @@
+name: ACAT Testnet Execution Gateway
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-testnet-execution-gateway.rb'
+      - 'tests/acat-testnet-execution-gateway-test.rb'
+      - 'tests/fixtures/acat-testnet-execution-valid.json'
+      - 'docs/schemas/acat-testnet-execution-request.schema.json'
+      - '.github/workflows/acat-testnet-execution-gateway.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-testnet-execution-gateway.rb'
+      - 'tests/acat-testnet-execution-gateway-test.rb'
+      - 'tests/fixtures/acat-testnet-execution-valid.json'
+      - 'docs/schemas/acat-testnet-execution-request.schema.json'
+      - '.github/workflows/acat-testnet-execution-gateway.yml'
+jobs:
+  testnet-gateway-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-testnet-execution-gateway-test.rb
