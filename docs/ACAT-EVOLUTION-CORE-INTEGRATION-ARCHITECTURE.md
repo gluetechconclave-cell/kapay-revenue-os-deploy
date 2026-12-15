@@ -1834,3 +1834,12 @@ No credentials, account stream, exchange connection, order API, deployment or ca
 ACAT defines a persistent, public-market-data-only runtime contract that feeds Paper/Shadow through a bounded buffer, heartbeat monitor, sequence-integrity gate and reconnect/backfill reconciliation. Every event preserves source, venue, symbol, event-time, capture-time, sequence identity, event type and payload digest. Missing heartbeat, stale evidence, buffer pressure or incomplete backfill holds the stream; malformed identity, duplicate sequence, invalid digest or out-of-order events quarantine it. Accepted evidence is deterministically ordered and digested before replay.
 
 The 3A.81 implementation is an offline evaluator, schema, synthetic fixture and adversarial CI suite. It does not deploy a WebSocket daemon, create a persistent exchange connection, poll REST, write a database/event bus or claim a production SLA. The only positive decision is stream_ready_for_paper_shadow_review. Public market data cannot reach account streams, credentials or order APIs. Paper/Shadow and Live Execution remain separate authority domains.
+
+
+## 3A.84 — Paper Journal, Idempotency & Checkpoint Recovery
+
+The Paper/Shadow data plane now has an explicit deterministic journal-replay contract. Events are bound to a stream identity, canonical payload digest, event ID, sequence and event time. Exact duplicate deliveries are idempotent; event-ID or sequence collisions quarantine; missing sequence ranges hold. A stream-specific hash chain yields a reproducible checkpoint that can be independently recomputed from the same canonical event set.
+
+The current implementation is an offline evaluator and CI test suite. It does not persist data or claim durable recovery in a deployed service. A future storage adapter must atomically append events and checkpoints, enforce unique event/sequence constraints, prove idempotency under concurrency, provide backup/restore and retention evidence, and pass tenant-isolation tests. Supabase remains blocked for user-specific trading records until its RLS/tenant boundary is repaired. Existing D1 admin data is not a trading ledger and must not be repurposed.
+
+A checkpoint digest is an integrity checksum, not a cryptographic signature, trusted timestamp or proof of immutable storage. Live execution does not inherit authority from journal integrity or Paper readiness; Live remains independently gated by Testnet conformance, Risk Authority, kill switch and explicit owner approval.
