@@ -210,3 +210,14 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - A separate kill switch must override all agents and orchestrators.
 - Credentials never enter prompts, source control, telemetry or Memory. Use external secret storage and least-privilege scopes.
 - A passing offline gate is not a trade recommendation or execution command. No agent may enable live trading or change risk limits.
+
+
+## 14. Federated Paper Trading & Strategy Benchmarking (3A.71)
+
+Paper trading is a mandatory evidence gate, not a shortcut to live permissions. Strategy signals are evaluated on pinned data with explicit execution assumptions, costs and risk constraints. A signal observed at candle close may only execute at the next candle open; look-ahead is prohibited.
+
+- Charge fees, adverse slippage and supplied funding; disclose unmodelled market impact, queue position and partial fills.
+- Compare strategies on identical datasets and assumptions, with disjoint development and holdout periods.
+- Preserve negative results and rejected candidates; never rank on gross return alone.
+- Paper fills are synthetic and must never be represented as live fills.
+- Simulator output cannot promote a strategy or authorize an order.

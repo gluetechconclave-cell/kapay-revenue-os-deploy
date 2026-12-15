@@ -2794,3 +2794,37 @@ federated_market_intelligence_governed_trading_3a70:
     live_mode_enabled: false
     risk_policy_changed: false
   status: "draft_offline_trading_safety_gate_review_only"
+
+
+# ACAT 3A.71 — Federated Paper Trading & Strategy Benchmarking
+federated_paper_trading_benchmarking_3a71:
+  evidence_document: "docs/ACAT-3A71-FEDERATED-PAPER-TRADING-BENCHMARKING.md"
+  implementation:
+    evaluator: "scripts/acat-paper-trading-simulator.rb"
+    tests: "tests/acat-paper-trading-simulator-test.rb"
+    fixture: "tests/fixtures/acat-paper-trading-request-valid.json"
+    schema: "docs/schemas/acat-paper-trading-report.schema.json"
+    workflow: ".github/workflows/acat-paper-trading-benchmark.yml"
+  capabilities:
+    - deterministic_ohlc_replay
+    - next_bar_execution_without_lookahead
+    - fee_slippage_and_funding_accounting
+    - net_return_and_drawdown_reporting
+    - reproducible_candidate_benchmark_contract
+  controls:
+    paper_fills_are_synthetic: true
+    live_order_dispatch: false
+    strategy_auto_promotion: false
+    exchange_or_account_access: false
+    network_access: false
+    human_review_required: true
+  authority:
+    network_accessed: false
+    exchange_contacted: false
+    account_accessed: false
+    credentials_accessed: false
+    live_order_created: false
+    memory_written: false
+    database_written: false
+    strategy_promoted: false
+  status: "draft_offline_paper_replay_only"

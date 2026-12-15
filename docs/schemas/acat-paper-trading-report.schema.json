@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Paper Trading Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "metrics",
+    "errors",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.paper-trading-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "paper_replay_completed",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "metrics": {
+      "type": "object"
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "network_accessed",
+        "exchange_contacted",
+        "account_accessed",
+        "credentials_accessed",
+        "live_order_created",
+        "paper_fill_only",
+        "memory_written",
+        "database_written",
+        "strategy_promoted",
+        "human_review_required"
+      ],
+      "properties": {
+        "network_accessed": {
+          "const": false
+        },
+        "exchange_contacted": {
+          "const": false
+        },
+        "account_accessed": {
+          "const": false
+        },
+        "credentials_accessed": {
+          "const": false
+        },
+        "live_order_created": {
+          "const": false
+        },
+        "paper_fill_only": {
+          "const": true
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "strategy_promoted": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

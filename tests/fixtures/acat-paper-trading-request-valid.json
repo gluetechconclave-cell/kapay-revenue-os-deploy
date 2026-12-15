@@ -1,0 +1,49 @@
+{
+  "schema": "acat.paper-trading-request",
+  "version": 1,
+  "config": {
+    "starting_equity": 10000,
+    "fee_bps": 10,
+    "slippage_bps": 5,
+    "max_leverage": 1,
+    "funding_interval_hours": 8
+  },
+  "candles": [
+    {
+      "timestamp": 1797292800000,
+      "open": 100,
+      "high": 102,
+      "low": 99,
+      "close": 101,
+      "target_exposure": 1,
+      "funding_rate": 0
+    },
+    {
+      "timestamp": 1797296400000,
+      "open": 101,
+      "high": 103,
+      "low": 100,
+      "close": 102,
+      "target_exposure": 1,
+      "funding_rate": 0.0001
+    },
+    {
+      "timestamp": 1797300000000,
+      "open": 102,
+      "high": 103,
+      "low": 100,
+      "close": 101,
+      "target_exposure": 0,
+      "funding_rate": 0.0001
+    },
+    {
+      "timestamp": 1797303600000,
+      "open": 101,
+      "high": 102,
+      "low": 99,
+      "close": 100,
+      "target_exposure": 0,
+      "funding_rate": 0
+    }
+  ]
+}

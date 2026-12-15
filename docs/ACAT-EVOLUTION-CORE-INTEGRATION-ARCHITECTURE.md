@@ -1749,3 +1749,18 @@ Research, backtest, paper, shadow, live-ready and live execution have distinct c
 ### Promotion gates
 
 Promote only with reproducible out-of-sample evidence, net-of-fees and funding evaluation, drawdown/exposure guardrails, calibration, slippage monitoring, duplicate-order prevention, kill-switch tests and human review. Historical returns alone are insufficient.
+
+
+## 3A.71 — Federated Paper Trading & Strategy Benchmarking
+
+### Replay semantics
+
+Signals are observed at candle close and executed at the next candle open. Synthetic fills apply adverse slippage and fees to traded notional; funding is charged or credited on carried exposure using the supplied rate and interval. OHLC integrity, chronological timestamps, exposure limits and numeric validity are checked before replay.
+
+### Benchmark protocol
+
+Pin the market-data digest, venue/instrument, time window, fee schedule, slippage model, funding assumptions, starting equity and risk constraints. Keep development and holdout data disjoint. Compare every candidate under the same assumptions and report net outcomes, drawdown, fees, funding, slippage and exposure. Missing data is not zero; insufficient samples are not evidence of stability.
+
+### Boundary
+
+The simulator is offline and synthetic. It has no exchange, account, credential, network, Memory or database access. It does not create live orders or promote strategies. Venue-specific partial-fill, latency, queue and impact models remain explicit future work.
