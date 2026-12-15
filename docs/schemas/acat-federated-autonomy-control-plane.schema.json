@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Autonomy Control Plane",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "correlation_id",
+    "evidence"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-autonomy-control-plane"
+    },
+    "version": {
+      "const": 1
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9._:-]+$"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "status",
+          "evidence_digest",
+          "source_commit",
+          "observed_at"
+        ],
+        "properties": {
+          "domain": {
+            "enum": [
+              "market_data",
+              "strategy",
+              "paper",
+              "risk",
+              "execution_adapter",
+              "reconciliation",
+              "observability"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "hold",
+              "quarantine"
+            ]
+          },
+          "evidence_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "source_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
+          "observed_at": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}
