@@ -2509,3 +2509,47 @@ adaptive_cognitive_orchestration_3a63:
     database_writes: false
     production_mutations: false
   status: "draft_offline_adaptive_route_proposal_only"
+
+
+# ACAT 3A.64 — Verified Evolution Loop
+verified_evolution_loop_3a64:
+  evidence_document: "docs/ACAT-3A64-VERIFIED-EVOLUTION-LOOP.md"
+  implementation:
+    evaluator: "scripts/acat-verified-evolution-loop.rb"
+    tests: "tests/acat-verified-evolution-loop-test.rb"
+    fixture: "tests/fixtures/acat-verified-evolution-loop-valid.json"
+    schema: "docs/schemas/acat-verified-evolution-loop-report.schema.json"
+    workflow: ".github/workflows/acat-verified-evolution-loop.yml"
+  upstream_contracts: ["3A.42 benchmark and calibration", "3A.53 meta-learning", "3A.54 evidence feedback", "3A.55 human-governed knowledge admission", "3A.63 adaptive orchestration"]
+  controls:
+    pinned_experiment_and_dataset_digest: true
+    disjoint_task_level_train_holdout: true
+    full_strategy_coverage: true
+    per_cohort_pareto_frontier: true
+    ambiguous_frontier_holds: true
+    holdout_baseline_comparison: true
+    accuracy_brier_latency_cost_guardrails: true
+    deterministic_report_digest: true
+  decisions: [evolution_candidate_valid_for_human_review, hold, quarantine]
+  authority:
+    model_updated: false
+    prompt_changed: false
+    policy_changed: false
+    runtime_route_changed: false
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    merge_authorized: false
+    deployment_authorized: false
+    human_review_required: true
+  execution:
+    network_access: false
+    online_learning: false
+    provider_calls: false
+    production_mutations: false
+  status: "draft_offline_evolution_candidate_review_only"

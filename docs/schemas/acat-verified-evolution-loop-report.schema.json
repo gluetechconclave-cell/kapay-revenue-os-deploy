@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-verified-evolution-loop-report.schema.json",
+  "title": "ACAT Verified Evolution Loop Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "experiment_id",
+    "decision",
+    "proposed_strategy_policy",
+    "cohort_results",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.verified-evolution-loop-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "experiment_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "evolution_candidate_valid_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "proposed_strategy_policy": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "cohort_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cohort_id",
+          "proposed_strategy_id",
+          "baseline_strategy_id",
+          "guardrail_deltas"
+        ],
+        "properties": {
+          "cohort_id": {
+            "type": "string"
+          },
+          "proposed_strategy_id": {
+            "type": "string"
+          },
+          "baseline_strategy_id": {
+            "type": "string"
+          },
+          "guardrail_deltas": {
+            "type": "object",
+            "required": [
+              "accuracy",
+              "brier_score",
+              "latency_ratio",
+              "cost_ratio",
+              "passed"
+            ],
+            "properties": {
+              "passed": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": {
+        "const": false
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": true
+}

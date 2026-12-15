@@ -143,3 +143,8 @@ All satellites and adapters use a versioned event envelope with source/target id
 ## 14. Adaptive cognitive orchestration (3A.63)
 
 The orchestration proposal layer maps a validated task DAG to registered satellites using exact capability matching, data-classification ceilings, pinned trust/health/benchmark evidence references, per-task deadlines, aggregate budget and latency ceilings. Candidate trade-offs are evaluated on a Pareto frontier; ambiguous frontiers produce hold rather than arbitrary selection. The result is a human-review proposal only. No provider invocation, task dispatch, route mutation, credential use, Memory/DB write or authority expansion is permitted.
+
+
+## 15. Verified Evolution Loop (3A.64)
+
+ACAT may propose controlled cognitive improvements only through pinned, reproducible experiments. Strategy hypotheses are compared on identical train/holdout manifests and resource ceilings. A unique training Pareto candidate must pass predeclared holdout guardrails for accuracy, Brier score, latency and cost before it can be submitted for human review. Ambiguity, missing provenance or regression produces hold; malformed or leaking evidence is quarantined. This report never changes models, prompts, policies, routes, memory, trust, permissions or budgets. Q-Branches are parallel hypotheses, not literal model replication.

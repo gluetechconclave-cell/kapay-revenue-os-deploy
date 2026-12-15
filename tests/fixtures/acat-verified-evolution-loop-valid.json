@@ -1,0 +1,237 @@
+{
+  "manifest": {
+    "experiment_id": "acat-3a64-fixture",
+    "dataset_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "policy_version": "acat-policy-1",
+    "strategy_ids": [
+      "careful",
+      "slow"
+    ],
+    "cohort_ids": [
+      "general"
+    ],
+    "minimum_train_cases_per_cohort": 3,
+    "minimum_holdout_cases_per_cohort": 2,
+    "guardrails": {
+      "minimum_accuracy_delta": 0.2,
+      "maximum_brier_delta": 0.05,
+      "maximum_latency_ratio": 1,
+      "maximum_cost_ratio": 1
+    }
+  },
+  "baseline_policy": {
+    "general": "slow"
+  },
+  "observations": [
+    {
+      "task_id": "train-1",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-train-1"
+      ]
+    },
+    {
+      "task_id": "train-1",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-train-1"
+      ]
+    },
+    {
+      "task_id": "train-2",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-train-2"
+      ]
+    },
+    {
+      "task_id": "train-2",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-train-2"
+      ]
+    },
+    {
+      "task_id": "train-3",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-train-3"
+      ]
+    },
+    {
+      "task_id": "train-3",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-train-3"
+      ]
+    },
+    {
+      "task_id": "train-4",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-train-4"
+      ]
+    },
+    {
+      "task_id": "train-4",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-train-4"
+      ]
+    },
+    {
+      "task_id": "hold-1",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-hold-1"
+      ]
+    },
+    {
+      "task_id": "hold-1",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-hold-1"
+      ]
+    },
+    {
+      "task_id": "hold-2",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-hold-2"
+      ]
+    },
+    {
+      "task_id": "hold-2",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-hold-2"
+      ]
+    },
+    {
+      "task_id": "hold-3",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 90,
+        "cost_microunits": 90
+      },
+      "source_ids": [
+        "source-careful-hold-3"
+      ]
+    },
+    {
+      "task_id": "hold-3",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow-hold-3"
+      ]
+    }
+  ]
+}
