@@ -12,14 +12,14 @@ ACAT already has specialized components for runtime evidence (3A.48), cross-sate
 
 ## Composition
 
-`3A.48 RUNTIME EVIDENCE → 3A.40/3A.41 TRUST → 3A.53 ADAPTER CONTRACT → 3A.51 TASK LEDGER → 3A.52 POLICY → 3A.54 EVENT PLAN → 3A.55 BINDING GATE`
+`3A.48 RUNTIME EVIDENCE → 3A.40 SIGNED PROVIDER ATTESTATION → 3A.41 TRUST CONTINUITY → 3A.53 ADAPTER CONTRACT → 3A.51 TASK LEDGER → 3A.52 POLICY → 3A.54 EVENT PLAN → 3A.55 BINDING GATE`
 
 3A.49 remains the explicit cross-provider correlation component. 3A.21 remains the transactional outbox/inbox contract. 3A.31 remains the shadow replay/idempotency analysis. None is duplicated here.
 
 ## Binding invariants
 
-- Recompute the runtime evidence digest through 3A.48; never trust a caller-supplied digest alone.
-- Recompute the trust registry and revocation snapshot verification through 3A.41; shadow-review eligibility is not execution authority.
+- Recompute the runtime evidence digest through 3A.48; never trust a caller-supplied digest alone. Bind that digest, resource ID and request ID into the provider-signed 3A.40 evidence envelope.
+- Recompute the signed provider evidence verification through 3A.40 and the signed trust registry/revocation snapshot through 3A.41. Their keysets and revocation sets must match; shadow-review eligibility is not execution authority.
 - Revalidate the adapter manifest through 3A.53; v1 adapters remain disabled by default.
 - Reverify the complete task event chain through 3A.51; task identity, digest, correlation and idempotency key must bind to the request.
 - Recompute the policy result through 3A.52 from the same request and normalized evidence. A copied or mismatched decision is not accepted.
