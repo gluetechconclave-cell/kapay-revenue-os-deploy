@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-paper-portfolio-ledger.schema.json",
+  "title": "ACAT Paper Portfolio Ledger Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "stream_id", "journal_events", "storage_snapshot"],
+  "properties": {
+    "schema": { "const": "acat.paper-portfolio-ledger-request" },
+    "version": { "const": 1 },
+    "stream_id": { "type": "string", "minLength": 1, "maxLength": 256 },
+    "opening_balances": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Z0-9]{2,16}$" },
+      "additionalProperties": { "type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$" }
+    },
+    "journal_events": { "type": "array", "minItems": 1, "maxItems": 5000, "items": { "type": "object" } },
+    "storage_snapshot": {
+      "type": "object", "required": ["events", "checkpoint"],
+      "properties": { "events": { "type": "array" }, "checkpoint": { "type": "object" } },
+      "additionalProperties": false
+    }
+  }
+}
