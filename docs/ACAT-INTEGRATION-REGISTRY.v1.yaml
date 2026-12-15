@@ -3337,3 +3337,28 @@ federated_strategy_learning_calibration_3a86:
     live_trading_enabled: false
     human_review_required: true
   status: "draft_offline_strategy_evaluation_review_only"
+
+
+# ACAT 3A.87 — Binance Real-Time Public Market Feed
+binance_realtime_public_market_feed_3a87:
+  evidence_document: "docs/ACAT-3A87-BINANCE-REALTIME-PUBLIC-MARKET-FEED.md"
+  implementation:
+    adapter: "scripts/acat-binance-realtime-public-feed.mjs"
+    tests: "tests/acat-binance-realtime-public-feed.test.mjs"
+    workflow: ".github/workflows/acat-binance-realtime-public-feed.yml"
+  capabilities:
+    - public_spot_trade_and_book_ticker_websocket
+    - normalized_event_identity_and_sha256_payload_digest
+    - per_stream_sequence_integrity_gate
+    - bounded_buffer_with_fail_closed_overflow
+    - reconnect_hold_until_external_backfill_confirmation
+    - jsonl_event_and_health_output
+  controls:
+    account_stream: false
+    credentials_required: false
+    order_api_enabled: false
+    withdrawals_enabled: false
+    paper_eligibility_requires_continuity: true
+    live_execution_enabled: false
+    human_review_required: true
+  status: "draft_read_only_public_stream_adapter_not_deployed"

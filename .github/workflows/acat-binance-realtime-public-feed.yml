@@ -1,0 +1,22 @@
+name: ACAT Binance Real-Time Public Market Feed
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-binance-realtime-public-feed.mjs'
+      - 'tests/acat-binance-realtime-public-feed.test.mjs'
+      - '.github/workflows/acat-binance-realtime-public-feed.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-binance-realtime-public-feed.mjs'
+      - 'tests/acat-binance-realtime-public-feed.test.mjs'
+      - '.github/workflows/acat-binance-realtime-public-feed.yml'
+jobs:
+  public-feed-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/acat-binance-realtime-public-feed.test.mjs
