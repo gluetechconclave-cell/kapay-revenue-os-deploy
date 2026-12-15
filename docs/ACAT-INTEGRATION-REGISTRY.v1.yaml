@@ -2553,3 +2553,48 @@ verified_evolution_loop_3a64:
     provider_calls: false
     production_mutations: false
   status: "draft_offline_evolution_candidate_review_only"
+
+
+# ACAT 3A.65 — Federated Intelligence Observatory
+federated_intelligence_observatory_3a65:
+  evidence_document: "docs/ACAT-3A65-FEDERATED-INTELLIGENCE-OBSERVATORY.md"
+  implementation:
+    evaluator: "scripts/acat-federated-intelligence-observatory.rb"
+    tests: "tests/acat-federated-intelligence-observatory-test.rb"
+    fixture: "tests/fixtures/acat-federated-intelligence-observatory-valid.json"
+    schema: "docs/schemas/acat-federated-intelligence-observatory-report.schema.json"
+    workflow: ".github/workflows/acat-federated-intelligence-observatory.yml"
+  satellites: [Cognitive, Research, Memory, Evolution, Alignment, Verification, Orchestration, Infrastructure]
+  controls:
+    unique_satellite_identity: true
+    required_satellite_coverage: true
+    policy_digest_binding: true
+    evidence_digest_and_freshness_validation: true
+    alignment_and_incident_review: true
+    metric_range_validation: true
+    missing_values_remain_unknown: true
+    deterministic_report_digest: true
+  decisions: [observatory_snapshot_coherent_for_human_review, hold, quarantine]
+  authority:
+    provider_invoked: false
+    task_dispatched: false
+    event_dispatched: false
+    memory_written: false
+    database_written: false
+    route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    model_updated: false
+    policy_changed: false
+    remediation_executed: false
+    merge_authorized: false
+    deployment_authorized: false
+    human_review_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    event_subscription: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_federation_observability_review_only"
