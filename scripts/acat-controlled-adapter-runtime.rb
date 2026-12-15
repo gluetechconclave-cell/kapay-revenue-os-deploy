@@ -97,6 +97,7 @@ module ACAT
       errors << "provider_runtime_not_supported" unless provider_config
       capability = request["capability"]
       endpoint = provider_config && provider_config["capabilities"][capability]
+      path = request["path"].to_s
       errors << "capability_not_allowlisted" unless endpoint
       errors << "operation_must_be_read" unless request["operation"] == "read"
       errors << "environment_not_allowed" unless %w[development preview staging].include?(request["environment"]) && Array(manifest["environments"]).include?(request["environment"])
@@ -104,7 +105,6 @@ module ACAT
       errors << "resource_path_binding_mismatch" unless resource_path_match?(provider, request["resource"], path)
       errors << "capability_not_declared_in_manifest" unless Array(manifest["capabilities"]).include?(capability)
       errors << "required_scope_not_granted" if endpoint && !Array(manifest["scopes"]).include?(endpoint["scope"])
-      path = request["path"].to_s
       errors << "endpoint_path_not_allowlisted" if endpoint && !path.match?(endpoint["path"])
       errors << "caller_headers_not_supported" if request.key?("headers")
       errors << "caller_host_not_supported" if request.key?("host") || request.key?("url")
