@@ -4,6 +4,7 @@ require "digest"
 require "time"
 require_relative "acat-runtime-evidence"
 require_relative "acat-trust-continuity"
+require_relative "acat-cryptographic-attestation"
 require_relative "acat-satellite-adapter-contract"
 require_relative "acat-policy-gateway"
 require_relative "acat-federated-task-ledger-verifier"
@@ -25,9 +26,10 @@ module ACAT
       manifest = input["adapter_manifest"]
       evidence_input = input["runtime_evidence"]
       trust_input = input["trust_input"]
+      attestation_input = input["attestation_input"]
       ledger_events = input["task_ledger_events"]
       event_input = input["event_input"]
-      unless [request, manifest, evidence_input, trust_input, event_input].all? { |v| v.is_a?(Hash) } && ledger_events.is_a?(Array)
+      unless [request, manifest, evidence_input, trust_input, attestation_input, event_input].all? { |v| v.is_a?(Hash) } && ledger_events.is_a?(Array)
         return report("hold", ["one or more component inputs have invalid types"], [])
       end
 
@@ -56,6 +58,34 @@ module ACAT
         quarantine.concat(trust["quarantine_reasons"] || [])
         errors << "trust_state_not_eligible" unless trust["decision"] == "eligible_for_trust_state_shadow_review"
         errors << "trust_report_has_side_effects" unless safe_flags?(trust["runtime_actions"], %w[provider_calls network_access key_storage database_writes dispatch_performed authority_transferred production_mutations])
+      end
+
+      attestation = begin
+        signed_input = attestation_input.merge("evaluation_time" => input["evaluation_time"])
+        ACAT::CryptographicAttestation.evaluate(signed_input)
+      rescue StandardError => e
+        errors << "cryptographic_attestation_error:#{e.class}"
+        nil
+      end
+      if attestation
+        quarantine.concat(attestation["quarantine_reasons"] || [])
+        errors << "cryptographic_attestation_not_eligible" unless attestation["decision"] == "eligible_for_cryptographic_shadow_review"
+        errors << "attestation_report_has_side_effects" unless safe_flags?(attestation["runtime_actions"], %w[provider_calls database_writes dispatch_performed skill_promoted authority_transferred production_mutations])
+        registry_keys = attestation_input.dig("trust_registry", "keys")
+        continuity_keys = trust_input.dig("trust_registry", "payload", "keys")
+        errors << "trust_registry_keyset_mismatch" unless registry_keys == continuity_keys
+        revoked_a = attestation_input.dig("revocation_snapshot", "revoked_key_ids")
+        revoked_b = trust_input.dig("revocation_snapshot", "payload", "revoked_key_ids")
+        errors << "revocation_snapshot_mismatch" unless revoked_a == revoked_b
+        signed_evidence = attestation_input["evidence"].is_a?(Array) ? attestation_input["evidence"] : []
+        errors << "provider_attestation_count_must_be_one" unless signed_evidence.length == 1
+        signed = signed_evidence.first || {}
+        signed_payload = signed["payload"].is_a?(Hash) ? signed["payload"] : {}
+        errors << "signed_evidence_provider_mismatch" unless signed["provider"] == request["provider"]
+        errors << "signed_evidence_correlation_mismatch" unless signed["correlation_id"] == ledger_events.last&.fetch("correlation_id", nil)
+        errors << "signed_evidence_resource_mismatch" unless signed_payload["resource_id"] == request["target_resource"]
+        errors << "signed_evidence_request_mismatch" unless signed_payload["request_id"] == evidence&.fetch("request_id", nil)
+        errors << "signed_evidence_digest_binding_mismatch" unless signed_payload["evidence_digest"] == evidence&.fetch("evidence_digest", nil)
       end
 
       adapter = ACAT::SatelliteAdapterContract.validate(manifest)
@@ -149,6 +179,8 @@ module ACAT
         "evidence_digest" => evidence && evidence["evidence_digest"],
         "adapter_manifest_digest" => adapter["manifest_digest"],
         "trust_report_digest" => trust && trust["report_digest"],
+        "cryptographic_attestation_digest" => attestation && attestation["report_digest"],
+        "cryptographic_attestation_decision" => attestation && attestation["decision"],
         "task_ledger_valid" => ledger && ledger["valid"],
         "event_plan_decision" => event_plan && event_plan.dig("plan", "decision"),
         "policy_status" => policy && policy["status"]
