@@ -30,6 +30,8 @@ jobs:
           ruby -c scripts/acat-market-observation-adapter.rb
           ruby -c scripts/acat-paper-feed-cycle.rb
           ruby -c scripts/acat-live-execution-gate.rb
+      - name: Validate integration registry
+        run: ruby scripts/validate-acat-registry.rb
       - name: Feed cycle tests
         run: ruby tests/acat-paper-feed-cycle-test.rb
       - name: Live gate fail-closed tests
