@@ -1,0 +1,1 @@
+{"schema":"acat.transparency-ledger-threshold-governance-input","version":1,"fixture_note":"Structural fixture only; tests create ephemeral Ed25519 keys in memory.","required_sections":["entries","custodian_registry","witness_registry","checkpoint"],"authority_defaults":{"root_rotation":false,"trust_promotion":false,"production_mutations":false}}

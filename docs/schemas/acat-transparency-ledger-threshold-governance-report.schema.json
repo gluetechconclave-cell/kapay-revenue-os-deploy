@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Transparency Ledger Threshold Governance Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "entry_count",
+    "ledger_head_digest",
+    "merkle_root",
+    "checkpoint_digest",
+    "custodian_registry_digest",
+    "witness_registry_digest",
+    "verified_witness_count",
+    "verified_witness_domains",
+    "recorded_governance_actions",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.transparency-ledger-threshold-governance-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "transparency_checkpoint_attested_for_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "entry_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ledger_head_digest": {
+      "type": "string"
+    },
+    "merkle_root": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "checkpoint_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "custodian_registry_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "witness_registry_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "verified_witness_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verified_witness_domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "recorded_governance_actions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root_addition",
+        "root_rotation",
+        "root_revocation",
+        "policy_change",
+        "registry_mutation",
+        "trust_promotion",
+        "revocation_execution",
+        "runtime_restart",
+        "production_mutations",
+        "human_approval_required"
+      ],
+      "properties": {
+        "root_addition": {
+          "const": false
+        },
+        "root_rotation": {
+          "const": false
+        },
+        "root_revocation": {
+          "const": false
+        },
+        "policy_change": {
+          "const": false
+        },
+        "registry_mutation": {
+          "const": false
+        },
+        "trust_promotion": {
+          "const": false
+        },
+        "revocation_execution": {
+          "const": false
+        },
+        "runtime_restart": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

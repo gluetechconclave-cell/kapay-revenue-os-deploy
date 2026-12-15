@@ -1,0 +1,30 @@
+name: ACAT Transparency Ledger & Threshold Governance
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-transparency-ledger-threshold-governance.rb'
+      - 'tests/acat-transparency-ledger-threshold-governance-test.rb'
+      - 'tests/fixtures/acat-transparency-ledger-threshold-governance-valid.json'
+      - 'docs/schemas/acat-transparency-ledger-threshold-governance-report.schema.json'
+      - 'docs/ACAT-3A49-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-transparency-ledger-threshold-governance.yml'
+  push:
+    branches: ['feature/acat-3a49-transparency-ledger-threshold-governance']
+permissions:
+  contents: read
+jobs:
+  transparency-ledger-threshold-governance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-transparency-ledger-threshold-governance.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-transparency-ledger-threshold-governance-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-transparency-ledger-threshold-governance-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-transparency-ledger-threshold-governance-valid.json")); abort "wrong fixture" unless j["required_sections"].include?("checkpoint")'
