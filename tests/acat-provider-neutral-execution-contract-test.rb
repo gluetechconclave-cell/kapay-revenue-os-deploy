@@ -26,7 +26,7 @@ x=req;x["events"] += [{"event_id"=>"e3","sequence"=>3,"type"=>"partial_fill","cu
 check("partial and full fill monotonic",P.evaluate(x)["decision"]=="contract_trace_valid")
 x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"partial_fill","cumulative_filled_micros"=>101,"cumulative_fee_micros"=>2,"order_qty_micros"=>100}
 check("overfill rejected",P.evaluate(x)["decision"]=="quarantine")
-x=req; duplicate={"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}; x["events"] << duplicate; x["events"] << duplicate.dup
+x=req; duplicate=x["events"][1].dup; x["events"] << duplicate
 check("identical event replay is idempotent",P.evaluate(x)["decision"]=="contract_trace_valid")
 x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}
 x["events"] << {"event_id"=>"e3","sequence"=>4,"type"=>"rejected"}
