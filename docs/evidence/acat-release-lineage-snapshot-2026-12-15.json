@@ -1,0 +1,408 @@
+{
+  "schema": "acat.release-lineage-input",
+  "version": 1,
+  "evaluation_time": "2026-12-15T06:57:38.708Z",
+  "manifest": {
+    "schema": "acat.signed-release-manifest",
+    "version": 1,
+    "release_id": "acat-3a60-preview-f7627f493397",
+    "source": {
+      "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+      "branch": "feature/acat-3a60-federated-skill-sandbox-supply-chain-attestation-controlled-promotion",
+      "commit_sha": "f7627f49339757b78dfe97b5efd814c3a532e1c3"
+    },
+    "cloudflare": {
+      "project": "kapay-revenue-os",
+      "environment": "preview",
+      "deployment_id": "eb8c4163-3b82-422a-b7f4-877b71501e6a",
+      "deployment_sha": "f7627f49339757b78dfe97b5efd814c3a532e1c3"
+    },
+    "supabase": {
+      "project_ref": "oliyosohbvroweyywzhf",
+      "migrations": [
+        {
+          "version": "20261206063838",
+          "name": "initial_revenue_os_core",
+          "source_path": "supabase/migrations/20261206063838_initial_revenue_os_core.sql",
+          "git_blob_sha": "d35934858e601eeb3529935d1fed4a8e71afe329",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206063848",
+          "name": "grant_private_policy_function_usage",
+          "source_path": "supabase/migrations/20261206063848_grant_private_policy_function_usage.sql",
+          "git_blob_sha": "ca8cd6c5341ed927c9a1fbf708886cd38068262c",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206063906",
+          "name": "tighten_function_access_and_indexes",
+          "source_path": "supabase/migrations/20261206063906_tighten_function_access_and_indexes.sql",
+          "git_blob_sha": "df339380848742be2dea05151a4dcc86daa9f290",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206063918",
+          "name": "remove_duplicate_contacts_index",
+          "source_path": "supabase/migrations/20261206063918_remove_duplicate_contacts_index.sql",
+          "git_blob_sha": "18f9549793f3bbba38e6e1a8047444a8f1326c31",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206134645",
+          "name": "create_affiliate_revenue_engine",
+          "source_path": "supabase/migrations/20261206134645_create_affiliate_revenue_engine.sql",
+          "git_blob_sha": "409a5364cf7e2aa7f3c559dd08947453dd198825",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206135321",
+          "name": "add_affiliate_advertisers_tracking_payouts",
+          "source_path": "supabase/migrations/20261206135321_add_affiliate_advertisers_tracking_payouts.sql",
+          "git_blob_sha": "ab84b00102b3cfe16647e720b7505cfd2b8e5273",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206140202",
+          "name": "add_affiliate_click_id_parameter",
+          "source_path": "supabase/migrations/20261206140202_add_affiliate_click_id_parameter.sql",
+          "git_blob_sha": "088d87d8586fa596875aa44fec5f1015e8a90c77",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206140300",
+          "name": "drop_duplicate_affiliate_click_ref_index",
+          "source_path": "supabase/migrations/20261206140300_drop_duplicate_affiliate_click_ref_index.sql",
+          "git_blob_sha": "194f04082de36b07aef674413cf63953cfd96840",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206141050",
+          "name": "affiliate_postback_idempotency",
+          "source_path": "supabase/migrations/20261206141050_affiliate_postback_idempotency.sql",
+          "git_blob_sha": "1b3cac95ce15be5d2932ee9459d9b04f7c34af93",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206141106",
+          "name": "affiliate_commission_conversion_unique",
+          "source_path": "supabase/migrations/20261206141106_affiliate_commission_conversion_unique.sql",
+          "git_blob_sha": "2dd0bab3e03350363e9cd68a627ea94c540630ca",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206150920",
+          "name": "create_affiliate_applications_registry",
+          "source_path": "supabase/migrations/20261206150920_create_affiliate_applications_registry.sql",
+          "git_blob_sha": "436e7eea8a82bed6b2ded2455b3847d18871951d",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206152526",
+          "name": "affiliate_application_profiles_per_entity",
+          "source_path": "supabase/migrations/20261206152526_affiliate_application_profiles_per_entity.sql",
+          "git_blob_sha": "a6910b606e54188d6aeda3a1c3f124a52dcf795c",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206160503",
+          "name": "affiliate_foreign_key_indexes",
+          "source_path": "supabase/migrations/20261206160503_affiliate_foreign_key_indexes.sql",
+          "git_blob_sha": "6c99623e2a3616e9a49e74df16dbe81539cf6be8",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206162400",
+          "name": "index_tasks_opportunity_fk",
+          "source_path": "supabase/migrations/20261206162400_index_tasks_opportunity_fk.sql",
+          "git_blob_sha": "64dabc40a9326e4743e97ddad2704fae95b78323",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206163622",
+          "name": "revoke_anon_access_affiliate_tables",
+          "source_path": "supabase/migrations/20261206163622_revoke_anon_access_affiliate_tables.sql",
+          "git_blob_sha": "a9709103f1f4c05d6180f331c4a322e520c463ba",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206164200",
+          "name": "restrict_private_helper_function_execute",
+          "source_path": "supabase/migrations/20261206164200_restrict_private_helper_function_execute.sql",
+          "git_blob_sha": "8af8f7e8ef3fa7217b74f2a37b5cecb917b9e398",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206165714",
+          "name": "create_user_financial_profile_and_payout_routes",
+          "source_path": "supabase/migrations/20261206165714_create_user_financial_profile_and_payout_routes.sql",
+          "git_blob_sha": "0f9146af07433234df66bbb51853581773d5b048",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206170700",
+          "name": "create_user_affiliate_payout_profiles",
+          "source_path": "supabase/migrations/20261206170700_create_user_affiliate_payout_profiles.sql",
+          "git_blob_sha": "ecff8404bc36ade0e9bbdebeac388e15d12cc064",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206170926",
+          "name": "add_unique_user_partner_payout_profiles",
+          "source_path": "supabase/migrations/20261206170926_add_unique_user_partner_payout_profiles.sql",
+          "git_blob_sha": "fe9324e5e493e8449bf91b991a56b2a4f126f9e6",
+          "source_sha256": null,
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206171051",
+          "name": "scope_affiliate_payout_instrument_to_owner",
+          "source_path": "supabase/migrations/20261206171051_scope_affiliate_payout_instrument_to_owner.sql",
+          "git_blob_sha": "56e51ea7f40efbc8c85c2c15530614316715a5d8",
+          "source_sha256": null,
+          "runtime_sha256": null
+        }
+      ],
+      "edge_functions": [
+        {
+          "name": "affiliate-click",
+          "version": 1,
+          "source_sha256": "sha256:1543d61443dd7aca0a2c6287310da17dbe9300ed9002d1490fcb13cae402b080"
+        },
+        {
+          "name": "affiliate-postback",
+          "version": 2,
+          "source_sha256": "sha256:989b6c035d7dbd6f0c3e88f35a13dbad453f939e63b5784bf1359ab3901c99b0"
+        }
+      ]
+    }
+  },
+  "live_evidence": {
+    "schema": "acat.release-lineage-live-snapshot",
+    "version": 1,
+    "observed_at": "2026-12-15T06:57:38.708Z",
+    "collection_mode": "read_only_connected_control_plane",
+    "github": {
+      "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+      "branch": "feature/acat-3a60-federated-skill-sandbox-supply-chain-attestation-controlled-promotion",
+      "commit_sha": "f7627f49339757b78dfe97b5efd814c3a532e1c3",
+      "commit_signature_verified": false,
+      "commit_signature_reason": "unsigned",
+      "required_ci": {
+        "exact_head": true,
+        "total": 36,
+        "completed": 36,
+        "successful": 36,
+        "failed": 0,
+        "pending": 0
+      }
+    },
+    "cloudflare": {
+      "project": "kapay-revenue-os",
+      "environment": "preview",
+      "deployment_id": "eb8c4163-3b82-422a-b7f4-877b71501e6a",
+      "deployment_url": "https://eb8c4163.kapay-revenue-os.pages.dev",
+      "deployment_status": "success",
+      "deployment_sha": "f7627f49339757b78dfe97b5efd814c3a532e1c3",
+      "deployment_branch": "feature/acat-3a60-federated-skill-sandbox-supply-chain-attestation-controlled-promotion",
+      "source_repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+      "production_branch": "main"
+    },
+    "supabase": {
+      "project_ref": "oliyosohbvroweyywzhf",
+      "project_status": "ACTIVE_HEALTHY",
+      "postgres_major_version": 17,
+      "applied_migrations": [
+        {
+          "version": "20261206063838",
+          "name": "initial_revenue_os_core",
+          "source_path": "supabase/migrations/20261206063838_initial_revenue_os_core.sql",
+          "git_blob_sha": "d35934858e601eeb3529935d1fed4a8e71afe329",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206063848",
+          "name": "grant_private_policy_function_usage",
+          "source_path": "supabase/migrations/20261206063848_grant_private_policy_function_usage.sql",
+          "git_blob_sha": "ca8cd6c5341ed927c9a1fbf708886cd38068262c",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206063906",
+          "name": "tighten_function_access_and_indexes",
+          "source_path": "supabase/migrations/20261206063906_tighten_function_access_and_indexes.sql",
+          "git_blob_sha": "df339380848742be2dea05151a4dcc86daa9f290",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206063918",
+          "name": "remove_duplicate_contacts_index",
+          "source_path": "supabase/migrations/20261206063918_remove_duplicate_contacts_index.sql",
+          "git_blob_sha": "18f9549793f3bbba38e6e1a8047444a8f1326c31",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206134645",
+          "name": "create_affiliate_revenue_engine",
+          "source_path": "supabase/migrations/20261206134645_create_affiliate_revenue_engine.sql",
+          "git_blob_sha": "409a5364cf7e2aa7f3c559dd08947453dd198825",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206135321",
+          "name": "add_affiliate_advertisers_tracking_payouts",
+          "source_path": "supabase/migrations/20261206135321_add_affiliate_advertisers_tracking_payouts.sql",
+          "git_blob_sha": "ab84b00102b3cfe16647e720b7505cfd2b8e5273",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206140202",
+          "name": "add_affiliate_click_id_parameter",
+          "source_path": "supabase/migrations/20261206140202_add_affiliate_click_id_parameter.sql",
+          "git_blob_sha": "088d87d8586fa596875aa44fec5f1015e8a90c77",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206140300",
+          "name": "drop_duplicate_affiliate_click_ref_index",
+          "source_path": "supabase/migrations/20261206140300_drop_duplicate_affiliate_click_ref_index.sql",
+          "git_blob_sha": "194f04082de36b07aef674413cf63953cfd96840",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206141050",
+          "name": "affiliate_postback_idempotency",
+          "source_path": "supabase/migrations/20261206141050_affiliate_postback_idempotency.sql",
+          "git_blob_sha": "1b3cac95ce15be5d2932ee9459d9b04f7c34af93",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206141106",
+          "name": "affiliate_commission_conversion_unique",
+          "source_path": "supabase/migrations/20261206141106_affiliate_commission_conversion_unique.sql",
+          "git_blob_sha": "2dd0bab3e03350363e9cd68a627ea94c540630ca",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206150920",
+          "name": "create_affiliate_applications_registry",
+          "source_path": "supabase/migrations/20261206150920_create_affiliate_applications_registry.sql",
+          "git_blob_sha": "436e7eea8a82bed6b2ded2455b3847d18871951d",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206152526",
+          "name": "affiliate_application_profiles_per_entity",
+          "source_path": "supabase/migrations/20261206152526_affiliate_application_profiles_per_entity.sql",
+          "git_blob_sha": "a6910b606e54188d6aeda3a1c3f124a52dcf795c",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206160503",
+          "name": "affiliate_foreign_key_indexes",
+          "source_path": "supabase/migrations/20261206160503_affiliate_foreign_key_indexes.sql",
+          "git_blob_sha": "6c99623e2a3616e9a49e74df16dbe81539cf6be8",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206162400",
+          "name": "index_tasks_opportunity_fk",
+          "source_path": "supabase/migrations/20261206162400_index_tasks_opportunity_fk.sql",
+          "git_blob_sha": "64dabc40a9326e4743e97ddad2704fae95b78323",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206163622",
+          "name": "revoke_anon_access_affiliate_tables",
+          "source_path": "supabase/migrations/20261206163622_revoke_anon_access_affiliate_tables.sql",
+          "git_blob_sha": "a9709103f1f4c05d6180f331c4a322e520c463ba",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206164200",
+          "name": "restrict_private_helper_function_execute",
+          "source_path": "supabase/migrations/20261206164200_restrict_private_helper_function_execute.sql",
+          "git_blob_sha": "8af8f7e8ef3fa7217b74f2a37b5cecb917b9e398",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206165714",
+          "name": "create_user_financial_profile_and_payout_routes",
+          "source_path": "supabase/migrations/20261206165714_create_user_financial_profile_and_payout_routes.sql",
+          "git_blob_sha": "0f9146af07433234df66bbb51853581773d5b048",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206170700",
+          "name": "create_user_affiliate_payout_profiles",
+          "source_path": "supabase/migrations/20261206170700_create_user_affiliate_payout_profiles.sql",
+          "git_blob_sha": "ecff8404bc36ade0e9bbdebeac388e15d12cc064",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206170926",
+          "name": "add_unique_user_partner_payout_profiles",
+          "source_path": "supabase/migrations/20261206170926_add_unique_user_partner_payout_profiles.sql",
+          "git_blob_sha": "fe9324e5e493e8449bf91b991a56b2a4f126f9e6",
+          "runtime_sha256": null
+        },
+        {
+          "version": "20261206171051",
+          "name": "scope_affiliate_payout_instrument_to_owner",
+          "source_path": "supabase/migrations/20261206171051_scope_affiliate_payout_instrument_to_owner.sql",
+          "git_blob_sha": "56e51ea7f40efbc8c85c2c15530614316715a5d8",
+          "runtime_sha256": null
+        }
+      ],
+      "edge_functions": [
+        {
+          "name": "affiliate-click",
+          "version": 1,
+          "status": "ACTIVE",
+          "verify_jwt": false,
+          "live_sha256": "sha256:1543d61443dd7aca0a2c6287310da17dbe9300ed9002d1490fcb13cae402b080",
+          "repo_source_sha256": "sha256:1543d61443dd7aca0a2c6287310da17dbe9300ed9002d1490fcb13cae402b080",
+          "source_exact_match": true,
+          "auth_review_status": "pending"
+        },
+        {
+          "name": "affiliate-postback",
+          "version": 2,
+          "status": "ACTIVE",
+          "verify_jwt": false,
+          "live_sha256": "sha256:989b6c035d7dbd6f0c3e88f35a13dbad453f939e63b5784bf1359ab3901c99b0",
+          "repo_source_sha256": "sha256:989b6c035d7dbd6f0c3e88f35a13dbad453f939e63b5784bf1359ab3901c99b0",
+          "source_exact_match": true,
+          "auth_review_status": "pending"
+        }
+      ]
+    },
+    "authority": {
+      "provider_invocations": false,
+      "credentials_accessed": false,
+      "database_written": false,
+      "production_mutation": false,
+      "skill_promoted": false,
+      "authority_transferred": false
+    }
+  },
+  "attestation_input": null
+}

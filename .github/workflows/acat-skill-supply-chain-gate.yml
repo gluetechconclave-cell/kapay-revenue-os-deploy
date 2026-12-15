@@ -1,0 +1,30 @@
+name: ACAT Skill Supply Chain Gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-skill-supply-chain-gate.rb'
+      - 'tests/acat-skill-supply-chain-gate-test.rb'
+      - 'tests/fixtures/acat-skill-supply-chain-valid.json'
+      - 'docs/schemas/acat-skill-supply-chain-report.schema.json'
+      - 'docs/ACAT-3A60-*'
+      - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-skill-supply-chain-gate.yml'
+  push:
+    branches: ['feature/acat-3a60-federated-skill-sandbox-supply-chain-attestation-controlled-promotion']
+permissions:
+  contents: read
+jobs:
+  skill-supply-chain-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby -c scripts/acat-skill-supply-chain-gate.rb
+      - run: ruby tests/acat-skill-supply-chain-gate-test.rb
+      - name: Schema and fixture validation
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-skill-supply-chain-report.schema.json"))'
+          ruby scripts/acat-skill-supply-chain-gate.rb tests/fixtures/acat-skill-supply-chain-valid.json > /tmp/acat-3a60-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a60-report.json")); abort "fixture not eligible" unless r["decision"]=="skill_package_eligible_for_human_review" && r.dig("authority","execution_authorized")==false && r.dig("sandbox_contract","artifact_execution_performed")==false'

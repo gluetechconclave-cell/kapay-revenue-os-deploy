@@ -2306,3 +2306,81 @@ verified_skill_replication_3a59:
     database_writes: false
     production_mutations: false
   status: "draft_offline_skill_replication_review_only"
+
+# ACAT 3A.60 — Skill Supply-Chain Gate
+skill_supply_chain_gate_3a60:
+  evidence_document: "docs/ACAT-3A60-FEDERATED-SKILL-SANDBOX-SUPPLY-CHAIN-ATTESTATION-CONTROLLED-PROMOTION.md"
+  governance_charter: "docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md"
+  implementation:
+    evaluator: "scripts/acat-skill-supply-chain-gate.rb"
+    tests: "tests/acat-skill-supply-chain-gate-test.rb"
+    fixture: "tests/fixtures/acat-skill-supply-chain-valid.json"
+    schema: "docs/schemas/acat-skill-supply-chain-report.schema.json"
+    workflow: ".github/workflows/acat-skill-supply-chain-gate.yml"
+  upstream_contracts: ["3A.53 meta-learning", "3A.54 evidence feedback", "3A.55 human admission", "3A.56 orchestration", "3A.57 runtime safety", "3A.58 runtime attestation", "3A.59 verified skill replication"]
+  controls:
+    artifact_inventory_path_validation: true
+    provenance_subject_binding: true
+    sbom_declaration: true
+    static_dependency_malware_secret_scan_evidence: true
+    read_only_sandbox_plan: true
+    forbidden_capability_denylist: true
+    rollback_evidence_required: true
+    deterministic_report_digest: true
+  decisions: [skill_package_eligible_for_human_review, hold, quarantine]
+  authority:
+    artifact_execution: false
+    skill_promoted: false
+    target_modified: false
+    memory_written: false
+    database_written: false
+    provider_invoked: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_review_required: true
+  execution:
+    sandbox_execution: false
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_supply_chain_evidence_review_only"
+
+
+# ACAT 3A.60 — Signed Runtime Release Lineage sub-gate
+signed_runtime_lineage_3a60:
+  evidence_document: "docs/ACAT-3A60-SIGNED-RELEASE-LINEAGE-VERIFIED-RUNTIME-INTEGRATION.md"
+  governance_charter: "docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md"
+  implementation:
+    evaluator: "scripts/acat-signed-release-lineage.rb"
+    tests: "tests/acat-signed-release-lineage-test.rb"
+    live_snapshot: "docs/evidence/acat-release-lineage-snapshot-2026-12-15.json"
+    schema: "docs/schemas/acat-signed-release-lineage-report.schema.json"
+    workflow: ".github/workflows/acat-signed-release-lineage.yml"
+  upstream_contracts: ["3A.40 Ed25519 issuer trust", "3A.41 semantic evidence graph", "3A.48 independent trust roots", "3A.55 evidence binding", "3A.59 verified skill replication"]
+  controls:
+    canonical_manifest_digest: true
+    exact_github_commit_binding: true
+    cloudflare_pages_deployment_binding: true
+    supabase_migration_ledger_reconciliation: true
+    edge_function_source_sha256_binding: true
+    ed25519_signature_verification_via_3a40: true
+    migration_runtime_checksum_required: true
+    function_auth_review_required: true
+    human_review_only_promotion: true
+  decisions: [eligible_for_human_review, hold, quarantine]
+  authority:
+    provider_calls: false
+    database_writes: false
+    migrations_applied: false
+    edge_functions_deployed: false
+    production_deployed: false
+    promotion_performed: false
+    authority_transferred: false
+    human_review_required: true
+  status: "draft_read_only_release_lineage_review_only"

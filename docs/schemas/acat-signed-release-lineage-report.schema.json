@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Signed Release Lineage Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "manifest_digest",
+    "attestation_decision",
+    "verified_signer_count",
+    "verified_signers",
+    "source_commit",
+    "migration_count",
+    "migration_content_digests_verified",
+    "edge_function_count",
+    "reasons",
+    "quarantine_reasons",
+    "runtime_actions",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.signed-release-lineage-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "eligible_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "manifest_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "attestation_decision": {
+      "enum": [
+        "eligible_for_cryptographic_shadow_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "verified_signer_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verified_signers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "migration_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "migration_content_digests_verified": {
+      "type": "boolean"
+    },
+    "edge_function_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "runtime_actions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_calls",
+        "database_writes",
+        "migrations_applied",
+        "edge_functions_deployed",
+        "production_deployed",
+        "promotion_performed",
+        "authority_transferred"
+      ],
+      "properties": {
+        "provider_calls": {
+          "const": false
+        },
+        "database_writes": {
+          "const": false
+        },
+        "migrations_applied": {
+          "const": false
+        },
+        "edge_functions_deployed": {
+          "const": false
+        },
+        "production_deployed": {
+          "const": false
+        },
+        "promotion_performed": {
+          "const": false
+        },
+        "authority_transferred": {
+          "const": false
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,30 @@
+name: ACAT signed release lineage
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-signed-release-lineage.rb'
+      - 'scripts/acat-cryptographic-attestation.rb'
+      - 'tests/acat-signed-release-lineage-test.rb'
+      - 'docs/evidence/acat-release-lineage-snapshot-2026-12-15.json'
+      - 'docs/schemas/acat-signed-release-lineage-report.schema.json'
+      - 'docs/ACAT-3A60-SIGNED-RELEASE-LINEAGE-VERIFIED-RUNTIME-INTEGRATION.md'
+      - '.github/workflows/acat-signed-release-lineage.yml'
+  push:
+    branches:
+      - 'feature/acat-3a60-federated-skill-sandbox-supply-chain-attestation-controlled-promotion'
+permissions:
+  contents: read
+jobs:
+  signed-release-lineage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-signed-release-lineage.rb
+      - name: Offline Ed25519 and lineage tests
+        run: ruby tests/acat-signed-release-lineage-test.rb
+      - name: JSON schema and evidence parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-signed-release-lineage-report.schema.json")); JSON.parse(File.read("docs/evidence/acat-release-lineage-snapshot-2026-12-15.json"))'
+      - name: Live snapshot fails closed
+        run: ruby scripts/acat-signed-release-lineage.rb docs/evidence/acat-release-lineage-snapshot-2026-12-15.json > /tmp/report.json && ruby -rjson -e 'j=JSON.parse(File.read("/tmp/report.json")); abort "expected hold" unless j["decision"]=="hold"; abort "authority enabled" unless j["runtime_actions"].values.all?{|v|v==false}'
