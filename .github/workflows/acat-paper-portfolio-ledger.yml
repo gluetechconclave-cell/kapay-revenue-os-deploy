@@ -6,6 +6,10 @@ on:
       - 'scripts/acat-paper-trading-cycle.rb'
       - 'scripts/acat-strategy-risk-authority.rb'
       - 'scripts/acat-governed-paper-cycle.rb'
+      - 'scripts/acat-testnet-execution-adapter.rb'
+      - 'tests/acat-testnet-execution-adapter-test.rb'
+      - 'docs/schemas/acat-testnet-execution-report.schema.json'
+      - 'docs/ACAT-3A75-TESTNET-EXECUTION-CONTRACT.md'
       - 'tests/acat-paper-portfolio-ledger-test.rb'
       - 'tests/acat-paper-trading-cycle-test.rb'
       - 'tests/acat-strategy-risk-authority-test.rb'
@@ -39,6 +43,7 @@ jobs:
           ruby -c scripts/acat-paper-trading-cycle.rb
           ruby -c scripts/acat-strategy-risk-authority.rb
           ruby -c scripts/acat-governed-paper-cycle.rb
+          ruby -c scripts/acat-testnet-execution-adapter.rb
       - name: Portfolio ledger tests
         run: ruby tests/acat-paper-portfolio-ledger-test.rb
       - name: Integrated paper cycle tests
@@ -47,6 +52,8 @@ jobs:
         run: ruby tests/acat-strategy-risk-authority-test.rb
       - name: Governed paper cycle tests
         run: ruby tests/acat-governed-paper-cycle-test.rb
+      - name: Testnet execution adapter tests
+        run: ruby tests/acat-testnet-execution-adapter-test.rb
       - name: Existing paper engine regression
         run: ruby tests/acat-forward-paper-engine-test.rb
       - name: Existing market feed regression
