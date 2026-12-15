@@ -21,6 +21,12 @@ module ACAT
       # paper-engine fixture may carry a JSON float, so normalize only this
       # risk-evaluation copy after the cycle's own intent/order consistency check.
       risk_input["paper_order"] = input["paper_order"].merge("quantity" => input.dig("strategy_intent", "quantity")) if input["paper_order"].is_a?(Hash) && input["strategy_intent"].is_a?(Hash)
+      if input["market_observation"].is_a?(Hash)
+        risk_input["market_observation"] = input["market_observation"].merge(
+          "bid" => input["market_observation"]["bid"].to_s,
+          "ask" => input["market_observation"]["ask"].to_s
+        )
+      end
       risk = StrategyRiskAuthority.evaluate(risk_input)
       unless risk["decision"] == "allow_paper_only"
         return { "schema" => "acat.governed-paper-cycle-report", "version" => 1,
