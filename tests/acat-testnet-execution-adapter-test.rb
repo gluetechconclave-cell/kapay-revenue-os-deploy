@@ -102,4 +102,55 @@ class TestnetExecutionAdapterTest < Minitest::Test
     assert_equal "quarantine", report["decision"]
     assert_match(/filled status requires full quantity/, report["reason"])
   end
+  def test_rejects_buy_fill_above_limit_price
+    data = input
+    data["events"][1]["price"] = "50001"
+    report = ACAT::TestnetExecutionAdapter.run(data)
+    assert_equal "quarantine", report["decision"]
+    assert_match(/buy fill price exceeds limit_price/, report["reason"])
+  end
+
+  def test_rejects_sell_fill_below_limit_price
+    data = input
+    data["order"]["side"] = "sell"
+    data["events"][1]["price"] = "49999"
+    report = ACAT::TestnetExecutionAdapter.run(data)
+    assert_equal "quarantine", report["decision"]
+    assert_match(/sell fill price is below limit_price/, report["reason"])
+  end
+
+  def test_rejects_malformed_policy_allowlist
+    data = input
+    data["policy"]["allowed_venues"] = "binance_spot_testnet"
+    report = ACAT::TestnetExecutionAdapter.run(data)
+    assert_equal "quarantine", report["decision"]
+    assert_match(/allowed_venues must be a non-empty array/, report["reason"])
+  end
+
+  def test_rejects_float_decimal_input
+    data = input
+    data["order"]["quantity"] = 0.01
+    report = ACAT::TestnetExecutionAdapter.run(data)
+    assert_equal "quarantine", report["decision"]
+    assert_match(/decimal string or integer/, report["reason"])
+  end
+
+  def test_reconciles_partial_fill_without_claiming_full_completion
+    data = input
+    data["events"] = data["events"][0..1]
+    data["events"][1]["quantity"] = "0.005"
+    report = ACAT::TestnetExecutionAdapter.run(data)
+    assert_equal "reconciled", report["decision"]
+    assert_equal "partially_filled", report.dig("order", "status")
+    assert_equal "0.005", report.dig("order", "remaining_quantity")
+  end
+
+  def test_rejects_cumulative_fee_above_policy
+    data = input
+    data["events"][1]["fee"] = "5.01"
+    report = ACAT::TestnetExecutionAdapter.run(data)
+    assert_equal "quarantine", report["decision"]
+    assert_match(/max_fee exceeded/, report["reason"])
+  end
+
 end
