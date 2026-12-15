@@ -14,7 +14,7 @@ Input candles are chronological OHLC observations with explicit timestamps, sour
 
 - Paper-only market fills at next-bar open, adjusted by declared adverse slippage.
 - Fees charged on absolute traded notional.
-- Funding charged on held notional for each subsequent interval using the supplied funding rate and interval hours.
+- Funding charged or credited on signed held notional for each subsequent funding interval using the supplied per-interval funding rate.
 - No leverage beyond the configured cap; target exposure is bounded.
 - No partial-fill, queue-position or market-impact realism is claimed. These require a richer venue-specific model and calibration.
 - No order is sent to an exchange. Fills are synthetic ledger events.

@@ -61,7 +61,7 @@ module ACATPaperTrading
       end
       # Funding is charged on the position carried into this interval.
       if i>0
-        fund=equity*exposure.abs*c["funding_rate"]*(cfg["funding_interval_hours"]/24.0)
+        fund=equity*exposure*c["funding_rate"]
         funding+=fund; equity-=fund
       end
       # Mark-to-market over the current candle after the open execution.

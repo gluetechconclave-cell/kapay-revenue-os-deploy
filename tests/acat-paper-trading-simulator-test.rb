@@ -62,4 +62,10 @@ class ACATPaperTradingSimulatorTest < Minitest::Test
     x=fixture;x["candles"][0]["target_exposure"]=1.0;x["candles"][1]["funding_rate"]=-0.01
     assert_operator E.evaluate(x)["metrics"]["funding_paid"],: <,0
   end
+  def test_positive_funding_is_paid_by_long_and_received_by_short
+    long=fixture;long["candles"][0]["target_exposure"]=1.0;long["candles"][1]["funding_rate"]=0.01
+    short=fixture;short["candles"][0]["target_exposure"]=-1.0;short["candles"][1]["funding_rate"]=0.01
+    assert_operator E.evaluate(long)["metrics"]["funding_paid"],:>,0
+    assert_operator E.evaluate(short)["metrics"]["funding_paid"],: <,0
+  end
 end
