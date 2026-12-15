@@ -77,3 +77,10 @@ The simulator accepts only mode=testnet_simulation. A future venue-specific adap
 - No durable execution journal or production Paper runtime activation.
 - The simulator validates lifecycle reports supplied as input; it does not send, query or cancel an exchange order.
 - Live Trading remains blocked and unauthorized.
+
+## Cloudflare deployment-surface verification (exact PR head)
+
+- Cloudflare Pages Preview for commit 45b80b9526a7319c22bbb881dc861a3a8ec547d3 succeeded: https://22994006.kapay-revenue-os.pages.dev. This is a UI/documentation preview, not a trading runtime.
+- The existing Worker build for the same commit failed with the exact Wrangler error: the configuration is missing a previews block. Cloudflare's configured deploy command is npx wrangler preview.
+- The repository tree contains no authoritative wrangler.toml/wrangler.jsonc or Worker entrypoint. The deployed Worker settings currently report no bindings.
+- No speculative Wrangler file, Worker source, binding, secret or resource was created. Repair is deferred until the authoritative Worker source/configuration is identified and reviewed.
