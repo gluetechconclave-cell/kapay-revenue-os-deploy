@@ -49,3 +49,12 @@ ACAT's cross-system integration mesh should use capability-scoped adapters and a
 - No order is emitted without a strategy intent.
 - Live gate always blocks while execution adapter attestation is absent.
 - No DB write, production deploy, key provisioning, live order, merge or paid action is performed by this stage.
+
+
+## 6. Existing storage and runtime inventory (read-only, 2026-12-15)
+
+A read-only Cloudflare inventory found one existing D1 database named `admin-db`. Its current tables are subscription/customer-oriented (`customer_subscriptions`, `customers`, `features`, `subscription_features`, `subscriptions`, plus `d1_migrations`). It is not assumed to be a trading ledger and will not be repurposed without schema ownership review and explicit approval.
+
+No Workers KV namespaces were returned. R2 bucket enumeration is unavailable because R2 has not been enabled for the account; no bucket was created or enabled. The deployed `kapay-revenue-os-deploy` Worker currently reports no resource bindings. Therefore no existing Cloudflare object store or trading-specific persistence path is verified.
+
+The existing Supabase project remains the preferred relational system only after its previously identified tenant-isolation/RLS blockers are resolved. Until then, this stage uses short-lived GitHub Actions evidence artifacts only. No storage writes or schema changes were made.
