@@ -1,0 +1,24 @@
+name: ACAT Market Data Deterministic Replay
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-market-data-deterministic-replay.rb'
+      - 'tests/acat-market-data-deterministic-replay-test.rb'
+      - 'tests/fixtures/acat-market-data-replay-valid.json'
+      - 'docs/schemas/acat-market-data-replay-report.schema.json'
+      - '.github/workflows/acat-market-data-deterministic-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  market-data-replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -c scripts/acat-market-data-deterministic-replay.rb
+      - run: ruby tests/acat-market-data-deterministic-replay-test.rb
+      - run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-market-data-replay-valid.json")); JSON.parse(File.read("docs/schemas/acat-market-data-replay-report.schema.json"))'
+      - run: ruby scripts/acat-market-data-deterministic-replay.rb tests/fixtures/acat-market-data-replay-valid.json

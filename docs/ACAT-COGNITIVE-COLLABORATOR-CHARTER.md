@@ -249,3 +249,14 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Require trade-only least-privilege credentials, withdrawals disabled, external secret storage, IP restrictions where supported and immutable audit.
 - Require manual arming, incident/rollback runbooks and explicit owner approval bound to venue, account alias, symbols, capital limits and expiry.
 - A readiness report is only a proposal for human review; it cannot enable live mode, issue credentials or submit orders.
+
+
+## 18. Federated Market Data Streaming & Deterministic Event-Time Replay (3A.75)
+
+- Keep market-data ingestion read-only and separate from strategy, risk and execution authority.
+- Preserve venue, symbol, source identity, event time, capture time, source sequence and immutable event identity.
+- Use deterministic event-time ordering, bounded lateness, watermarks, gap detection and duplicate/replay protection.
+- Never silently repair missing, stale, malformed or contradictory market events; hold or quarantine with explicit reasons.
+- Replay identical evidence under pinned evaluator versions and produce stable event, bar and report digests.
+- Paper/Shadow fills remain simulated and separately reconciled; replay does not authorize live orders.
+- Live execution remains disabled until the independent 3A.74 governance and explicit owner-approval gates are satisfied.

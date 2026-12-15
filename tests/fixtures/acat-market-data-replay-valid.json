@@ -1,0 +1,11 @@
+{
+ "schema":"acat.market-data-replay-request","version":1,"mode":"deterministic_replay_only",
+ "venue":"binance","symbol":"BTCUSDT","bar_interval_ms":60000,"expected_event_count":5,
+ "max_lateness_ms":500,"max_capture_lag_ms":250,
+ "events":[
+  {"event_id":"evt-001","source_id":"binance-stream-a","venue":"binance","symbol":"BTCUSDT","type":"quote","sequence":1,"event_time_ms":1000,"captured_at_ms":1050,"bid":99.5,"ask":100.5},
+  {"event_id":"evt-002","source_id":"binance-stream-a","venue":"binance","symbol":"BTCUSDT","type":"trade","sequence":2,"event_time_ms":1100,"captured_at_ms":1150,"price":100.0,"quantity":1.0},
+  {"event_id":"evt-003","source_id":"binance-stream-a","venue":"binance","symbol":"BTCUSDT","type":"trade","sequence":3,"event_time_ms":1200,"captured_at_ms":1250,"price":102.0,"quantity":0.5},
+  {"event_id":"evt-004","source_id":"binance-stream-a","venue":"binance","symbol":"BTCUSDT","type":"quote","sequence":4,"event_time_ms":1300,"captured_at_ms":1350,"bid":100.5,"ask":101.5},
+  {"event_id":"evt-005","source_id":"binance-stream-a","venue":"binance","symbol":"BTCUSDT","type":"trade","sequence":5,"event_time_ms":1400,"captured_at_ms":1450,"price":99.0,"quantity":2.0}
+ ]}

@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"ACAT Market Data Replay Report","type":"object",
+ "required":["schema","version","decision","reasons","input_digest","event_digest","bars","bar_digest","metrics","authority","report_digest"],
+ "properties":{"schema":{"const":"acat.market-data-replay-report"},"version":{"const":1},
+ "decision":{"enum":["deterministic_replay_ready_for_human_review","hold","quarantine"]},
+ "reasons":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+ "input_digest":{"type":["string","null"]},"event_digest":{"type":["string","null"]},
+ "bars":{"type":"array","items":{"type":"object","required":["start_time_ms","open","high","low","close","volume","trade_count"],
+ "properties":{"start_time_ms":{"type":"integer"},"open":{"type":"number"},"high":{"type":"number"},"low":{"type":"number"},"close":{"type":"number"},"volume":{"type":"number"},"trade_count":{"type":"integer"}},"additionalProperties":false}},
+ "bar_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"metrics":{"type":"object"},
+ "authority":{"type":"object","required":["exchange_contacted","account_accessed","credentials_accessed","order_created","order_cancelled","funds_transferred","portfolio_written","memory_written","database_written","live_mode_enabled","order_submission_enabled","human_review_required"],
+ "properties":{"exchange_contacted":{"const":false},"account_accessed":{"const":false},"credentials_accessed":{"const":false},"order_created":{"const":false},"order_cancelled":{"const":false},"funds_transferred":{"const":false},"portfolio_written":{"const":false},"memory_written":{"const":false},"database_written":{"const":false},"live_mode_enabled":{"const":false},"order_submission_enabled":{"const":false},"human_review_required":{"const":true}},"additionalProperties":false},
+ "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}},"additionalProperties":false
+}

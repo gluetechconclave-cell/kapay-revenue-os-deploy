@@ -2945,3 +2945,42 @@ live_trading_governance_bounded_pilot_readiness_3a74:
     funds_transferred: false
     live_mode_enabled: false
   status: "draft_offline_bounded_pilot_proposal_review_only"
+
+
+# ACAT 3A.75 — Federated Market Data Streaming & Deterministic Event-Time Replay
+market_data_streaming_deterministic_replay_3a75:
+  evidence_document: "docs/ACAT-3A75-MARKET-DATA-STREAMING-DETERMINISTIC-REPLAY.md"
+  implementation:
+    evaluator: "scripts/acat-market-data-deterministic-replay.rb"
+    tests: "tests/acat-market-data-deterministic-replay-test.rb"
+    fixture: "tests/fixtures/acat-market-data-replay-valid.json"
+    schema: "docs/schemas/acat-market-data-replay-report.schema.json"
+    workflow: ".github/workflows/acat-market-data-deterministic-replay.yml"
+  capabilities:
+    - read_only_market_event_contract
+    - event_time_ordering_and_bounded_lateness
+    - source_sequence_gap_and_duplicate_detection
+    - quote_freshness_and_provenance_validation
+    - deterministic_ohlcv_bar_reconstruction
+    - canonical_event_bar_and_report_digests
+  controls:
+    offline_fixture_replay_only: true
+    read_only_provider_adapter_only: true
+    simulated_execution_only: true
+    exchange_stream_connected: false
+    account_access_enabled: false
+    order_submission_enabled: false
+    live_trading_enabled: false
+    memory_or_database_write_enabled: false
+    human_review_required: true
+  authority:
+    exchange_contacted: false
+    account_accessed: false
+    credentials_accessed: false
+    order_created: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    live_mode_enabled: false
+  status: "draft_offline_market_data_replay_review_only"

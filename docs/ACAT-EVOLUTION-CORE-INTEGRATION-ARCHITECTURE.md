@@ -1773,3 +1773,12 @@ This stage does not connect to an exchange, request credentials, inspect account
 The live-trading lane is a separate governance plane, not a switch available to strategy agents. It consumes verified evidence from testnet, paper/shadow replay, exchange reconciliation and portfolio risk controls. It checks least-privilege access design, disabled withdrawals, external secret storage, IP restrictions where supported, per-order and aggregate exposure caps, daily-loss/drawdown limits, stale-data and slippage stops, rate-limit/outage handling, independent kill switch, manual arming, immutable audit and incident/rollback procedures.
 
 The evaluator is offline and produces only a bounded-pilot proposal for human review. It cannot create credentials, access accounts, enable live mode, arm an execution gateway, submit/cancel/replace orders or move capital. Owner approval must be explicit, scoped, time-bounded and separate from this technical readiness report.
+
+
+## 3A.75 — Federated Market Data Streaming & Deterministic Event-Time Replay
+
+The Market Data Satellite is a read-only evidence producer. Each event carries venue, symbol, source identity, source sequence, immutable event ID, event time and capture time. The replay evaluator validates event identity and source ordering, detects sequence gaps, late arrivals, stale capture lag, duplicates and malformed quote/trade values. It applies bounded-lateness semantics, sorts accepted events by a stable event-time/sequence/identity key and derives deterministic OHLCV bars from trade events while preserving quote observations.
+
+Replay output includes canonical event and bar digests, counts, freshness and integrity findings. Missing sequence ranges or events beyond the configured lateness bound cause a hold; malformed identities, duplicate IDs/sequences, impossible timestamps or invalid prices quarantine. The evaluator never invents missing ticks, interpolates prices or treats absent data as zero. A deterministic replay is an evidence artifact for strategy evaluation, not a claim that simulated fills match real execution.
+
+This stage is offline and fixture-driven. It does not open exchange streams, poll REST endpoints, access accounts or credentials, create orders, alter portfolio/risk state, write Memory/DB, enable Live mode or arm an execution gateway. A future read-only provider adapter must be separately permission-scoped and audited; live execution remains a distinct trust domain governed by 3A.74.
