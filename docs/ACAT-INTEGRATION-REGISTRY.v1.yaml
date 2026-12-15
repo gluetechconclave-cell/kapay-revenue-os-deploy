@@ -2140,3 +2140,45 @@ human_governed_knowledge_admission_3a55:
     database_writes: false
     production_mutations: false
   status: "draft_offline_human_governed_admission_proposal_only"
+
+
+# ACAT 3A.56 — Federated Cognitive Orchestration
+federated_cognitive_orchestration_3a56:
+  evidence_document: "docs/ACAT-3A56-FEDERATED-COGNITIVE-ORCHESTRATION.md"
+  implementation:
+    evaluator: "scripts/acat-federated-cognitive-orchestration.rb"
+    tests: "tests/acat-federated-cognitive-orchestration-test.rb"
+    fixture: "tests/fixtures/acat-federated-cognitive-orchestration-valid.json"
+    schema: "docs/schemas/acat-federated-cognitive-orchestration-report.schema.json"
+    workflow: ".github/workflows/acat-federated-cognitive-orchestration.yml"
+  upstream_contracts: ["3A.50 cognitive interoperability", "3A.51 exchange privacy attestation", "3A.53 meta-learning calibration", "3A.54 evidence feedback", "3A.55 human-governed knowledge admission"]
+  controls:
+    task_dag_validation: true
+    capability_subset_matching: true
+    data_classification_ceiling: true
+    trust_health_benchmark_digest_references: true
+    pareto_route_candidate_selection: true
+    ambiguous_frontier_holds: true
+    aggregate_budget_and_latency_ceiling: true
+    deterministic_report_digest: true
+  decisions: [route_proposal_ready_for_human_review, hold, quarantine]
+  authority:
+    task_dispatched: false
+    provider_invoked: false
+    event_dispatched: false
+    memory_written: false
+    database_written: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_review_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_federated_route_proposal_only"

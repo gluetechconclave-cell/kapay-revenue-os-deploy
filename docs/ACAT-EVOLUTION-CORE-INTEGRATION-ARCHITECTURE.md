@@ -1559,3 +1559,14 @@ Q-Branches — независимые экспериментальные гип�
 Cognitive/Research/Verification/Evolution/Alignment поставляют пакет; Memory остаётся read-only; GitHub обеспечивает версионирование и CI; Cloudflare Pages/Workers не смешиваются; Supabase остаётся единственным system of record. Новые базы, event bus, scheduler, gateway или model registry не создаются.
 
 Перед будущей записью обязательны отдельный capability-scoped writer, атомарная idempotency reservation, optimistic concurrency по expected version, immutable audit event, реальный rollback/compensation, signature verification, security review и отдельное разрешение владельца. До этого все authority flags false.
+
+
+## 19. ACAT 3A.56 — федеративная когнитивная оркестрация
+
+3A.56 связывает Cognitive, Research, Verification, Alignment, Evolution и Memory через task DAG и capability-scoped route proposal. Для каждой подзадачи проверяются требуемые capabilities, data classification, статус сателлита, ссылки на trust/health/benchmark evidence, quality, latency и cost. Unknown dependencies, cycles, duplicate identities и malformed contracts приводят к quarantine.
+
+Кандидаты сравниваются по Pareto: quality максимизируется, latency и cost минимизируются. Если frontier неоднозначен, система возвращает hold, а не выбирает по произвольному весу. Общие budget/latency ceilings и полнота покрытия проверяются до выдачи proposal. Результат — deterministic plan для human review, не dispatch.
+
+Сателлиты не могут самостоятельно расширить capabilities или classification ceiling. Внешние сервисы остаются заменяемыми адаптерами, GitHub — versioned source/CI, Cloudflare Pages и Workers — раздельными execution surfaces, Supabase — единственным system of record. Никакая новая инфраструктура не создаётся.
+
+Runtime execution потребует отдельного adapter с реальным enforcement, idempotent dispatch, audit, cancellation, bounded retries, timeout, kill switch и отдельным approval. 3A.56 не запускает задачи, не вызывает providers, не меняет маршруты, trust, permissions, budgets, Memory, DB или production.
