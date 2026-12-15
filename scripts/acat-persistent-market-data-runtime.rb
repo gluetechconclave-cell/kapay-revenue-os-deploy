@@ -89,7 +89,10 @@ module ACATPersistentMarketDataRuntime
       accepted << event
     end
 
-    errors << "sequence_range_mismatch" unless accepted.empty? || (accepted.first["sequence"] == input["initial_sequence"] && accepted.last["sequence"] == input["final_sequence"])
+    unless accepted.empty?
+      errors << "sequence_outside_declared_range" if accepted.first["sequence"] < input["initial_sequence"] || accepted.last["sequence"] > input["final_sequence"]
+      holds << "sequence_range_incomplete" if accepted.first["sequence"] > input["initial_sequence"] || accepted.last["sequence"] < input["final_sequence"]
+    end
     holds << "heartbeat_missing" unless last_heartbeat
     holds << "heartbeat_timeout" if last_heartbeat && input["events"].last["captured_at_ms"].is_a?(Integer) && input["events"].last["captured_at_ms"] - last_heartbeat > input["heartbeat_timeout_ms"]
 

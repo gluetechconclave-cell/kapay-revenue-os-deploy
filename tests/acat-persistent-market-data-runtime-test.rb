@@ -21,6 +21,7 @@ class ACATPersistentMarketDataRuntimeTest < Minitest::Test
     x = fixture
     x["events"][1]["sequence"] = 12
     x["events"][2]["sequence"] = 13
+    x["final_sequence"] = 13
     assert_equal "hold", E.evaluate(x)["decision"]
   end
 
