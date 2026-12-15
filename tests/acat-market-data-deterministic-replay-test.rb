@@ -21,7 +21,7 @@ class ACATMarketDataReplayTest < Minitest::Test
   end
   def test_duplicate_event_id_quarantines;x=fixture;x["events"][1]["event_id"]=x["events"][0]["event_id"];assert_equal "quarantine",E.evaluate(x)["decision"];end
   def test_duplicate_source_sequence_quarantines;x=fixture;x["events"][1]["sequence"]=x["events"][0]["sequence"];assert_equal "quarantine",E.evaluate(x)["decision"];end
-  def test_sequence_gap_holds;x=fixture;x["events"][2]["sequence"]=4;assert_equal "hold",E.evaluate(x)["decision"];end
+  def test_sequence_gap_holds;x=fixture;x["events"][2]["sequence"]=4;x["events"][3]["sequence"]=5;x["events"][4]["sequence"]=6;assert_equal "hold",E.evaluate(x)["decision"];end
   def test_late_event_beyond_bound_holds;x=fixture;x["events"][2]["event_time_ms"]=800;x["events"][2]["captured_at_ms"]=800;assert_equal "hold",E.evaluate(x)["decision"];end
   def test_late_event_within_bound_is_flagged;x=fixture;x["events"][2]["event_time_ms"]=1000;x["events"][2]["captured_at_ms"]=1050;r=E.evaluate(x);assert_equal "hold",r["decision"];assert_includes r["reasons"].join(" "),"late_events_within_replay_window";end
   def test_stale_capture_lag_holds;x=fixture;x["events"][0]["captured_at_ms"]=5000;assert_equal "hold",E.evaluate(x)["decision"];end
