@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Integration Alignment Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "snapshot_at",
+    "canonical_parent",
+    "candidate_line",
+    "providers",
+    "policy",
+    "findings"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated_integration_alignment"
+    },
+    "version": {
+      "const": 1
+    },
+    "snapshot_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "canonical_parent": {
+      "type": "object",
+      "required": [
+        "branch",
+        "commit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "candidate_line": {
+      "type": "object",
+      "required": [
+        "branch",
+        "head",
+        "ahead_by",
+        "behind_by",
+        "common_ancestor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "branch": {
+          "type": "string"
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "ahead_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "behind_by": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "common_ancestor": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "providers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "capabilities",
+          "evidence",
+          "mutations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "observed",
+              "unavailable",
+              "stale",
+              "not_observed",
+              "not_connected"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "string"
+          },
+          "mutations": {
+            "const": false
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "read_only",
+        "provider_writes",
+        "automatic_merge",
+        "automatic_rebase",
+        "automatic_cherry_pick",
+        "production_deploy",
+        "supabase_migrations",
+        "rls_changes",
+        "secret_access",
+        "paid_actions",
+        "human_review_required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "read_only": {
+          "const": true
+        },
+        "provider_writes": {
+          "const": false
+        },
+        "automatic_merge": {
+          "const": false
+        },
+        "automatic_rebase": {
+          "const": false
+        },
+        "automatic_cherry_pick": {
+          "const": false
+        },
+        "production_deploy": {
+          "const": false
+        },
+        "supabase_migrations": {
+          "const": false
+        },
+        "rls_changes": {
+          "const": false
+        },
+        "secret_access": {
+          "const": false
+        },
+        "paid_actions": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "severity",
+          "decision",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "decision": {
+            "enum": [
+              "observe",
+              "hold",
+              "quarantine"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
