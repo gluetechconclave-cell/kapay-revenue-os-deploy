@@ -1,0 +1,27 @@
+name: ACAT Market Observation Adapter
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-market-observation-adapter.rb'
+      - 'tests/acat-market-observation-adapter-test.rb'
+      - 'tests/fixtures/acat-market-observation-valid.json'
+      - '.github/workflows/acat-market-observation-adapter.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-market-observation-adapter.rb
+      - name: Unit and adversarial tests
+        run: ruby tests/acat-market-observation-adapter-test.rb
+      - name: Validate deterministic fixture output
+        run: |
+          ruby scripts/acat-market-observation-adapter.rb < tests/fixtures/acat-market-observation-valid.json > /tmp/market-event.json
+          ruby -rjson -e 'e=JSON.parse(File.read("/tmp/market-event.json")); abort "not accepted" unless e["accepted"] == true && e.dig("quality","status") == "accepted" && e["event_id"].to_s.size == 64'
