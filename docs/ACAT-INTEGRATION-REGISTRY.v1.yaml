@@ -2969,3 +2969,37 @@ forward_paper_feed_3a72:
     - "approve explicit paper strategy and risk parameters before simulated orders"
     - "verify persistent storage and tenant isolation before ledger writes"
     - "build independent testnet execution adapter before any live pilot"
+
+
+storage_inventory_3a72:
+  evidence_document: "docs/ACAT-3A72-FORWARD-FEED-AND-LIVE-GATEWAY-CONTROLS.md"
+  checked_at: "2026-12-15"
+  cloudflare:
+    d1:
+      existing_database: "admin-db"
+      id: "0a97d224-33c6-4b1f-ba0b-9ab8eab9e5b8"
+      observed_tables:
+        - "customer_subscriptions"
+        - "customers"
+        - "d1_migrations"
+        - "features"
+        - "subscription_features"
+        - "subscriptions"
+      approved_for_trading_ledger: false
+    kv:
+      namespace_count: 0
+    r2:
+      enabled: false
+      bucket_inventory_status: "unavailable_until_account_enablement"
+      created_or_enabled_by_acat: false
+    deployed_worker:
+      resource_bindings: []
+      trading_runtime_verified: false
+  supabase:
+    trading_persistence_approved: false
+    reason: "tenant isolation and RLS remediation plus negative tests required"
+  persistence_decision:
+    use_short_lived_github_actions_artifacts: true
+    create_duplicate_database: false
+    write_to_existing_admin_db: false
+    create_storage_resource: false
