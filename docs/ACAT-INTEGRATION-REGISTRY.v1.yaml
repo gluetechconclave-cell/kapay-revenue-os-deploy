@@ -2871,3 +2871,43 @@ federated_portfolio_risk_capital_allocation_3a72:
     risk_policy_changed: false
     live_mode_enabled: false
   status: "draft_offline_portfolio_risk_review_only"
+
+
+# ACAT 3A.73 — Federated Exchange Adapter & Reconciliation Contract
+federated_exchange_adapter_reconciliation_3a73:
+  evidence_document: "docs/ACAT-3A73-FEDERATED-EXCHANGE-ADAPTER-RECONCILIATION.md"
+  implementation:
+    evaluator: "scripts/acat-exchange-reconciliation-contract.rb"
+    tests: "tests/acat-exchange-reconciliation-contract-test.rb"
+    fixture: "tests/fixtures/acat-exchange-reconciliation-valid.json"
+    schema: "docs/schemas/acat-exchange-reconciliation-report.schema.json"
+    workflow: ".github/workflows/acat-exchange-reconciliation.yml"
+  capabilities:
+    - normalized_order_intent_contract
+    - idempotency_and_event_replay_detection
+    - order_lifecycle_reconciliation
+    - partial_fill_and_fee_accounting
+    - venue_precision_and_minimum_notional_validation
+    - quote_freshness_and_limit_price_checks
+  controls:
+    simulated_only: true
+    offline_evaluation_only: true
+    human_review_required: true
+    exchange_execution_enabled: false
+    live_trading_enabled: false
+    credentials_requested: false
+    independent_kill_switch_required_for_future_live_gateway: true
+  authority:
+    market_data_accessed: false
+    exchange_contacted: false
+    account_accessed: false
+    credentials_accessed: false
+    order_created: false
+    order_cancelled: false
+    order_replaced: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    live_mode_enabled: false
+  status: "draft_offline_exchange_reconciliation_review_only"

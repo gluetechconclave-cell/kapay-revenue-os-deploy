@@ -1,0 +1,24 @@
+name: ACAT Exchange Reconciliation Contract
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-exchange-reconciliation-contract.rb'
+      - 'tests/acat-exchange-reconciliation-contract-test.rb'
+      - 'tests/fixtures/acat-exchange-reconciliation-valid.json'
+      - 'docs/schemas/acat-exchange-reconciliation-report.schema.json'
+      - '.github/workflows/acat-exchange-reconciliation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exchange-reconciliation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -c scripts/acat-exchange-reconciliation-contract.rb
+      - run: ruby tests/acat-exchange-reconciliation-contract-test.rb
+      - run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-exchange-reconciliation-valid.json")); JSON.parse(File.read("docs/schemas/acat-exchange-reconciliation-report.schema.json"))'
+      - run: ruby scripts/acat-exchange-reconciliation-contract.rb tests/fixtures/acat-exchange-reconciliation-valid.json

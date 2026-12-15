@@ -1,0 +1,14 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"ACAT Exchange Reconciliation Report","type":"object",
+ "required":["schema","version","decision","reconciled_state","metrics","reasons","input_digest","authority","report_digest"],
+ "properties":{
+  "schema":{"const":"acat.exchange-reconciliation-report"},"version":{"const":1},
+  "decision":{"enum":["reconciliation_consistent_for_human_review","hold","quarantine"]},
+  "reconciled_state":{"enum":["unknown","requested","accepted","partially_filled","filled","rejected","cancelled"]},
+  "metrics":{"type":"object"},"reasons":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+  "input_digest":{"type":["string","null"],"pattern":"^sha256:[0-9a-f]{64}$"},
+  "authority":{"type":"object","required":["market_data_accessed","exchange_contacted","account_accessed","credentials_accessed","order_created","order_cancelled","order_replaced","funds_transferred","portfolio_written","memory_written","database_written","live_mode_enabled","human_review_required"],
+   "properties":{"market_data_accessed":{"const":false},"exchange_contacted":{"const":false},"account_accessed":{"const":false},"credentials_accessed":{"const":false},"order_created":{"const":false},"order_cancelled":{"const":false},"order_replaced":{"const":false},"funds_transferred":{"const":false},"portfolio_written":{"const":false},"memory_written":{"const":false},"database_written":{"const":false},"live_mode_enabled":{"const":false},"human_review_required":{"const":true}},"additionalProperties":false},
+  "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+ },"additionalProperties":false
+}

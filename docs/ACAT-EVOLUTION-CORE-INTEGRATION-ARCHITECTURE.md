@@ -1759,3 +1759,10 @@ The market-intelligence federation now has a deterministic paper-evaluation lane
 ## 3A.72 — Federated Portfolio Risk & Capital Allocation
 
 A portfolio risk plane sits between strategy research/paper evaluation and any future execution gateway. It evaluates pinned exposure snapshots against explicit leverage, concentration, daily-loss, drawdown and stress limits. It reports remaining headroom and deterministic reason codes; it does not allocate or move capital. Research Q-Branches cannot author or override risk policy. Missing inputs hold/quarantine rather than being coerced to zero. The evaluator is offline and has no exchange, account, credential, order, portfolio-write or live-mode authority. Next gate: a separately reviewed exchange adapter and reconciliation contract.
+
+
+## 3A.73 — Federated Exchange Adapter & Reconciliation Contract
+
+A normalized adapter boundary separates market-data ingestion, order-intent validation, execution-event reconciliation and any future exchange gateway. The current implementation is an offline deterministic contract evaluator: it validates a simulated-only order snapshot, venue precision/minimum-notional constraints, quote freshness, idempotency identity and ordered lifecycle events. It detects duplicate/replayed or out-of-order events, impossible state transitions, overfills, price-limit breaches and fee inconsistencies. It reports a reconciled state and remaining quantity for human review.
+
+This stage does not connect to an exchange, request credentials, inspect accounts, submit/cancel/replace orders, move funds or enable Live mode. Read-only market data may be supplied by a separate Market Data Satellite, but must retain source, venue, event time, capture time and freshness. A future live gateway is a distinct trust domain and requires independent security review, testnet and shadow evidence, hard risk ceilings, manual arming, an independently enforced kill switch, reconciliation proof and explicit owner approval.

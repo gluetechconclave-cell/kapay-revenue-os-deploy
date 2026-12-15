@@ -1,0 +1,7 @@
+{
+ "schema":"acat.exchange-execution-contract","version":1,"mode":"simulated_only",
+ "order":{"client_order_id":"paper-0001","idempotency_key":"idem-0001","symbol":"BTCUSDT","side":"buy","type":"limit","quantity":0.02,"limit_price":50000.0},
+ "market_snapshot":{"venue":"synthetic","bid":49990.0,"ask":50000.0,"age_seconds":2,"tick_size":0.1,"step_size":0.001,"min_notional":10.0},
+ "constraints":{"max_snapshot_age_seconds":5,"max_slippage_bps":5},
+ "events":[{"event_id":"evt-001","sequence":1,"type":"accepted"},{"event_id":"evt-002","sequence":2,"type":"partial_fill","quantity":0.01,"price":49999.0,"fee":0.5},{"event_id":"evt-003","sequence":3,"type":"fill","quantity":0.01,"price":50000.0,"fee":0.5}]
+}

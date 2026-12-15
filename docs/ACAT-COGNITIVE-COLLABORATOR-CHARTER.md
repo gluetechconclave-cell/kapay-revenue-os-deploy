@@ -230,3 +230,13 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Report limit headroom, but do not choose assets, size orders, rebalance or move capital.
 - Risk-limit changes require explicit owner approval and independent review; agents cannot relax their own constraints.
 - Offline evaluation cannot access exchange accounts, credentials or endpoints, write portfolio state or enable Live mode.
+
+
+## 16. Federated Exchange Adapter & Reconciliation Contract (3A.73)
+
+- Keep exchange connectivity behind a separately governed adapter; strategy and research satellites never receive execution credentials.
+- Normalize order intent, idempotency, venue constraints, market-data freshness and execution events into a versioned contract.
+- Reconcile requested, accepted, partially filled, filled, rejected and cancelled states from an immutable ordered event stream.
+- Detect duplicate IDs, replay, out-of-order events, overfills, stale quotes, invalid tick/step precision, minimum-notional violations and limit-price breaches.
+- Paper/shadow replay is isolated from exchange endpoints. A passing contract is not an order authorization.
+- Live execution remains disabled. Credentials, account access, order submission and cancellation require a separate approved gateway, least-privilege review, independent kill switch and explicit owner approval.
