@@ -1465,3 +1465,7 @@ No network/provider calls, credentials, DB writes, dispatch, model updates, skil
 
 ## ACAT 3A.47 — Federated Recovery Checkpoints & Rollback Proof
 3A.47 evaluates signed per-satellite recovery checkpoints against a separately pinned manifest, monotonic high-water anchors, journal heads, expected policy/capability digests and an authority ceiling. It detects checkpoint/journal rollback, manifest forks, missing satellites, barrier conflicts, signature failure and authority expansion. Outcomes are recovery_coherent_for_review, hold or quarantine. A coherent report is review evidence only: restore, rollback, replay, promotion, runtime restart, provider calls, database writes and production mutation remain disabled. Independent anchor distribution and coordinator authenticity remain external trust dependencies.
+
+
+## Cognitive Co-Architect & Federated Self-Improvement
+The operating doctrine is documented in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDERATED-SELF-IMPROVEMENT.md. External models, research, GitHub, Cloudflare, Supabase, evaluators and observability are treated as replaceable satellites behind capability contracts, least privilege, evidence provenance and explicit approval. Q-Branch replication means parallel hypothesis exploration, not literal model copying. Self-improvement is limited to reviewable artifacts, workflows, prompts, adapters and evaluation methods; it does not imply autonomous model-weight changes, authority expansion or background activity.

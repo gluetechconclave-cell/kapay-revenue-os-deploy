@@ -31,3 +31,7 @@ Offline evaluator only. No checkpoint creation/ingestion, event replay, restore,
 
 ## Verification
 Dedicated CI performs Ruby syntax validation, deterministic offline adversarial tests, schema parsing and fixture structure checks. Synthetic cases cover valid multi-satellite checkpoints, tampering, rollback, journal rollback, missing members, barrier conflicts, policy/capability drift, authority expansion, weakened deny constraints, revoked keys, unpinned trust registry, manifest mismatch and invalid signatures.
+
+
+## Cognitive co-architect doctrine
+The project-wide role, external satellite model, bounded self-improvement loop, Q-Branch replication metaphor, evidence rules and human approval boundaries are defined in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDERATED-SELF-IMPROVEMENT.md. This stage records the doctrine; it does not assert that every external service is connected or that autonomous production execution exists.

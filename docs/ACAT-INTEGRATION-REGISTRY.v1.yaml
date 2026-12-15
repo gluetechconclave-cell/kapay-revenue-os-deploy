@@ -1811,3 +1811,23 @@ federated_recovery_rollback_proof_3a47:
     production_mutations: false
   decisions: [recovery_coherent_for_review, hold, quarantine]
   status: "draft_offline_recovery_and_rollback_evaluator"
+
+
+# ACAT Cognitive Co-Architect & Federated Self-Improvement Doctrine
+cognitive_coarchitect_doctrine:
+  evidence_document: "docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDERATED-SELF-IMPROVEMENT.md"
+  role: "bounded_cognitive_co_architect"
+  external_satellites:
+    - reasoning_models
+    - research_and_search
+    - github_code_and_ci
+    - cloudflare_runtime_and_delivery
+    - supabase_structured_state
+    - independent_evaluation
+    - observability
+  evolution_loop: ["observe", "hypothesize", "specify", "prototype", "test", "shadow", "review", "promote"]
+  q_branch_replication: "parallel_hypothesis_exploration_metaphor"
+  autonomous_authority_expansion: false
+  background_self_modification: false
+  production_mutation_without_approval: false
+  status: "proposed_governance_doctrine"
