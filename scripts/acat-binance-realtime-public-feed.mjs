@@ -56,6 +56,7 @@ export class SequenceIntegrityGate {
     const regression = previous !== undefined && event.sequence < previous;
     const gap = previous !== undefined && event.sequence > previous + 1;
     if (!duplicate && !regression) this.last.set(key, event.sequence);
+    if (gap || regression) this.continuityConfirmed = false;
     return { duplicate, regression, gap,
       paper_eligible: this.continuityConfirmed && !duplicate && !regression && !gap,
       decision: duplicate || regression ? "quarantine" : (gap || !this.continuityConfirmed ? "hold" : "accept") };
@@ -106,7 +107,7 @@ export function createBinancePublicFeed({
           const event = normalizeBinanceMessage(raw);
           const integrity = gate.inspect(event);
           if (integrity.duplicate) return;
-          if (!buffer.push(event)) { health("hold_buffer_overflow"); return; }
+          if (!buffer.push(event)) { gate.continuityConfirmed = false; health("hold_buffer_overflow"); return; }
           onEvent({ ...event, integrity, paper_eligible: integrity.paper_eligible });
           health(integrity.decision === "quarantine" ? "quarantine" :
             (integrity.decision === "hold" ? "hold_reconciliation" : "streaming_read_only"));
