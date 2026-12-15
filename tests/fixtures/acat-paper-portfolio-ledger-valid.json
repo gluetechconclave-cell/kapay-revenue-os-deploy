@@ -2,13 +2,58 @@
   "schema": "acat.paper-portfolio-ledger-request",
   "version": 1,
   "stream_id": "paper-fixture",
-  "opening_balances": {
-    "USDT": "1000",
-    "BTC": "0"
-  },
-  "journal_events": [],
+  "opening_balances": { "USDT": "1000", "BTC": "0" },
+  "journal_events": [{
+    "event_id": "fixture-fill-1",
+    "sequence": 1,
+    "event_time_ms": 1700000000001,
+    "payload": {
+      "kind": "paper_fill",
+      "fill": {
+        "fill_id": "fill-1",
+        "order_id": "order-1",
+        "instrument_id": "BTC/USDT",
+        "base_asset": "BTC",
+        "quote_asset": "USDT",
+        "side": "buy",
+        "quantity": "1",
+        "price": "100",
+        "fee": "1",
+        "fee_asset": "USDT"
+      }
+    },
+    "payload_digest": "sha256:7de53da467ff229e6ac3d104c0ba5910019291ae3b9add128287ae73f80cbd37"
+  }],
   "storage_snapshot": {
-    "events": [],
-    "checkpoint": {}
+    "events": [{
+      "event_id": "fixture-fill-1",
+      "sequence": 1,
+      "event_time_ms": 1700000000001,
+      "payload": {
+        "kind": "paper_fill",
+        "fill": {
+          "fill_id": "fill-1",
+          "order_id": "order-1",
+          "instrument_id": "BTC/USDT",
+          "base_asset": "BTC",
+          "quote_asset": "USDT",
+          "side": "buy",
+          "quantity": "1",
+          "price": "100",
+          "fee": "1",
+          "fee_asset": "USDT"
+        }
+      },
+      "payload_digest": "sha256:7de53da467ff229e6ac3d104c0ba5910019291ae3b9add128287ae73f80cbd37"
+    }],
+    "checkpoint": {
+      "schema": "acat.paper-journal-checkpoint",
+      "version": 1,
+      "stream_id": "paper-fixture",
+      "last_sequence": 1,
+      "event_count": 1,
+      "chain_digest": "sha256:b66d6cf8b32dccbd4821bd8a7bb215413443608eb7f26335a9bb6effcfa12df2",
+      "checkpoint_digest": "sha256:856145b628df6d908ff83dc88d2934dda162680f79f5e9315a33407ee7dbd851"
+    }
   }
 }
