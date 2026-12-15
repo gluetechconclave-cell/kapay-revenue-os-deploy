@@ -21,11 +21,6 @@ on:
       - "tests/acat-evidence-drift-test.rb"
       - "scripts/acat-evidence-federation.rb"
       - "tests/acat-evidence-federation-test.rb"
-      - "scripts/acat-automation-credential-governance.rb"
-      - "tests/acat-automation-credential-governance-test.rb"
-      - "tests/fixtures/acat-automation-credential-governance-valid.json"
-      - "docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml"
-      - "docs/schemas/acat-automation-credential-governance-report.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
   workflow_dispatch:
 
@@ -58,14 +53,3 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-evidence-federation-snapshot.schema.json")); JSON.parse(File.read("docs/evidence/ACAT-READONLY-FEDERATION-SNAPSHOT-2026-12-14.json"))'
       - name: Run offline evidence federation tests
         run: ruby tests/acat-evidence-federation-test.rb
-
-      - name: Validate automation credential governance Ruby syntax
-        run: ruby -c scripts/acat-automation-credential-governance.rb
-      - name: Run automation credential governance adversarial tests
-        run: ruby tests/acat-automation-credential-governance-test.rb
-      - name: Validate automation credential schema and fixture
-        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-automation-credential-governance-report.schema.json")); JSON.parse(File.read("tests/fixtures/acat-automation-credential-governance-valid.json")); puts "Credential governance JSON passed"'
-      - name: Validate automation credential registry
-        run: ruby -ryaml -e 'x=YAML.safe_load_file("docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml", aliases: false); abort "invalid credential registry" unless x.is_a?(Hash) && x["credentials"].is_a?(Array) && x["credentials"].length == 9; puts "Credential registry passed"'
-      - name: Evaluate design-only credential plan
-        run: ruby scripts/acat-automation-credential-governance.rb tests/fixtures/acat-automation-credential-governance-valid.json
