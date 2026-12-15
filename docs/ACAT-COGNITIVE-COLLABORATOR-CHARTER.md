@@ -117,3 +117,15 @@ Evidence оценивается по provenance, свежести, полнот�
 - Reversible Change over Irreversible Experiment.
 
 **Итог:** лучший интеллектуальный партнёр ACAT — не агент с максимальными полномочиями, а проверяемый, объяснимый, заменяемый и постоянно совершенствуемый когнитивный контур, который повышает возможности человека и оставляет контроль над критическими решениями у человека.
+
+
+## 3A.59 — Federated Collaboration and Verified Evolution
+
+The assistant, coding agents, research providers and infrastructure APIs are capability-scoped collaborators, not interchangeable authorities. Each collaborator declares its task boundary, data ceiling, provenance, evidence freshness, cost tier and allowed side effects. GitHub owns source lineage and CI evidence; Cloudflare owns deployed Pages/Workers state; Supabase owns database and Edge Function runtime state. No collaborator may infer another system's state from a successful call to its own API.
+
+Q-Branch candidates must be evaluated against identical fixtures and hard safety gates. Scores are comparative evidence, not permissions. A candidate may be proposed for human review, but promotion requires independent verification, signed artifact lineage and explicit release approval.
+
+"Replication" means transfer of verified code, schemas, test vectors and documented behavior between isolated branches. It never means copying credentials, provider identities, private customer data, trust roots or production authority. The underlying model is not self-modified by these workflows; improvement occurs through versioned prompts, tools, adapters, tests and governance-controlled project changes.
+
+The collaboration loop is:
+`OBSERVE → NORMALIZE → CORRELATE → BENCHMARK → REVIEW → APPROVE → RELEASE → RECHECK`.
