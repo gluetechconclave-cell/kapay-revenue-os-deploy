@@ -1623,3 +1623,7 @@ Live 2026-12-15 evidence confirms GitHub → Pages exact commit binding, 20/20 m
 ## 25. ACAT 3A.61 — Federated capability firewall
 
 The Cognitive Engine and Orchestrator may propose work, but cannot directly inherit provider credentials. A Capability Gate evaluates exact subject/adapter/resource/action/purpose/audience/scopes, policy and revocation pins, TTL, budget and human approval. Adapters are replaceable and isolated by audience. Verification checks returned evidence; Memory admission remains human-governed. The 3A.61 implementation is an offline evaluator only: no token minting, credential issuance, provider invocation, task dispatch or production mutation. Runtime broker and enforcement are future independently reviewed infrastructure.
+
+## 26. ACAT 3A.62 — Cross-system evidence exchange
+
+3A.62 defines a shared event contract across Cognitive, Research, Memory, Evolution, Alignment, Verification and external adapters. It composes with 3A.61 capability review and 3A.60 supply-chain evidence. The evaluator checks allowlisted source/target/type, correlation/idempotency, monotonic source sequence, classification, TTL and digest references. It does not create a message bus, deliver events, persist state or consume replay guards atomically. Existing approved services remain the transport/storage layer; no duplicate database, scheduler or event bus is introduced.
