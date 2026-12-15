@@ -12,6 +12,11 @@ on:
       - 'tests/fixtures/acat-paper-journal-storage-append-valid.json'
       - 'docs/schemas/acat-paper-journal-storage-append.schema.json'
       - '.github/workflows/acat-paper-journal-storage-contract.yml'
+      - 'scripts/acat-paper-portfolio-ledger.rb'
+      - 'tests/acat-paper-portfolio-ledger-test.rb'
+      - 'docs/schemas/acat-paper-portfolio-ledger.schema.json'
+      - 'tests/fixtures/acat-paper-portfolio-ledger-valid.json'
+      - '.github/workflows/acat-paper-portfolio-ledger.yml'
   push:
     branches: [main]
     paths:
@@ -34,3 +39,18 @@ jobs:
         run: ruby tests/acat-paper-journal-checkpoint-recovery-test.rb
       - name: Validate JSON schema and fixture
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-paper-journal-recovery.schema.json")); JSON.parse(File.read("tests/fixtures/acat-paper-journal-valid.json"))'
+
+  paper-portfolio-ledger:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feature/acat-3a86-paper-portfolio-ledger'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Validate Paper portfolio ledger syntax
+        run: ruby -c scripts/acat-paper-portfolio-ledger.rb
+      - name: Run Paper portfolio accounting tests
+        run: ruby tests/acat-paper-portfolio-ledger-test.rb
+      - name: Validate Paper portfolio schema and fixture
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-paper-portfolio-ledger.schema.json")); JSON.parse(File.read("tests/fixtures/acat-paper-portfolio-ledger-valid.json"))'
