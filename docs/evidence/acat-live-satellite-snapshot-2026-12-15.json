@@ -1,0 +1,123 @@
+{
+  "schema": "acat.live-satellite-snapshot",
+  "version": 1,
+  "observation_id": "acat-live-satellites-2026-12-15-3a59",
+  "observed_at": "2026-12-15T05:58:16.901Z",
+  "collection_mode": "read_only_connected_control_plane",
+  "providers": [
+    {
+      "provider": "github",
+      "status": "connected",
+      "evidence_source": "GitHub repository and Actions read-only API",
+      "observed_at": "2026-12-15T05:58:16.901Z",
+      "resource": "gluetechconclave-cell/kapay-revenue-os-deploy",
+      "details": {
+        "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+        "pull_request": 103,
+        "pull_request_state": "open",
+        "pull_request_draft": true,
+        "branch": "feature/acat-3a58-federated-runtime-attestation-adaptive-resilience",
+        "head_sha": "d61d8f6f59aac0d7810c7dac7a4838cc62119b35",
+        "base_branch": "feature/acat-3a57-federated-runtime-safety-shadow-execution",
+        "production_branch": "main",
+        "workflow_runs": 34,
+        "completed_runs": 34,
+        "successful_runs": 34,
+        "failed_runs": 0,
+        "pending_runs": 0,
+        "all_required_checks_passed": true
+      },
+      "risks": []
+    },
+    {
+      "provider": "cloudflare",
+      "status": "connected",
+      "evidence_source": "Cloudflare Pages project and deployments read-only API",
+      "observed_at": "2026-12-15T05:58:16.901Z",
+      "resource": "pages:kapay-revenue-os",
+      "details": {
+        "project": "kapay-revenue-os",
+        "source_repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+        "production_branch": "main",
+        "latest_preview": {
+          "deployment_id": "dbe43230-a131-44bc-b1de-b6fddd574a14",
+          "commit_sha": "d61d8f6f59aac0d7810c7dac7a4838cc62119b35",
+          "status": "success",
+          "url": "https://dbe43230.kapay-revenue-os.pages.dev"
+        },
+        "canonical_production": {
+          "deployment_id": "ef4e16cf-2cea-488f-94fd-590ddd47e9bc",
+          "commit_sha": "adcea1cd596c150acf5866bf9f977177dda98b6b",
+          "branch": "main",
+          "status": "success",
+          "url": "https://ef4e16cf.kapay-revenue-os.pages.dev"
+        }
+      },
+      "risks": []
+    },
+    {
+      "provider": "supabase",
+      "status": "connected",
+      "evidence_source": "Supabase Management API and read-only PostgreSQL catalog queries",
+      "observed_at": "2026-12-15T05:58:16.901Z",
+      "resource": "project:oliyosohbvroweyywzhf",
+      "details": {
+        "project_ref": "oliyosohbvroweyywzhf",
+        "project_status": "ACTIVE_HEALTHY",
+        "postgres_major_version": 17,
+        "migration_count": 20,
+        "active_edge_functions": [
+          {
+            "name": "affiliate-click",
+            "version": 1,
+            "verify_jwt": false
+          },
+          {
+            "name": "affiliate-postback",
+            "version": 2,
+            "verify_jwt": false
+          }
+        ],
+        "security_findings": [
+          "auth_leaked_password_protection_disabled",
+          "multiple_permissive_select_policies_on_affiliate_payout_routes"
+        ],
+        "crm_scope_findings": {
+          "accounts_has_workspace_id": false,
+          "accounts_has_direction_id": false,
+          "contacts_has_workspace_id": false,
+          "contacts_has_direction_id": false,
+          "accounts_select_policy_is_authenticated_only": true,
+          "contacts_select_policy_is_authenticated_only": true
+        },
+        "release_lineage_to_github": "unproven",
+        "edge_function_source_lineage_to_github": "unproven"
+      },
+      "risks": [
+        "crm_multi_tenant_read_scope_not_proven",
+        "accounts_contacts_missing_workspace_and_direction_columns",
+        "authenticated_select_policies_do_not_enforce_workspace_or_direction_scope",
+        "leaked_password_protection_disabled",
+        "multiple_permissive_select_policies_on_affiliate_payout_routes",
+        "affiliate_edge_functions_have_verify_jwt_false_and_require_function_level_auth_review",
+        "supabase_migration_and_edge_function_source_lineage_to_github_unproven"
+      ]
+    }
+  ],
+  "lineage": {
+    "github_to_cloudflare_preview_commit": "exact_match",
+    "github_to_cloudflare_source_repository": "exact_match",
+    "github_to_cloudflare_production_branch": "exact_match",
+    "github_to_supabase_migrations": "unproven",
+    "github_to_supabase_edge_functions": "unproven",
+    "signed_release_manifest_present": false
+  },
+  "authority": {
+    "provider_invocations": false,
+    "credentials_accessed": false,
+    "database_written": false,
+    "production_mutation": false,
+    "route_changed": false,
+    "adapter_activated": false
+  }
+}
