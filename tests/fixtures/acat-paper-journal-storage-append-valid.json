@@ -18,7 +18,7 @@
     "stream_id": "binance:spot:BTCUSDT:public-book",
     "last_sequence": 1,
     "event_count": 1,
-    "chain_digest": "sha256:PLACEHOLDER",
-    "checkpoint_digest": "sha256:PLACEHOLDER"
+    "chain_digest": "sha256:01064b8d9d8203d7b8dbef1e250635b3ae8f16f36f419ace77834964c6019c21",
+    "checkpoint_digest": "sha256:2f145cc5696ca438fcfcc5372e3f6aeeac9fd0a7d51e0ee69d397124fff96230"
   }
 }
