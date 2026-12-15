@@ -196,6 +196,20 @@ class ACATFederatedReadinessGateTest < Minitest::Test
     assert_equal "quarantine", evaluate(input)["status"]
   end
 
+  def test_tampered_provider_signature_is_quarantined
+    input = base_input
+    input["attestation_input"]["evidence"][0]["signature"]["value"] = Base64.strict_encode64("invalid")
+    assert_equal "quarantine", evaluate(input)["status"]
+  end
+
+  def test_trust_keyset_mismatch_is_held
+    input = base_input
+    payload = input["trust_input"]["trust_registry"]["payload"].dup
+    payload["keys"] = [provider_key_entry.merge("provider" => "cloudflare")]
+    input["trust_input"]["trust_registry"] = signed_document(payload)
+    assert_equal "hold", evaluate(input)["status"]
+  end
+
   def test_stale_trust_documents_are_held
     input = base_input
     payload = input["trust_input"]["trust_registry"]["payload"].merge("issued_at" => "2026-12-01T00:00:00Z")
