@@ -70,6 +70,15 @@ class ForwardPaperEngineTest < Minitest::Test
     assert_operator fill["fee"], :>, 0
   end
 
+
+  def test_rejects_out_of_range_fee_assumptions
+    input = fixture
+    input["limits"]["fee_bps"] = 10_000.0
+    report = ACAT::ForwardPaperEngine.run(input)
+    assert_equal "quarantine", report["decision"]
+    assert_match(/invalid fee_bps/, report["reason"])
+  end
+
   def test_no_live_authority_is_ever_reported
     report = ACAT::ForwardPaperEngine.run(fixture)
     report["authority"].each_value { |value| assert_equal false, value }
