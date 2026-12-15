@@ -1677,3 +1677,18 @@ The target trading plane consists of provider-neutral market-data adapters, norm
 The risk authority enforces instrument/strategy/account allowlists, freshness checks, per-order and aggregate notional caps, leverage and exposure limits, daily loss and drawdown limits, spread/slippage guards, idempotency, reconciliation and an independent kill switch. Unknown critical inputs fail closed. AI agents may propose tighter constraints but cannot relax hard risk limits. Withdrawals, transfers and collateral movement are outside the trading adapter's capabilities.
 
 The canonical specification and current evidence inventory are in `docs/ACAT-3A68-PAPER-LIVE-TRADING-INTEGRATION.md` and `paper_live_trading_integration_3a68` in the Integration Registry. Current status: research connectors observed; project-native forward paper engine not verified; no exchange account linked, no trading key accessed, no order router deployed, and live execution disabled. Existing Supabase RLS/tenant-isolation and deployment preview blockers remain active. No DB, secrets, account, trading, production or paid changes were performed.
+
+
+---
+
+## 31. ACAT 3A.69 — Unified Market Intelligence & Evidence Fabric
+
+3A.69 defines the canonical evidence envelope that unifies venue-native market observations, independent analytics, research artifacts and read-only portfolio audit evidence without merging their authority. Every observation carries provider/adapter identity, exact venue and instrument semantics, event and receive timestamps, units, finality, provenance digest, normalization version and explicit quality/freshness state.
+
+The quality layer detects stale, missing, duplicated, out-of-order, provisional, malformed and conflicting data. It preserves conflicting source observations instead of silently averaging them; missing values are never coerced to zero. Provider routing is capability-, freshness-, quality-, classification-, quota- and latency-aware, with auditable reasons and bounded backoff. Unknown critical inputs fail closed.
+
+Binance remains venue-native for its own market observations; TraderSpy and CoinMarketCap provide independent analytical/contextual evidence; Trader AI provides historical strategy research only; Hyperliquid remains read-only public-address audit; Context7/official docs support API contract research. No signal or research output has order authority. Assistant connector availability does not establish application-runtime connectivity.
+
+3A.69 reuses GitHub for versioned contracts/tests, existing Workers as a candidate stateless ingestion surface after runtime review, existing Supabase only after tenant/RLS approval, and aggregate observability without sensitive payloads. It creates no duplicate database, gateway, event bus or scheduler. No provider handshake, credential access, subscription, DB write, production mutation or paid action is performed by the contract stage.
+
+The 3A.70 Forward Paper Engine must consume only validated observations from this fabric and remain technically isolated from all live order endpoints and credentials. 3A.69 status is contract design complete / runtime unverified; implementation review and acceptance tests remain required.
