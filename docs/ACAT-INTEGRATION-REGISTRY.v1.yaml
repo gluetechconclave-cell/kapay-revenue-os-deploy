@@ -3156,3 +3156,42 @@ testnet_execution_contract_3a75:
     - "resolve Supabase tenant isolation and RLS before durable ledger persistence"
     - "require separate owner approval before any Live pilot"
     - "resolve Worker Preview only after authoritative Worker source and Wrangler config are located; current preview command fails without previews block"
+
+# ACAT 3A.76 — Execution Orchestrator & Live Authority Boundary
+execution_orchestrator_3a76:
+  evidence_document: "docs/ACAT-3A76-EXECUTION-ORCHESTRATOR-LIVE-AUTHORITY.md"
+  implementation:
+    orchestrator: "scripts/acat-execution-orchestrator.rb"
+    tests: "tests/acat-execution-orchestrator-test.rb"
+    report_schema: "docs/schemas/acat-execution-orchestrator-report.schema.json"
+    workflow: ".github/workflows/acat-paper-portfolio-ledger.yml"
+  status: "isolated_implementation_ci_pending"
+  parent: "testnet_execution_contract_3a75"
+  routing:
+    paper: "existing_governed_paper_cycle"
+    testnet_simulation: "deterministic_3a75_simulator"
+    live: "existing_fail_closed_live_execution_gate"
+    unknown_mode: "deny"
+  autonomy:
+    read_only_collection: true
+    normalization_and_validation: true
+    simulation_and_replay: true
+    benchmark_comparison: true
+    bounded_idempotent_retries: "contractual_requirement"
+    autonomous_live_order_submission: false
+    autonomous_policy_promotion: false
+    permission_escalation: false
+  authority:
+    exchange_contacted_by_orchestrator: false
+    credentials_accessed_by_orchestrator: false
+    live_execution_performed: false
+    funds_transferred: false
+    withdrawals_enabled: false
+    production_runtime_activated: false
+  next_gates:
+    - "select venue and exact testnet environment"
+    - "implement provider adapter behind the 3A.75 contract"
+    - "prove timeout recovery, duplicate submission protection and reconciliation drift detection"
+    - "resolve authenticated risk approval and durable portfolio state"
+    - "resolve tenant isolation and RLS before durable portfolio writes"
+    - "require separate owner approval before any Live pilot"
