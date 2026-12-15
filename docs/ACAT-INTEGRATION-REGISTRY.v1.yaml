@@ -3003,3 +3003,16 @@ storage_inventory_3a72:
     create_duplicate_database: false
     write_to_existing_admin_db: false
     create_storage_resource: false
+
+
+cloudflare_worker_preview_3a72:
+  status: "blocked"
+  observed_failure: "wrangler_preview_missing_previews_configuration"
+  worker_source_in_repository: false
+  deployed_worker_resource_bindings: []
+  pages_preview: "success"
+  production_changed: false
+  remediation_gate:
+    - "locate authoritative Worker source and Wrangler configuration"
+    - "add previews configuration only in an isolated branch after source review"
+    - "verify preview deployment before any promotion"
