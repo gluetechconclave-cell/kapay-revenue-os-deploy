@@ -1,0 +1,99 @@
+{
+  "manifest": {
+    "skill_id": "skill.summarize",
+    "skill_version": "1.2.0",
+    "source_satellite_id": "research",
+    "target_satellite_ids": [
+      "cognitive",
+      "verification"
+    ],
+    "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "evaluation_policy_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "independent_reviewer_ids": [
+      "reviewer-1"
+    ],
+    "acceptance_policy": {
+      "minimum_accuracy_delta": 0,
+      "maximum_brier_delta": 0,
+      "maximum_latency_ratio": 1.1,
+      "maximum_cost_ratio": 1.1,
+      "minimum_holdout_cases_per_branch": 5
+    }
+  },
+  "skill_artifact": {
+    "artifact_type": "procedure",
+    "artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "tests_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "content": {
+      "steps": [
+        "retrieve",
+        "verify",
+        "summarize"
+      ]
+    }
+  },
+  "q_branches": [
+    {
+      "branch_id": "q-a",
+      "target_satellite_id": "cognitive",
+      "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "independent_review": true,
+      "train_case_ids": [
+        "train-0-1",
+        "train-0-2"
+      ],
+      "holdout_case_ids": [
+        "hold-0-0",
+        "hold-0-1",
+        "hold-0-2",
+        "hold-0-3",
+        "hold-0-4",
+        "hold-0-5"
+      ],
+      "baseline": {
+        "accuracy": 0.8,
+        "brier_score": 0.2,
+        "latency_ms": 100,
+        "cost_units": 10
+      },
+      "candidate": {
+        "accuracy": 0.84,
+        "brier_score": 0.17,
+        "latency_ms": 95,
+        "cost_units": 9
+      }
+    },
+    {
+      "branch_id": "q-b",
+      "target_satellite_id": "verification",
+      "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "artifact_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "independent_review": true,
+      "train_case_ids": [
+        "train-1-1",
+        "train-1-2"
+      ],
+      "holdout_case_ids": [
+        "hold-1-0",
+        "hold-1-1",
+        "hold-1-2",
+        "hold-1-3",
+        "hold-1-4",
+        "hold-1-5"
+      ],
+      "baseline": {
+        "accuracy": 0.8,
+        "brier_score": 0.2,
+        "latency_ms": 100,
+        "cost_units": 10
+      },
+      "candidate": {
+        "accuracy": 0.84,
+        "brier_score": 0.17,
+        "latency_ms": 95,
+        "cost_units": 9
+      }
+    }
+  ]
+}
