@@ -1417,3 +1417,44 @@ The evaluator is offline. SHA-256 binds canonical content but does not authentic
 3A.39 introduces a common evidence boundary across provider satellites. Envelopes bind evidence identity, provider/issuer, source, correlation ID, observation and expiry times, classification, payload digest, external signature-verification assertion and structured claims. The offline evaluator checks freshness, provenance fields, allowlisted provider identity, correlation, quorum and contradictions. Outcomes are eligible for cross-system shadow review, hold or quarantine.
 
 Distinct provider IDs are only an independence proxy. Signature verification, issuer trust, payload retrieval and actual provider connectivity remain external. Q-Branches support parallel experiments and verified artifact transfer, never identity, credentials, trust, permissions, budgets or execution authority transfer. No provider calls, credentials, DB writes, dispatch, skill promotion, deployments or production mutations occur in this stage.
+
+
+---
+
+## 7. Актуализация read-only интеграционного baseline — 2026-12-15
+
+Новая проверка подключённых provider-интерфейсов уточнила состояние сателлитов. Это точечный снимок; перед каждым promotion он должен обновляться и связываться с точными commit/resource IDs.
+
+### GitHub
+- Доступ к canonical repository подтверждён чтением PR, веток, файлов и workflow runs.
+- PR #90 остаётся Draft/open. Проверки на code HEAD 3A.54 завершились успешно; после последнего изменения документации exact-head CI требуется перепроверить.
+- Успешный CI на SHA не является доказательством Pages/Workers production deployment.
+
+### Cloudflare Pages / Workers
+- kapay-revenue-os: canonical source repo подтверждён; production branch main; production deployment на проверенном main SHA завершился успешно.
+- Pages Preview настроен на все ветки, но для конкретной ветки требуется exact deployment record. Текущая запись preview на другой ACAT-ветке не подтверждает preview для PR #90.
+- kapay-revenue-os-react-preview: root_dir=react-app, build npm ci && npm run build, output dist; production deployments выключены. Preview allowlist содержит только три именованные ветки; ACAT feature branch отсутствует. Наблюдавшийся пропуск deployment с branch_config подтверждает, что этот проект не является универсальным preview для всех feature branches.
+- Никакие preview allowlists, Workers, routes, bindings, triggers или deployments в рамках аудита не изменялись.
+
+### Supabase
+- kapay-revenue-os — ACTIVE_HEALTHY, PostgreSQL 17; live migration ledger содержит 20 записей.
+- affiliate-click v1 и affiliate-postback v2 активны; обе функции имеют verify_jwt=false.
+- Live schema подтверждает отсутствие workspace_id/direction_id в public.accounts и public.contacts. SELECT policies обеих таблиц проверяют только auth.uid() IS NOT NULL. Это блокирует production multi-tenant CRM до отдельного ownership/RLS дизайна и отрицательных тестов.
+- Advisor повторно сообщил о выключенной Leaked Password Protection и нескольких permissive SELECT policies на public.affiliate_payout_routes; дополнительные findings требуют приоритизации, но не автоматического исправления.
+
+### Правило статусов интеграций
+
+В Registry и отчётах строго различать:
+
+1. discovered — ресурс найден.
+2. configured — конфигурация существует.
+3. connected — авторизованный интерфейс реально прочитан.
+4. observed — конкретный ресурс/состояние получено с временной меткой.
+5. tested — контракт/операция прошли соответствующий тест.
+6. preview_verified — exact commit привязан к успешному preview deployment и smoke.
+7. production_deployed — exact commit связан с успешным production deployment.
+8. production_approved — отдельное решение владельца после security/data review.
+
+Статусы не выводятся друг из друга автоматически. Например, connected не означает tested; preview не означает production; успешный CI не означает deployment; production deployment не означает production approval.
+
+Подробная композиция и fail-closed gate: docs/ACAT-3A55-FEDERATED-EVIDENCE-BINDING-AND-READINESS-GATE.md.

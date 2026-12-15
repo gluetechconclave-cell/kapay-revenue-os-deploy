@@ -1,0 +1,32 @@
+name: ACAT Federated Evidence Binding Gate
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-federated-readiness-gate.rb"
+      - "tests/acat-federated-readiness-gate-test.rb"
+      - "docs/schemas/acat-federated-readiness-input-v1.schema.json"
+      - ".github/workflows/acat-federated-evidence-binding-gate.yml"
+  push:
+    branches:
+      - "feature/acat-3a55-federated-evidence-binding-gate"
+    paths:
+      - "scripts/acat-federated-readiness-gate.rb"
+      - "tests/acat-federated-readiness-gate-test.rb"
+      - "docs/schemas/acat-federated-readiness-input-v1.schema.json"
+      - ".github/workflows/acat-federated-evidence-binding-gate.yml"
+permissions:
+  contents: read
+jobs:
+  federated-evidence-binding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-readiness-gate.rb && ruby -c tests/acat-federated-readiness-gate-test.rb
+      - name: Schema JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-readiness-input-v1.schema.json"))'
+      - name: Offline tests
+        run: ruby tests/acat-federated-readiness-gate-test.rb
