@@ -1,0 +1,14 @@
+{
+  "schema": "acat.paper-portfolio-ledger-request",
+  "version": 1,
+  "stream_id": "paper-fixture",
+  "opening_balances": {
+    "USDT": "1000",
+    "BTC": "0"
+  },
+  "journal_events": [],
+  "storage_snapshot": {
+    "events": [],
+    "checkpoint": {}
+  }
+}
