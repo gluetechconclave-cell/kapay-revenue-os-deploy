@@ -46,5 +46,13 @@ class VerifiedEvolutionLoopTest < Minitest::Test
  def test_authority_flags_never_enable
   a=E.evaluate(fixture)["authority"]
   %w[model_updated prompt_changed policy_changed runtime_route_changed provider_invoked task_dispatched memory_written database_written trust_changed permissions_changed budget_changed production_mutation merge_authorized deployment_authorized].each{|k|refute a[k]}
+  assert_equal true,a["human_review_required"]
+ end
+ def test_schema_authority_contract_matches_report
+  schema=JSON.parse(File.read(File.expand_path("../docs/schemas/acat-verified-evolution-loop-report.schema.json",__dir__)))
+  authority=schema.dig("properties","authority")
+  assert_equal false,authority.dig("properties","model_updated","const")
+  assert_equal true,authority.dig("properties","human_review_required","const")
+  assert_equal false,authority.dig("additionalProperties")
  end
 end
