@@ -1599,3 +1599,16 @@ Evaluator проверяет уникальность identity, формат dig
 Q-Branch «квантовая репликация» трактуется как независимые параллельные гипотезы с одинаковыми benchmark и ограничениями. Переносятся только проверенные артефакты, но не identity, credentials, trust, permissions или execution authority. Модель не заявляет сознание и не получает автономных полномочий из метафорической формулировки «саморазвитие».
 
 Этот charter является проектным стандартом; он не доказывает, что все перечисленные роли или внешние интеграции уже реализованы. Текущая доступность, scopes и production status каждого сателлита должны подтверждаться отдельными evidence records.
+
+
+## ACAT 3A.59 — Live Satellite Evidence & Q-Branch Evaluation
+
+3A.59 adds a point-in-time, read-only control-plane evidence snapshot across the already connected GitHub, Cloudflare and Supabase connectors. The snapshot binds GitHub PR #103's exact head commit to the Cloudflare Pages Preview deployment of that same commit, checks the Pages source repository and production branch, and independently inventories Supabase project health, migration count, Edge Function versions and database security/RLS findings.
+
+The observed GitHub → Cloudflare Preview commit edge is an exact match. The GitHub → Supabase migration and Edge Function source edges remain unproven because the current system does not yet publish a signed release manifest binding source artifact digests to deployed database/function artifacts. The live snapshot therefore reports a hold: Supabase is healthy at the project level, but CRM workspace/direction isolation and other security warnings remain release blockers. Provider connectivity is not equivalent to application data-plane correctness or production readiness.
+
+Q-Branch candidates are evaluated on identical synthetic fixtures using weighted contract, security, test, evidence-freshness and resource-binding scores. Failed safety gates, ties and sub-threshold candidates are held. A unique winner can only become `best_candidate_for_human_review`; it cannot be auto-promoted, activated or granted runtime authority.
+
+The stage keeps the control plane (GitHub/Cloudflare/Supabase connectors), project runtime plane (deployed Pages/Workers/Edge Functions) and governance plane (policy, trust, approvals and audit) separate. Exa and TinyFish remain assistant-side research/browser capabilities unless a distinct application runtime integration is evidenced. Tool availability never silently upgrades an application adapter's status.
+
+Self-improvement is implemented as controlled engineering evolution: candidate branches, repeatable fixtures, independent evaluation, provenance, human review and verified artifact transfer. No model self-modification, credential replication, identity replication, customer-data replication or autonomous production authority is claimed or enabled.
