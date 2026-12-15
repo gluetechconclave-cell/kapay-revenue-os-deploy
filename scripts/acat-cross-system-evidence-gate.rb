@@ -9,7 +9,7 @@ module ACAT
     ID=/\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\z/
     TYPES=%w[evidence.claim.updated task.review.completed skill.review.proposed capability.review.completed runtime.attestation.observed knowledge.admission.reviewed].freeze
     CLASSIFICATIONS=%w[public internal restricted].freeze
-    FORBIDDEN=%w[credentials secrets api_keys tokens passwords private_keys access_token refresh_token raw_payload raw_evidence personal_data email phone address].freeze
+    FORBIDDEN=%w[credentials secrets api_key api_keys tokens passwords private_keys access_token refresh_token raw_payload raw_evidence personal_data email phone address].freeze
     def canon(v);v.is_a?(Hash) ? v.keys.sort.each_with_object({}){|k,o|o[k]=canon(v[k])} : (v.is_a?(Array) ? v.map{|x|canon(x)} : v);end
     def digest(v);"sha256:#{Digest::SHA256.hexdigest(JSON.generate(canon(v)))}";end
     def id?(v);v.is_a?(String)&&v.match?(ID);end
