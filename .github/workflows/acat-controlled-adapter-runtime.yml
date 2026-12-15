@@ -1,0 +1,33 @@
+name: ACAT Controlled Adapter Runtime
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-controlled-adapter-runtime.rb"
+      - "tests/acat-controlled-adapter-runtime-test.rb"
+      - "docs/schemas/acat-controlled-adapter-runtime-result-v1.schema.json"
+      - "docs/ACAT-3A58-CONTROLLED-RUNTIME-ADAPTERS.md"
+      - ".github/workflows/acat-controlled-adapter-runtime.yml"
+  push:
+    branches:
+      - "feature/acat-3a58-controlled-runtime-adapters"
+    paths:
+      - "scripts/acat-controlled-adapter-runtime.rb"
+      - "tests/acat-controlled-adapter-runtime-test.rb"
+      - "docs/schemas/acat-controlled-adapter-runtime-result-v1.schema.json"
+      - ".github/workflows/acat-controlled-adapter-runtime.yml"
+permissions:
+  contents: read
+jobs:
+  controlled-adapter-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-controlled-adapter-runtime.rb && ruby -c tests/acat-controlled-adapter-runtime-test.rb
+      - name: JSON schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-controlled-adapter-runtime-result-v1.schema.json"))'
+      - name: Offline runtime tests
+        run: ruby tests/acat-controlled-adapter-runtime-test.rb
