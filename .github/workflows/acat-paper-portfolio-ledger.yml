@@ -1,0 +1,32 @@
+name: ACAT Paper Portfolio Ledger
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-paper-portfolio-ledger.rb'
+      - 'scripts/acat-paper-journal-checkpoint-recovery.rb'
+      - 'tests/acat-paper-portfolio-ledger-test.rb'
+      - 'tests/fixtures/acat-paper-portfolio-ledger-valid.json'
+      - 'docs/schemas/acat-paper-portfolio-ledger.schema.json'
+      - '.github/workflows/acat-paper-portfolio-ledger.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paper-portfolio-ledger:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-paper-portfolio-ledger.rb
+      - name: Focused accounting tests
+        run: ruby tests/acat-paper-portfolio-ledger-test.rb
+      - name: JSON Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-paper-portfolio-ledger.schema.json"))'
+      - name: Fixture parse
+        run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-paper-portfolio-ledger-valid.json"))'
