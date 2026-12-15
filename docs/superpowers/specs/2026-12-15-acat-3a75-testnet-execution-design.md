@@ -1,0 +1,62 @@
+# ACAT 3A.75 — Testnet Execution Contract & Reconciliation Design
+
+**Status:** implementation proposal selected under the project operator's standing instruction to continue 3A; isolated Draft PR only.
+**Intent:** move Paper Trading toward a venue-neutral execution contract while preserving a hard boundary between deterministic simulation, exchange testnet and Live Trading.
+
+## Approaches considered
+
+1. Direct connection to a named exchange testnet now — rejected for this stage because no venue/account choice or testnet credentials have been designated, and the available Binance connector is read-only.
+2. Provider-neutral lifecycle contract and deterministic conformance simulator — selected because it validates order-state transitions, idempotency, partial fills, fee limits and reconciliation without external calls or credentials. A venue adapter can later implement the same contract after an explicit venue choice.
+3. Enable Live execution directly — rejected because it bypasses required testnet evidence, protected trade-only credentials, independent execution controls and owner approval.
+
+## Goals
+
+- Define a canonical order lifecycle and execution-event contract.
+- Validate order allowlists, quantity, price and notional limits before processing events.
+- Reconcile accepted, partial-fill, filled, cancelled, rejected and expired states.
+- Quarantine identity collisions, invalid transitions, out-of-order events, excess fills and fee breaches.
+- Produce deterministic, digest-addressed evidence with explicit non-live authority flags.
+- Extend ACAT integration documentation with a capability-based satellite model and Q-Branch candidate review.
+
+## Non-goals
+
+- No connection to a real exchange or testnet in this stage.
+- No account balances, API credentials, request signing, order submission/cancellation, transfers or withdrawals.
+- No database persistence, new Cloudflare resources, paid services, merge or production deployment.
+- No autonomous policy promotion or permission escalation.
+
+## Architecture
+
+Strategy Intent → Independent Risk Authority → Execution Contract → Deterministic Testnet Simulator → Reconciliation Report.
+
+The simulator accepts only mode=testnet_simulation. A future venue-specific adapter must implement the same contract, remain isolated from Live, and prove idempotent submit/query/cancel semantics, partial-fill handling, fee accounting, timeout recovery and reconciliation in the selected venue's testnet. The existing Live Execution Gate remains independently fail-closed.
+
+## Cross-satellite integration model
+
+- Market data: read-only observations with source, venue, instrument, event/receive timestamps, freshness and conflict status.
+- Research/analytics: source-attributed hypotheses only; never execution authority.
+- Strategy: emits versioned intent, not orders.
+- Risk Authority: independently evaluates intent and portfolio state; owns kill switch and limits.
+- Execution adapter: capability-scoped order lifecycle only; cannot transfer or withdraw.
+- Portfolio ledger: reconciles fills and fees; durable writes remain blocked until tenant isolation/RLS approval.
+- Observability/evidence: correlation IDs, deterministic digests, event lineage, error/quarantine reasons and bounded CI artifacts.
+- Q-Branch: parallel candidate policies/adapters replay the same fixtures and benchmark digests. Only reviewed artifacts can be promoted; branches cannot grant themselves permissions.
+
+## Acceptance gates
+
+- Deterministic decimal arithmetic and report digest.
+- Strict venue/instrument/side allowlists and order notional cap.
+- Valid lifecycle transitions, partial/full fill accounting and fee cap.
+- Idempotent duplicate handling and collision quarantine.
+- Strict event sequence and non-decreasing event time.
+- All non-live authority flags remain false.
+- Ruby syntax, focused tests and existing Paper/Risk/Live-gate regression suite pass on the exact PR head.
+- No resource creation, database mutation, secrets, external execution or production change.
+
+## Next gates
+
+1. Select the exchange and exact testnet environment before building a provider adapter.
+2. Obtain testnet-only credentials through an approved secret manager; never paste them into chat or commit them.
+3. Complete venue-specific submit/query/cancel and reconciliation contract tests.
+4. Resolve Supabase tenant isolation/RLS before durable portfolio storage.
+5. Require testnet evidence and a separate owner approval before any Live pilot.
