@@ -1733,3 +1733,18 @@ The feed cycle intentionally emits no trade without an approved strategy intent.
 
 
 3A.72 deployment-surface finding: Pages Preview is successful, while the existing Worker preview build fails because its `npx wrangler preview` command has no Wrangler `previews` block. The branch has no authoritative Wrangler config or Worker entrypoint to repair safely, and the deployed Worker has no resource bindings. The failure is documented; no Worker or production changes were made.
+
+
+---
+
+## 35. ACAT 3A.73 — Paper Portfolio Ledger & Reconciliation
+
+3A.73 adds an offline deterministic portfolio reducer after the 3A.70 simulated-fill kernel and 3A.72 market-observation feed. It supports partial fill fragments, quote-currency fees, signed funding cash movements, mark-price updates, moving-average fee-inclusive cost basis, realized/unrealized PnL and mark-to-market equity. Monetary values are parsed from decimal strings into BigDecimal; binary floating-point inputs are rejected.
+
+The event replay is ordered and idempotent. Each journal entry includes the source-event digest, previous-entry hash and resulting entry hash. Identical duplicate events are ignored; changed payloads reusing an event ID or idempotency key quarantine the entire replay. Out-of-order timestamps, oversells, insufficient quote cash, unsupported quote/fee currencies, invalid amounts and unknown marks fail closed. The report includes balances, positions, PnL, valuation, event counts and a stable digest.
+
+This stage is an offline reducer only. Its append-only journal is generated in memory; no persistent datastore is written. Existing D1 is not repurposed, R2/KV are not created, and Supabase portfolio persistence remains blocked pending tenant isolation, RLS remediation and negative cross-workspace tests. GitHub Actions evidence is bounded and is not represented as a durable ledger.
+
+The existing Q-Branch Lab is reused to compare accounting variants against identical replay fixtures and pinned policy/benchmark digests. It reports evidence for comparative review and does not autonomously promote a candidate. Binance remains public market-data-only; research satellites have no order authority. The Live Execution Gate remains fail-closed and independent from the Paper Ledger.
+
+3A.73 acceptance requires deterministic replay, accounting regression tests, idempotency/collision tests, hash-chain stability and all-false authority flags. No database write, production deployment, merge, secret provisioning, real order, transfer, withdrawal or paid action is authorized by this stage.
