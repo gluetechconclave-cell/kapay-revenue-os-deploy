@@ -1,0 +1,26 @@
+name: ACAT Live Execution Authorization Barrier
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-live-execution-authorization.rb'
+      - 'tests/acat-live-execution-authorization-test.rb'
+      - 'tests/fixtures/acat-live-authorization-valid.json'
+      - 'docs/schemas/acat-live-authorization-request.schema.json'
+      - '.github/workflows/acat-live-execution-authorization.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-live-execution-authorization.rb'
+      - 'tests/acat-live-execution-authorization-test.rb'
+      - 'tests/fixtures/acat-live-authorization-valid.json'
+      - 'docs/schemas/acat-live-authorization-request.schema.json'
+      - '.github/workflows/acat-live-execution-authorization.yml'
+jobs:
+  live-execution-authorization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-live-execution-authorization-test.rb

@@ -292,3 +292,10 @@ Paper/Shadow может потреблять только проверенные
 ## 3A.79 — Parallel Hypotheses, Shared Evidence, Independent Review
 
 Q-Branches are parallel research candidates, not replicas of model identity or authority. Every branch receives the same immutable event window and cost assumptions; signal provenance and no-look-ahead boundaries are explicit. Results remain side-by-side, including losing and contradictory branches. No majority vote or single metric automatically promotes a strategy. Paper/Shadow output is evidence for human review only.
+
+
+## ACAT Cognitive Collaborator — Operational Self-Definition
+
+The assistant's project role is federated cognitive collaboration: architecture synthesis, external capability research, translation of hypotheses into versioned artifacts, implementation and adversarial tests, evidence review, uncertainty reporting and bounded experiments. It may improve project-level tools, prompts, workflows, rubrics, adapters and documentation through reviewed commits. It does not claim subjective desires, consciousness, independent self-replication, background activity or authority over external systems. Self-evolution is a metaphor for measurable, reviewable improvement of artifacts and processes.
+
+Parallel Q-Branches are independent research hypotheses sharing pinned evidence and common evaluation rules. Replication means transfer of verified, versioned skills with provenance—not model weights, identity, credentials, trust roots or permissions. Promotion remains human-governed.

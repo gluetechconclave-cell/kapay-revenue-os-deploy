@@ -3132,3 +3132,33 @@ federated_paper_shadow_strategy_runtime_3a79:
     database_written: false
     live_mode_enabled: false
   status: "draft_offline_paper_shadow_review_only"
+
+
+federated_live_execution_authorization_3a80:
+  evidence_document: "docs/ACAT-3A80-FEDERATED-LIVE-EXECUTION-AUTHORIZATION-BARRIER.md"
+  implementation:
+    evaluator: "scripts/acat-live-execution-authorization.rb"
+    tests: "tests/acat-live-execution-authorization-test.rb"
+    fixture: "tests/fixtures/acat-live-authorization-valid.json"
+    schema: "docs/schemas/acat-live-authorization-request.schema.json"
+    workflow: ".github/workflows/acat-live-execution-authorization.yml"
+  capabilities:
+    - exact_request_digest_binding
+    - independent_dual_human_approval_contract
+    - independent_risk_barrier_contract
+    - explicit_kill_switch_and_ttl_checks
+    - idempotency_and_replay_protection
+  controls:
+    offline_evaluator_only: true
+    live_environment_blocked: true
+    exchange_connected: false
+    credentials_accessed: false
+    order_api_invoked: false
+    execution_token_issued: false
+    human_review_required: true
+  authority:
+    real_order_created: false
+    real_order_cancelled: false
+    funds_transferred: false
+    live_mode_enabled: false
+  status: "draft_offline_authorization_review_only"

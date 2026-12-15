@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Live Authorization Request",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "request_id",
+    "idempotency_key",
+    "environment",
+    "venue",
+    "symbol",
+    "side",
+    "order_type",
+    "quantity",
+    "max_notional_usd",
+    "request_expires_at_ms",
+    "evaluation_time_ms",
+    "strategy_digest",
+    "market_evidence_digest",
+    "paper_report_digest",
+    "risk_report_digest",
+    "policy_digest",
+    "approvals",
+    "risk",
+    "kill_switch",
+    "seen_request_ids",
+    "seen_idempotency_keys"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.live-authorization-request"
+    },
+    "version": {
+      "const": 1
+    },
+    "environment": {
+      "enum": [
+        "testnet",
+        "live"
+      ]
+    },
+    "venue": {
+      "const": "binance"
+    },
+    "side": {
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "order_type": {
+      "enum": [
+        "limit",
+        "market"
+      ]
+    },
+    "quantity": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "max_notional_usd": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "request_expires_at_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "evaluation_time_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "risk": {
+      "type": "object"
+    },
+    "kill_switch": {
+      "type": "object",
+      "required": [
+        "engaged"
+      ],
+      "properties": {
+        "engaged": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

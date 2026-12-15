@@ -1,0 +1,46 @@
+{
+  "schema": "acat.live-authorization-request",
+  "version": 1,
+  "request_id": "req-1",
+  "idempotency_key": "idem-1",
+  "environment": "testnet",
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "side": "buy",
+  "order_type": "limit",
+  "quantity": 0.001,
+  "max_notional_usd": 100,
+  "request_expires_at_ms": 1765810060000,
+  "evaluation_time_ms": 1765810000000,
+  "strategy_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "market_evidence_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "paper_report_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  "risk_report_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+  "policy_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "approvals": [
+    {
+      "approver_id": "human-a",
+      "decision": "approve",
+      "request_digest": "pending",
+      "expires_at_ms": 1765810030000
+    },
+    {
+      "approver_id": "human-b",
+      "decision": "approve",
+      "request_digest": "pending",
+      "expires_at_ms": 1765810030000
+    }
+  ],
+  "risk": {
+    "decision": "pass",
+    "independent": true,
+    "within_limits": true,
+    "notional_usd": 50,
+    "report_digest": "pending"
+  },
+  "kill_switch": {
+    "engaged": false
+  },
+  "seen_request_ids": [],
+  "seen_idempotency_keys": []
+}
