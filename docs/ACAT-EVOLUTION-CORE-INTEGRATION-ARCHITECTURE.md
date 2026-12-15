@@ -1787,3 +1787,16 @@ Live Trading remains disabled. A Live pilot requires a venue-specific testnet pa
 ### 3A.75 deployment-surface evidence
 
 The exact PR head 45b80b9526a7319c22bbb881dc861a3a8ec547d3 has a successful Cloudflare Pages Preview, but the existing Worker Preview build fails because the configured command npx wrangler preview requires a previews block. The repository has no authoritative Wrangler configuration or Worker entrypoint, and the deployed Worker reports no resource bindings. Do not invent or add a Worker config/source to silence the build error; locate and review the authoritative Worker implementation first. This does not affect the passing GitHub Paper/Risk/Live-gate regression workflow and does not activate a trading runtime.
+
+
+---
+
+## 38. ACAT 3A.76 — Execution Orchestrator & Live Authority Boundary
+
+The Execution Orchestrator is the single routing and evidence boundary across Paper, testnet simulation and Live-gate evaluation. It delegates Paper to the existing Governed Paper Cycle, testnet simulation to the 3A.75 deterministic simulator, and Live requests only to the existing fail-closed Live Execution Gate. Unknown modes, malformed requests and missing correlation IDs are denied. The orchestrator has no exchange client, SDK, secret access, signing, order endpoint or account-transfer capability.
+
+This advances autonomous collaboration without granting unrestricted autonomy: satellites may collect, normalize, validate, simulate, replay, compare, alert and prepare draft changes. Strategy agents emit intents; Risk Authority evaluates them; adapters expose capability-scoped contracts; reconciliation and observability correlate events through stable IDs. Retries are bounded and idempotent. Stale, conflicted or unverifiable inputs fail closed.
+
+Q-Branch is a controlled candidate-evolution pattern: candidate branches run against identical replay data, policy snapshots and benchmarks. Promotion requires review and independent acceptance evidence. Candidate branches cannot self-promote, change permissions, access secrets or mutate production state. This is software-branch experimentation, not literal model self-replication.
+
+Live Trading remains disabled. Venue selection, venue-specific testnet proof, least-privilege trade-only credentials, authenticated risk approvals, durable and tenant-isolated portfolio state, kill-switch verification, failure-injection, reconciliation and explicit owner approval remain mandatory. CI success or a connected read-only API does not satisfy these gates.
