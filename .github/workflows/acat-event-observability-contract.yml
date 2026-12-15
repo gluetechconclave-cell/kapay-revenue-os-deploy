@@ -1,0 +1,37 @@
+name: ACAT Event Observability Contract
+
+on:
+  pull_request:
+    paths:
+      - "docs/ACAT-3A47-EVENT-MESH-AND-OBSERVABILITY-CONTRACT.md"
+      - "docs/schemas/acat-event-envelope.schema.json"
+      - "docs/schemas/acat-observability-measurement.schema.json"
+      - "scripts/acat-event-observability-contract.rb"
+      - "tests/acat-event-observability-contract-test.rb"
+      - ".github/workflows/acat-event-observability-contract.yml"
+  push:
+    branches:
+      - "feature/acat-3a47-event-mesh-observability-contract"
+    paths:
+      - "docs/ACAT-3A47-EVENT-MESH-AND-OBSERVABILITY-CONTRACT.md"
+      - "docs/schemas/acat-event-envelope.schema.json"
+      - "docs/schemas/acat-observability-measurement.schema.json"
+      - "scripts/acat-event-observability-contract.rb"
+      - "tests/acat-event-observability-contract-test.rb"
+      - ".github/workflows/acat-event-observability-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Validate JSON schemas
+        run: ruby -rjson -e 'ARGV.each { |p| JSON.parse(File.read(p)) }' docs/schemas/acat-event-envelope.schema.json docs/schemas/acat-observability-measurement.schema.json
+      - name: Run offline contract tests
+        run: ruby tests/acat-event-observability-contract-test.rb
