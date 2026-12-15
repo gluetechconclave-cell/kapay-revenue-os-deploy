@@ -3025,3 +3025,43 @@ federated_paper_execution_simulation_3a76:
     database_written: false
     live_mode_enabled: false
   status: "draft_offline_paper_execution_review_only"
+
+
+# ACAT 3A.77 — Read-Only Exchange Market Data Adapter
+federated_readonly_exchange_market_data_adapter_3a77:
+  evidence_document: "docs/ACAT-3A77-READONLY-EXCHANGE-MARKET-DATA-ADAPTER.md"
+  implementation:
+    evaluator: "scripts/acat-readonly-market-snapshot-validator.rb"
+    tests: "tests/acat-readonly-market-snapshot-validator-test.rb"
+    fixture: "tests/fixtures/acat-readonly-market-snapshot-valid.json"
+    schema: "docs/schemas/acat-readonly-market-snapshot-report.schema.json"
+    workflow: ".github/workflows/acat-readonly-market-snapshot-validator.yml"
+  capabilities:
+    - exchange_snapshot_normalization_contract
+    - raw_payload_provenance_digest
+    - symbol_and_venue_identity_validation
+    - bid_ask_and_quantity_integrity
+    - exchange_sequence_and_freshness_validation
+    - deterministic_snapshot_digest
+  controls:
+    read_only_data_only: true
+    offline_validator_only: true
+    exchange_order_api_connected: false
+    account_access_enabled: false
+    credentials_accessed: false
+    live_trading_enabled: false
+    order_submission_enabled: false
+    portfolio_or_memory_write_enabled: false
+    human_review_required: true
+  authority:
+    exchange_contacted_by_ci: false
+    account_accessed: false
+    credentials_accessed: false
+    real_order_created: false
+    real_order_cancelled: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    live_mode_enabled: false
+  status: "draft_readonly_market_evidence_review_only"

@@ -271,3 +271,12 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Report filled, partial, unfilled and expired outcomes with remaining quantity and execution costs.
 - Treat all fill results as model outputs, not evidence of guaranteed real-world execution.
 - Keep exchange order APIs, credentials, capital movement and Live execution outside the Paper runtime.
+
+
+## 20. Read-Only Exchange Market Data Adapter & Snapshot Integrity Gate (3A.77)
+
+- Treat exchange connectivity as a read-only evidence source, never an execution authority.
+- Normalize snapshots while retaining venue, symbol, source, capture time, exchange event time, sequence/update IDs and raw payload digest.
+- Validate symbol status, bid/ask integrity, crossed markets, precision metadata and freshness before Paper/Shadow consumption.
+- Preserve raw-source provenance and deterministic normalized snapshot digests.
+- A data adapter cannot issue credentials, submit/cancel orders or arm Live Trading.

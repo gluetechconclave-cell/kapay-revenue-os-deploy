@@ -1,0 +1,24 @@
+name: ACAT Read-only Market Snapshot Validator
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-readonly-market-snapshot-validator.rb'
+      - 'tests/acat-readonly-market-snapshot-validator-test.rb'
+      - 'tests/fixtures/acat-readonly-market-snapshot-valid.json'
+      - 'docs/schemas/acat-readonly-market-snapshot-report.schema.json'
+      - '.github/workflows/acat-readonly-market-snapshot-validator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  readonly-market-snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -c scripts/acat-readonly-market-snapshot-validator.rb
+      - run: ruby tests/acat-readonly-market-snapshot-validator-test.rb
+      - run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-readonly-market-snapshot-valid.json")); JSON.parse(File.read("docs/schemas/acat-readonly-market-snapshot-report.schema.json"))'
+      - run: ruby scripts/acat-readonly-market-snapshot-validator.rb tests/fixtures/acat-readonly-market-snapshot-valid.json

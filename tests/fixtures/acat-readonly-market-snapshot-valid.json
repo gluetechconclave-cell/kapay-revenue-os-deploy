@@ -1,0 +1,9 @@
+{
+ "schema":"acat.readonly-market-snapshot","version":1,"venue":"binance","symbol":"BTCUSDT",
+ "source_id":"binance-spot-readonly","source_event_id":"snapshot-001","update_id":105405045520,
+ "event_time_ms":1797349414500,"captured_at_ms":1797349414564,"status":"TRADING",
+ "bid_price":45021.18,"bid_quantity":1.22394,"ask_price":45021.19,"ask_quantity":1.07749,
+ "price_tick":0.01,"quantity_step":0.00001,
+ "raw_payload_digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+ "max_age_ms":1000
+}

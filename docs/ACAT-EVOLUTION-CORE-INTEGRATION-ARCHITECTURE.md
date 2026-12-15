@@ -1793,3 +1793,14 @@ Each order result includes lifecycle status, fills, average fill price, filled a
 This is deliberately a conservative top-of-book model, not a full exchange matching engine. It does not model hidden liquidity, queue position, market impact beyond observed spread, adverse selection, exchange-specific matching priority or guaranteed fills. Those assumptions must remain visible in benchmark comparisons.
 
 The runtime is offline and simulated-only. It does not connect to exchange order APIs, access accounts or credentials, create/cancel/replace real orders, transfer funds, mutate portfolio/risk state, write Memory/DB, enable Live mode or arm an execution gateway. Live pilot authorization remains separate under 3A.74.
+
+
+## 3A.77 — Federated Read-Only Exchange Market Data Adapter
+
+ACAT adds a read-only exchange market-data boundary between external venues and internal Paper/Shadow satellites. The adapter contract normalizes exchange snapshots but preserves venue-native identity, symbol, exchange update/event time, capture time, source sequence/update ID, raw payload digest, and symbol trading status. It validates best bid/ask, quantities, precision/filters and freshness before snapshots can enter the replay or paper-simulation pipeline.
+
+The initial implementation is a deterministic offline contract validator with fixture-based tests. Connected read-only market-data tools may supply snapshots for controlled research, but this repository stage does not create a persistent streaming daemon, WebSocket session, account session or credential store. REST polling and event-stream transport are separate deployment capabilities and must be explicitly provisioned and monitored.
+
+Data flow: Exchange Read-Only Source → Adapter → Raw Evidence Envelope → Integrity Gate → Event Journal/Replay → Paper/Shadow → Risk/Verification → Human Review.
+
+Live Execution is a separate trust domain. No read-only adapter can reach the order gateway. No API key, account data, order placement, cancellation, replacement, funds transfer, portfolio mutation or Live arming is implemented here. Missing/stale evidence holds; malformed or contradictory evidence quarantines.

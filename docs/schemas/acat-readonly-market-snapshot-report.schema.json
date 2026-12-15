@@ -1,0 +1,13 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"ACAT Read-only Market Snapshot Report","type":"object",
+ "required":["schema","version","decision","reasons","authority","report_digest"],
+ "properties":{"schema":{"const":"acat.readonly-market-snapshot-report"},"version":{"const":1},
+ "decision":{"enum":["snapshot_ready_for_paper_shadow_review","hold","quarantine"]},
+ "reasons":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+ "venue":{"type":"string"},"symbol":{"type":"string"},"source_id":{"type":"string"},"source_event_id":{"type":"string"},
+ "update_id":{"type":"integer"},"event_time_ms":{"type":"integer"},"captured_at_ms":{"type":"integer"},"snapshot_age_ms":{"type":"integer"},
+ "raw_payload_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},"normalized_snapshot_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"},
+ "authority":{"type":"object","required":["exchange_order_api_connected","account_accessed","credentials_accessed","real_order_created","real_order_cancelled","funds_transferred","portfolio_written","memory_written","database_written","live_mode_enabled","human_review_required"],
+ "properties":{"exchange_order_api_connected":{"const":false},"account_accessed":{"const":false},"credentials_accessed":{"const":false},"real_order_created":{"const":false},"real_order_cancelled":{"const":false},"funds_transferred":{"const":false},"portfolio_written":{"const":false},"memory_written":{"const":false},"database_written":{"const":false},"live_mode_enabled":{"const":false},"human_review_required":{"const":true}},"additionalProperties":false},
+ "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}},"additionalProperties":false
+}
