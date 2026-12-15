@@ -1,10 +1,13 @@
-# ACAT 3A.60 — Signed Release Lineage & Verified Runtime Integration
+# ACAT 3A.60 — Federated Skill Sandbox, Supply-Chain Attestation & Controlled Promotion
 
 **Статус:** Draft / read-only evidence / offline Ed25519 evaluator / human-review only.  
+**Подслой:** Signed Release Lineage & Verified Runtime Integration.  
 **Ветка:** `feature/acat-3a60-federated-skill-sandbox-supply-chain-attestation-controlled-promotion`  
 **База:** существующий commit 3A.59 `f7627f49339757b78dfe97b5efd814c3a532e1c3`.
 
 ## Назначение
+
+Этот документ расширяет уже обозначенный в Evolution Architecture контур 3A.60 Skill Supply-Chain Gate. Проверка происхождения runtime-релиза — обязательный подслой допуска артефактов к human review; она не заменяет существующий skill-artifact evaluator, SBOM/scan evidence или sandbox-plan contract.
 
 Перевести интеграции из модели «API отвечает» в модель **проверяемого происхождения релиза**. Один immutable release manifest связывает GitHub source/CI, Cloudflare Pages deployment, Supabase migration ledger и Edge Function runtime. 3A.60 повторно использует криптографический verifier 3A.40; новый параллельный trust engine не создаётся.
 
@@ -52,7 +55,7 @@ Evaluator проверяет:
 
 ## Текущий вердикт
 
-**`hold` для promotion.** GitHub → Pages commit binding подтверждён. Supabase migration ledger совпадает по версии/имени, но applied SQL checksums отсутствуют. Edge Function source parity подтверждён, но auth review не завершён. Подписанный release manifest с двумя проверенными signer evidence пока не предоставлен. Это честное разделение успешной доставки и готовности к production.
+**`hold` для skill/release promotion.** GitHub → Pages commit binding подтверждён. Supabase migration ledger совпадает по версии/имени, но applied SQL checksums отсутствуют. Edge Function source parity подтверждён, но auth review не завершён. Подписанный release manifest с двумя проверенными signer evidence пока не предоставлен. Это честное разделение успешной доставки и готовности к production.
 
 ## Q-Branch / «квантовая» эволюция
 
