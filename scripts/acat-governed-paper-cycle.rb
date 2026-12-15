@@ -17,6 +17,10 @@ module ACAT
       })
       risk_input = input.slice("mode", "risk_policy", "strategy_intent", "market_observation", "paper_order", "risk_context", "as_of_ms", "portfolio")
       risk_input["portfolio_ledger"] = ledger
+      # The strategy intent is the exact decimal source for risk math; the legacy
+      # paper-engine fixture may carry a JSON float, so normalize only this
+      # risk-evaluation copy after the cycle's own intent/order consistency check.
+      risk_input["paper_order"] = input["paper_order"].merge("quantity" => input.dig("strategy_intent", "quantity")) if input["paper_order"].is_a?(Hash) && input["strategy_intent"].is_a?(Hash)
       risk = StrategyRiskAuthority.evaluate(risk_input)
       unless risk["decision"] == "allow_paper_only"
         return { "schema" => "acat.governed-paper-cycle-report", "version" => 1,
