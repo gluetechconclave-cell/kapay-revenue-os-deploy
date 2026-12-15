@@ -2835,3 +2835,53 @@ unified_market_intelligence_3a69:
     human_review_required: true
   decision: "market_intelligence_contract_ready_for_implementation_review"
   status_note: "Contract and documentation only; no deployed ingestion pipeline or runtime connectivity is claimed."
+
+
+# ACAT 3A.70 — Forward Paper Trading Engine
+forward_paper_trading_engine_3a70:
+  evidence_document: "docs/ACAT-3A70-FORWARD-PAPER-TRADING-ENGINE.md"
+  implementation:
+    evaluator: "scripts/acat-forward-paper-engine.rb"
+    tests: "tests/acat-forward-paper-engine-test.rb"
+    fixture: "tests/fixtures/acat-forward-paper-valid.json"
+    workflow: ".github/workflows/acat-forward-paper-engine.yml"
+  status: "offline_deterministic_simulation_kernel_implemented_runtime_unverified"
+  parent_contract: unified_market_intelligence_3a69
+  execution_mode:
+    accepted_mode: paper
+    live_mode_allowed: false
+    exchange_network_calls: false
+    exchange_credentials_required: false
+  simulation:
+    market_buy_reference: ask
+    market_sell_reference: bid
+    fee_bps_explicit: true
+    slippage_bps_explicit: true
+    max_order_notional_required: true
+    immutable_ledger_entry_identity: true
+    deterministic_fill_digest: true
+    depth_and_partial_fills: not_yet_implemented
+    funding_and_borrow_costs: not_yet_implemented
+    persistent_ledger: not_yet_implemented
+    continuous_feed: not_yet_implemented
+  authority:
+    market_fixture_only: true
+    exchange_contacted: false
+    credentials_accessed: false
+    real_order_created: false
+    real_order_cancelled: false
+    funds_transferred: false
+    database_written: false
+    production_deployed: false
+    live_mode_enabled: false
+    paid_services_activated: false
+    merge_authorized: false
+    human_review_required: true
+  next_gates:
+    - "3A.69 exact-schema adapter compatibility"
+    - "deterministic event-time replay"
+    - "persistent append-only paper ledger after tenant/RLS approval"
+    - "depth-aware partial-fill, funding and portfolio-risk simulation"
+    - "independent kill-switch and failure-injection tests"
+    - "shadow comparison and explicit review"
+  status_note: "Synthetic offline fixture only; not a live feed, deployed service, investment recommendation or profitability evidence."
