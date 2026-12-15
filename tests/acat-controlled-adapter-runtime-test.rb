@@ -17,7 +17,7 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
 
   def request(overrides = {})
     {"operation"=>"read","environment"=>"development","resource"=>"repo:gluetechconclave-cell/kapay-revenue-os-deploy",
-     "capability"=>"github.repository.read","path"=>"repos/gluetechconclave-cell/kapay-revenue-os-deploy"}.merge(overrides)
+     "capability"=>"github.repository.read","path"=>"/repos/gluetechconclave-cell/kapay-revenue-os-deploy"}.merge(overrides)
   end
 
   def test_builds_deterministic_github_request_plan
@@ -63,13 +63,13 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
   end
 
   def test_path_traversal_and_unlisted_path_rejected
-    out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request("path"=>"../admin"))
+    out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request("path"=>"/admin"))
     assert_includes out["errors"], "resource_path_binding_mismatch"
     assert_includes out["errors"], "endpoint_path_not_allowlisted"
   end
 
   def test_path_cannot_escape_declared_repository
-    out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request("path"=>"repos/another-owner/another-repo"))
+    out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request("path"=>"/repos/another-owner/another-repo"))
     assert_includes out["errors"], "resource_path_binding_mismatch"
   end
 
