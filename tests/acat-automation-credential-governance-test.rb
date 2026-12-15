@@ -42,6 +42,12 @@ class ACATAutomationCredentialGovernanceTest < Minitest::Test
     assert_equal "quarantine", E.evaluate(input)["decision"]
   end
 
+  def test_provider_scoped_generic_environment_alias_is_allowed
+    input = fixture
+    input["providers"][0]["environment_alias"] = "API_TOKEN_AUTOMATION"
+    assert_equal "credential_plan_coherent_for_human_review", E.evaluate(input)["decision"]
+  end
+
   def test_wildcard_capability_quarantines
     input = fixture
     input["providers"][0]["capabilities"] = ["repository.*"]
@@ -74,6 +80,24 @@ class ACATAutomationCredentialGovernanceTest < Minitest::Test
     input["providers"][0]["credential_status"] = "production_approved"
     input["providers"][0]["human_approval_evidence"] = false
     assert_equal "quarantine", E.evaluate(input)["decision"]
+  end
+
+  def test_design_only_cannot_claim_live_credential_state
+    input = fixture
+    input["providers"][0]["credential_status"] = "authenticated"
+    assert_equal "quarantine", E.evaluate(input)["decision"]
+  end
+
+  def test_live_evidence_requires_fresh_digest
+    input = fixture
+    input["mode"] = "live_evidence"
+    provider = input["providers"][0]
+    provider["credential_status"] = "authenticated"
+    provider["evidence_ref"] = "github://secret-metadata-check/abc123"
+    provider["evidence_digest"] = "sha256:" + ("a" * 64)
+    provider["provider_scopes_verified"] = true
+    provider["evidence_age_seconds"] = 4000
+    assert_equal "hold", E.evaluate(input)["decision"]
   end
 
   def test_provider_invocation_is_out_of_scope
