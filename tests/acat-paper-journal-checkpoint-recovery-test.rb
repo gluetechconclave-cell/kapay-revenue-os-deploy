@@ -10,6 +10,12 @@ class ACATPaperJournalCheckpointRecoveryTest < Minitest::Test
     JSON.parse(File.read(File.expand_path("fixtures/acat-paper-journal-valid.json", __dir__)))
   end
 
+  def test_empty_journal_is_rejected
+    request = fixture
+    request["events"] = []
+    assert_equal "quarantine", E.evaluate(request)["decision"]
+  end
+
   def test_valid_journal_replays_and_emits_checkpoint
     result = E.evaluate(fixture)
     assert_equal "paper_journal_replay_ready_for_human_review", result["decision"]
