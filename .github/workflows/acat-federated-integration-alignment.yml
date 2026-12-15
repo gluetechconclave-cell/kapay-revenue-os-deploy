@@ -1,0 +1,39 @@
+name: ACAT Federated Integration Alignment
+
+on:
+  pull_request:
+    paths:
+      - "docs/ACAT-3A45-FEDERATED-INTEGRATION-OBSERVABILITY-AND-CAPABILITY-ALIGNMENT.md"
+      - "docs/registry/ACAT-3A45-FEDERATED-INTEGRATION-OBSERVABILITY.json"
+      - "docs/schemas/acat-federated-integration-alignment.schema.json"
+      - "scripts/acat-federated-integration-alignment.rb"
+      - "tests/acat-federated-integration-alignment-test.rb"
+      - ".github/workflows/acat-federated-integration-alignment.yml"
+  push:
+    branches:
+      - "feature/acat-3a45-federated-integration-observability"
+    paths:
+      - "docs/ACAT-3A45-FEDERATED-INTEGRATION-OBSERVABILITY-AND-CAPABILITY-ALIGNMENT.md"
+      - "docs/registry/ACAT-3A45-FEDERATED-INTEGRATION-OBSERVABILITY.json"
+      - "docs/schemas/acat-federated-integration-alignment.schema.json"
+      - "scripts/acat-federated-integration-alignment.rb"
+      - "tests/acat-federated-integration-alignment-test.rb"
+      - ".github/workflows/acat-federated-integration-alignment.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Validate JSON schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-integration-alignment.schema.json"))'
+      - name: Run offline alignment tests
+        run: ruby tests/acat-federated-integration-alignment-test.rb
+      - name: Audit alignment evidence
+        run: ruby scripts/acat-federated-integration-alignment.rb docs/registry/ACAT-3A45-FEDERATED-INTEGRATION-OBSERVABILITY.json
