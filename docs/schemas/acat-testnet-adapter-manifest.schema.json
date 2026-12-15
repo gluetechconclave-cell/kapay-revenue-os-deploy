@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Testnet Adapter Manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "venue",
+    "product",
+    "environment",
+    "live",
+    "real_execution",
+    "transport",
+    "endpoint",
+    "scopes",
+    "credential_env_refs",
+    "operations",
+    "idempotency",
+    "reconciliation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.testnet-adapter-manifest"
+    },
+    "version": {
+      "const": 1
+    },
+    "venue": {
+      "type": "string"
+    },
+    "product": {
+      "enum": [
+        "spot",
+        "futures"
+      ]
+    },
+    "environment": {
+      "const": "testnet"
+    },
+    "live": {
+      "const": false
+    },
+    "real_execution": {
+      "const": false
+    },
+    "transport": {
+      "const": "injected_mock"
+    },
+    "endpoint": {
+      "type": "object",
+      "required": [
+        "scheme",
+        "host"
+      ],
+      "properties": {
+        "scheme": {
+          "const": "https"
+        },
+        "host": {
+          "enum": [
+            "testnet.binance.vision",
+            "testnet.binancefuture.com"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "not": {
+          "pattern": "withdraw"
+        }
+      }
+    },
+    "credential_env_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ACAT_TESTNET_[A-Z0-9_]+$"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "place_order",
+          "cancel_order",
+          "query_order"
+        ]
+      }
+    },
+    "idempotency": {
+      "const": true
+    },
+    "reconciliation": {
+      "const": true
+    }
+  },
+  "additionalProperties": false
+}

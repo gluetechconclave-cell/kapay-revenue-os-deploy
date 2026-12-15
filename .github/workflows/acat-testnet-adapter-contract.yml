@@ -1,0 +1,26 @@
+name: ACAT Testnet Adapter Contract
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-testnet-adapter-contract.rb'
+      - 'tests/acat-testnet-adapter-contract-test.rb'
+      - 'tests/fixtures/acat-testnet-adapter-valid.json'
+      - 'docs/schemas/acat-testnet-adapter-manifest.schema.json'
+      - '.github/workflows/acat-testnet-adapter-contract.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-testnet-adapter-contract.rb'
+      - 'tests/acat-testnet-adapter-contract-test.rb'
+      - 'tests/fixtures/acat-testnet-adapter-valid.json'
+      - 'docs/schemas/acat-testnet-adapter-manifest.schema.json'
+      - '.github/workflows/acat-testnet-adapter-contract.yml'
+jobs:
+  adapter-conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-testnet-adapter-contract-test.rb

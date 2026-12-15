@@ -1,0 +1,53 @@
+{
+  "schema": "acat.testnet-adapter-conformance",
+  "version": 1,
+  "manifest": {
+    "schema": "acat.testnet-adapter-manifest",
+    "version": 1,
+    "venue": "binance",
+    "product": "spot",
+    "environment": "testnet",
+    "live": false,
+    "real_execution": false,
+    "transport": "injected_mock",
+    "endpoint": {
+      "scheme": "https",
+      "host": "testnet.binance.vision"
+    },
+    "scopes": [
+      "spot:read",
+      "spot:trade"
+    ],
+    "credential_env_refs": [
+      "ACAT_TESTNET_API_KEY",
+      "ACAT_TESTNET_API_SECRET"
+    ],
+    "operations": [
+      "place_order",
+      "cancel_order",
+      "query_order"
+    ],
+    "idempotency": true,
+    "reconciliation": true
+  },
+  "synthetic_events": [
+    {
+      "client_order_id": "acat-adapter-001",
+      "operation": "place_order",
+      "state": "accepted",
+      "idempotency_key": "idem-001",
+      "environment": "testnet",
+      "live": false,
+      "observed_at_ms": 1797384000000
+    },
+    {
+      "client_order_id": "acat-adapter-001",
+      "operation": "place_order",
+      "state": "partially_filled",
+      "idempotency_key": "idem-002",
+      "environment": "testnet",
+      "live": false,
+      "observed_at_ms": 1797384001000
+    }
+  ]
+}

@@ -3247,3 +3247,28 @@ testnet_execution_gateway_3a83:
     memory_written: false
     database_written: false
   status: "draft_offline_testnet_simulation_review_only"
+
+# ACAT 3A.84 — Isolated Testnet Adapter Contract
+testnet_adapter_contract_3a84:
+  evidence_document: "docs/ACAT-3A84-ISOLATED-TESTNET-ADAPTER-CONTRACT.md"
+  implementation:
+    evaluator: "scripts/acat-testnet-adapter-contract.rb"
+    tests: "tests/acat-testnet-adapter-contract-test.rb"
+    fixture: "tests/fixtures/acat-testnet-adapter-valid.json"
+    schema: "docs/schemas/acat-testnet-adapter-manifest.schema.json"
+    workflow: ".github/workflows/acat-testnet-adapter-contract.yml"
+  capabilities:
+    - sandbox_endpoint_allowlist_validation
+    - testnet_only_adapter_manifest
+    - credential_reference_name_validation
+    - idempotency_replay_conflict_detection
+    - synthetic_order_lifecycle_normalization
+  controls:
+    transport_is_injected_mock: true
+    network_io_enabled: false
+    credentials_read: false
+    exchange_connected: false
+    live_trading_enabled: false
+    withdrawals_enabled: false
+    human_review_required: true
+  status: "draft_offline_adapter_conformance_review_only"
