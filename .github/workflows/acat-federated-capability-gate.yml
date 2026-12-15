@@ -1,0 +1,30 @@
+name: ACAT Federated Capability Gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-capability-gate.rb'
+      - 'tests/acat-federated-capability-gate-test.rb'
+      - 'tests/fixtures/acat-federated-capability-valid.json'
+      - 'docs/schemas/acat-federated-capability-review.schema.json'
+      - 'docs/ACAT-3A61-*'
+      - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-capability-gate.yml'
+  push:
+    branches: ['feature/acat-3a61-federated-capability-runtime-least-privilege']
+permissions:
+  contents: read
+jobs:
+  capability-policy-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby -c scripts/acat-federated-capability-gate.rb
+      - run: ruby tests/acat-federated-capability-gate-test.rb
+      - name: Schema and fixture validation
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-capability-review.schema.json"))'
+          ruby scripts/acat-federated-capability-gate.rb tests/fixtures/acat-federated-capability-valid.json > /tmp/acat-3a61-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a61-report.json")); abort "fixture not eligible" unless r["decision"]=="capability_request_eligible_for_human_review" && r.dig("authority","scope_granted")==false && r.dig("capability_contract","credential_issued")==false'

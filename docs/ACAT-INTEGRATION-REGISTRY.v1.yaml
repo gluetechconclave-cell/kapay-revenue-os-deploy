@@ -2384,3 +2384,46 @@ signed_runtime_lineage_3a60:
     authority_transferred: false
     human_review_required: true
   status: "draft_read_only_release_lineage_review_only"
+
+# ACAT 3A.61 — Federated Capability Runtime
+federated_capability_gate_3a61:
+  evidence_document: "docs/ACAT-3A61-FEDERATED-CAPABILITY-RUNTIME-LEAST-PRIVILEGE.md"
+  implementation:
+    evaluator: "scripts/acat-federated-capability-gate.rb"
+    tests: "tests/acat-federated-capability-gate-test.rb"
+    fixture: "tests/fixtures/acat-federated-capability-valid.json"
+    schema: "docs/schemas/acat-federated-capability-review.schema.json"
+    workflow: ".github/workflows/acat-federated-capability-gate.yml"
+  upstream_contracts: ["3A.53-3A.54 evidence/calibration", "3A.55 human admission", "3A.56 orchestration", "3A.57-3A.58 runtime safety", "3A.59 skill replication", "3A.60 supply-chain gate"]
+  adapter_domains:
+    github: ["contents:read", "pull_requests:read", "pull_requests:create_draft"]
+    cloudflare: ["pages:read", "workers:read"]
+    supabase: ["metadata:read", "database:read"]
+    external_ai: ["inference:invoke"]
+  controls:
+    deny_by_default: true
+    exact_scope_allowlist: true
+    wildcard_scopes_denied: true
+    audience_binding: true
+    max_ttl_seconds: 3600
+    budget_ceiling: true
+    human_approval_for_mutations: true
+    policy_digest_pin: true
+    revocation_snapshot_pin: true
+    deterministic_secret_free_audit: true
+  decisions: [capability_request_eligible_for_human_review, hold, deny]
+  authority:
+    credential_issued: false
+    token_minted: false
+    scope_granted: false
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    human_review_required: true
+  status: "draft_offline_policy_review_only"

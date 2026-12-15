@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/federated-capability-review.schema.json",
+  "title": "ACAT Federated Capability Review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "request_id",
+    "decision",
+    "checks",
+    "holds",
+    "denials",
+    "capability_contract",
+    "authority",
+    "audit",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-capability-review"
+    },
+    "version": {
+      "const": 1
+    },
+    "request_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "capability_request_eligible_for_human_review",
+        "hold",
+        "deny"
+      ]
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "denials": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "capability_contract": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
