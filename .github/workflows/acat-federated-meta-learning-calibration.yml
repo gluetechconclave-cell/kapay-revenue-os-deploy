@@ -1,0 +1,30 @@
+name: ACAT Federated Meta-Learning Calibration
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-meta-learning-calibration.rb'
+      - 'tests/acat-federated-meta-learning-calibration-test.rb'
+      - 'tests/fixtures/acat-federated-meta-learning-calibration-valid.json'
+      - 'docs/schemas/acat-federated-meta-learning-calibration-report.schema.json'
+      - 'docs/ACAT-3A53-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-meta-learning-calibration.yml'
+  push:
+    branches: ['feature/acat-3a53-federated-meta-learning-calibration']
+permissions:
+  contents: read
+jobs:
+  meta-learning-calibration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-meta-learning-calibration.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-meta-learning-calibration-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-meta-learning-calibration-report.schema.json"))'
+      - name: Fixture structural evaluation
+        run: ruby scripts/acat-federated-meta-learning-calibration.rb tests/fixtures/acat-federated-meta-learning-calibration-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="adaptive_strategy_policy_valid_for_human_review"'

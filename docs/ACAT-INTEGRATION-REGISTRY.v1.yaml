@@ -2018,3 +2018,42 @@ federated_adaptive_intelligence_benchmark_3a52:
     database_writes: false
     production_mutations: false
   status: "draft_offline_federated_benchmark_and_pareto_evaluator"
+
+
+# ACAT 3A.53 — Federated Meta-Learning, Calibration & Cognitive Strategy Adaptation
+federated_meta_learning_calibration_3a53:
+  evidence_document: "docs/ACAT-3A53-FEDERATED-META-LEARNING-CALIBRATION.md"
+  implementation:
+    evaluator: "scripts/acat-federated-meta-learning-calibration.rb"
+    tests: "tests/acat-federated-meta-learning-calibration-test.rb"
+    schema: "docs/schemas/acat-federated-meta-learning-calibration-report.schema.json"
+    fixture: "tests/fixtures/acat-federated-meta-learning-calibration-valid.json"
+    workflow: ".github/workflows/acat-federated-meta-learning-calibration.yml"
+  upstream_contracts: ["3A.42 cross-satellite benchmarking", "3A.43 Q-Branch evolution", "3A.44 verified knowledge integration", "3A.50 cognitive interoperability", "3A.51 exchange privacy attestation", "3A.52 adaptive intelligence benchmark"]
+  controls:
+    disjoint_train_holdout: true
+    complete_per_task_strategy_coverage: true
+    training_pareto_frontier: true
+    unique_frontier_required_for_proposal: true
+    holdout_baseline_comparison: true
+    explicit_accuracy_calibration_latency_cost_guardrails: true
+    deterministic_report_digest: true
+  decisions: [adaptive_strategy_policy_valid_for_human_review, hold, quarantine]
+  authority:
+    runtime_route_changed: false
+    model_updated: false
+    prompt_or_policy_changed: false
+    memory_written: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    provider_invoked: false
+    production_mutation: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_meta_learning_calibration_and_strategy_proposal"

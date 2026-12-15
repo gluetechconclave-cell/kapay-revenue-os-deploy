@@ -1,0 +1,207 @@
+{
+  "manifest": {
+    "benchmark_id": "acat-3a53-fixture",
+    "dataset_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_version": "acat-policy-1",
+    "strategy_ids": [
+      "careful",
+      "slow"
+    ],
+    "cohort_ids": [
+      "general"
+    ],
+    "minimum_train_cases_per_cohort": 3,
+    "minimum_holdout_cases_per_cohort": 3,
+    "guardrails": {
+      "minimum_accuracy_delta": 0.1,
+      "maximum_brier_delta": 0.05,
+      "maximum_latency_ratio": 2,
+      "maximum_cost_ratio": 2
+    }
+  },
+  "baseline_policy": {
+    "general": "slow"
+  },
+  "observations": [
+    {
+      "task_id": "t1",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 100,
+        "cost_microunits": 100
+      },
+      "source_ids": [
+        "source-careful"
+      ]
+    },
+    {
+      "task_id": "t1",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow"
+      ]
+    },
+    {
+      "task_id": "t2",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 100,
+        "cost_microunits": 100
+      },
+      "source_ids": [
+        "source-careful"
+      ]
+    },
+    {
+      "task_id": "t2",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow"
+      ]
+    },
+    {
+      "task_id": "t3",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 100,
+        "cost_microunits": 100
+      },
+      "source_ids": [
+        "source-careful"
+      ]
+    },
+    {
+      "task_id": "t3",
+      "cohort_id": "general",
+      "split": "train",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow"
+      ]
+    },
+    {
+      "task_id": "h1",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 100,
+        "cost_microunits": 100
+      },
+      "source_ids": [
+        "source-careful"
+      ]
+    },
+    {
+      "task_id": "h1",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow"
+      ]
+    },
+    {
+      "task_id": "h2",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 100,
+        "cost_microunits": 100
+      },
+      "source_ids": [
+        "source-careful"
+      ]
+    },
+    {
+      "task_id": "h2",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow"
+      ]
+    },
+    {
+      "task_id": "h3",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "careful",
+      "outcome": {
+        "correct": true,
+        "confidence": 0.95,
+        "latency_ms": 100,
+        "cost_microunits": 100
+      },
+      "source_ids": [
+        "source-careful"
+      ]
+    },
+    {
+      "task_id": "h3",
+      "cohort_id": "general",
+      "split": "holdout",
+      "strategy_id": "slow",
+      "outcome": {
+        "correct": false,
+        "confidence": 0.6,
+        "latency_ms": 150,
+        "cost_microunits": 120
+      },
+      "source_ids": [
+        "source-slow"
+      ]
+    }
+  ]
+}
