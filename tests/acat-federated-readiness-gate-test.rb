@@ -11,6 +11,7 @@ class ACATFederatedReadinessGateTest < Minitest::Test
 
   def setup
     @root_key = OpenSSL::PKey.generate_key("ED25519")
+    @provider_key = OpenSSL::PKey.generate_key("ED25519")
   end
 
   def base_input
@@ -56,7 +57,8 @@ class ACATFederatedReadinessGateTest < Minitest::Test
     {
       "schema_version" => "1.0", "evaluation_time" => NOW, "request" => request,
       "adapter_manifest" => manifest, "runtime_evidence" => evidence,
-      "trust_input" => trust_input, "task_ledger_events" => ledger,
+      "trust_input" => trust_input, "attestation_input" => attestation_input(evidence, ledger.last["correlation_id"]),
+      "task_ledger_events" => ledger,
       "event_input" => {"event" => event, "previous_sequences" => {}}
     }
   end
@@ -88,11 +90,57 @@ class ACATFederatedReadinessGateTest < Minitest::Test
     }}
   end
 
+  def provider_key_entry
+    {
+      "key_id" => "provider-key-1", "provider" => "github", "issuer" => "github-observer",
+      "algorithm" => "Ed25519", "public_key_pem" => @provider_key.public_to_pem,
+      "valid_from" => "2026-01-01T00:00:00Z", "valid_until" => "2027-01-01T00:00:00Z"
+    }
+  end
+
+  def attestation_input(runtime_evidence, correlation_id)
+    registry = {
+      "issued_at" => NOW, "expires_at" => "2026-12-16T04:00:00Z",
+      "keys" => [provider_key_entry]
+    }
+    revocations = {
+      "observed_at" => NOW, "expires_at" => "2026-12-15T05:00:00Z",
+      "revoked_key_ids" => []
+    }
+    payload = {
+      "resource_id" => runtime_evidence["resource_id"],
+      "request_id" => runtime_evidence["request_id"],
+      "evidence_digest" => runtime_evidence["evidence_digest"]
+    }
+    signed = {
+      "evidence_id" => "signed-evidence-0001", "provider" => "github",
+      "issuer" => "github-observer", "correlation_id" => correlation_id,
+      "observed_at" => NOW, "expires_at" => "2026-12-15T05:00:00Z",
+      "payload" => payload,
+      "payload_digest" => ACAT::CryptographicAttestation.sha256(ACAT::CryptographicAttestation.canonical_json(payload))
+    }
+    signature = @provider_key.sign(nil, ACAT::CryptographicAttestation.canonical_json(signed))
+    signed["signature"] = {
+      "key_id" => "provider-key-1", "algorithm" => "Ed25519",
+      "value" => Base64.strict_encode64(signature)
+    }
+    {
+      "trust_registry" => registry,
+      "expected_trust_registry_digest" => ACAT::CryptographicAttestation.sha256(ACAT::CryptographicAttestation.canonical_json(registry)),
+      "revocation_snapshot" => revocations,
+      "policy" => {
+        "max_revocation_age_seconds" => 3600, "max_evidence_age_seconds" => 86_400,
+        "minimum_independent_providers" => 1, "allowed_providers" => ["github"]
+      },
+      "evidence" => [signed]
+    }
+  end
+
   def trust_input
     registry = {
       "schema" => "acat.trust-registry", "version" => 1, "issuer" => "acat-root",
       "epoch" => 1, "issued_at" => NOW, "expires_at" => "2026-12-16T04:00:00Z",
-      "keys" => [{"key_id" => "provider-key-1"}]
+      "keys" => [provider_key_entry]
     }
     revocations = {
       "schema" => "acat.revocation-snapshot", "version" => 1, "issuer" => "acat-root",
