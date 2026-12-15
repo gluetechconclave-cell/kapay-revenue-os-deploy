@@ -1,0 +1,29 @@
+{
+  "evaluation_time": "2026-12-14T10:00:00Z",
+  "ledger": [],
+  "events": [
+    {
+      "event_id": "evt-1",
+      "correlation_id": "corr-1",
+      "idempotency_key": "idem-1",
+      "payload": "{\"op\":\"summarize\",\"ref\":\"evidence-7\"}",
+      "payload_sha256": "sha256:091af1b59cbe572300e97d5f88d37bf335c3d6e806cc600cb7d94dfc6853b779",
+      "issued_at": "2026-12-14T09:59:00Z",
+      "expires_at": "2026-12-14T10:02:00Z"
+    }
+  ],
+  "traces": [
+    {
+      "span_id": "span-1",
+      "correlation_id": "corr-1",
+      "satellite_id": "research",
+      "duration_ms": 12
+    }
+  ],
+  "metrics": {
+    "estimated_cost_units": 2,
+    "actual_cost_units": 2.5,
+    "estimated_latency_ms": 100,
+    "actual_latency_ms": 125
+  }
+}

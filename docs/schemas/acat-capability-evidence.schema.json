@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:acat:schema:capability-evidence:v1",
+  "title": "ACAT Capability Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "schema_version", "provider", "resource", "observed_at", "status", "facts", "evidence_digest"],
+  "properties": {
+    "schema": { "const": "acat.capability_evidence" },
+    "schema_version": { "const": 1 },
+    "provider": { "enum": ["github", "cloudflare", "supabase"] },
+    "resource": { "type": "string", "minLength": 1 },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "status": { "const": "observed" },
+    "facts": { "type": "object" },
+    "evidence_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  }
+}

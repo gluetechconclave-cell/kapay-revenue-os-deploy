@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-evidence-drift-report.v1.json",
+  "title": "ACAT Evidence Drift Report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "observed_at",
+    "snapshot_pair",
+    "summary",
+    "findings",
+    "recommendations",
+    "execution",
+    "input_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.evidence_drift_report"
+    },
+    "version": {
+      "const": 1
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "snapshot_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous",
+        "current"
+      ],
+      "properties": {
+        "previous": {
+          "type": "string"
+        },
+        "current": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "integrations_compared",
+        "findings",
+        "critical",
+        "warning",
+        "info"
+      ],
+      "properties": {
+        "integrations_compared": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "findings": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "critical": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "warning": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "integration_id",
+          "severity",
+          "details",
+          "blast_radius"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "integration_id": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "warning",
+              "info"
+            ]
+          },
+          "details": {
+            "type": "string"
+          },
+          "blast_radius": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "integration_id",
+          "finding",
+          "action"
+        ],
+        "properties": {
+          "integration_id": {
+            "type": "string"
+          },
+          "finding": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_access",
+        "credential_access",
+        "provider_actions",
+        "production_mutations"
+      ],
+      "properties": {
+        "network_access": {
+          "const": false
+        },
+        "credential_access": {
+          "const": false
+        },
+        "provider_actions": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        }
+      }
+    },
+    "input_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"ACAT Transactional Outbox Transition",
+  "type":"object","additionalProperties":false,
+  "required":["contract","version","task_id","correlation_id","idempotency_key","compare_and_swap","task_transition","outbox_event","transaction","safety","digest"],
+  "properties":{
+    "contract":{"const":"acat.transactional_outbox_transition"},"version":{"const":"1.0.0"},
+    "task_id":{"type":"string","minLength":1},"correlation_id":{"type":"string","minLength":1},"idempotency_key":{"type":"string","minLength":1},
+    "compare_and_swap":{"type":"object","additionalProperties":false,"required":["expected_revision","observed_revision","next_revision","valid"],"properties":{"expected_revision":{"type":"integer","minimum":0},"observed_revision":{"type":"integer","minimum":0},"next_revision":{"type":"integer","minimum":1},"valid":{"const":true}}},
+    "task_transition":{"type":"object","additionalProperties":false,"required":["from","to"],"properties":{"from":{"enum":["queued","claimed","succeeded","failed","retry_wait","dead_letter","cancelled"]},"to":{"enum":["queued","claimed","succeeded","failed","retry_wait","dead_letter","cancelled"]}}},
+    "outbox_event":{"type":"object","additionalProperties":false,"required":["event_id","event_type","payload_digest","task_revision","state"],"properties":{"event_id":{"type":"string"},"event_type":{"type":"string"},"payload_digest":{"type":"string","pattern":"^[a-f0-9]{64}$"},"task_revision":{"type":"integer","minimum":1},"state":{"const":"pending"}}},
+    "transaction":{"type":"object","additionalProperties":false,"required":["task_and_outbox_atomicity_required","database_transaction_executed","outbox_write_executed"],"properties":{"task_and_outbox_atomicity_required":{"const":true},"database_transaction_executed":{"const":false},"outbox_write_executed":{"const":false}}},
+    "safety":{"type":"object","additionalProperties":false,"required":["provider_invoked","network_access","credential_access","external_write","production_mutation"],"properties":{"provider_invoked":{"const":false},"network_access":{"const":false},"credential_access":{"const":false},"external_write":{"const":false},"production_mutation":{"const":false}}},
+    "digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+  }
+}

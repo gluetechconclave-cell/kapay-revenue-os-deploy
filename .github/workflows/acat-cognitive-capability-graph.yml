@@ -1,0 +1,26 @@
+name: ACAT cognitive capability graph
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-cognitive-capability-graph.rb'
+      - 'tests/acat-cognitive-capability-graph-test.rb'
+      - 'docs/schemas/acat-cognitive-capability-graph.schema.json'
+      - 'docs/ACAT-3A26-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - '.github/workflows/acat-cognitive-capability-graph.yml'
+  push:
+    branches: ['feature/acat-3a26-cognitive-capability-graph']
+permissions:
+  contents: read
+jobs:
+  capability-graph:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-cognitive-capability-graph.rb
+      - name: Offline tests
+        run: ruby tests/acat-cognitive-capability-graph-test.rb
+      - name: Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cognitive-capability-graph.schema.json"))'

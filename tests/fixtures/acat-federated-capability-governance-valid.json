@@ -1,0 +1,40 @@
+{
+  "evaluation_time": "2026-12-14T10:00:00Z",
+  "satellites": [
+    {
+      "id": "github-observer",
+      "service_identity": "acat.github.observer",
+      "identity_verified": true,
+      "capabilities": [
+        "read_repository_metadata"
+      ],
+      "action_class": "observe",
+      "data_classification": "internal",
+      "cost_class": "existing_quota",
+      "resource_scopes": [
+        "repo:gluetechconclave-cell/kapay-revenue-os-deploy:pulls"
+      ],
+      "evidence": [
+        {
+          "id": "ev-1",
+          "source_id": "github",
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "verified": true,
+          "observed_at": "2026-12-14T09:55:00Z"
+        }
+      ],
+      "revoked": false,
+      "human_reviewed": true,
+      "rollback_defined": true,
+      "budget_ceiling": 0,
+      "expires_at": "2026-12-14T11:00:00Z"
+    }
+  ],
+  "transfer": {},
+  "coordination": {
+    "correlation_id": "corr-1",
+    "mode": "proposal_only",
+    "automatic_execution": false,
+    "automatic_failover": false
+  }
+}

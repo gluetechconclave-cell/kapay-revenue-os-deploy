@@ -1,0 +1,32 @@
+name: ACAT provider evidence protocol
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-provider-evidence-protocol.rb'
+      - 'tests/acat-provider-evidence-protocol-test.rb'
+      - 'tests/fixtures/acat-provider-evidence-valid.json'
+      - 'docs/schemas/acat-provider-evidence-report.schema.json'
+      - 'docs/ACAT-3A39-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-provider-evidence-protocol.yml'
+  push:
+    branches: ['feature/acat-3a39-provider-attestation-evidence-protocol']
+permissions:
+  contents: read
+jobs:
+  provider-evidence-protocol:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-provider-evidence-protocol.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-provider-evidence-protocol-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-provider-evidence-report.schema.json"))'
+      - name: Evaluate valid evidence fixture
+        run: |
+          ruby scripts/acat-provider-evidence-protocol.rb tests/fixtures/acat-provider-evidence-valid.json > /tmp/acat-provider-evidence-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-provider-evidence-report.json")); abort "fixture not eligible" unless r["decision"]=="eligible_for_cross_system_shadow_review" && r.dig("runtime_actions","authority_transferred")==false'

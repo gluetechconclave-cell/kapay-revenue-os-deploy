@@ -1,0 +1,25 @@
+registry_extension:
+  id: acat.event_health
+  version: 1
+  stage: 3A.16
+  status: offline_candidate_pending_ci
+  evaluator: scripts/acat-event-health.rb
+  tests: tests/acat-event-health-test.rb
+  schema: docs/schemas/acat-event-health-report.schema.json
+  providers:
+    github: {trigger: pr_and_workflow_metadata, freshness_seconds: 900, latency_ms: 5000, retry_budget: 3, mode: read_only_refresh}
+    cloudflare: {trigger: pages_deployment_metadata, freshness_seconds: 900, latency_ms: 5000, retry_budget: 3, mode: read_only_refresh}
+    supabase: {trigger: read_only_project_and_function_inventory, freshness_seconds: 1800, latency_ms: 8000, retry_budget: 2, mode: manual_read_only}
+  safety:
+    network_access_in_evaluator: false
+    credential_access_in_evaluator: false
+    provider_invocation_in_evaluator: false
+    production_mutations: false
+    automatic_failover: false
+    paid_fallback: false
+  activation:
+    webhook_receiver: not_activated
+    scheduler: not_activated
+    worker_binding_or_route: not_activated
+    secrets_or_oauth_changes: not_activated
+    production_deploy: not_authorized

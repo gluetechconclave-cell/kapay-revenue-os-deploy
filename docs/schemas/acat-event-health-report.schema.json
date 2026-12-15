@@ -1,0 +1,25 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "title":"ACAT Event Health Report",
+  "type":"object","additionalProperties":false,
+  "required":["contract","version","evaluated_at","observations","summary","execution","digest"],
+  "properties":{
+    "contract":{"const":"acat.event_health"},"version":{"const":"1.0.0"},
+    "evaluated_at":{"type":"string","format":"date-time"},
+    "observations":{"type":"array","items":{"type":"object","additionalProperties":false,
+      "required":["event_id","provider","status","age_seconds","latency_ms","retry_action","remaining_retry_budget"],
+      "properties":{
+        "event_id":{"type":"string","minLength":1},"provider":{"enum":["github","cloudflare","supabase"]},
+        "status":{"enum":["healthy","degraded","stale"]},"age_seconds":{"type":"integer","minimum":0},
+        "latency_ms":{"type":"number","minimum":0},
+        "retry_action":{"enum":["none","retry_bounded","refresh_evidence","dead_letter_review"]},
+        "remaining_retry_budget":{"type":"integer","minimum":0}}}},
+    "summary":{"type":"object","additionalProperties":false,"required":["total","by_status"],
+      "properties":{"total":{"type":"integer","minimum":0},"by_status":{"type":"object","additionalProperties":{"type":"integer","minimum":0}}}},
+    "execution":{"type":"object","additionalProperties":false,
+      "required":["network_access","credential_access","provider_invocations","production_mutations","automatic_failover","paid_fallback"],
+      "properties":{"network_access":{"const":false},"credential_access":{"const":false},"provider_invocations":{"const":false},
+        "production_mutations":{"const":false},"automatic_failover":{"const":false},"paid_fallback":{"const":false}}},
+    "digest":{"type":"string","pattern":"^[a-f0-9]{64}$"}
+  }
+}

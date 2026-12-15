@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/migration-source-provenance.schema.json",
+  "title": "ACAT Migration Source Provenance Manifest",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "source",
+    "database_migration_count",
+    "entries"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.migration-source-provenance"
+    },
+    "version": {
+      "const": 1
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "system",
+        "project_ref",
+        "relation",
+        "sql_field",
+        "captured_at",
+        "method"
+      ],
+      "properties": {
+        "system": {
+          "type": "string"
+        },
+        "project_ref": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "sql_field": {
+          "type": "string"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "method": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "database_migration_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "version",
+          "name",
+          "path",
+          "sha256",
+          "sql_bytes",
+          "source_status"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]{14}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[a-f0-9]{64}$"
+          },
+          "sql_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "source_status": {
+            "enum": [
+              "existing_repository_source",
+              "restored_from_migration_ledger"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "format_or_comment_only_candidate",
+              "content_difference_requires_review"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

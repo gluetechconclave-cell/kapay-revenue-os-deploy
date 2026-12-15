@@ -1,0 +1,30 @@
+name: ACAT cryptographic attestation
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-cryptographic-attestation.rb'
+      - 'tests/acat-cryptographic-attestation-test.rb'
+      - 'tests/fixtures/acat-cryptographic-attestation-valid.json'
+      - 'docs/schemas/acat-cryptographic-attestation-report.schema.json'
+      - 'docs/ACAT-3A40-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-cryptographic-attestation.yml'
+  push:
+    branches: ['feature/acat-3a40-cryptographic-attestation-issuer-trust']
+permissions:
+  contents: read
+jobs:
+  cryptographic-attestation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-cryptographic-attestation.rb
+      - name: Offline Ed25519 adversarial tests
+        run: ruby tests/acat-cryptographic-attestation-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cryptographic-attestation-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-cryptographic-attestation-valid.json")); abort "wrong fixture schema" unless j["schema"]=="acat.cryptographic-attestation-input" && j["version"]==1'

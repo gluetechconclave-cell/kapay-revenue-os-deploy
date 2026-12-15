@@ -1,0 +1,86 @@
+name: Validate application JavaScript
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'payments.html'
+      - 'tests/**'
+      - 'playwright.config.cjs'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'payments.html'
+      - 'tests/**'
+      - 'playwright.config.cjs'
+      - '.github/workflows/**'
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check inline JavaScript in application pages
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.current = {"type": attrs.get("type", "").lower(), "src": attrs.get("src"), "parts": []}
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.items.append(self.current)
+                      self.current = None
+              def handle_data(self, data):
+                  if self.current is not None and not self.current["src"]:
+                      self.current["parts"].append(data)
+          checked = 0
+          for page in ("index.html", "payments.html"):
+              parser = Scripts()
+              parser.feed(Path(page).read_text(encoding="utf-8"))
+              for number, script in enumerate(parser.items, 1):
+                  source = "".join(script["parts"])
+                  if not source.strip():
+                      continue
+                  suffix = ".mjs" if script["type"] == "module" else ".js"
+                  target = Path("/tmp") / f"kapay-{page}-{number}{suffix}"
+                  target.write_text(source, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(target)], check=True)
+                  checked += 1
+          if checked == 0:
+              raise SystemExit("No inline JavaScript found")
+          print(f"Validated {checked} inline script block(s) across application pages")
+          PY
+      - name: Check test and configuration JavaScript
+        run: |
+          node --check playwright.config.cjs
+          node --check tests/release-smoke.spec.cjs
+      - name: Check DIR-06 UI wiring
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          required = [
+            'id="affiliate"', 'data-tab="affiliate"',
+            'affiliate_networks','affiliate_programs','affiliate_offers',
+            'affiliate_campaigns','affiliate_clicks','affiliate_conversions',
+            'affiliate_commissions','affiliate_expenses','affiliate_content',
+            "renderAffiliate();", "'DIR-06'"
+          ]
+          missing = [x for x in required if x not in html]
+          if missing:
+              raise SystemExit("Missing DIR-06 wiring: " + ", ".join(missing))
+          print("DIR-06 UI wiring checks passed")
+          PY

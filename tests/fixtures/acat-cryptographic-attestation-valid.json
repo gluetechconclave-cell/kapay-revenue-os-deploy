@@ -1,0 +1,5 @@
+{
+  "fixture_note": "The test suite generates ephemeral Ed25519 keys; this fixture is a schema/example placeholder and is not a trusted live attestation.",
+  "schema": "acat.cryptographic-attestation-input",
+  "version": 1
+}

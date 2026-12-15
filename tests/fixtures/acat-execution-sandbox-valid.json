@@ -1,0 +1,32 @@
+{
+  "plan": {
+    "plan_id": "plan-001",
+    "correlation_id": "corr-001",
+    "authorization_request_id": "req-001",
+    "mode": "shadow",
+    "sandbox_isolated": true,
+    "network_egress_disabled": true,
+    "provider_dispatch_disabled": true,
+    "execution_enabled": false,
+    "budget_ceiling": 0,
+    "steps": [{
+      "step_id": "step-1",
+      "correlation_id": "corr-001",
+      "trace_id": "trace-1",
+      "effect_class": "read_only",
+      "resource_scope": "repo:demo:pulls",
+      "expected_effects": ["read_only"],
+      "sandbox_only": true,
+      "estimated_cost": 0,
+      "depends_on": []
+    }],
+    "plan_digest": "sha256:COMPUTED_AT_EVALUATION"
+  },
+  "authorization_preflight": {
+    "decision": "allow_shadow",
+    "request_id": "req-001",
+    "correlation_id": "corr-001",
+    "report_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "execution_authorized": false
+  }
+}
