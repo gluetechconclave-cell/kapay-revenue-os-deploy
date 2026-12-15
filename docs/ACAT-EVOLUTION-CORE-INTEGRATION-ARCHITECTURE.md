@@ -1579,3 +1579,14 @@ Runtime execution потребует отдельного adapter с реаль�
 Это не реальный runtime guard. Офлайн-проверка не может остановить живой процесс, отменить внешний запрос, гарантировать атомарное потребление idempotency key или подтвердить источник событий. Реальная реализация потребует отдельного execution adapter, enforcement capability tokens, независимого kill switch, durable idempotency, bounded queues, cancellation propagation, audit journal, circuit breaker, secret isolation и security review.
 
 3A.57 не выполняет dispatch, retry, cancellation, provider calls, credential access, Memory/DB writes, policy/route/trust/permission/budget changes или production mutations. Cloudflare Pages/Workers остаются раздельными; Supabase — существующим system of record. Новая инфраструктура не создаётся.
+
+
+## 21. ACAT 3A.58 — runtime attestation и adaptive resilience
+
+3A.58 объединяет health freshness, attestation evidence, capability conformance, route-vs-outcome и recovery/circuit-breaker observations. Цель — сравнить ожидаемую способность сателлита с наблюдаемой, выявлять drift до любых изменений маршрутизации и формировать воспроизводимый пакет для human review.
+
+Evaluator проверяет уникальность identity, формат digest references, issuer/verifier declarations, heartbeat age, expected/observed capability sets, route outcome и latency ceilings, а также согласованность circuit-breaker state с recovery probes. Неожиданные capabilities и security violations ведут к quarantine; неполнота, устаревшие heartbeat и обычный drift — к hold.
+
+Результат не является разрешением на автоматический failover. 3A.58 не делает live health probes, не проверяет криптографические подписи и не вызывает внешние API. Он не меняет routing, circuit breaker, trust, permissions, budgets, policy, Memory, DB или production. Ссылки на upstream attestations валидируются по формату, но требуют отдельного криптографического verifier и независимых trust roots.
+
+Интеграционная стратегия остаётся federated: GitHub — source/CI/evidence; Cloudflare Pages и Workers — раздельные поверхности; Supabase — единственный operational datastore; внешние AI, search, automation и messaging ресурсы подключаются только через capability-scoped adapters. Новые базы, event bus, scheduler, gateway и model registry не создаются.
