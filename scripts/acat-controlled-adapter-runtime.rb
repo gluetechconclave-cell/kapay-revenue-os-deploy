@@ -141,34 +141,36 @@ module ACAT
 
       attempts = 0
       begin
-        attempts += 1
-        response = transport.call(planned)
-        raise "invalid_transport_response" unless response.is_a?(Hash)
-        status = response["status"].to_i
-        body = response["body"]
-        raise "response_body_invalid" unless body.is_a?(Hash) || body.is_a?(Array) || body.is_a?(String)
-        encoded = JSON.generate(body)
-        return result("rejected", ["response_too_large"], planned) if encoded.bytesize > MAX_RESPONSE_BYTES
-        unless status.between?(200, 299)
-          circuit.failure
-          if TRANSIENT.include?(status) && attempts <= planned["max_retries"]
-            retry
+        loop do
+          attempts += 1
+          response = transport.call(planned)
+          raise "invalid_transport_response" unless response.is_a?(Hash)
+          status = response["status"].to_i
+          body = response["body"]
+          raise "response_body_invalid" unless body.is_a?(Hash) || body.is_a?(Array) || body.is_a?(String)
+          encoded = JSON.generate(body)
+          return result("rejected", ["response_too_large"], planned) if encoded.bytesize > MAX_RESPONSE_BYTES
+          unless status.between?(200, 299)
+            circuit.failure
+            if TRANSIENT.include?(status) && attempts <= planned["max_retries"]
+              next
+            end
+            return result("degraded", ["provider_http_#{status}"], planned.merge("attempts" => attempts, "circuit_state" => circuit.state))
           end
-          return result("degraded", ["provider_http_#{status}"], planned.merge("attempts" => attempts, "circuit_state" => circuit.state))
+          circuit.success
+          normalized = normalize(body)
+          receipt = {
+            "provider" => planned["provider"],
+            "resource" => planned["resource"],
+            "capability" => planned["capability"],
+            "observed_at" => Time.at(clock.call).utc.iso8601,
+            "request_digest" => planned["request_digest"],
+            "payload_digest" => digest(normalized),
+            "payload" => normalized,
+            "attempts" => attempts
+          }
+          return result("observed", [], planned.merge("receipt" => receipt, "circuit_state" => circuit.state))
         end
-        circuit.success
-        normalized = normalize(body)
-        receipt = {
-          "provider" => planned["provider"],
-          "resource" => planned["resource"],
-          "capability" => planned["capability"],
-          "observed_at" => Time.at(clock.call).utc.iso8601,
-          "request_digest" => planned["request_digest"],
-          "payload_digest" => digest(normalized),
-          "payload" => normalized,
-          "attempts" => attempts
-        }
-        result("observed", [], planned.merge("receipt" => receipt, "circuit_state" => circuit.state))
       rescue StandardError => e
         circuit.failure
         result("degraded", ["transport_failure:#{e.class}"], planned.merge("attempts" => attempts, "circuit_state" => circuit.state))
