@@ -1570,3 +1570,12 @@ Cognitive/Research/Verification/Evolution/Alignment поставляют пак�
 Сателлиты не могут самостоятельно расширить capabilities или classification ceiling. Внешние сервисы остаются заменяемыми адаптерами, GitHub — versioned source/CI, Cloudflare Pages и Workers — раздельными execution surfaces, Supabase — единственным system of record. Никакая новая инфраструктура не создаётся.
 
 Runtime execution потребует отдельного adapter с реальным enforcement, idempotent dispatch, audit, cancellation, bounded retries, timeout, kill switch и отдельным approval. 3A.56 не запускает задачи, не вызывает providers, не меняет маршруты, trust, permissions, budgets, Memory, DB или production.
+
+
+## 20. ACAT 3A.57 — federated runtime safety и shadow execution
+
+3A.57 вводит проверяемый safety-contract между route proposal 3A.56 и будущим runtime executor. На текущем этапе принимаются только офлайн-трассы: проверяются event sequence, уникальность event/idempotency IDs, task state transitions, attempt counters, bounded retry budget, timeout deadline, cancellation и kill-switch semantics. Некорректная трасса quarantine; активный kill-switch или неполный trace hold.
+
+Это не реальный runtime guard. Офлайн-проверка не может остановить живой процесс, отменить внешний запрос, гарантировать атомарное потребление idempotency key или подтвердить источник событий. Реальная реализация потребует отдельного execution adapter, enforcement capability tokens, независимого kill switch, durable idempotency, bounded queues, cancellation propagation, audit journal, circuit breaker, secret isolation и security review.
+
+3A.57 не выполняет dispatch, retry, cancellation, provider calls, credential access, Memory/DB writes, policy/route/trust/permission/budget changes или production mutations. Cloudflare Pages/Workers остаются раздельными; Supabase — существующим system of record. Новая инфраструктура не создаётся.

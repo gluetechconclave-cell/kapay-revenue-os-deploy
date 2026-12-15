@@ -2182,3 +2182,41 @@ federated_cognitive_orchestration_3a56:
     database_writes: false
     production_mutations: false
   status: "draft_offline_federated_route_proposal_only"
+
+
+# ACAT 3A.57 — Federated Runtime Safety & Shadow Execution
+federated_runtime_safety_shadow_3a57:
+  evidence_document: "docs/ACAT-3A57-FEDERATED-RUNTIME-SAFETY-SHADOW-EXECUTION.md"
+  implementation:
+    evaluator: "scripts/acat-federated-runtime-safety-shadow.rb"
+    tests: "tests/acat-federated-runtime-safety-shadow-test.rb"
+    fixture: "tests/fixtures/acat-federated-runtime-safety-shadow-valid.json"
+    schema: "docs/schemas/acat-federated-runtime-safety-shadow-report.schema.json"
+    workflow: ".github/workflows/acat-federated-runtime-safety-shadow.yml"
+  upstream_contracts: ["3A.50 interoperability", "3A.51 cryptographic exchange privacy", "3A.54 evidence feedback", "3A.55 knowledge admission", "3A.56 cognitive orchestration"]
+  controls:
+    event_sequence_and_identity_validation: true
+    idempotency_key_uniqueness: true
+    task_state_machine_validation: true
+    bounded_attempts_and_retry_budget: true
+    timeout_deadline_validation: true
+    cancellation_terminal_state: true
+    kill_switch_trace_semantics: true
+    deterministic_shadow_report: true
+  decisions: [shadow_trace_coherent_for_human_review, hold, quarantine]
+  authority:
+    task_dispatched: false
+    provider_invoked: false
+    event_dispatched: false
+    credentials_accessed: false
+    memory_written: false
+    database_written: false
+    runtime_policy_changed: false
+    route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_review_required: true
+  status: "draft_offline_shadow_trace_validation_only"

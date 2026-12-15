@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"ACAT Federated Runtime Safety Shadow Report",
+ "type":"object",
+ "required":["schema","version","shadow_run_id","decision","task_states","findings","violations","metrics","authority","report_digest"],
+ "properties":{
+  "schema":{"const":"acat.federated-runtime-safety-shadow-report"},
+  "version":{"const":1},
+  "shadow_run_id":{"type":["string","null"]},
+  "decision":{"enum":["shadow_trace_coherent_for_human_review","hold","quarantine"]},
+  "task_states":{"type":"object","additionalProperties":{"enum":["pending","running","retry_wait","retry_ready","succeeded","failed","cancelled"]}},
+  "findings":{"type":"array","items":{"type":"string"}},
+  "violations":{"type":"array","items":{"type":"string"}},
+  "metrics":{"type":"object"},
+  "authority":{"type":"object","properties":{"task_dispatched":{"const":false},"provider_invoked":{"const":false},"event_dispatched":{"const":false},"credentials_accessed":{"const":false},"memory_written":{"const":false},"database_written":{"const":false},"runtime_policy_changed":{"const":false},"route_changed":{"const":false},"trust_changed":{"const":false},"permissions_changed":{"const":false},"budget_changed":{"const":false},"production_mutation":{"const":false},"execution_authorized":{"const":false},"human_review_required":{"const":true}}},
+  "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+ },
+ "additionalProperties":true
+}
