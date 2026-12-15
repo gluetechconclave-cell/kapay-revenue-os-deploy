@@ -6,7 +6,9 @@ require_relative "../scripts/acat-paper-trading-cycle"
 
 class GovernedPaperCycleTest < Minitest::Test
   def test_risk_denial_prevents_paper_engine_invocation
-    input = { "mode" => "paper", "risk_policy" => { "status" => "disabled" } }
+    input = { "mode" => "paper", "risk_policy" => { "status" => "disabled" },
+      "portfolio" => { "portfolio_id" => "test", "base_currency" => "USDT", "initial_cash" => "1000" },
+      "prior_events" => [] }
     report = ACAT::GovernedPaperCycle.run(input)
     assert_equal "risk_denied", report["decision"]
     assert_nil report["paper_cycle"]
@@ -37,7 +39,7 @@ class GovernedPaperCycleTest < Minitest::Test
     }
     input["risk_context"] = { "daily_realized_pnl" => "0", "peak_equity" => "1000", "open_positions_count" => 0 }
     report = ACAT::GovernedPaperCycle.run(input)
-    assert_equal "paper_cycle_reconciled", report["decision"]
+    assert_equal "paper_cycle_reconciled", report["decision"], report.dig("risk_decision", "reason")
     assert_equal "allow_paper_only", report.dig("risk_decision", "decision")
     assert_equal "paper_cycle_reconciled", report.dig("paper_cycle", "decision")
     assert_equal false, report.dig("authority", "live_order_authorized")
