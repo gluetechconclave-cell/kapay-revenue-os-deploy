@@ -1489,3 +1489,12 @@ The operating doctrine is documented in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDE
 Формат предназначен для совместного использования Cognitive, Research, Memory, Evolution, Alignment и Verification satellites. Внешние сервисы поставляют evidence через capability-scoped adapters; ответ сервиса не является полномочием. Текущая реализация — offline evaluator, а не развёрнутый distributed transparency service.
 
 Ни одна governance-запись не исполняется автоматически. Изменение корней доверия, политик, реестров и production остаётся за пределами полномочий этапа.
+
+
+## 13. ACAT 3A.50 — федеративный протокол когнитивной совместимости
+
+3A.50 связывает существующие capability gateway, provider evidence protocol, reconciliation, trust attestation и transparency governance. Новый компонент не создаёт второй task ledger или evidence store: он проверяет единый correlation-bound envelope с идентификаторами задачи и ревизии, capability/scope, digest запроса и ответа, ссылками на evidence и классификацией данных.
+
+Обмен между Cognitive, Research, Memory, Evolution, Alignment и Verification satellites становится проверяемым на уровне контракта. Ответ внешней модели или сервиса — предложение и доказательная ссылка, а не команда к исполнению. Память не получает автоматических записей; skill не продвигается автоматически; полномочия не расширяются.
+
+Состояние exchange_coherent_for_human_review означает только структурную согласованность для человеческой проверки. Реальная криптографическая проверка подписей, live transport, durable idempotency и runtime adapters остаются отдельными будущими воротами.

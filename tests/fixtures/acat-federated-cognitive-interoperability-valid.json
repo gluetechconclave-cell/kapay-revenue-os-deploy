@@ -1,0 +1,19 @@
+{
+  "protocol": "acat.federated_cognitive_interoperability",
+  "protocol_version": 1,
+  "fixture_note": "Structural fixture only; no credentials or live provider data.",
+  "required_sections": [
+    "task",
+    "requester",
+    "provider",
+    "request",
+    "capability",
+    "response"
+  ],
+  "authority_defaults": {
+    "provider_invocation": false,
+    "task_execution": false,
+    "memory_write": false,
+    "production_mutation": false
+  }
+}

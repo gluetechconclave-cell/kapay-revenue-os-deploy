@@ -1902,3 +1902,45 @@ transparency_ledger_threshold_governance_3a49:
     database_writes: false
     production_mutations: false
   status: "draft_offline_transparency_and_threshold_evidence_evaluator"
+
+
+# ACAT 3A.50 — Federated Cognitive Interoperability Protocol
+federated_cognitive_interoperability_3a50:
+  evidence_document: "docs/ACAT-3A50-FEDERATED-COGNITIVE-INTEROPERABILITY-PROTOCOL.md"
+  implementation:
+    evaluator: "scripts/acat-federated-cognitive-interoperability.rb"
+    tests: "tests/acat-federated-cognitive-interoperability-test.rb"
+    schema: "docs/schemas/acat-federated-cognitive-interoperability-report.schema.json"
+    fixture: "tests/fixtures/acat-federated-cognitive-interoperability-valid.json"
+    workflow: ".github/workflows/acat-federated-cognitive-interoperability.yml"
+  upstream_contracts:
+    - "3A.19 capability gateway"
+    - "3A.25 federation evidence reconciliation"
+    - "3A.39 provider evidence protocol"
+    - "3A.40/3A.46/3A.48 trust and attestation"
+    - "3A.49 transparency ledger and threshold governance"
+  exchange:
+    correlation_bound: true
+    request_response_digest_binding: true
+    task_revision_binding: true
+    capability_scope_binding: true
+    evidence_reference_only: true
+    classification_ceiling_enforced: true
+    idempotency_key_required: true
+  decisions: [exchange_coherent_for_human_review, hold, quarantine]
+  authority:
+    provider_invocation: false
+    task_execution: false
+    event_dispatch: false
+    memory_write: false
+    skill_promotion: false
+    trust_change: false
+    permission_change: false
+    production_mutation: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_interoperability_contract_evaluator"
