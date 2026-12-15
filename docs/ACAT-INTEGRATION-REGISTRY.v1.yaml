@@ -2598,3 +2598,52 @@ federated_intelligence_observatory_3a65:
     database_writes: false
     production_mutations: false
   status: "draft_offline_federation_observability_review_only"
+
+
+# ACAT 3A.66 — Federated Runtime Coordination
+federated_runtime_coordination_3a66:
+  evidence_document: "docs/ACAT-3A66-FEDERATED-RUNTIME-COORDINATION.md"
+  implementation:
+    evaluator: "scripts/acat-federated-runtime-coordination.rb"
+    tests: "tests/acat-federated-runtime-coordination-test.rb"
+    fixture: "tests/fixtures/acat-federated-runtime-coordination-valid.json"
+    schema: "docs/schemas/acat-federated-runtime-coordination-report.schema.json"
+    workflow: ".github/workflows/acat-federated-runtime-coordination.yml"
+  adapter_domains: [GitHub, CloudflarePages, CloudflareWorkers, Supabase, ExternalAI]
+  controls:
+    unique_adapter_identity: true
+    required_adapter_coverage: true
+    protocol_schema_version_binding: true
+    schema_capability_trust_health_observability_digest_binding: true
+    exact_least_privilege_scopes: true
+    classification_ceiling: true
+    bounded_evidence_ttl: true
+    idempotency_cancellation_audit_kill_switch_declarations: true
+    human_review_required: true
+  decisions: [runtime_coordination_contract_coherent_for_human_review, hold, quarantine]
+  authority:
+    network_accessed: false
+    handshake_executed: false
+    credentials_issued: false
+    credentials_accessed: false
+    provider_invoked: false
+    task_dispatched: false
+    event_dispatched: false
+    memory_written: false
+    database_written: false
+    route_changed: false
+    policy_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    remediation_executed: false
+    merge_authorized: false
+    deployment_authorized: false
+    human_review_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    live_handshakes: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_adapter_contract_review_only"
