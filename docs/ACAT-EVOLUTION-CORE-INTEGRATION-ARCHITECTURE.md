@@ -1623,3 +1623,12 @@ Live 2026-12-15 evidence confirms GitHub → Pages exact commit binding, 20/20 m
 ## 25. ACAT 3A.61 — Federated capability firewall
 
 The Cognitive Engine and Orchestrator may propose work, but cannot directly inherit provider credentials. A Capability Gate evaluates exact subject/adapter/resource/action/purpose/audience/scopes, policy and revocation pins, TTL, budget and human approval. Adapters are replaceable and isolated by audience. Verification checks returned evidence; Memory admission remains human-governed. The 3A.61 implementation is an offline evaluator only: no token minting, credential issuance, provider invocation, task dispatch or production mutation. Runtime broker and enforcement are future independently reviewed infrastructure.
+
+
+### 25.1 Runtime least-privilege evidence convergence
+
+The 3A.61 capability firewall is extended with a read-only runtime inventory evaluator. It explicitly separates the Assistant Control Plane from Project Runtime and Governance planes; connected assistant tools are not treated as application adapters. Each satellite is bound to a concrete resource, environment, allowed action class, data classification, auth mode, scope evidence, cost class, telemetry redaction posture and freshness window.
+
+The evaluator is offline and fail-closed. It can return only `eligible_for_shadow_review`, `hold` or `quarantine`; it never mints credentials, dispatches work, invokes providers, writes data, changes permissions or promotes a runtime. The live 2026-12-15 snapshot is intentionally `hold` due Worker query-string log redaction being disabled, incomplete Supabase function-auth review, public click ingress, query-string postback token fallback and Supabase Auth/RLS findings.
+
+The gate does not automatically modify Cloudflare logging, Supabase Auth, RLS or Edge Functions. Those are separate remediation proposals requiring impact analysis, tests, rollback and explicit approval. No secrets or log contents are collected by this evaluator.
