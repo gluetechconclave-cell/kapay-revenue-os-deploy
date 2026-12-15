@@ -1,6 +1,6 @@
 # ACAT 3A.74 — Strategy Intent & Independent Risk Authority
 
-**Status:** implemented in an isolated draft branch; validation pending. No runtime activation.
+**Status:** implemented in an isolated draft branch; targeted GitHub Actions validation passed (run 49581293329). No runtime activation.
 
 ## Objective
 
