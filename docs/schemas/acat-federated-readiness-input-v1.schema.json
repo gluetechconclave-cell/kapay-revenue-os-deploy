@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-federated-readiness-input-v1.schema.json",
+  "title": "ACAT Federated Readiness Gate Input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "evaluation_time", "request", "adapter_manifest", "runtime_evidence", "trust_input", "task_ledger_events", "event_input"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "evaluation_time": {"type": "string", "format": "date-time"},
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_id", "task_digest", "provider", "capability", "operation", "target_resource", "environment", "data_classification", "requested_scopes", "cost_tier", "side_effects"],
+      "properties": {
+        "task_id": {"type": "string", "minLength": 8, "maxLength": 128},
+        "task_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "provider": {"type": "string"},
+        "capability": {"type": "string"},
+        "operation": {"enum": ["read", "write", "deploy", "delete", "message", "financial", "permission_change"]},
+        "target_resource": {"type": "string", "minLength": 1},
+        "environment": {"enum": ["development", "preview", "staging", "production"]},
+        "data_classification": {"enum": ["public", "internal", "confidential", "restricted", "unknown"]},
+        "requested_scopes": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "cost_tier": {"enum": ["free", "existing_quota", "paid", "unknown"]},
+        "side_effects": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      }
+    },
+    "adapter_manifest": {"type": "object"},
+    "runtime_evidence": {"type": "object"},
+    "trust_input": {"type": "object"},
+    "task_ledger_events": {"type": "array", "minItems": 1, "maxItems": 100},
+    "event_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "previous_sequences"],
+      "properties": {
+        "event": {"type": "object"},
+        "previous_sequences": {"type": "object"}
+      }
+    }
+  }
+}
