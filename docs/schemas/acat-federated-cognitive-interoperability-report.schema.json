@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Cognitive Interoperability Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "correlation_id",
+    "evidence_reference_count",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-cognitive-interoperability-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "exchange_coherent_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "correlation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence_reference_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider_invocation",
+        "task_execution",
+        "event_dispatch",
+        "memory_write",
+        "skill_promotion",
+        "trust_change",
+        "permission_change",
+        "production_mutation",
+        "human_approval_required"
+      ],
+      "properties": {
+        "provider_invocation": {
+          "const": false
+        },
+        "task_execution": {
+          "const": false
+        },
+        "event_dispatch": {
+          "const": false
+        },
+        "memory_write": {
+          "const": false
+        },
+        "skill_promotion": {
+          "const": false
+        },
+        "trust_change": {
+          "const": false
+        },
+        "permission_change": {
+          "const": false
+        },
+        "production_mutation": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
