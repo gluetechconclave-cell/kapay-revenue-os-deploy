@@ -14,7 +14,7 @@ The process emits normalized market events as JSON Lines to stdout and health st
 - No account/user-data stream, API key, secret, order endpoint, wallet or withdrawal capability.
 - Each event carries source, venue, market, symbol, event/capture times, sequence identity and SHA-256 payload digest.
 - Per-symbol/per-event-type sequence gate; duplicates are ignored, regressions quarantined, gaps held.
-- Reconnect resets continuity. A stream remains held until an external backfill/reconciliation step explicitly confirms continuity.
+- Reconnect resets continuity. A stream remains held until an external backfill/reconciliation step supplies a SHA-256 proof envelope whose per-stream reconciled-through sequence exactly matches the adapter's observed sequence state.
 - Bounded buffer refuses overflow; it never silently drops evidence and then labels the stream healthy.
 - Paper eligibility is false until continuity is explicitly confirmed. A gap or overflow requires a fresh reconciliation.
 - The adapter does not create Paper fills or live orders. It only supplies market events to the downstream Paper/Shadow runtime.
