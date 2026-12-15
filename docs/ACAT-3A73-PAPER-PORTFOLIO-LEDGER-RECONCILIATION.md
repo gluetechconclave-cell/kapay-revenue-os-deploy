@@ -2,7 +2,7 @@
 
 **Priority:** P0 — Paper Trading foundation.  
 **Parent:** 3A.72 Forward Paper Feed & Live Gateway Controls.  
-**Status:** deterministic offline ledger implemented in an isolated Draft branch; CI evidence pending.  
+**Status:** deterministic offline ledger and integrated paper cycle implemented in an isolated Draft branch; targeted GitHub Actions validation passed (run #3); no merge or runtime activation.  
 **Live execution:** disabled and technically disconnected.
 
 ## 1. Purpose
