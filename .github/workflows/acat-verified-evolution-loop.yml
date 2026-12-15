@@ -1,0 +1,31 @@
+name: ACAT Verified Evolution Loop
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-verified-evolution-loop.rb'
+      - 'tests/acat-verified-evolution-loop-test.rb'
+      - 'tests/fixtures/acat-verified-evolution-loop-valid.json'
+      - 'docs/schemas/acat-verified-evolution-loop-report.schema.json'
+      - 'docs/ACAT-3A64-*'
+      - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-verified-evolution-loop.yml'
+  push:
+    branches: ['feature/acat-3a64-verified-evolution-loop']
+permissions:
+  contents: read
+jobs:
+  verified-evolution:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-verified-evolution-loop.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-verified-evolution-loop-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-verified-evolution-loop-report.schema.json"))'
+      - name: Fixture evaluation
+        run: ruby scripts/acat-verified-evolution-loop.rb tests/fixtures/acat-verified-evolution-loop-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="evolution_candidate_valid_for_human_review"'

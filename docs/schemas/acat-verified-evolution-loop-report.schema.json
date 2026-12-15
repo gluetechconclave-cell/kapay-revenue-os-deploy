@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-verified-evolution-loop-report.schema.json",
+  "title": "ACAT Verified Evolution Loop Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "experiment_id",
+    "decision",
+    "proposed_strategy_policy",
+    "cohort_results",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.verified-evolution-loop-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "experiment_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "evolution_candidate_valid_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "proposed_strategy_policy": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "cohort_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "cohort_id",
+          "proposed_strategy_id",
+          "baseline_strategy_id",
+          "guardrail_deltas"
+        ],
+        "properties": {
+          "cohort_id": {
+            "type": "string"
+          },
+          "proposed_strategy_id": {
+            "type": "string"
+          },
+          "baseline_strategy_id": {
+            "type": "string"
+          },
+          "guardrail_deltas": {
+            "type": "object",
+            "required": [
+              "accuracy",
+              "brier_score",
+              "latency_ratio",
+              "cost_ratio",
+              "passed"
+            ],
+            "properties": {
+              "accuracy": {
+                "type": "number"
+              },
+              "brier_score": {
+                "type": "number"
+              },
+              "latency_ratio": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cost_ratio": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "passed": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "model_updated",
+        "prompt_changed",
+        "policy_changed",
+        "runtime_route_changed",
+        "provider_invoked",
+        "task_dispatched",
+        "memory_written",
+        "database_written",
+        "trust_changed",
+        "permissions_changed",
+        "budget_changed",
+        "production_mutation",
+        "merge_authorized",
+        "deployment_authorized",
+        "human_review_required"
+      ],
+      "properties": {
+        "model_updated": {
+          "const": false
+        },
+        "prompt_changed": {
+          "const": false
+        },
+        "policy_changed": {
+          "const": false
+        },
+        "runtime_route_changed": {
+          "const": false
+        },
+        "provider_invoked": {
+          "const": false
+        },
+        "task_dispatched": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "trust_changed": {
+          "const": false
+        },
+        "permissions_changed": {
+          "const": false
+        },
+        "budget_changed": {
+          "const": false
+        },
+        "production_mutation": {
+          "const": false
+        },
+        "merge_authorized": {
+          "const": false
+        },
+        "deployment_authorized": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": true
+}
