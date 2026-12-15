@@ -1,7 +1,7 @@
 {
   "schema": "acat.federated_integration_alignment",
   "version": 1,
-  "snapshot_at": "2026-12-15T02:24:00Z",
+  "snapshot_at": "2026-12-15T02:29:00Z",
   "canonical_parent": {
     "branch": "feature/acat-3a44-lineage-convergence-control",
     "commit": "f65165ae0763a0d70989f44d77ab466bbb401c3c"
