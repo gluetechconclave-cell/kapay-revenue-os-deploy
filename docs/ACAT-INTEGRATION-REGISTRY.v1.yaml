@@ -3076,7 +3076,7 @@ strategy_intent_risk_authority_3a74:
     integration_tests: "tests/acat-governed-paper-cycle-test.rb"
     policy_fixture: "tests/fixtures/acat-strategy-risk-valid.json"
     decision_schema: "docs/schemas/acat-strategy-risk-decision.schema.json"
-  status: "implemented_in_isolated_draft_branch_ci_pending"
+  status: "implemented_in_isolated_draft_branch_targeted_ci_passed"
   parent: "paper_portfolio_ledger_3a73"
   policy:
     deterministic_digest: true
