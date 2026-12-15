@@ -1,0 +1,37 @@
+name: ACAT Adaptive Collaboration Planner
+
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-adaptive-collaboration-planner.rb"
+      - "tests/acat-adaptive-collaboration-planner-test.rb"
+      - "docs/schemas/acat-task-request.schema.json"
+      - "docs/schemas/acat-capability-manifest.schema.json"
+      - ".github/workflows/acat-adaptive-collaboration-planner.yml"
+  push:
+    branches:
+      - "feature/acat-3a50-adaptive-collaboration-orchestration"
+    paths:
+      - "scripts/acat-adaptive-collaboration-planner.rb"
+      - "tests/acat-adaptive-collaboration-planner-test.rb"
+      - "docs/schemas/acat-task-request.schema.json"
+      - "docs/schemas/acat-capability-manifest.schema.json"
+      - ".github/workflows/acat-adaptive-collaboration-planner.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Validate Ruby syntax
+        run: ruby -c scripts/acat-adaptive-collaboration-planner.rb
+      - name: Validate JSON schemas
+        run: ruby -rjson -e 'ARGV.each { |p| JSON.parse(File.read(p)) }' docs/schemas/acat-task-request.schema.json docs/schemas/acat-capability-manifest.schema.json
+      - name: Run offline tests
+        run: ruby tests/acat-adaptive-collaboration-planner-test.rb
