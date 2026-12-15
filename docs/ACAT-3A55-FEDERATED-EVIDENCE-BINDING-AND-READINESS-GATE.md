@@ -79,3 +79,8 @@ This is a controlled engineering interpretation of parallel candidates—not lit
 - No network calls, credentials, persistent state, queue, migrations, RLS changes, provider writes, merge, deployment or paid services.
 
 **Engineering position:** the gate should make the whole system more reliable by making its existing components agree—not by creating another component that claims to replace them.
+
+
+### Single-provider attestation boundary
+
+The 3A.40 evaluator is configured with a minimum of one provider for this per-adapter gate. This means one provider signature can establish integrity and key possession for that provider's observation; it does **not** establish independent corroboration, factual truth or a cross-satellite quorum. Cross-provider linkage, contradictions and independence caveats remain in 3A.49. A future multi-provider mission must run 3A.49 with its explicit quorum policy rather than interpreting this single-adapter gate as consensus.
