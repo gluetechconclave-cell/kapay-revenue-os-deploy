@@ -2763,3 +2763,75 @@ paper_live_trading_integration_3a68:
     production_changed: false
     paid_services_activated: false
   status_note: "Architecture and connector-surface inventory only; not proof of paper engine or live trading readiness."
+
+
+# ACAT 3A.69 — Unified Market Intelligence
+unified_market_intelligence_3a69:
+  evidence_document: "docs/ACAT-3A69-UNIFIED-MARKET-INTELLIGENCE.md"
+  priority: P0
+  status: "contract_design_complete_runtime_unverified"
+  parent: paper_live_trading_integration_3a68
+  canonical_envelope:
+    schema_versioned: true
+    provider_and_adapter_identity: required
+    venue_market_instrument_identity: required
+    event_time_and_received_at: required
+    payload_digest_and_provenance: required
+    quality_and_freshness_metadata: required
+    explicit_units_and_finality: required
+  quality_controls:
+    stale_event_quarantine: true
+    out_of_order_detection: true
+    idempotent_deduplication: true
+    candle_finality_tracking: true
+    conflict_preservation: true
+    no_missing_to_zero_coercion: true
+    provider_quota_and_backoff: true
+    fail_closed_on_ambiguous_identity: true
+  satellites:
+    - id: market.binance
+      role: venue_native_market_observations
+      runtime_status: unverified
+    - id: market.traderspy
+      role: independent_technical_and_derivatives_context
+      runtime_status: unverified
+      execution_authority: none
+    - id: market.coinmarketcap
+      role: cross_market_asset_context_and_research
+      runtime_status: unverified
+      venue_price_authority: none
+    - id: market.trader_ai
+      role: strategy_research_and_historical_backtest_evidence
+      runtime_status: unverified
+      forward_paper_authority: none
+    - id: market.hyperliquid_audit
+      role: read_only_public_address_audit
+      runtime_status: unverified
+      signing_or_execution: forbidden
+    - id: market.context7_docs
+      role: provider_api_contract_research
+      runtime_status: unverified
+      execution_authority: none
+  runtime_placement:
+    github: versioned_contracts_fixtures_tests_release_evidence
+    cloudflare_workers: candidate_ingestion_after_runtime_review
+    supabase: candidate_persistence_after_rls_tenant_review
+    posthog: aggregate_operational_metrics_only
+    new_database_gateway_queue_scheduler: forbidden
+  handoff:
+    next_stage: ACAT_3A70_FORWARD_PAPER_TRADING_ENGINE
+    requires_validated_observations: true
+    paper_live_network_isolation: mandatory
+  authority:
+    provider_calls: false
+    live_handshakes: false
+    subscriptions_started: false
+    credentials_accessed: false
+    database_written: false
+    production_changed: false
+    paid_services_activated: false
+    merge_authorized: false
+    deployment_authorized: false
+    human_review_required: true
+  decision: "market_intelligence_contract_ready_for_implementation_review"
+  status_note: "Contract and documentation only; no deployed ingestion pipeline or runtime connectivity is claimed."
