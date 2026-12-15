@@ -3116,7 +3116,7 @@ testnet_execution_contract_3a75:
     tests: "tests/acat-testnet-execution-adapter-test.rb"
     report_schema: "docs/schemas/acat-testnet-execution-report.schema.json"
     workflow: ".github/workflows/acat-paper-portfolio-ledger.yml"
-  status: "provider_neutral_simulator_implemented_test_evidence_pending"
+  status: "provider_neutral_simulator_implemented_focused_and_regression_ci_passed"
   parent: "strategy_intent_risk_authority_3a74"
   mode: "testnet_simulation_only"
   lifecycle:
