@@ -1,0 +1,31 @@
+name: ACAT Paper Journal Checkpoint Recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-paper-journal-checkpoint-recovery.rb'
+      - 'tests/acat-paper-journal-checkpoint-recovery-test.rb'
+      - 'tests/fixtures/acat-paper-journal-valid.json'
+      - 'docs/schemas/acat-paper-journal-recovery.schema.json'
+      - '.github/workflows/acat-paper-journal-checkpoint-recovery.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-paper-journal-checkpoint-recovery.rb'
+      - 'tests/acat-paper-journal-checkpoint-recovery-test.rb'
+      - 'tests/fixtures/acat-paper-journal-valid.json'
+      - 'docs/schemas/acat-paper-journal-recovery.schema.json'
+      - '.github/workflows/acat-paper-journal-checkpoint-recovery.yml'
+jobs:
+  paper-journal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Validate Ruby syntax
+        run: ruby -c scripts/acat-paper-journal-checkpoint-recovery.rb
+      - name: Run adversarial journal tests
+        run: ruby tests/acat-paper-journal-checkpoint-recovery-test.rb
+      - name: Validate JSON schema and fixture
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-paper-journal-recovery.schema.json")); JSON.parse(File.read("tests/fixtures/acat-paper-journal-valid.json"))'
