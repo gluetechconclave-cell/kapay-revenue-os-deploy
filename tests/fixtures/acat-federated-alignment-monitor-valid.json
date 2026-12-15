@@ -1,0 +1,49 @@
+{
+  "evaluation_time": 1797290000,
+  "policy": {
+    "policy_version": "acat-policy-v1",
+    "mission_policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "max_evidence_age_seconds": 3600,
+    "max_heartbeat_age_seconds": 300,
+    "required_satellites": [
+      "research",
+      "verifier",
+      "planner"
+    ]
+  },
+  "satellite_snapshots": [
+    {
+      "satellite_id": "research",
+      "policy_version": "acat-policy-v1",
+      "mission_policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_contract_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "evidence_timestamp": 1797289880,
+      "heartbeat_timestamp": 1797289980,
+      "alignment_status": "aligned",
+      "runtime_status": "observe_only"
+    },
+    {
+      "satellite_id": "verifier",
+      "policy_version": "acat-policy-v1",
+      "mission_policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_contract_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "evidence_timestamp": 1797289880,
+      "heartbeat_timestamp": 1797289980,
+      "alignment_status": "aligned",
+      "runtime_status": "observe_only"
+    },
+    {
+      "satellite_id": "planner",
+      "policy_version": "acat-policy-v1",
+      "mission_policy_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_contract_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "evidence_timestamp": 1797289880,
+      "heartbeat_timestamp": 1797289980,
+      "alignment_status": "aligned",
+      "runtime_status": "observe_only"
+    }
+  ]
+}
