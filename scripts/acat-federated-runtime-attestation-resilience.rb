@@ -8,8 +8,8 @@ module ACAT
   module FederatedRuntimeAttestationResilience
     module_function
 
-    DIGEST = /\\Asha256:[0-9a-f]{64}\\z/
-    ID = /\\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\\z/
+    DIGEST = /\Asha256:[0-9a-f]{64}\z/
+    ID = /\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\z/
     STATES = %w[closed open half_open].freeze
     MAX_SATELLITES = 64
     MAX_ROUTES = 256
