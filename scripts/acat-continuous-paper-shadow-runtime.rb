@@ -51,6 +51,11 @@ module ACATContinuousPaperShadowRuntime
     max_spread=limits["max_spread_bps"]
     return report("quarantine",["invalid_risk_limits"]) unless
       [max_loss,max_spread].all?{|v|v.is_a?(Numeric)&&v.finite?&&v>0}
+    payload_errors=pe.any? do |e|
+      payload=e.reject{|k,_|k=="payload_digest"}
+      e["payload_digest"]!=digest(payload)
+    end
+    return report("quarantine",["market_payload_digest_mismatch"]) if payload_errors
     spreads=pe.map{|e|((e["ask"].to_f-e["bid"].to_f)/((e["ask"].to_f+e["bid"].to_f)/2.0))*10_000.0}
     return report("hold",["spread_limit_exceeded"]) if spreads.any?{|s|s>max_spread}
     breaches=paper["branches"].select{|b|b["trade"]&&b["trade"]["net_pnl"] < -max_loss}.map{|b|b["strategy_id"]}

@@ -26,8 +26,8 @@ class ACATContinuousPaperShadowRuntimeTest < Minitest::Test
   end
   def test_wide_spread_holds
     x=fixture;x["paper_shadow"]["events"][2]["ask"]=x["paper_shadow"]["events"][2]["bid"]*1.02
-    x["market_stream"]["events"][2]["payload_digest"]="sha256:"+"d"*64
-    x["paper_shadow"]["events"][2]["payload_digest"]="sha256:"+"d"*64
+    x["paper_shadow"]["events"][2]["payload_digest"]=E.digest(x["paper_shadow"]["events"][2].reject{|k,_|k=="payload_digest"})
+    x["market_stream"]["events"][2]["payload_digest"]=x["paper_shadow"]["events"][2]["payload_digest"]
     assert_equal "hold",E.evaluate(x)["decision"]
   end
   def test_branch_loss_limit_holds
@@ -37,7 +37,7 @@ class ACATContinuousPaperShadowRuntimeTest < Minitest::Test
   def test_corrupt_stream_report_is_not_accepted
     x=fixture
     r=ACATPersistentMarketDataRuntime.evaluate(x["market_stream"])
-    r["decision"]="stream_ready_for_paper_shadow_review"
+    r["decision"]="tampered_decision"
     refute E.valid_report?(r)
   end
   def test_live_authority_never_granted
