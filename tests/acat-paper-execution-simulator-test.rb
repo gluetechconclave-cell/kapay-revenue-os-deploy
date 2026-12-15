@@ -38,7 +38,7 @@ class ACATPaperExecutionTest < Minitest::Test
     assert_equal "unfilled",E.evaluate(x)["orders"].first["status"]
   end
   def test_expired_order_does_not_fill
-    x=fixture;x["orders"][0]["expires_at_ms"]=1050
+    x=fixture;x["orders"][0]["expires_at_ms"]=950
     assert_equal "unfilled",E.evaluate(x)["orders"].first["status"]
   end
   def test_stale_quotes_hold
