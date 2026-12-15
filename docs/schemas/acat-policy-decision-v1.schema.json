@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-policy-decision-v1.schema.json",
+  "title": "ACAT Policy Decision Request v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "task_digest",
+    "provider",
+    "capability",
+    "operation",
+    "target_resource",
+    "environment",
+    "data_classification",
+    "requested_scopes",
+    "cost_tier",
+    "side_effects",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "task_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "provider": {
+      "enum": [
+        "github",
+        "cloudflare",
+        "supabase",
+        "exa",
+        "tinyfish",
+        "posthog",
+        "vercel",
+        "n8n",
+        "apps_script",
+        "telegram",
+        "admitad",
+        "rewardful"
+      ]
+    },
+    "capability": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 128
+    },
+    "operation": {
+      "enum": [
+        "read",
+        "write",
+        "deploy",
+        "delete",
+        "message",
+        "financial",
+        "permission_change"
+      ]
+    },
+    "target_resource": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "environment": {
+      "enum": [
+        "development",
+        "preview",
+        "staging",
+        "production"
+      ]
+    },
+    "data_classification": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted",
+        "unknown"
+      ]
+    },
+    "requested_scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      },
+      "uniqueItems": true
+    },
+    "cost_tier": {
+      "enum": [
+        "free",
+        "existing_quota",
+        "paid",
+        "unknown"
+      ]
+    },
+    "side_effects": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "none",
+          "external",
+          "irreversible",
+          "customer_visible",
+          "security_sensitive"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "observed_at",
+        "digest"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "observed",
+            "tested",
+            "connected",
+            "unavailable",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_digest",
+        "operation",
+        "target_resource",
+        "environment",
+        "requested_scopes",
+        "actor_ref",
+        "issued_at",
+        "expires_at",
+        "nonce"
+      ],
+      "properties": {
+        "task_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "operation": {
+          "type": "string"
+        },
+        "target_resource": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "requested_scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "actor_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}

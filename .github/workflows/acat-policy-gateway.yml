@@ -1,0 +1,32 @@
+name: ACAT Approval Policy Gateway
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-policy-gateway.rb"
+      - "tests/acat-policy-gateway-test.rb"
+      - "docs/schemas/acat-policy-decision-v1.schema.json"
+      - ".github/workflows/acat-policy-gateway.yml"
+  push:
+    branches:
+      - "feature/acat-3a52-approval-policy-gateway"
+    paths:
+      - "scripts/acat-policy-gateway.rb"
+      - "tests/acat-policy-gateway-test.rb"
+      - "docs/schemas/acat-policy-decision-v1.schema.json"
+      - ".github/workflows/acat-policy-gateway.yml"
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-policy-gateway.rb && ruby -c tests/acat-policy-gateway-test.rb
+      - name: JSON Schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-policy-decision-v1.schema.json"))'
+      - name: Offline policy tests
+        run: ruby tests/acat-policy-gateway-test.rb
