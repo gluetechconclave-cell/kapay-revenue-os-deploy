@@ -3065,7 +3065,6 @@ federated_readonly_exchange_market_data_adapter_3a77:
     database_written: false
     live_mode_enabled: false
   status: "draft_readonly_market_evidence_review_only"
-
   - id: trading.market_event_stream
     provider: Binance public market-data stream adapter contract
     role: read_only_market_event_ingestion_and_deterministic_replay

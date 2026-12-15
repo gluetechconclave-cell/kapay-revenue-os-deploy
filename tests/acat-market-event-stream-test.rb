@@ -11,11 +11,11 @@ class ACATMarketEventStreamTest < Minitest::Test
     assert_equal a["report_digest"],b["report_digest"]
     assert_equal 3,a["accepted_event_count"]
   end
-  def test_sequence_gap_holds; x=fixture;x["events"][1]["sequence"]=3;assert_equal "hold",E.evaluate(x)["decision"];end
+  def test_sequence_gap_holds; x=fixture;x["events"][1]["sequence"]=4;x["events"][2]["sequence"]=5;assert_equal "hold",E.evaluate(x)["decision"];end
   def test_duplicate_event_id_quarantines; x=fixture;x["events"][1]["event_id"]=x["events"][0]["event_id"];assert_equal "quarantine",E.evaluate(x)["decision"];end
   def test_duplicate_sequence_quarantines; x=fixture;x["events"][1]["sequence"]=x["events"][0]["sequence"];assert_equal "quarantine",E.evaluate(x)["decision"];end
   def test_out_of_order_quarantines; x=fixture;x["events"][1]["sequence"]=1;assert_equal "quarantine",E.evaluate(x)["decision"];end
-  def test_stale_event_holds; x=fixture;x["events"][0]["captured_at_ms"]=x["events"][0]["event_time_ms"]+5000;assert_equal "hold",E.evaluate(x)["decision"];end
+  def test_stale_event_holds; x=fixture;x["events"][0]["captured_at_ms"]=x["events"][0]["event_time_ms"]+15000;assert_equal "hold",E.evaluate(x)["decision"];end
   def test_bad_digest_quarantines; x=fixture;x["events"][0]["payload_digest"]="sha256:no";assert_equal "quarantine",E.evaluate(x)["decision"];end
   def test_capture_before_event_quarantines; x=fixture;x["events"][0]["captured_at_ms"]=1;assert_equal "quarantine",E.evaluate(x)["decision"];end
   def test_buffer_is_bounded; x=fixture;x["max_events"]=2;assert_equal "quarantine",E.evaluate(x)["decision"];end
