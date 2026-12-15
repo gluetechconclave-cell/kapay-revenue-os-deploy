@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Paper Journal Storage Append Request",
+  "type": "object",
+  "required": ["schema", "version", "stream_id", "expected_checkpoint_digest", "events", "checkpoint"],
+  "properties": {
+    "schema": { "const": "acat.paper-journal-storage-append-request" },
+    "version": { "const": 1 },
+    "stream_id": { "type": "string", "minLength": 1 },
+    "expected_checkpoint_digest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "events": { "type": "array", "minItems": 1, "maxItems": 5000 },
+    "checkpoint": {
+      "type": "object",
+      "required": ["schema", "version", "stream_id", "last_sequence", "event_count", "chain_digest", "checkpoint_digest"],
+      "properties": {
+        "schema": { "const": "acat.paper-journal-checkpoint" },
+        "version": { "const": 1 },
+        "stream_id": { "type": "string", "minLength": 1 },
+        "last_sequence": { "type": "integer", "minimum": 1 },
+        "event_count": { "type": "integer", "minimum": 1 },
+        "chain_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+        "checkpoint_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
