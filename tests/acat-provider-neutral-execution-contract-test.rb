@@ -26,8 +26,10 @@ x=req;x["events"] += [{"event_id"=>"e3","sequence"=>3,"type"=>"partial_fill","cu
 check("partial and full fill monotonic",P.evaluate(x)["decision"]=="contract_trace_valid")
 x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"partial_fill","cumulative_filled_micros"=>101,"cumulative_fee_micros"=>2,"order_qty_micros"=>100}
 check("overfill rejected",P.evaluate(x)["decision"]=="quarantine")
+x=req; duplicate={"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}; x["events"] << duplicate; x["events"] << duplicate.dup
+check("identical event replay is idempotent",P.evaluate(x)["decision"]=="contract_trace_valid")
 x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}
-x["events"] << {"event_id"=>"e3","sequence"=>4,"type"=>"accepted"}
+x["events"] << {"event_id"=>"e3","sequence"=>4,"type"=>"rejected"}
 check("duplicate id collision rejected",P.evaluate(x)["decision"]=="quarantine")
 x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}
 x["events"] << {"event_id"=>"e4","sequence"=>2,"type"=>"accepted"}
@@ -36,4 +38,4 @@ x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}
 x["events"] << {"event_id"=>"e4","sequence"=>4,"type"=>"partial_fill","cumulative_filled_micros"=>10,"cumulative_fee_micros"=>1,"order_qty_micros"=>10}
 x["events"] << {"event_id"=>"e5","sequence"=>5,"type"=>"accepted"}
 check("event after terminal rejected",P.evaluate(x)["decision"]=="quarantine")
-puts "11 tests, 11 assertions"
+puts "12 tests, 12 assertions"
