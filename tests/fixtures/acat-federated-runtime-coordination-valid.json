@@ -1,0 +1,123 @@
+{
+  "schema": "acat.federated-runtime-coordination",
+  "version": 1,
+  "contract_id": "3a66-example-contract-001",
+  "observed_at": "2026-12-15T00:00:00Z",
+  "adapters": [
+    {
+      "adapter_id": "adapter-github",
+      "system": "GitHub",
+      "state": "ready",
+      "protocol_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "schema_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trust_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "health_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "observatory_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "evidence_ttl_seconds": 3600,
+      "evidence_age_seconds": 60,
+      "scopes": [
+        "contents:read"
+      ],
+      "classification_ceiling": "internal",
+      "idempotency_supported": true,
+      "cancellation_supported": true,
+      "audit_supported": true,
+      "independent_kill_switch": true,
+      "human_review_required": true
+    },
+    {
+      "adapter_id": "adapter-cloudflarepages",
+      "system": "CloudflarePages",
+      "state": "ready",
+      "protocol_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "schema_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trust_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "health_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "observatory_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "evidence_ttl_seconds": 3600,
+      "evidence_age_seconds": 61,
+      "scopes": [
+        "pages:read"
+      ],
+      "classification_ceiling": "internal",
+      "idempotency_supported": true,
+      "cancellation_supported": true,
+      "audit_supported": true,
+      "independent_kill_switch": true,
+      "human_review_required": true
+    },
+    {
+      "adapter_id": "adapter-cloudflareworkers",
+      "system": "CloudflareWorkers",
+      "state": "ready",
+      "protocol_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "schema_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trust_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "health_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "observatory_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "evidence_ttl_seconds": 3600,
+      "evidence_age_seconds": 62,
+      "scopes": [
+        "workers:read"
+      ],
+      "classification_ceiling": "internal",
+      "idempotency_supported": true,
+      "cancellation_supported": true,
+      "audit_supported": true,
+      "independent_kill_switch": true,
+      "human_review_required": true
+    },
+    {
+      "adapter_id": "adapter-supabase",
+      "system": "Supabase",
+      "state": "ready",
+      "protocol_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "schema_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trust_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "health_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "observatory_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "evidence_ttl_seconds": 3600,
+      "evidence_age_seconds": 63,
+      "scopes": [
+        "database:read"
+      ],
+      "classification_ceiling": "internal",
+      "idempotency_supported": true,
+      "cancellation_supported": true,
+      "audit_supported": true,
+      "independent_kill_switch": true,
+      "human_review_required": true
+    },
+    {
+      "adapter_id": "adapter-externalai",
+      "system": "ExternalAI",
+      "state": "ready",
+      "protocol_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "schema_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capability_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trust_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "health_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "observatory_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "evidence_ttl_seconds": 3600,
+      "evidence_age_seconds": 64,
+      "scopes": [
+        "inference:propose"
+      ],
+      "classification_ceiling": "internal",
+      "idempotency_supported": true,
+      "cancellation_supported": true,
+      "audit_supported": true,
+      "independent_kill_switch": true,
+      "human_review_required": true
+    }
+  ]
+}

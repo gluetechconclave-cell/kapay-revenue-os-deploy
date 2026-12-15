@@ -1,0 +1,28 @@
+name: ACAT Federated Runtime Coordination
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-runtime-coordination.rb'
+      - 'tests/acat-federated-runtime-coordination-test.rb'
+      - 'tests/fixtures/acat-federated-runtime-coordination-valid.json'
+      - 'docs/schemas/acat-federated-runtime-coordination-report.schema.json'
+      - '.github/workflows/acat-federated-runtime-coordination.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  runtime-coordination:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-runtime-coordination.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-federated-runtime-coordination-test.rb
+      - name: Schema and fixture validation
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-runtime-coordination-report.schema.json")); JSON.parse(File.read("tests/fixtures/acat-federated-runtime-coordination-valid.json")); puts "JSON parse passed"'
+      - name: Evaluate example contract
+        run: ruby scripts/acat-federated-runtime-coordination.rb tests/fixtures/acat-federated-runtime-coordination-valid.json
