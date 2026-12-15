@@ -1,0 +1,35 @@
+{
+  "event": {
+    "event_id": "evt.001",
+    "event_type": "evidence.claim.updated",
+    "source": "satellite.research",
+    "target": "satellite.verification",
+    "correlation_id": "corr.001",
+    "idempotency_key": "idem.001",
+    "schema_version": "1.0",
+    "sequence": 12,
+    "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "provenance_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "capability_review_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "classification": "internal",
+    "emitted_at": "2026-12-15T06:00:00Z",
+    "expires_at": "2026-12-15T07:00:00Z"
+  },
+  "policy": {
+    "allowed_event_types": [
+      "evidence.claim.updated"
+    ],
+    "allowed_sources": [
+      "satellite.research"
+    ],
+    "allowed_targets": [
+      "satellite.verification"
+    ],
+    "sequence_floor": {
+      "satellite.research": 10
+    },
+    "seen_event_ids": [],
+    "seen_idempotency_keys": [],
+    "max_classification": "restricted"
+  }
+}

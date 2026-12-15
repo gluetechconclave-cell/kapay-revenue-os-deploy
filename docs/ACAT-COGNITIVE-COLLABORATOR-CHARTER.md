@@ -134,3 +134,7 @@ Q-Branches сравнивают альтернативы на одинаковы
 ## 12. Federated capability firewall (3A.61)
 
 Every satellite and external adapter must declare subject, adapter, resource, action, purpose, audience, exact scopes, TTL, budget, policy/revocation pins and audit correlation. Deny by default; no wildcard scopes, no inherited credentials, no automatic authority expansion. Mutations require human approval. The offline gate is not a token broker and grants no access. Real enforcement requires short-lived audience-bound credentials, atomic revocation, rate limits, secret isolation, tamper-evident audit, circuit breaker and independent kill switch.
+
+## 13. Cross-system evidence exchange (3A.62)
+
+All satellites and adapters use a versioned event envelope with source/target identity, event/correlation/idempotency IDs, source sequence, classification, TTL and digest-bound provenance/capability evidence. Unknown producers/consumers, duplicates, sequence rollback and classification escalation are quarantined. Raw evidence and secrets are not transported in the envelope. The offline validator does not deliver or persist events; durable transport, atomic idempotency and retention require an independently approved adapter.

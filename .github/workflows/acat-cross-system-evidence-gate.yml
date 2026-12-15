@@ -1,0 +1,30 @@
+name: ACAT Cross-System Evidence Exchange Gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-cross-system-evidence-gate.rb'
+      - 'tests/acat-cross-system-evidence-gate-test.rb'
+      - 'tests/fixtures/acat-cross-system-evidence-valid.json'
+      - 'docs/schemas/acat-cross-system-evidence-review.schema.json'
+      - 'docs/ACAT-3A62-*'
+      - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-cross-system-evidence-gate.yml'
+  push:
+    branches: ['feature/acat-3a62-cross-system-evidence-exchange-contract']
+permissions:
+  contents: read
+jobs:
+  evidence-envelope-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby -c scripts/acat-cross-system-evidence-gate.rb
+      - run: ruby tests/acat-cross-system-evidence-gate-test.rb
+      - name: Schema and fixture validation
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cross-system-evidence-review.schema.json"))'
+          ruby scripts/acat-cross-system-evidence-gate.rb tests/fixtures/acat-cross-system-evidence-valid.json > /tmp/acat-3a62-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a62-report.json")); abort "fixture not eligible" unless r["decision"]=="evidence_event_eligible_for_human_review" && r.dig("transport_contract","event_dispatched")==false && r.dig("authority","database_written")==false'

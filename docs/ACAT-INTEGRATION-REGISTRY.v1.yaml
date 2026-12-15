@@ -2427,3 +2427,42 @@ federated_capability_gate_3a61:
     production_mutation: false
     human_review_required: true
   status: "draft_offline_policy_review_only"
+
+# ACAT 3A.62 — Cross-System Evidence Exchange
+cross_system_evidence_gate_3a62:
+  evidence_document: "docs/ACAT-3A62-CROSS-SYSTEM-EVIDENCE-EXCHANGE-CONTRACT.md"
+  implementation:
+    evaluator: "scripts/acat-cross-system-evidence-gate.rb"
+    tests: "tests/acat-cross-system-evidence-gate-test.rb"
+    fixture: "tests/fixtures/acat-cross-system-evidence-valid.json"
+    schema: "docs/schemas/acat-cross-system-evidence-review.schema.json"
+    workflow: ".github/workflows/acat-cross-system-evidence-gate.yml"
+  upstream_contracts: ["3A.53-3A.60 evidence/calibration/skill safety", "3A.61 least-privilege capability review"]
+  controls:
+    allowlisted_event_types_sources_targets: true
+    correlation_and_idempotency_ids: true
+    monotonic_source_sequence_snapshot: true
+    payload_digest_only: true
+    provenance_and_capability_digest_binding: true
+    classification_ceiling: true
+    max_ttl_seconds: 86400
+    forbidden_secret_and_raw_payload_fields: true
+    deterministic_report: true
+  decisions: [evidence_event_eligible_for_human_review, hold, quarantine]
+  transport:
+    event_bus_created: false
+    event_dispatched: false
+    event_persisted: false
+    atomic_replay_guard: false
+  authority:
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    human_review_required: true
+  status: "draft_offline_event_contract_review_only"
