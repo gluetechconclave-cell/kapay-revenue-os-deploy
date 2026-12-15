@@ -119,5 +119,9 @@
     "production_mutation": false,
     "route_changed": false,
     "adapter_activated": false
+  },
+  "policy": {
+    "max_evidence_age_seconds": 86400,
+    "minimum_qbranch_score": 85
   }
 }
