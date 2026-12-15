@@ -1,0 +1,26 @@
+name: ACAT Federated Market Event Stream Replay
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-market-event-stream.rb'
+      - 'tests/acat-market-event-stream-test.rb'
+      - 'tests/fixtures/acat-market-event-stream-valid.json'
+      - 'docs/schemas/acat-market-event-stream.schema.json'
+      - '.github/workflows/acat-market-event-stream.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-market-event-stream.rb'
+      - 'tests/acat-market-event-stream-test.rb'
+      - 'tests/fixtures/acat-market-event-stream-valid.json'
+      - 'docs/schemas/acat-market-event-stream.schema.json'
+      - '.github/workflows/acat-market-event-stream.yml'
+jobs:
+  market-event-stream:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-market-event-stream-test.rb

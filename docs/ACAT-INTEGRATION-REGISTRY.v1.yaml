@@ -3065,3 +3065,29 @@ federated_readonly_exchange_market_data_adapter_3a77:
     database_written: false
     live_mode_enabled: false
   status: "draft_readonly_market_evidence_review_only"
+
+  - id: trading.market_event_stream
+    provider: Binance public market-data stream adapter contract
+    role: read_only_market_event_ingestion_and_deterministic_replay
+    status: tested
+    environment: offline_contract
+    resource: public_spot_market_data
+    capabilities:
+      - normalized_market_event_envelopes
+      - sequence_gap_duplicate_and_out_of_order_detection
+      - heartbeat_and_staleness_evaluation
+      - bounded_buffer_contract
+      - reconnect_backfill_reconciliation
+      - deterministic_event_replay
+    evidence:
+      - PR_3A78_offline_event_stream_validator_and_adversarial_tests
+      - no_persistent_websocket_runtime_or_exchange_account_stream_confirmed
+    permissions_policy:
+      - public_market_data_only
+      - no_account_or_user_data_stream
+      - no_exchange_order_api_or_credentials
+      - no_unbounded_buffer_or_unbounded_replay
+      - replay_output_is_paper_shadow_input_only
+      - human_review_required_before_any_execution
+    health_check: offline_event_sequence_replay_fixture
+    risk: high

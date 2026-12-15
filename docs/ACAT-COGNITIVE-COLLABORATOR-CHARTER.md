@@ -280,3 +280,10 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Validate symbol status, bid/ask integrity, crossed markets, precision metadata and freshness before Paper/Shadow consumption.
 - Preserve raw-source provenance and deterministic normalized snapshot digests.
 - A data adapter cannot issue credentials, submit/cancel orders or arm Live Trading.
+
+
+## 3A.78 — Market Data as Evidence, Not Authority
+
+Публичный поток котировок рассматривается как последовательность свидетельств с event-time, capture-time, sequence identity, provenance и digest. Свежесть не равна истинности; непрерывность sequence не гарантирует полноту рынка; reconnect не должен молча скрывать пропуски. Неопределённость переводится в hold, структурная порча — в quarantine.
+
+Paper/Shadow может потреблять только проверенные и воспроизводимые события. Live Execution остаётся отдельным контуром с независимой авторизацией, лимитами риска, аудитом и kill switch. Рыночный адаптер никогда не получает полномочия на исполнение.

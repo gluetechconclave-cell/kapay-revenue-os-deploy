@@ -1804,3 +1804,12 @@ The initial implementation is a deterministic offline contract validator with fi
 Data flow: Exchange Read-Only Source → Adapter → Raw Evidence Envelope → Integrity Gate → Event Journal/Replay → Paper/Shadow → Risk/Verification → Human Review.
 
 Live Execution is a separate trust domain. No read-only adapter can reach the order gateway. No API key, account data, order placement, cancellation, replacement, funds transfer, portfolio mutation or Live arming is implemented here. Missing/stale evidence holds; malformed or contradictory evidence quarantines.
+
+
+## 3A.78 — Federated Market Event Stream & Deterministic Replay
+
+Поток публичных рыночных событий отделён от торгового исполнения. Envelope сохраняет venue, symbol, source/event identity, sequence/update ID, event-time и capture-time, тип события, payload digest и версию схемы. Валидатор обнаруживает повторные event IDs, дубли sequence, пропуски, нарушение порядка, stale events, heartbeat timeout и переполнение ограниченного буфера.
+
+Reconnect/backfill — процедура сверки диапазона sequence и повторного воспроизведения, а не разрешение игнорировать пробелы. Невосстановленный gap переводит поток в hold; противоречивые или некорректные события — в quarantine. Replay детерминирован и привязан к digest исходного набора и параметрам окна.
+
+Граница этапа: PR 3A.78 реализует offline contract/evaluator, fixtures и CI. Он не разворачивает постоянный WebSocket consumer и не подтверждает SLA потока. Paper/Shadow получает только события со статусом stream_ready_for_paper_shadow_review. Ни один event stream не имеет права вызывать order API или менять торговые полномочия.

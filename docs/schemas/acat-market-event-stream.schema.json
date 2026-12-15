@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Market Event Stream",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "venue",
+    "symbol",
+    "source_id",
+    "window",
+    "max_events",
+    "max_event_age_ms",
+    "heartbeat_timeout_ms",
+    "events"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.market-event-stream"
+    },
+    "version": {
+      "const": 1
+    },
+    "venue": {
+      "const": "binance"
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "from_ms",
+        "to_ms"
+      ],
+      "properties": {
+        "from_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "to_ms": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "max_events": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_event_age_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "heartbeat_timeout_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "events": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "sequence",
+          "event_time_ms",
+          "captured_at_ms",
+          "event_type",
+          "payload_digest"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "event_time_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "captured_at_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "event_type": {
+            "enum": [
+              "book_ticker",
+              "depth_update",
+              "trade",
+              "heartbeat"
+            ]
+          },
+          "payload_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false
+}

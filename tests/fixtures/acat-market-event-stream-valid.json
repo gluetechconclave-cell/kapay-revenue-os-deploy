@@ -1,0 +1,40 @@
+{
+  "schema": "acat.market-event-stream",
+  "version": 1,
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "source_id": "binance.spot.public",
+  "window": {
+    "from_ms": 1765800000000,
+    "to_ms": 1765800004000
+  },
+  "max_events": 100,
+  "max_event_age_ms": 10000,
+  "heartbeat_timeout_ms": 5000,
+  "events": [
+    {
+      "event_id": "evt-1",
+      "sequence": 1,
+      "event_time_ms": 1765800001000,
+      "captured_at_ms": 1765800001010,
+      "event_type": "book_ticker",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "event_id": "evt-2",
+      "sequence": 2,
+      "event_time_ms": 1765800002000,
+      "captured_at_ms": 1765800002010,
+      "event_type": "book_ticker",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "event_id": "evt-3",
+      "sequence": 3,
+      "event_time_ms": 1765800003000,
+      "captured_at_ms": 1765800003010,
+      "event_type": "book_ticker",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ]
+}
