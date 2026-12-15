@@ -7,6 +7,10 @@ on:
       - 'scripts/acat-strategy-risk-authority.rb'
       - 'scripts/acat-governed-paper-cycle.rb'
       - 'scripts/acat-testnet-execution-adapter.rb'
+      - 'scripts/acat-execution-orchestrator.rb'
+      - 'tests/acat-execution-orchestrator-test.rb'
+      - 'docs/schemas/acat-execution-orchestrator-report.schema.json'
+      - 'docs/ACAT-3A76-EXECUTION-ORCHESTRATOR-LIVE-AUTHORITY.md'
       - 'tests/acat-testnet-execution-adapter-test.rb'
       - 'docs/schemas/acat-testnet-execution-report.schema.json'
       - 'docs/ACAT-3A75-TESTNET-EXECUTION-CONTRACT.md'
@@ -44,6 +48,7 @@ jobs:
           ruby -c scripts/acat-strategy-risk-authority.rb
           ruby -c scripts/acat-governed-paper-cycle.rb
           ruby -c scripts/acat-testnet-execution-adapter.rb
+          ruby -c scripts/acat-execution-orchestrator.rb
       - name: Portfolio ledger tests
         run: ruby tests/acat-paper-portfolio-ledger-test.rb
       - name: Integrated paper cycle tests
@@ -56,6 +61,10 @@ jobs:
         run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-testnet-execution-report.schema.json"))'
       - name: Testnet execution adapter tests
         run: ruby tests/acat-testnet-execution-adapter-test.rb
+      - name: Validate execution orchestrator report schema JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-execution-orchestrator-report.schema.json"))'
+      - name: Execution orchestrator tests
+        run: ruby tests/acat-execution-orchestrator-test.rb
       - name: Existing paper engine regression
         run: ruby tests/acat-forward-paper-engine-test.rb
       - name: Existing market feed regression
