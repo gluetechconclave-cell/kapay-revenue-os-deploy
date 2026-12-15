@@ -69,3 +69,12 @@ No model-weight copying, literal self-replication, secret propagation or autonom
 - All authority flags remain false.
 - Existing paper engine, feed and live-gate regression tests remain green.
 - No database write, resource creation, merge, production deploy, key provisioning or paid action.
+
+
+## 8. Integrated Paper Trading cycle
+
+The 3A.73 paper-cycle adapter connects the existing 3A.70 Forward Paper Engine to the new portfolio reducer. It accepts a validated market observation, a paper-only order and an explicit strategy-intent envelope. The envelope must carry strategy ID/version, approval reference, approved state, order idempotency key, instrument, side and quantity. The adapter rejects any mismatch between the intent and the submitted paper order.
+
+When the paper engine emits a simulated fill, the adapter maps that fill into a portfolio-ledger event and replays it with prior paper events. A valid non-marketable limit order remains a no-fill outcome. Engine or ledger validation failures quarantine the cycle. The adapter has no network client, exchange credentials, order endpoint or persistence client.
+
+The approval reference in the fixture is synthetic test metadata, not proof of an authenticated human signature. Production strategy approval must be provided by a separately governed Policy Guardian/Risk Authority before any autonomous paper strategy is enabled. The scheduled market feed continues to collect observations only; it does not invent or emit strategy intents. This preserves the distinction between automated data collection, approved paper decisions and real execution authority.
