@@ -1843,3 +1843,12 @@ The Paper/Shadow data plane now has an explicit deterministic journal-replay con
 The current implementation is an offline evaluator and CI test suite. It does not persist data or claim durable recovery in a deployed service. A future storage adapter must atomically append events and checkpoints, enforce unique event/sequence constraints, prove idempotency under concurrency, provide backup/restore and retention evidence, and pass tenant-isolation tests. Supabase remains blocked for user-specific trading records until its RLS/tenant boundary is repaired. Existing D1 admin data is not a trading ledger and must not be repurposed.
 
 A checkpoint digest is an integrity checksum, not a cryptographic signature, trusted timestamp or proof of immutable storage. Live execution does not inherit authority from journal integrity or Paper readiness; Live remains independently gated by Testnet conformance, Risk Authority, kill switch and explicit owner approval.
+
+
+## 3A.85 — Paper Journal Storage Port & Atomic Commit Conformance
+
+A provider-neutral storage port is defined for future Paper journal persistence. The reference adapter exercises atomic append-plus-checkpoint visibility, compare-and-swap against the prior checkpoint, exact-retry idempotency, event-ID collision quarantine, and complete journal replay before commit. A process-local mutex protects the in-memory conformance implementation and allows concurrent retry tests.
+
+This is not durable storage: state disappears on process exit, and the tests do not prove cross-process locking, database transaction isolation, backup/restore, retention or production availability. No provider is selected or provisioned. Supabase remains gated by tenant/RLS remediation and negative cross-workspace tests; the existing D1 admin database is explicitly excluded from trading use. No KV, R2 or queue resources are created.
+
+Only after a real provider adapter passes transaction, uniqueness, concurrency, crash-recovery, backup/restore and tenant-isolation tests may the Paper portfolio ledger persist user-specific state. This storage boundary has no order, account, credential, funds-transfer or Live authority.
