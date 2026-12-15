@@ -1,0 +1,28 @@
+name: ACAT Trading Safety Plane
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-trading-safety-plane.rb'
+      - 'tests/acat-trading-safety-plane-test.rb'
+      - 'tests/fixtures/acat-trading-safety-request-valid.json'
+      - 'docs/schemas/acat-trading-safety-report.schema.json'
+      - '.github/workflows/acat-trading-safety-plane.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  trading-safety-plane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-trading-safety-plane.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-trading-safety-plane-test.rb
+      - name: JSON parse
+        run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-trading-safety-request-valid.json")); JSON.parse(File.read("docs/schemas/acat-trading-safety-report.schema.json"))'
+      - name: Evaluate synthetic fixture
+        run: ruby scripts/acat-trading-safety-plane.rb tests/fixtures/acat-trading-safety-request-valid.json

@@ -197,3 +197,16 @@ ACAT treats memory as a governed evidence system, not an unquestioned store of t
 - Treat missing provenance, unknown validity and unresolved conflicts as hold conditions.
 - Require privacy/retention review and human admission before any persistent Memory write.
 - Support versioned snapshots, tombstones, rollback references and auditable correction history.
+
+
+## 13. Federated Market Intelligence & Governed Live Trading (3A.70)
+
+Market intelligence is a first-class ACAT domain, but research, risk authorization and execution remain separate trust domains. Research agents may produce competing hypotheses and proposed orders; only an independent risk plane can evaluate constraints, and only a separately approved execution gateway may later act.
+
+- Prefer read-only market data and independent sources; retain timestamps, venue, provenance and freshness.
+- Keep backtesting, paper, shadow, live-ready and live execution as distinct modes.
+- Live mode is disabled by default. Approval must bind to the exact order, account, venue, symbol, side, size and expiry.
+- Enforce deterministic limits for notional, daily loss, leverage, slippage, exposure, stale data and idempotency.
+- A separate kill switch must override all agents and orchestrators.
+- Credentials never enter prompts, source control, telemetry or Memory. Use external secret storage and least-privilege scopes.
+- A passing offline gate is not a trade recommendation or execution command. No agent may enable live trading or change risk limits.

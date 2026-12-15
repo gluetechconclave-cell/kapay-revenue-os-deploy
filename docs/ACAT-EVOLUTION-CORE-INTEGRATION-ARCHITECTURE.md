@@ -1730,3 +1730,22 @@ Capture → classify → provenance-check → deduplicate → link evidence → 
 - Uncertainty is explicit; missing values are not zero.
 - Preserve contradictions until adjudicated; never silently overwrite.
 - Memory is useful only when provenance, freshness, access boundaries and rollback are inspectable.
+
+
+## 3A.70 — Federated Market Intelligence & Governed Live Trading
+
+### Federated market loop
+
+Read-only market feeds → source/provenance normalization → parallel research Q-Branches → independent signal verification → deterministic portfolio/risk evaluation → paper/shadow comparison → human approval → isolated execution gateway (future separately approved capability) → exchange reconciliation → immutable audit evidence.
+
+### Trust boundaries
+
+Market-data providers do not receive account credentials. Research agents do not receive order permissions. Risk evaluation is deterministic and independent of the strategy author. Execution credentials, if ever approved, are held outside model context and scoped to one venue/account and minimum trading permissions. The kill switch is independent from agent orchestration.
+
+### Mode separation
+
+Research, backtest, paper, shadow, live-ready and live execution have distinct capability contracts. The offline evaluator only validates a supplied snapshot. A live-ready result does not contact an exchange or dispatch an order. Any live execution implementation requires separate security review, failure-injection tests, reconciliation proof and explicit owner approval.
+
+### Promotion gates
+
+Promote only with reproducible out-of-sample evidence, net-of-fees and funding evaluation, drawdown/exposure guardrails, calibration, slippage monitoring, duplicate-order prevention, kill-switch tests and human review. Historical returns alone are insufficient.

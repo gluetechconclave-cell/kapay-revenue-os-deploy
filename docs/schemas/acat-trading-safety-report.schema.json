@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Trading Safety Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.trading-safety-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "paper_simulation_eligible",
+        "live_order_gate_ready_for_explicit_dispatch_confirmation",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "exchange_contacted",
+        "order_created",
+        "order_cancelled",
+        "funds_transferred",
+        "live_mode_enabled",
+        "human_review_required"
+      ],
+      "properties": {
+        "exchange_contacted": {
+          "const": false
+        },
+        "order_created": {
+          "const": false
+        },
+        "order_cancelled": {
+          "const": false
+        },
+        "funds_transferred": {
+          "const": false
+        },
+        "live_mode_enabled": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": {
+        "const": false
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

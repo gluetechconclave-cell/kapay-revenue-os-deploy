@@ -2751,3 +2751,46 @@ federated_memory_experience_consolidation_3a69:
     permissions_changed: false
     budget_changed: false
   status: "draft_offline_memory_consolidation_proposal_only"
+
+
+# ACAT 3A.70 — Federated Market Intelligence & Governed Live Trading
+federated_market_intelligence_governed_trading_3a70:
+  evidence_document: "docs/ACAT-3A70-FEDERATED-MARKET-INTELLIGENCE-GOVERNED-LIVE-TRADING.md"
+  implementation:
+    evaluator: "scripts/acat-trading-safety-plane.rb"
+    tests: "tests/acat-trading-safety-plane-test.rb"
+    fixture: "tests/fixtures/acat-trading-safety-request-valid.json"
+    schema: "docs/schemas/acat-trading-safety-report.schema.json"
+    workflow: ".github/workflows/acat-trading-safety-plane.yml"
+  capabilities:
+    - read_only_market_intelligence_contract
+    - research_q_branch_proposals
+    - deterministic_pre_trade_risk_gate
+    - paper_and_shadow_mode_separation
+    - approval_digest_binding_contract
+    - immutable_audit_and_reconciliation_contract
+  controls:
+    live_trading_disabled_by_default: true
+    per_order_human_approval_required: true
+    independent_kill_switch_required: true
+    least_privilege_credentials: true
+    external_secret_storage_only: true
+    notional_daily_loss_leverage_slippage_and_freshness_limits: true
+    idempotency_and_exchange_reconciliation_required: true
+    autonomous_risk_limit_changes: false
+    automatic_order_dispatch: false
+    funds_transfer: false
+  authority:
+    market_data_accessed: false
+    account_accessed: false
+    credentials_accessed: false
+    exchange_contacted: false
+    order_created: false
+    order_cancelled: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    live_mode_enabled: false
+    risk_policy_changed: false
+  status: "draft_offline_trading_safety_gate_review_only"

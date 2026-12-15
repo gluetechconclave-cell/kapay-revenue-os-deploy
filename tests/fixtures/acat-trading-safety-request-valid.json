@@ -1,0 +1,27 @@
+{
+  "schema": "acat.trading-safety-request",
+  "version": 1,
+  "mode": "live",
+  "execution_requested": true,
+  "symbol": "BTCUSDT",
+  "side": "buy",
+  "order_notional_usd": 100,
+  "leverage": 1,
+  "daily_loss_usd": 0,
+  "daily_loss_limit_usd": 250,
+  "max_order_notional_usd": 250,
+  "max_leverage": 1,
+  "market_data_age_seconds": 2,
+  "market_data_max_age_seconds": 10,
+  "symbol_allowlist": [
+    "BTCUSDT",
+    "ETHUSDT"
+  ],
+  "idempotency_key": "acat-demo-order-0001",
+  "kill_switch_enabled": false,
+  "live_trading_enabled": true,
+  "human_approval_present": true,
+  "account_state_verified": true,
+  "independent_risk_check_passed": true,
+  "audit_sink_ready": true
+}
