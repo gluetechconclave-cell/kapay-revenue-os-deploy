@@ -37,8 +37,8 @@ s=fixture; s["manifest"]["independent_review"]=false
 check("missing independent review held",P.evaluate(s)["decision"]=="hold")
 s=fixture; s["manifest"]["label_provenance"]=""
 check("missing label provenance held",P.evaluate(s)["decision"]=="hold")
-s=fixture; s["cases"][0]["confidence"]=1.4
-check("out of range confidence quarantined",P.evaluate(s)["decision"]=="quarantine")
+s=fixture; s["cases"][0]["conflict_probability"]=1.4
+check("out of range conflict probability quarantined",P.evaluate(s)["decision"]=="quarantine")
 s=fixture; s["cases"][0]["gold_label"]="unknown"
 check("unknown gold label quarantined",P.evaluate(s)["decision"]=="quarantine")
 s=fixture; s["cases"][1]["case_id"]="a"
