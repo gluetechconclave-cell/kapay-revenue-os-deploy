@@ -1654,3 +1654,33 @@ cross_satellite_benchmarking_3a42:
     database_writes: false
     production_mutations: false
   status: "draft_offline_benchmark_evaluator"
+
+
+# ACAT 3A.43 — Adaptive Q-Branch Evolution Lab
+adaptive_q_branch_evolution_lab_3a43:
+  evidence_document: "docs/ACAT-3A43-ADAPTIVE-Q-BRANCH-EVOLUTION-LAB.md"
+  implementation:
+    evaluator: "scripts/acat-q-branch-evolution-lab.rb"
+    tests: "tests/acat-q-branch-evolution-lab-test.rb"
+    schema: "docs/schemas/acat-q-branch-evolution-report.schema.json"
+    fixture: "tests/fixtures/acat-q-branch-evolution-lab-valid.json"
+    workflow: ".github/workflows/acat-q-branch-evolution-lab.yml"
+  comparison:
+    same_benchmark_digest_required: true
+    same_policy_version_required: true
+    same_metric_suite_digest_required: true
+    pareto_frontier_only: true
+    automatic_winner_selection: false
+  authority:
+    automatic_artifact_transfer: false
+    model_weight_transfer: false
+    identity_or_credential_transfer: false
+    trust_or_permission_transfer: false
+    execution_authority_transfer: false
+    human_review_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_q_branch_comparator"

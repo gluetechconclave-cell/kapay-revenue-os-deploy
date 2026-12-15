@@ -1,0 +1,50 @@
+{
+  "manifest": {
+    "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_version": "policy-v1",
+    "metric_suite_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "metric_directions": {
+      "quality": "maximize",
+      "latency_ms": "minimize"
+    },
+    "minimum_branches": 2
+  },
+  "branches": [
+    {
+      "branch_id": "candidate-a",
+      "experiment_id": "exp-a",
+      "artifact_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "environment_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "rollback_ref": "rollback/a",
+      "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_version": "policy-v1",
+      "budget": {
+        "limit": 10,
+        "actual": 4
+      },
+      "regression_count": 0,
+      "metrics": {
+        "quality": 0.91,
+        "latency_ms": 120
+      }
+    },
+    {
+      "branch_id": "candidate-b",
+      "experiment_id": "exp-b",
+      "artifact_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "environment_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "rollback_ref": "rollback/b",
+      "benchmark_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy_version": "policy-v1",
+      "budget": {
+        "limit": 10,
+        "actual": 5
+      },
+      "regression_count": 0,
+      "metrics": {
+        "quality": 0.87,
+        "latency_ms": 95
+      }
+    }
+  ]
+}

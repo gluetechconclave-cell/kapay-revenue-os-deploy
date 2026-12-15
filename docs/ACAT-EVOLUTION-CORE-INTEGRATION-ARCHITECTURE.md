@@ -1445,3 +1445,8 @@ The evaluator uses a fixed evaluation timestamp and deterministic canonical SHA-
 The benchmark contract reuses 3A.41 semantic claim/evidence graph, 3A.39 evidence envelopes, 3A.40 issuer trust, the existing Integration Registry and capability graph. It creates no duplicate dataset store, event ledger, telemetry platform or memory database. Raw customer payloads and credentials are excluded; benchmark cases should be synthetic or explicitly approved and minimized.
 
 No network/provider calls, credentials, DB writes, dispatch, model updates, skill promotion, authority transfer, deployments, paid services or production mutations occur. Future calibration claims require adequately sized, representative, independently labeled datasets and ongoing drift monitoring. Brier score/ECE are descriptive on the supplied sample and do not guarantee future performance.
+
+
+## ACAT 3A.43 — Adaptive Q-Branch Evolution Lab
+
+3A.43 introduces an offline, reproducible comparison contract for alternative cognitive strategies. Every Q-Branch candidate is pinned to the same benchmark digest, policy version and metric-suite digest and records artifact/environment digests, rollback reference, measured budget, regression count and explicit metric directions. The evaluator reports a Pareto frontier without selecting a winner. Missing evidence yields hold; malformed or mismatched evidence and budget overruns yield quarantine. A valid result is comparative-review evidence only; there is no model update, skill promotion, artifact transfer, authority transfer, provider dispatch or production execution. Q-Branches are parallel hypothesis records, not literal model copies.
