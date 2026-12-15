@@ -1,0 +1,30 @@
+name: ACAT Q-Branch Evolution Lab
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-q-branch-evolution-lab.rb'
+      - 'tests/acat-q-branch-evolution-lab-test.rb'
+      - 'tests/fixtures/acat-q-branch-evolution-lab-valid.json'
+      - 'docs/schemas/acat-q-branch-evolution-report.schema.json'
+      - 'docs/ACAT-3A43-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-q-branch-evolution-lab.yml'
+  push:
+    branches: ['feature/acat-3a43-adaptive-q-branch-evolution-lab']
+permissions:
+  contents: read
+jobs:
+  q-branch-evolution-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-q-branch-evolution-lab.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-q-branch-evolution-lab-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-q-branch-evolution-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-q-branch-evolution-lab-valid.json")); abort "wrong fixture" unless j["manifest"].is_a?(Hash) && j["branches"].is_a?(Array) && j["branches"].length >= 2'

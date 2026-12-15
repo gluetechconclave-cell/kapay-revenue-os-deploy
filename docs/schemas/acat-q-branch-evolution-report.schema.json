@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Q-Branch Evolution Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "benchmark_digest",
+    "policy_version",
+    "metric_suite_digest",
+    "branch_count",
+    "comparable_branch_count",
+    "pareto_frontier_branch_ids",
+    "comparisons",
+    "reasons",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.q-branch-evolution-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "eligible_for_comparative_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "benchmark_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "metric_suite_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "branch_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "comparable_branch_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "pareto_frontier_branch_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
