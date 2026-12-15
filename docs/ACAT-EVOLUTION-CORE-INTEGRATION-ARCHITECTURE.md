@@ -1498,3 +1498,16 @@ The operating doctrine is documented in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDE
 Обмен между Cognitive, Research, Memory, Evolution, Alignment и Verification satellites становится проверяемым на уровне контракта. Ответ внешней модели или сервиса — предложение и доказательная ссылка, а не команда к исполнению. Память не получает автоматических записей; skill не продвигается автоматически; полномочия не расширяются.
 
 Состояние exchange_coherent_for_human_review означает только структурную согласованность для человеческой проверки. Реальная криптографическая проверка подписей, live transport, durable idempotency и runtime adapters остаются отдельными будущими воротами.
+
+
+## 14. ACAT 3A.51 — криптографическая аттестация обмена и защита приватности
+
+3A.51 добавляет криптографический и privacy gate поверх протокола 3A.50. Подпись Ed25519 покрывает каноническое содержимое всего exchange envelope. Проверка связывает key ID, issuer, provider, временное окно ключа, отдельно закреплённые digest trust registry и revocation snapshot. Replay guard проверяется по внешне закреплённому digest и монотонному sequence floor; уже встреченный idempotency key помещается в quarantine.
+
+Политика минимизации ограничивает набор полей, классификацию, размер envelope и TTL. Передаются ссылки и digest evidence, а не исходные пользовательские payloads или секреты. Отчёт не исполняет обмен и не записывает nonce: атомарное потребление idempotency key должно происходить в отдельном system of record при будущем подключении live adapter.
+
+Результат cryptographic_exchange_attested_for_privacy_review означает только успешную офлайн-проверку целостности, issuer binding, снимков доверия и privacy-контракта для человеческого review. Это не доказательство истинности утверждений, компетентности провайдера или независимости организаций.
+
+Самоулучшение ACAT ограничено reviewable artifacts: схемами, адаптерами, промптами, тестами, Q-Branch экспериментами, документацией и методами оценки. Параллельные ветви — способ сравнивать гипотезы, а не буквальное клонирование модели. Ключи, identity, trust, permissions, budgets и execution authority не могут изменяться или переноситься самим агентом.
+
+Никаких provider calls, network access, credential use, task execution, event dispatch, memory/database writes, trust/permission changes, model updates, merge, deployment или production mutations в рамках 3A.51 не выполняется.

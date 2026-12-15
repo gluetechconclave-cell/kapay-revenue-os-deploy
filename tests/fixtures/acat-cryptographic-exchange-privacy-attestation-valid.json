@@ -1,0 +1,25 @@
+{
+  "protocol": "acat.federated_cognitive_interoperability",
+  "protocol_version": 1,
+  "fixture_note": "Structural fixture only; test keys are generated ephemerally and are not production credentials.",
+  "required_inputs": [
+    "evaluation_time",
+    "envelope",
+    "signature",
+    "trust_registry",
+    "expected_trust_registry_digest",
+    "revocation_snapshot",
+    "expected_revocation_snapshot_digest",
+    "replay_guard",
+    "expected_replay_guard_digest",
+    "minimum_replay_sequence",
+    "policy"
+  ],
+  "authority_defaults": {
+    "envelope_acceptance": false,
+    "provider_invocation": false,
+    "task_execution": false,
+    "memory_write": false,
+    "production_mutation": false
+  }
+}

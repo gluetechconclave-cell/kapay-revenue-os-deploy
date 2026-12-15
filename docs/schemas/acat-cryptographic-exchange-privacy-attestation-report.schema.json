@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Cryptographic Exchange Privacy Attestation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "envelope_digest",
+    "verified_key_id",
+    "replay_guard_sequence",
+    "reasons",
+    "quarantine_reasons",
+    "authority",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.cryptographic-exchange-privacy-attestation-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "cryptographic_exchange_attested_for_privacy_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "envelope_digest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verified_key_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "replay_guard_sequence": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "envelope_acceptance",
+        "provider_invocation",
+        "task_execution",
+        "event_dispatch",
+        "memory_write",
+        "trust_change",
+        "permission_change",
+        "production_mutation",
+        "human_approval_required"
+      ],
+      "properties": {
+        "envelope_acceptance": {
+          "const": false
+        },
+        "provider_invocation": {
+          "const": false
+        },
+        "task_execution": {
+          "const": false
+        },
+        "event_dispatch": {
+          "const": false
+        },
+        "memory_write": {
+          "const": false
+        },
+        "trust_change": {
+          "const": false
+        },
+        "permission_change": {
+          "const": false
+        },
+        "production_mutation": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

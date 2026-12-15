@@ -1944,3 +1944,43 @@ federated_cognitive_interoperability_3a50:
     database_writes: false
     production_mutations: false
   status: "draft_offline_interoperability_contract_evaluator"
+
+
+# ACAT 3A.51 — Cryptographic Exchange Attestation & Privacy Gate
+cryptographic_exchange_privacy_attestation_3a51:
+  evidence_document: "docs/ACAT-3A51-CRYPTOGRAPHIC-EXCHANGE-PRIVACY-ATTESTATION.md"
+  implementation:
+    evaluator: "scripts/acat-cryptographic-exchange-privacy-attestation.rb"
+    tests: "tests/acat-cryptographic-exchange-privacy-attestation-test.rb"
+    schema: "docs/schemas/acat-cryptographic-exchange-privacy-attestation-report.schema.json"
+    fixture: "tests/fixtures/acat-cryptographic-exchange-privacy-attestation-valid.json"
+    workflow: ".github/workflows/acat-cryptographic-exchange-privacy-attestation.yml"
+  upstream_contracts: ["3A.40 cryptographic attestation", "3A.46 event journal", "3A.48 independent trust roots", "3A.49 transparency governance", "3A.50 cognitive interoperability"]
+  controls:
+    ed25519_envelope_signature: true
+    independent_trust_registry_pin: true
+    revocation_snapshot_pin: true
+    replay_guard_sequence_floor: true
+    idempotency_replay_detection: true
+    data_minimization_manifest: true
+    raw_evidence_payloads_rejected: true
+    classification_allowlist: true
+    bounded_envelope_ttl: true
+  decisions: [cryptographic_exchange_attested_for_privacy_review, hold, quarantine]
+  authority:
+    envelope_acceptance: false
+    provider_invocation: false
+    task_execution: false
+    event_dispatch: false
+    memory_write: false
+    trust_change: false
+    permission_change: false
+    production_mutation: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    database_writes: false
+    durable_nonce_consumption: false
+    production_mutations: false
+  status: "draft_offline_cryptographic_and_privacy_evaluator"
