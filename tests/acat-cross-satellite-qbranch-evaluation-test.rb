@@ -42,6 +42,14 @@ s = fixture
 s["qbranch_candidates"] = []
 check("empty Q-Branch set is not evaluated", E.evaluate(s)["qbranch_decision"] == "not_evaluated")
 
+s = fixture
+s["qbranch_candidates"] << "malformed"
+check("malformed Q-Branch candidate forces hold", E.evaluate(s)["qbranch_decision"] == "hold")
+
+s = fixture
+s["qbranch_candidates"][1]["candidate_id"] = s["qbranch_candidates"][0]["candidate_id"]
+check("duplicate Q-Branch identity forces hold", E.evaluate(s)["qbranch_decision"] == "hold")
+
 live_path = File.expand_path("../docs/evidence/acat-live-satellite-snapshot-2026-12-15.json", __dir__)
 live = JSON.parse(File.read(live_path))
 live["evaluation_time"] = live["observed_at"]
@@ -53,7 +61,8 @@ check("Supabase source lineage remains unproven", live_report.dig("metrics", "li
 r1 = E.evaluate(fixture)
 r2 = E.evaluate(fixture)
 check("report digest deterministic", r1["report_digest"] == r2["report_digest"])
+check("provider evidence digests are bound", r1.dig("metrics", "provider_evidence_digests").keys.sort == %w[cloudflare github supabase])
 check("authority remains disabled", r1["authority"].values_at("provider_invoked", "credentials_accessed", "database_written", "adapter_activated", "production_mutation", "execution_authorized").all? { |v| v == false })
 
 check("malformed input quarantined", E.evaluate("bad")["decision"] == "quarantine")
-puts "14 tests, 14 assertions"
+puts "17 tests, 17 assertions"
