@@ -2647,3 +2647,44 @@ federated_runtime_coordination_3a66:
     database_writes: false
     production_mutations: false
   status: "draft_offline_adapter_contract_review_only"
+
+
+# ACAT 3A.67 — Authentic Autonomous Automation & Credential Governance
+authentic_autonomous_automation_credential_governance_3a67:
+  evidence_document: "docs/ACAT-3A67-AUTHENTIC-AUTONOMOUS-AUTOMATION.md"
+  credential_registry: "docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml"
+  implementation:
+    evaluator: "scripts/acat-automation-credential-governance.rb"
+    tests: "tests/acat-automation-credential-governance-test.rb"
+    fixture: "tests/fixtures/acat-automation-credential-governance-valid.json"
+    schema: "docs/schemas/acat-automation-credential-governance-report.schema.json"
+    workflow: ".github/workflows/acat-automation-credential-governance.yml"
+  providers: [GitHub, Cloudflare, Supabase, CircleCI, Buildkite, Vercel, PostHog, CoinMarketCap, Context7]
+  controls:
+    provider_prefixed_secret_names: true
+    global_generic_alias_forbidden: true
+    provider_namespace_isolation: true
+    exact_capability_scopes: true
+    token_type_and_runtime_boundary: true
+    credential_lifecycle_evidence: true
+    secret_value_exclusion: true
+    rotation_and_revocation_policy: true
+    missing_evidence_holds: true
+    malformed_or_secret_leaking_evidence_quarantines: true
+    human_approval_for_privileged_changes: true
+  decisions: [credential_plan_coherent_for_human_review, hold, quarantine]
+  authority:
+    network_accessed: false
+    credentials_issued: false
+    credentials_accessed: false
+    secrets_written: false
+    provider_invoked: false
+    live_handshake_performed: false
+    task_dispatched: false
+    event_dispatched: false
+    database_written: false
+    permissions_changed: false
+    production_deployed: false
+    merge_authorized: false
+    human_review_required: true
+  status: "draft_offline_credential_governance_contract_review_only"
