@@ -1,0 +1,26 @@
+name: ACAT Federated Paper Shadow Strategy Runtime
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-paper-shadow-runtime.rb'
+      - 'tests/acat-paper-shadow-runtime-test.rb'
+      - 'tests/fixtures/acat-paper-shadow-request-valid.json'
+      - 'docs/schemas/acat-paper-shadow-request.schema.json'
+      - '.github/workflows/acat-paper-shadow-runtime.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-paper-shadow-runtime.rb'
+      - 'tests/acat-paper-shadow-runtime-test.rb'
+      - 'tests/fixtures/acat-paper-shadow-request-valid.json'
+      - 'docs/schemas/acat-paper-shadow-request.schema.json'
+      - '.github/workflows/acat-paper-shadow-runtime.yml'
+jobs:
+  paper-shadow-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-paper-shadow-runtime-test.rb

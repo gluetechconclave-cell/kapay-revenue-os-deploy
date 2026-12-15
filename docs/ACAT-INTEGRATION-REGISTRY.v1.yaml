@@ -3099,3 +3099,36 @@ federated_market_event_stream_3a78:
     database_written: false
     live_mode_enabled: false
   status: "draft_offline_market_event_review_only"
+
+
+federated_paper_shadow_strategy_runtime_3a79:
+  evidence_document: "docs/ACAT-3A79-FEDERATED-PAPER-SHADOW-STRATEGY-RUNTIME.md"
+  implementation:
+    evaluator: "scripts/acat-paper-shadow-runtime.rb"
+    tests: "tests/acat-paper-shadow-runtime-test.rb"
+    fixture: "tests/fixtures/acat-paper-shadow-request-valid.json"
+    schema: "docs/schemas/acat-paper-shadow-request.schema.json"
+    workflow: ".github/workflows/acat-paper-shadow-runtime.yml"
+  capabilities:
+    - event_time_aware_strategy_signal_evaluation
+    - parallel_momentum_and_mean_reversion_q_branches
+    - no_lookahead_entry_exit_separation
+    - simulated_top_of_book_round_trip_costs
+    - deterministic_strategy_comparison
+  controls:
+    public_market_data_only: true
+    offline_evaluator_only: true
+    account_stream_connected: false
+    exchange_order_api_connected: false
+    credentials_accessed: false
+    live_trading_enabled: false
+    human_review_required: true
+  authority:
+    real_order_created: false
+    real_order_cancelled: false
+    funds_transferred: false
+    portfolio_written: false
+    memory_written: false
+    database_written: false
+    live_mode_enabled: false
+  status: "draft_offline_paper_shadow_review_only"

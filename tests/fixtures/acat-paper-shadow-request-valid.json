@@ -1,0 +1,61 @@
+{
+  "schema": "acat.paper-shadow-request",
+  "version": 1,
+  "mode": "paper_shadow_only",
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "source_id": "binance.spot.public",
+  "max_quote_age_ms": 5000,
+  "fee_bps": 0.5,
+  "quantity": 0.1,
+  "events": [
+    {
+      "event_id": "evt-1",
+      "sequence": 1,
+      "event_time_ms": 1765800001000,
+      "captured_at_ms": 1765800001010,
+      "bid": 99.99,
+      "ask": 100.01,
+      "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "event_id": "evt-2",
+      "sequence": 2,
+      "event_time_ms": 1765800002000,
+      "captured_at_ms": 1765800002010,
+      "bid": 100.19,
+      "ask": 100.21,
+      "payload_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    {
+      "event_id": "evt-3",
+      "sequence": 3,
+      "event_time_ms": 1765800003000,
+      "captured_at_ms": 1765800003010,
+      "bid": 100.29,
+      "ask": 100.31,
+      "payload_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    {
+      "event_id": "evt-4",
+      "sequence": 4,
+      "event_time_ms": 1765800004000,
+      "captured_at_ms": 1765800004010,
+      "bid": 100.49,
+      "ask": 100.51,
+      "payload_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  ],
+  "strategies": [
+    {
+      "id": "q-momentum-01",
+      "algorithm": "momentum",
+      "threshold_bps": 5
+    },
+    {
+      "id": "q-reversion-01",
+      "algorithm": "mean_reversion",
+      "threshold_bps": 5
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Paper Shadow Request",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "mode",
+    "venue",
+    "symbol",
+    "source_id",
+    "max_quote_age_ms",
+    "fee_bps",
+    "quantity",
+    "events",
+    "strategies"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.paper-shadow-request"
+    },
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "paper_shadow_only"
+    },
+    "venue": {
+      "const": "binance"
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "max_quote_age_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fee_bps": {
+      "type": "number",
+      "minimum": 0
+    },
+    "quantity": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "events": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "sequence",
+          "event_time_ms",
+          "captured_at_ms",
+          "bid",
+          "ask",
+          "payload_digest"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "event_time_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "captured_at_ms": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bid": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "ask": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "payload_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "strategies": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "algorithm",
+          "threshold_bps"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "algorithm": {
+            "enum": [
+              "momentum",
+              "mean_reversion"
+            ]
+          },
+          "threshold_bps": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

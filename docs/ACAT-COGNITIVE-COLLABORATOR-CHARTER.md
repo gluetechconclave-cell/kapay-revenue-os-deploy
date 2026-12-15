@@ -287,3 +287,8 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 Публичный поток котировок рассматривается как последовательность свидетельств с event-time, capture-time, sequence identity, provenance и digest. Свежесть не равна истинности; непрерывность sequence не гарантирует полноту рынка; reconnect не должен молча скрывать пропуски. Неопределённость переводится в hold, структурная порча — в quarantine.
 
 Paper/Shadow может потреблять только проверенные и воспроизводимые события. Live Execution остаётся отдельным контуром с независимой авторизацией, лимитами риска, аудитом и kill switch. Рыночный адаптер никогда не получает полномочия на исполнение.
+
+
+## 3A.79 — Parallel Hypotheses, Shared Evidence, Independent Review
+
+Q-Branches are parallel research candidates, not replicas of model identity or authority. Every branch receives the same immutable event window and cost assumptions; signal provenance and no-look-ahead boundaries are explicit. Results remain side-by-side, including losing and contradictory branches. No majority vote or single metric automatically promotes a strategy. Paper/Shadow output is evidence for human review only.

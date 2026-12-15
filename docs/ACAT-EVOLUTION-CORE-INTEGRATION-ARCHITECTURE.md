@@ -1813,3 +1813,10 @@ Live Execution is a separate trust domain. No read-only adapter can reach the or
 Reconnect/backfill — процедура сверки диапазона sequence и повторного воспроизведения, а не разрешение игнорировать пробелы. Невосстановленный gap переводит поток в hold; противоречивые или некорректные события — в quarantine. Replay детерминирован и привязан к digest исходного набора и параметрам окна.
 
 Граница этапа: PR 3A.78 реализует offline contract/evaluator, fixtures и CI. Он не разворачивает постоянный WebSocket consumer и не подтверждает SLA потока. Paper/Shadow получает только события со статусом stream_ready_for_paper_shadow_review. Ни один event stream не имеет права вызывать order API или менять торговые полномочия.
+
+
+## 3A.79 — Federated Paper/Shadow Strategy Runtime
+
+Verified, ordered public market-event windows feed parallel, predeclared Q-Branches. The initial offline runtime compares momentum and mean-reversion research algorithms against the same pinned quotes, costs and quantity assumptions. Signal calculation uses only an earlier prefix; hypothetical entry and exit occur on subsequent events to avoid look-ahead leakage. Reports preserve each branch, signal, simulated prices, gross/net PnL, fee assumptions and deterministic digests. No automatic winner or strategy promotion is allowed.
+
+This evaluator is synthetic/offline. It is not a deployed continuous strategy service, not a guarantee of fills and not investment advice. No account data, credentials, order endpoints, capital, portfolio writes or Live activation are in scope.
