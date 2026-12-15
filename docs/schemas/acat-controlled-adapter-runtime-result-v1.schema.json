@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kapay.example/schemas/acat-controlled-adapter-runtime-result-v1.schema.json",
+  "title": "ACAT Controlled Adapter Runtime Result v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema_version", "status", "errors", "authority_granted", "execution", "provider_mutations", "production_approved"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "status": {"enum": ["planned", "observed", "not_executed", "rejected", "degraded"]},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "provider": {"type": "string"},
+    "resource": {"type": "string"},
+    "capability": {"type": "string"},
+    "method": {"const": "GET"},
+    "host": {"enum": ["api.github.com", "api.cloudflare.com", "api.supabase.com"]},
+    "path": {"type": "string"},
+    "request_digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "authority_granted": {"const": false},
+    "execution": {"enum": ["not_executed", "synthetic_transport_only"]},
+    "provider_mutations": {"const": false},
+    "production_approved": {"const": false}
+  }
+}
