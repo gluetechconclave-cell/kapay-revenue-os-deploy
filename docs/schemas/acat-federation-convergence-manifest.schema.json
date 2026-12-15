@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/federation-convergence-manifest.v1.json",
+  "title": "ACAT Federation Convergence Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "snapshot_at",
+    "status_semantics",
+    "promotion_policy",
+    "candidates"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federation_convergence_manifest"
+    },
+    "version": {
+      "const": 1
+    },
+    "snapshot_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status_semantics": {
+      "type": "object",
+      "minProperties": 3
+    },
+    "promotion_policy": {
+      "type": "object",
+      "required": [
+        "automatic_merge",
+        "automatic_deploy",
+        "unknown_blocks_promotion",
+        "require_exact_head_ci",
+        "require_human_approval"
+      ],
+      "properties": {
+        "automatic_merge": {
+          "const": false
+        },
+        "automatic_deploy": {
+          "const": false
+        },
+        "unknown_blocks_promotion": {
+          "const": true
+        },
+        "require_exact_head_ci": {
+          "const": true
+        },
+        "require_human_approval": {
+          "const": true
+        }
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pr",
+          "stage",
+          "workstream",
+          "relationship",
+          "promotion"
+        ],
+        "properties": {
+          "pr": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "type": "string"
+          },
+          "workstream": {
+            "type": "string"
+          },
+          "relationship": {
+            "enum": [
+              "parallel_candidate",
+              "dependent_candidate"
+            ]
+          },
+          "promotion": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
