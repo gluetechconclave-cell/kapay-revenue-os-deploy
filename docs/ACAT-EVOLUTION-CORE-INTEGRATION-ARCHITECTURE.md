@@ -1469,3 +1469,12 @@ No network/provider calls, credentials, DB writes, dispatch, model updates, skil
 
 ## Cognitive Co-Architect & Federated Self-Improvement
 The operating doctrine is documented in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDERATED-SELF-IMPROVEMENT.md. External models, research, GitHub, Cloudflare, Supabase, evaluators and observability are treated as replaceable satellites behind capability contracts, least privilege, evidence provenance and explicit approval. Q-Branch replication means parallel hypothesis exploration, not literal model copying. Self-improvement is limited to reviewable artifacts, workflows, prompts, adapters and evaluation methods; it does not imply autonomous model-weight changes, authority expansion or background activity.
+
+ 
+## 11. ACAT 3A.48 — независимые корни доверия и аттестация барьера
+
+3A.48 добавляет offline evidence gate поверх recovery-контуров 3A.46–3A.47. Checkpoint не может служить единственным источником собственного anti-rollback floor. Ожидаемые digest и sequence floors корневого и anchor registry поступают из отдельного защищённого канала; сами реестры не объявляют собственные pin-значения.
+
+Подписи anchor issuer подтверждают целостность per-satellite high-water records. Подпись barrier coordinator связывает recovery ID, epoch, точный состав сателлитов и commitments на anchors. Проверяется кворум разных issuer domains; доменная независимость остаётся governance-утверждением, а не криптографически доказуемым фактом.
+
+Слой не выполняет key rotation, trust promotion, revocation, restore/rollback, event replay, runtime restart или production mutation. Результат — только barrier_attested_for_review, hold либо quarantine. Live trust требует отдельной key ceremony, независимого pin storage, transparency/threshold governance и аудита координатора.
