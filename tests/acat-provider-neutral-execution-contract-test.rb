@@ -38,4 +38,4 @@ x=req;x["events"] << {"event_id"=>"e3","sequence"=>3,"type"=>"accepted"}
 x["events"] << {"event_id"=>"e4","sequence"=>4,"type"=>"partial_fill","cumulative_filled_micros"=>10,"cumulative_fee_micros"=>1,"order_qty_micros"=>10}
 x["events"] << {"event_id"=>"e5","sequence"=>5,"type"=>"accepted"}
 check("event after terminal rejected",P.evaluate(x)["decision"]=="quarantine")
-puts "12 tests, 12 assertions"
+puts "13 tests, 13 assertions"
