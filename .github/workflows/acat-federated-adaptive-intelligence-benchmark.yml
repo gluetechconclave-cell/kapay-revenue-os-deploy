@@ -1,0 +1,30 @@
+name: ACAT Federated Adaptive Intelligence Benchmark
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-adaptive-intelligence-benchmark.rb'
+      - 'tests/acat-federated-adaptive-intelligence-benchmark-test.rb'
+      - 'tests/fixtures/acat-federated-adaptive-intelligence-benchmark-valid.json'
+      - 'docs/schemas/acat-federated-adaptive-intelligence-benchmark-report.schema.json'
+      - 'docs/ACAT-3A52-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-adaptive-intelligence-benchmark.yml'
+  push:
+    branches: ['feature/acat-3a52-federated-adaptive-intelligence-benchmark']
+permissions:
+  contents: read
+jobs:
+  adaptive-intelligence-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-adaptive-intelligence-benchmark.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-adaptive-intelligence-benchmark-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-adaptive-intelligence-benchmark-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-federated-adaptive-intelligence-benchmark-valid.json")); abort "wrong fixture" unless j["manifest"]["benchmark_id"]=="acat-3a52-fixture"'

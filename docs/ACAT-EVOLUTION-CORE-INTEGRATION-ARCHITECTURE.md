@@ -1511,3 +1511,14 @@ The operating doctrine is documented in docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDE
 Самоулучшение ACAT ограничено reviewable artifacts: схемами, адаптерами, промптами, тестами, Q-Branch экспериментами, документацией и методами оценки. Параллельные ветви — способ сравнивать гипотезы, а не буквальное клонирование модели. Ключи, identity, trust, permissions, budgets и execution authority не могут изменяться или переноситься самим агентом.
 
 Никаких provider calls, network access, credential use, task execution, event dispatch, memory/database writes, trust/permission changes, model updates, merge, deployment или production mutations в рамках 3A.51 не выполняется.
+
+
+## 15. ACAT 3A.52 — федеративный benchmark адаптивного интеллекта и проверка Q-Branches
+
+3A.52 переводит развитие федерации от одной лишь совместимости протоколов к измеряемому сравнению качества интеллектуальных стратегий. Все Q-Branches получают одинаковый закреплённый benchmark, policy version, набор кейсов, эталонные метки и минимальный объём выборки. Для каждого кандидата оцениваются accuracy, conflict precision/recall/F1, Brier score, latency, cost, coverage, abstention и пересечение источников.
+
+Сравнение использует Pareto frontier по пяти явным критериям: максимизация accuracy и coverage; минимизация Brier score, latency и cost. Система не выбирает единственного победителя и не меняет модель, prompt, маршрут или полномочия. Несколько недоминируемых ветвей сохраняются для человеческого рассмотрения.
+
+Q-Branches — независимые экспериментальные гипотезы, а не копии модели. Проверенный benchmark report — доказательный материал для review, а не разрешение на promotion. Перенос артефактов проходит существующие knowledge integration, trust и approval gates.
+
+Метрики зависят от качества меток, репрезентативности данных и достоверности переданных измерений. Независимость reviewer, источников и поставщиков требует отдельной проверки. Ни один этап не вызывает внешние модели или провайдеров, не записывает память/БД, не изменяет модель, trust, permissions, budgets и production.

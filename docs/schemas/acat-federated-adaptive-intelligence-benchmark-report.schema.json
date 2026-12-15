@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Federated Adaptive Intelligence Benchmark Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "benchmark_id",
+    "decision",
+    "candidate_metrics",
+    "pareto_frontier_candidate_ids",
+    "holds",
+    "quarantine_reasons",
+    "interpretation",
+    "authority",
+    "limitations",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-adaptive-intelligence-benchmark-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "benchmark_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "decision": {
+      "enum": [
+        "q_branch_comparison_valid_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "candidate_metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate_id",
+          "case_count",
+          "accuracy",
+          "brier_score",
+          "mean_latency_ms",
+          "total_cost_microunits",
+          "coverage",
+          "abstention_rate"
+        ],
+        "properties": {
+          "candidate_id": {
+            "type": "string"
+          },
+          "case_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accuracy": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "brier_score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "mean_latency_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "total_cost_microunits": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "coverage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "abstention_rate": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "pareto_frontier_candidate_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "required": [
+        "pareto_frontier_is_not_a_single_winner",
+        "metrics_are_descriptive_not_future_guarantees",
+        "null_metrics_mean_denominator_unavailable",
+        "source_overlap_is_dependence_warning_not_independence_proof"
+      ],
+      "properties": {
+        "pareto_frontier_is_not_a_single_winner": {
+          "const": true
+        },
+        "metrics_are_descriptive_not_future_guarantees": {
+          "const": true
+        },
+        "null_metrics_mean_denominator_unavailable": {
+          "const": true
+        },
+        "source_overlap_is_dependence_warning_not_independence_proof": {
+          "const": true
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_updated",
+        "prompt_or_policy_changed",
+        "candidate_promoted",
+        "route_selected",
+        "trust_changed",
+        "permissions_changed",
+        "budget_changed",
+        "memory_written",
+        "production_mutation",
+        "human_review_required"
+      ],
+      "properties": {
+        "model_updated": {
+          "const": false
+        },
+        "prompt_or_policy_changed": {
+          "const": false
+        },
+        "candidate_promoted": {
+          "const": false
+        },
+        "route_selected": {
+          "const": false
+        },
+        "trust_changed": {
+          "const": false
+        },
+        "permissions_changed": {
+          "const": false
+        },
+        "budget_changed": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "production_mutation": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "manifest": {
+    "benchmark_id": "acat-3a52-fixture",
+    "dataset_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_version": "acat-policy-v1",
+    "evaluation_time": "2026-12-15T00:00:00Z",
+    "label_provenance": "double-reviewed synthetic fixture",
+    "independent_review": true,
+    "minimum_cases": 5,
+    "cases": [
+      {
+        "case_id": "c1",
+        "gold_label": "supported",
+        "label_source": "review-A"
+      },
+      {
+        "case_id": "c2",
+        "gold_label": "conflict",
+        "label_source": "review-A"
+      },
+      {
+        "case_id": "c3",
+        "gold_label": "refuted",
+        "label_source": "review-B"
+      },
+      {
+        "case_id": "c4",
+        "gold_label": "insufficient",
+        "label_source": "review-B"
+      },
+      {
+        "case_id": "c5",
+        "gold_label": "supported",
+        "label_source": "review-A"
+      }
+    ]
+  },
+  "candidates": [],
+  "fixture_note": "Structural fixture only; tests construct synthetic branch results. No model/provider calls."
+}
