@@ -3,7 +3,10 @@ on:
   pull_request:
     paths:
       - 'scripts/acat-paper-portfolio-ledger.rb'
+      - 'scripts/acat-paper-trading-cycle.rb'
       - 'tests/acat-paper-portfolio-ledger-test.rb'
+      - 'tests/acat-paper-trading-cycle-test.rb'
+      - 'tests/fixtures/acat-paper-trading-cycle-valid.json'
       - 'tests/fixtures/acat-paper-portfolio-ledger-valid.json'
       - 'docs/schemas/acat-paper-portfolio-ledger-report.schema.json'
       - 'docs/ACAT-3A73-PAPER-PORTFOLIO-LEDGER-RECONCILIATION.md'
@@ -25,9 +28,13 @@ jobs:
         with:
           ruby-version: '3.3'
       - name: Ruby syntax
-        run: ruby -c scripts/acat-paper-portfolio-ledger.rb
+        run: |
+          ruby -c scripts/acat-paper-portfolio-ledger.rb
+          ruby -c scripts/acat-paper-trading-cycle.rb
       - name: Portfolio ledger tests
         run: ruby tests/acat-paper-portfolio-ledger-test.rb
+      - name: Integrated paper cycle tests
+        run: ruby tests/acat-paper-trading-cycle-test.rb
       - name: Existing paper engine regression
         run: ruby tests/acat-forward-paper-engine-test.rb
       - name: Existing market feed regression
