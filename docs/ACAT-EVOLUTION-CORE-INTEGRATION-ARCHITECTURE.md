@@ -1845,3 +1845,14 @@ The federation is intentionally asymmetric: data/research/strategy satellites ca
 **Current execution state:** Paper and Shadow components remain development/CI evaluators rather than an activated unattended production trading service. The venue-specific Testnet adapter is not connected. Live execution remains disabled. Supabase tenant isolation/RLS and durable portfolio persistence remain prerequisites for user-specific production records.
 
 **Evolution rule:** automate collection, validation, replay, comparison, health reporting and draft change proposals; require independent review for strategy promotion, venue selection, secret provisioning, database policy changes and production execution.
+---
+
+## ACAT 3A.82 — Provider-Neutral Execution Adapter Contract
+
+The execution core now has a provider-neutral lifecycle contract so exchange-specific adapters can be added without coupling the strategy layer, independent Risk Authority or portfolio ledger to one venue SDK.
+
+The contract models submit/accept/fill/cancel/reject/expire/uncertain states, monotonic event sequencing, payload-bound idempotency, cumulative fill/fee accounting and timeout recovery. A timeout is never treated as proof that an order was not accepted: the trace must query/reconcile first, and a retry must reuse the same client order identifier. Transfers, withdrawals and Live capabilities are structurally false.
+
+The contract is an offline evaluator only. It makes no network requests and cannot submit or cancel orders. Provider selection remains an explicit owner decision. Testnet credentials, if later approved, belong only in a secret manager; no credentials belong in source code, issue comments or chat.
+
+This stage advances autonomous interoperability: satellites exchange normalized, correlated, verifiable events, while authority remains separated. Strategy proposes, Risk Authority decides, adapter translates only approved intent, ledger reconciles, observability correlates, and the human owner governs venue selection and production promotion.
