@@ -3163,3 +3163,31 @@ federated_live_execution_authorization_gate_3a80:
     memory_written: false
     live_mode_enabled: false
   status: "draft_offline_authorization_review_only"
+# ACAT 3A.81 — Paper-to-Testnet Promotion Evidence Gate
+paper_to_testnet_promotion_gate_3a81:
+  evidence_document: "docs/ACAT-3A81-PAPER-TO-TESTNET-PROMOTION-EVIDENCE-GATE.md"
+  evaluator: "scripts/acat-paper-testnet-promotion-gate.rb"
+  tests: "tests/acat-paper-testnet-promotion-gate-test.rb"
+  schema: "docs/schemas/acat-paper-testnet-promotion-request.schema.json"
+  workflow: ".github/workflows/acat-paper-testnet-promotion-gate.yml"
+  required_evidence:
+    - paper_ledger
+    - market_feed
+    - stream_integrity
+    - shadow_strategy
+    - testnet_conformance
+    - live_authorization
+  decisions:
+    - eligible_for_manual_testnet_configuration_review
+    - hold
+    - quarantine
+  venue_selection_required: true
+  testnet_only: true
+  automatic_promotion: false
+  exchange_connectivity: false
+  credentials_access: false
+  order_dispatch: false
+  live_activation: false
+  database_writes: false
+  human_review_required: true
+  status: "draft_offline_evidence_gate"
