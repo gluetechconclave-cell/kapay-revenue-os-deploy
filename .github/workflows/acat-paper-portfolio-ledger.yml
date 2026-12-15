@@ -4,8 +4,14 @@ on:
     paths:
       - 'scripts/acat-paper-portfolio-ledger.rb'
       - 'scripts/acat-paper-trading-cycle.rb'
+      - 'scripts/acat-strategy-risk-authority.rb'
+      - 'scripts/acat-governed-paper-cycle.rb'
       - 'tests/acat-paper-portfolio-ledger-test.rb'
       - 'tests/acat-paper-trading-cycle-test.rb'
+      - 'tests/acat-strategy-risk-authority-test.rb'
+      - 'tests/acat-governed-paper-cycle-test.rb'
+      - 'tests/fixtures/acat-strategy-risk-valid.json'
+      - 'docs/schemas/acat-strategy-risk-decision.schema.json'
       - 'tests/fixtures/acat-paper-trading-cycle-valid.json'
       - 'tests/fixtures/acat-paper-portfolio-ledger-valid.json'
       - 'docs/schemas/acat-paper-portfolio-ledger-report.schema.json'
@@ -31,10 +37,16 @@ jobs:
         run: |
           ruby -c scripts/acat-paper-portfolio-ledger.rb
           ruby -c scripts/acat-paper-trading-cycle.rb
+          ruby -c scripts/acat-strategy-risk-authority.rb
+          ruby -c scripts/acat-governed-paper-cycle.rb
       - name: Portfolio ledger tests
         run: ruby tests/acat-paper-portfolio-ledger-test.rb
       - name: Integrated paper cycle tests
         run: ruby tests/acat-paper-trading-cycle-test.rb
+      - name: Strategy risk authority tests
+        run: ruby tests/acat-strategy-risk-authority-test.rb
+      - name: Governed paper cycle tests
+        run: ruby tests/acat-governed-paper-cycle-test.rb
       - name: Existing paper engine regression
         run: ruby tests/acat-forward-paper-engine-test.rb
       - name: Existing market feed regression
