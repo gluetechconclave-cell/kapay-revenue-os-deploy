@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Capability Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "provider",
+    "capability_id",
+    "task_types",
+    "scopes",
+    "read_only",
+    "data_classes",
+    "health",
+    "observed_at",
+    "expires_at",
+    "cost_class",
+    "idempotent",
+    "reliability_score"
+  ],
+  "properties": {
+    "provider": {
+      "enum": [
+        "github",
+        "cloudflare",
+        "supabase",
+        "exa",
+        "tinyfish",
+        "posthog",
+        "vercel",
+        "n8n",
+        "apps_script",
+        "telegram",
+        "admitad",
+        "rewardful"
+      ]
+    },
+    "capability_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "task_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "read_only": {
+      "type": "boolean"
+    },
+    "data_classes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "public",
+          "internal",
+          "personal",
+          "sensitive",
+          "financial",
+          "secret"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "health": {
+      "enum": [
+        "healthy",
+        "degraded",
+        "unavailable",
+        "unknown"
+      ]
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cost_class": {
+      "enum": [
+        "free",
+        "existing_quota",
+        "paid",
+        "unknown"
+      ]
+    },
+    "idempotent": {
+      "type": "boolean"
+    },
+    "reliability_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "requires_human_approval": {
+      "type": "boolean"
+    }
+  }
+}
