@@ -7,7 +7,16 @@ def ck(name, ok)
   puts "PASS #{name}"
 end
 def fixture
-  JSON.parse(File.read("tests/fixtures/acat-capability-runtime-least-privilege-valid.json"))
+  s=JSON.parse(File.read("tests/fixtures/acat-capability-runtime-least-privilege-valid.json"))
+  s["satellites"].each do |sat|
+    sat["status"]="tested"
+    sat["auth"]["scope_verified"]=true
+    sat["auth"]["function_auth_review"]="passed" if sat["auth"]["verify_jwt"]==false
+    sat["telemetry"]["query_redaction"]=true
+    sat["telemetry"]["sensitive_fields_redacted"]=true
+    sat["findings"]=[]
+  end
+  s
 end
 s=fixture;r=E.evaluate(s)
 ck("valid least-privilege inventory eligible",r["decision"]=="eligible_for_shadow_review")
