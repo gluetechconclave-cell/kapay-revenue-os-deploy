@@ -66,7 +66,10 @@ module ACATFederatedMemoryConsolidation
         refs.each do |ref|
           q<<"record_#{i}_self_reference_#{k}" if ref==id
           h<<"record_#{i}_unresolved_#{k}" unless known[ref]
-          conflicts+=1 if k=="conflicts_with"&&known[ref]
+          if k=="conflicts_with"&&known[ref]
+            conflicts+=1
+            h<<"record_#{i}_declared_conflict_requires_review"
+          end
         end
       end
       h<<"record_#{i}_retention_review_missing" unless r["retention_reviewed"]==true
