@@ -1749,3 +1749,8 @@ Research, backtest, paper, shadow, live-ready and live execution have distinct c
 ### Promotion gates
 
 Promote only with reproducible out-of-sample evidence, net-of-fees and funding evaluation, drawdown/exposure guardrails, calibration, slippage monitoring, duplicate-order prevention, kill-switch tests and human review. Historical returns alone are insufficient.
+
+
+## 3A.71 — Federated Paper Trading & Strategy Benchmarking
+
+The market-intelligence federation now has a deterministic paper-evaluation lane: pinned trade snapshots → normalized assumptions → adverse fill-cost simulation → gross/net metrics → drawdown → human review. Competing strategy branches must share the same dataset and cost model. Preserve negative results and regime-specific degradation; do not infer future performance from synthetic fixtures or a single historical window. The evaluator is offline-only and cannot access exchange/account endpoints, credentials, create orders, persist portfolio state, change risk policy or enable Live execution. Next: portfolio-level exposure and capital-allocation stress testing.

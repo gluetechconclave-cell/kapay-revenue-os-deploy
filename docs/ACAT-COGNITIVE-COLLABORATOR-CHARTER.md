@@ -210,3 +210,13 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - A separate kill switch must override all agents and orchestrators.
 - Credentials never enter prompts, source control, telemetry or Memory. Use external secret storage and least-privilege scopes.
 - A passing offline gate is not a trade recommendation or execution command. No agent may enable live trading or change risk limits.
+
+
+## 14. Federated Paper Trading & Strategy Benchmarking (3A.71)
+
+- Compare strategy Q-Branches on identical pinned datasets and cost assumptions.
+- Deduct adverse entry/exit slippage, fees and funding/borrow costs; report gross and net separately.
+- Keep train, validation and holdout windows disjoint; disclose sample size and data limitations.
+- Evaluate drawdown, tail risk, regime stability and cost sensitivity; never promote on gross return alone.
+- Paper simulation is offline and cannot access accounts, credentials or exchange endpoints, create orders or enable Live mode.
+- Live execution remains disabled by default and requires separate governance, security review and explicit owner approval.

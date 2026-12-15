@@ -1,0 +1,33 @@
+{
+  "schema": "acat.paper-trading-benchmark",
+  "version": 1,
+  "trades": [
+    {
+      "side": "long",
+      "entry_price": 100,
+      "exit_price": 110,
+      "quantity": 2,
+      "fee_bps": 10,
+      "slippage_bps": 5,
+      "funding_cost": 0.2
+    },
+    {
+      "side": "short",
+      "entry_price": 120,
+      "exit_price": 115,
+      "quantity": 1,
+      "fee_bps": 10,
+      "slippage_bps": 5,
+      "funding_cost": 0.1
+    },
+    {
+      "side": "long",
+      "entry_price": 50,
+      "exit_price": 48,
+      "quantity": 3,
+      "fee_bps": 10,
+      "slippage_bps": 5,
+      "funding_cost": 0.05
+    }
+  ]
+}

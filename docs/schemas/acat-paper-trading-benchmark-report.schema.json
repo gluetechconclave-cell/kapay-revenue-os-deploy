@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Paper Trading Benchmark Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "metrics",
+    "validation_errors",
+    "input_digest",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.paper-trading-benchmark-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "paper_benchmark_ready_for_human_review",
+        "quarantine"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "trade_count",
+        "gross_pnl",
+        "fees",
+        "slippage_cost",
+        "funding_cost",
+        "net_pnl",
+        "net_win_rate",
+        "gross_profit_factor",
+        "max_drawdown"
+      ],
+      "properties": {
+        "trade_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "gross_pnl": {
+          "type": "number"
+        },
+        "fees": {
+          "type": "number",
+          "minimum": 0
+        },
+        "slippage_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "funding_cost": {
+          "type": "number",
+          "minimum": 0
+        },
+        "net_pnl": {
+          "type": "number"
+        },
+        "net_win_rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gross_profit_factor": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "max_drawdown": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "validation_errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "input_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "market_data_accessed",
+        "account_accessed",
+        "credentials_accessed",
+        "exchange_contacted",
+        "order_created",
+        "order_cancelled",
+        "funds_transferred",
+        "portfolio_written",
+        "memory_written",
+        "database_written",
+        "live_mode_enabled",
+        "risk_policy_changed",
+        "human_review_required"
+      ],
+      "properties": {
+        "market_data_accessed": {
+          "const": false
+        },
+        "account_accessed": {
+          "const": false
+        },
+        "credentials_accessed": {
+          "const": false
+        },
+        "exchange_contacted": {
+          "const": false
+        },
+        "order_created": {
+          "const": false
+        },
+        "order_cancelled": {
+          "const": false
+        },
+        "funds_transferred": {
+          "const": false
+        },
+        "portfolio_written": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "live_mode_enabled": {
+          "const": false
+        },
+        "risk_policy_changed": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}
