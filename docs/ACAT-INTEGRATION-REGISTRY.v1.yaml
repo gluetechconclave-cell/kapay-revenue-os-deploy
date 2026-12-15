@@ -2266,3 +2266,43 @@ federated_runtime_attestation_resilience_3a58:
     database_writes: false
     production_mutations: false
   status: "draft_offline_runtime_attestation_resilience_review_only"
+
+
+# ACAT 3A.59 — Federated Cognitive Self-Improvement & Verified Skill Replication
+verified_skill_replication_3a59:
+  evidence_document: "docs/ACAT-3A59-FEDERATED-COGNITIVE-SELF-IMPROVEMENT-VERIFIED-SKILL-REPLICATION.md"
+  governance_charter: "docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md"
+  implementation:
+    evaluator: "scripts/acat-verified-skill-replication.rb"
+    tests: "tests/acat-verified-skill-replication-test.rb"
+    fixture: "tests/fixtures/acat-verified-skill-replication-valid.json"
+    schema: "docs/schemas/acat-verified-skill-replication-report.schema.json"
+    workflow: ".github/workflows/acat-verified-skill-replication.yml"
+  upstream_contracts: ["3A.53 meta-learning calibration", "3A.54 evidence feedback", "3A.55 human-governed admission", "3A.56 cognitive orchestration", "3A.57 runtime safety shadow", "3A.58 runtime attestation resilience"]
+  controls:
+    common_benchmark_digest: true
+    artifact_digest_binding: true
+    train_holdout_separation: true
+    independent_q_branch_review: true
+    accuracy_calibration_latency_cost_guardrails: true
+    forbidden_identity_credential_authority_transfer: true
+    deterministic_report_digest: true
+  decisions: [skill_replication_eligible_for_human_review, hold, quarantine]
+  authority:
+    skill_promoted: false
+    target_modified: false
+    memory_written: false
+    provider_invoked: false
+    runtime_route_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+    production_mutation: false
+    execution_authorized: false
+    human_review_required: true
+  execution:
+    skill_execution: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_skill_replication_review_only"

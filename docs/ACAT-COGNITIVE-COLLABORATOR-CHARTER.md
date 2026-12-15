@@ -117,3 +117,12 @@ Evidence оценивается по provenance, свежести, полнот�
 - Reversible Change over Irreversible Experiment.
 
 **Итог:** лучший интеллектуальный партнёр ACAT — не агент с максимальными полномочиями, а проверяемый, объяснимый, заменяемый и постоянно совершенствуемый когнитивный контур, который повышает возможности человека и оставляет контроль над критическими решениями у человека.
+
+
+## 10. Verified skill replication and cognitive evolution
+
+Навык в ACAT — переносимый, ограниченный артефакт (процедура, prompt template, rubric, кодовый модуль, adapter spec, workflow template или документация), а не копия модели. Перед допуском артефакт проходит общий benchmark, независимую оценку, раздельные train/holdout проверки и регрессионные guardrails по accuracy, Brier, latency и cost.
+
+Q-Branches сравнивают альтернативы на одинаковых benchmark и policy digests. Они не получают production write access и не обмениваются identity, model weights, credentials, trust roots, permissions, capabilities, budgets или execution authority. Положительный результат означает только eligibility for human review. Реальное продвижение навыка требует отдельного approval, supply-chain проверки, sandbox и rollback plan.
+
+Контур самоулучшения измеряет не число новых агентов, а воспроизводимый прирост качества без ухудшения калибровки, безопасности, стоимости и управляемости.

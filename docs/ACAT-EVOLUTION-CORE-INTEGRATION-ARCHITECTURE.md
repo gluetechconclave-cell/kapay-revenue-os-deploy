@@ -1599,3 +1599,10 @@ Evaluator проверяет уникальность identity, формат dig
 Q-Branch «квантовая репликация» трактуется как независимые параллельные гипотезы с одинаковыми benchmark и ограничениями. Переносятся только проверенные артефакты, но не identity, credentials, trust, permissions или execution authority. Модель не заявляет сознание и не получает автономных полномочий из метафорической формулировки «саморазвитие».
 
 Этот charter является проектным стандартом; он не доказывает, что все перечисленные роли или внешние интеграции уже реализованы. Текущая доступность, scopes и production status каждого сателлита должны подтверждаться отдельными evidence records.
+
+
+## 23. ACAT 3A.59 — Verified Skill Replication
+
+3A.59 вводит artifact-only transfer между сателлитами. Q-Branches обязаны использовать общий benchmark и artifact digest, независимые ветви, непересекающиеся train/holdout case IDs и единые acceptance guardrails. Сравниваются accuracy, Brier, latency и cost; ухудшение приводит к hold, а leakage, identity collisions, benchmark mismatch и попытки передачи секретов/полномочий — к quarantine.
+
+Положительный report не исполняет и не продвигает skill. Он лишь формирует human-review candidate. Модельные веса, identity, credentials, trust, permissions, capabilities, budget и execution authority никогда не входят в переносимый пакет. Supply-chain scanning, sandbox и реальное внедрение остаются отдельными будущими контурами.

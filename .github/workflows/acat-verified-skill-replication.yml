@@ -1,0 +1,32 @@
+name: ACAT Verified Skill Replication
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-verified-skill-replication.rb'
+      - 'tests/acat-verified-skill-replication-test.rb'
+      - 'tests/fixtures/acat-verified-skill-replication-valid.json'
+      - 'docs/schemas/acat-verified-skill-replication-report.schema.json'
+      - 'docs/ACAT-3A59-*'
+      - 'docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-verified-skill-replication.yml'
+  push:
+    branches: ['feature/acat-3a59-federated-cognitive-self-improvement-verified-skill-replication']
+permissions:
+  contents: read
+jobs:
+  verified-skill-replication:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-verified-skill-replication.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-verified-skill-replication-test.rb
+      - name: Schema and fixture validation
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-verified-skill-replication-report.schema.json"))'
+          ruby scripts/acat-verified-skill-replication.rb tests/fixtures/acat-verified-skill-replication-valid.json > /tmp/acat-3a59-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a59-report.json")); abort "fixture not eligible" unless r["decision"]=="skill_replication_eligible_for_human_review" && r.dig("authority","skill_promoted")==false && r.dig("transfer_contract","model_weights_transfer")==false'
