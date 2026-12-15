@@ -48,7 +48,7 @@ class ACATPaperJournalCheckpointRecoveryTest < Minitest::Test
 
   def test_sequence_gap_holds_without_checkpoint
     request = fixture
-    request["events"][1]["sequence"] = 3
+    request["events"].delete_at(1)
     result = E.evaluate(request)
     assert_equal "hold", result["decision"]
     assert_includes result["reasons"], "sequence_gap"
