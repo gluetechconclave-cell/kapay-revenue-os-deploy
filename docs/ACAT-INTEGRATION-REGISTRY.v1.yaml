@@ -2647,3 +2647,28 @@ federated_runtime_coordination_3a66:
     database_writes: false
     production_mutations: false
   status: "draft_offline_adapter_contract_review_only"
+
+
+  - id: acat.cognitive-mesh.decision-intelligence
+    provider: ACAT internal offline evaluator
+    role: federated_hypothesis_evidence_verification_and_decision_proposals
+    status: configured
+    environment: offline_review_only
+    capabilities:
+      - parallel_q_branch_proposals
+      - evidence_bound_claims
+      - independent_review_validation
+      - conflict_and_dependency_preservation
+      - calibrated_decision_proposal
+    evidence:
+      - PR_3A_67_adds_deterministic_offline_evaluator_schema_fixture_adversarial_tests_and_workflow
+      - proposal_readiness_is_not_truth_attestation_or_execution_authority
+      - no_live_dispatch_provider_invocation_memory_or_database_writes
+    permissions_policy:
+      - no_majority_vote_as_truth
+      - preserve_unresolved_conflicts_and_unknown_values
+      - require_independent_reviewer_identity_and_independence_group
+      - human_review_required_for_all_decision_proposals
+      - no_execution_or_authority_expansion
+    health_check: run_acat_cognitive_mesh_adversarial_workflow
+    risk: high

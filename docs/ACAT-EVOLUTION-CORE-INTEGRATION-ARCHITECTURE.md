@@ -1647,3 +1647,33 @@ This layer closes the evidence-based improvement cycle across Cognitive, Researc
 ## 28. ACAT 3A.66 — Federated Runtime Coordination
 
 3A.66 defines an adapter readiness and compatibility contract across existing GitHub, Cloudflare Pages/Workers, Supabase and approved external AI surfaces. It binds protocol/schema versions, capability/scope declarations, classification ceilings and trust/health/observability evidence. This composes 3A.61 capability policy, 3A.62 evidence exchange, 3A.63 route proposals and 3A.65 observability. The evaluator is offline: it does not perform handshakes, establish sessions, issue credentials, poll endpoints, dispatch work or deliver events. A structurally coherent contract is only eligible for human review, not evidence that a service is live. Existing infrastructure is reused; no duplicate gateway, service mesh, database, queue or scheduler is introduced.
+
+
+## 12. 3A.67 — Federated Cognitive Mesh & Distributed Decision Intelligence
+
+### Purpose
+
+Compose the capabilities from 3A.61–3A.66 into an evidence-bound cognitive mesh: parallel Q-Branches, independent verification, preserved conflicts and explainable decision proposals.
+
+### Logical flow
+
+Human goal → task decomposition/classification → parallel Q-Branches → evidence-bound proposals → independent verification → conflict/dependency analysis → calibration/risk/policy gates → decision proposal → human review → separately authorized execution.
+
+### Proposal protocol
+
+Each proposal has a stable ID, satellite identity, falsifiable hypothesis, claims, evidence references, assumptions, limitations, uncertainty and bounded cost/latency metadata. Evidence includes source identity, provenance digest, timestamp, classification and support/refute/context relation. Reviews include reviewer identity, independence group, verdict, confidence and evidence references. Shared evidence lineage does not count as independent corroboration.
+
+### Decision semantics
+
+- decision_proposal_ready_for_human_review: eligible for human consideration only; not truth, promotion or execution authorization.
+- hold: missing/stale evidence, insufficient independent review, unresolved conflict or unknown classification.
+- quarantine: malformed schema/identity/digest, duplicate IDs, invalid confidence/relation or classification escalation.
+- Majority vote never overrides evidence quality, independence, provenance or uncertainty.
+
+### Boundaries
+
+Offline deterministic evaluator only. No network calls, provider invocation, dispatch, credentials, Memory/DB writes, route/policy/trust/permission/budget changes, remediation, merge or deployment. Any execution layer requires a separate design and explicit approval.
+
+### Metrics
+
+Proposal coverage, evidence completeness, independent-review ratio, conflict detection/retention, calibration error, false-accept/false-hold, decision latency, cost per task, regression rate and human override rate. Publish metrics only with denominator and provenance; unknown is not zero.

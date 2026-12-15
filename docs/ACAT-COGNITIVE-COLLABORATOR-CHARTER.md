@@ -158,3 +158,17 @@ ACAT maintains a read-only, evidence-bound snapshot of Cognitive, Research, Memo
 ## 17. Federated runtime coordination contract (3A.66)
 
 Every external system is represented through a versioned adapter contract with stable identity, exact scopes, classification ceiling, protocol/schema versions, and pinned trust/health/observability evidence. Declarations are not proof of connectivity or readiness. Missing/stale evidence and absent safety properties hold for review; wildcard scopes, identity collisions, malformed digests and classification escalation are quarantined. No credentials, provider calls, handshakes, dispatch, writes or authority changes are performed by the offline evaluator. Live adapters require independently reviewed least-privilege brokers, durable idempotency, cancellation, audit and an independent kill switch.
+
+
+## 10. Federated Cognitive Mesh & Distributed Decision Intelligence (3A.67)
+
+ACAT uses a cognitive mesh: specialized satellites independently investigate a task, generate competing hypotheses and submit evidence-bound proposals for independent review. It is not a model plebiscite and majority agreement is never treated as truth.
+
+- Parallel Q-Branches explore different methods, sources and explicit assumptions.
+- Every claim links to provenance-bearing evidence, timestamp, classification and limitations.
+- Independent reviewers must differ from proposal authors; shared source lineage is not independent corroboration.
+- Contradictions remain visible; unresolved conflicts force hold.
+- Confidence is an estimate, not proof; missing values remain unknown.
+- The mesh produces a human-review proposal, never execution, Memory writes or authority changes.
+
+“Quantum replication” means safe branching of hypotheses and transfer of verified skill artifacts. Models, identities, secrets and permissions are never copied.
