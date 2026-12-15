@@ -1,0 +1,189 @@
+{
+  "schema": "acat.federated_integration_alignment",
+  "version": 1,
+  "snapshot_at": "2026-12-15T02:29:00Z",
+  "canonical_parent": {
+    "branch": "feature/acat-3a44-lineage-convergence-control",
+    "commit": "f65165ae0763a0d70989f44d77ab466bbb401c3c"
+  },
+  "candidate_line": {
+    "branch": "feature/acat-3a44-verified-knowledge-integration-gate",
+    "head": "f28a8196739d5a9a04597e01422e1fa58e57e15b",
+    "ahead_by": 8,
+    "behind_by": 20,
+    "common_ancestor": "e41758c65dffa030019f5c08448077c8df208a9b"
+  },
+  "providers": [
+    {
+      "id": "github",
+      "status": "observed",
+      "capabilities": [
+        "repository_read",
+        "branch_compare",
+        "pull_request_read",
+        "workflow_run_read"
+      ],
+      "evidence": "exact-head PR #75 checks and knowledge candidate CI observed",
+      "mutations": false
+    },
+    {
+      "id": "cloudflare",
+      "status": "observed",
+      "capabilities": [
+        "pages_project_read",
+        "pages_deployment_read",
+        "worker_settings_read",
+        "worker_deployment_read"
+      ],
+      "evidence": "Pages preview SHA f28a819... success; Worker inventory and settings read",
+      "mutations": false,
+      "findings": [
+        "kapay-revenue-os-deploy query-string redaction disabled",
+        "Worker deployment not aligned to current candidate SHA"
+      ]
+    },
+    {
+      "id": "supabase",
+      "status": "stale",
+      "capabilities": [
+        "project_read",
+        "schema_read",
+        "migration_read",
+        "edge_function_read"
+      ],
+      "evidence": "prior snapshot only; not refreshed in this stage",
+      "mutations": false
+    },
+    {
+      "id": "exa",
+      "status": "not_connected",
+      "capabilities": [
+        "research_search"
+      ],
+      "evidence": "tool surface available; KAPAY runtime linkage not observed",
+      "mutations": false
+    },
+    {
+      "id": "context7",
+      "status": "not_connected",
+      "capabilities": [
+        "documentation_lookup"
+      ],
+      "evidence": "tool surface available; KAPAY runtime linkage not observed",
+      "mutations": false
+    },
+    {
+      "id": "tinyfish",
+      "status": "not_connected",
+      "capabilities": [
+        "authorized_browser_workflow"
+      ],
+      "evidence": "tool surface available; KAPAY runtime linkage not observed",
+      "mutations": false
+    },
+    {
+      "id": "posthog",
+      "status": "not_connected",
+      "capabilities": [
+        "product_telemetry"
+      ],
+      "evidence": "tool surface available; KAPAY runtime linkage not observed",
+      "mutations": false
+    },
+    {
+      "id": "vercel",
+      "status": "not_connected",
+      "capabilities": [
+        "deployment_tooling"
+      ],
+      "evidence": "tool surface available; KAPAY runtime linkage not observed",
+      "mutations": false
+    },
+    {
+      "id": "n8n",
+      "status": "not_connected",
+      "capabilities": [
+        "workflow_orchestration"
+      ],
+      "evidence": "no live runtime evidence",
+      "mutations": false
+    },
+    {
+      "id": "apps_script",
+      "status": "not_connected",
+      "capabilities": [
+        "scheduled_automation"
+      ],
+      "evidence": "no live runtime evidence",
+      "mutations": false
+    },
+    {
+      "id": "telegram",
+      "status": "not_connected",
+      "capabilities": [
+        "operator_notification"
+      ],
+      "evidence": "no live runtime evidence",
+      "mutations": false
+    },
+    {
+      "id": "admitad",
+      "status": "not_connected",
+      "capabilities": [
+        "affiliate_attribution",
+        "conversion_postback"
+      ],
+      "evidence": "no live OAuth/webhook evidence",
+      "mutations": false
+    },
+    {
+      "id": "rewardful",
+      "status": "not_connected",
+      "capabilities": [
+        "affiliate_attribution",
+        "commission_tracking"
+      ],
+      "evidence": "no live OAuth/webhook evidence",
+      "mutations": false
+    }
+  ],
+  "policy": {
+    "read_only": true,
+    "provider_writes": false,
+    "automatic_merge": false,
+    "automatic_rebase": false,
+    "automatic_cherry_pick": false,
+    "production_deploy": false,
+    "supabase_migrations": false,
+    "rls_changes": false,
+    "secret_access": false,
+    "paid_actions": false,
+    "human_review_required": true
+  },
+  "findings": [
+    {
+      "id": "lineage_drift",
+      "severity": "high",
+      "decision": "hold",
+      "detail": "Candidate compare is 8 ahead / 20 behind; previous PR #75 snapshot records 6 ahead / 20 behind."
+    },
+    {
+      "id": "worker_query_redaction",
+      "severity": "high",
+      "decision": "hold",
+      "detail": "Persisted Worker logs with query-string redaction disabled require review."
+    },
+    {
+      "id": "supabase_evidence_stale",
+      "severity": "high",
+      "decision": "hold",
+      "detail": "No current Supabase refresh; known migration and CRM RLS risks remain."
+    },
+    {
+      "id": "runtime_linkage_unproven",
+      "severity": "medium",
+      "decision": "hold",
+      "detail": "Tool availability is not proof of application runtime integration."
+    }
+  ]
+}
