@@ -64,5 +64,13 @@ check("report digest deterministic", r1["report_digest"] == r2["report_digest"])
 check("provider evidence digests are bound", r1.dig("metrics", "provider_evidence_digests").keys.sort == %w[cloudflare github supabase])
 check("authority remains disabled", r1["authority"].values_at("provider_invoked", "credentials_accessed", "database_written", "adapter_activated", "production_mutation", "execution_authorized").all? { |v| v == false })
 
+s = fixture
+s["authority"]["adapter_activated"] = true
+check("claimed snapshot authority quarantined", E.evaluate(s)["decision"] == "quarantine")
+
+s = fixture
+s["lineage"].delete("independent_verifier_report_digest")
+check("missing release verifier evidence held", E.evaluate(s)["reasons"].include?("independent_verifier_report_digest_invalid"))
+
 check("malformed input quarantined", E.evaluate("bad")["decision"] == "quarantine")
-puts "17 tests, 17 assertions"
+puts "19 tests, 19 assertions"
