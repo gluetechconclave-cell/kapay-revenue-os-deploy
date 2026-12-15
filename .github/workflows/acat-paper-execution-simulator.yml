@@ -1,0 +1,24 @@
+name: ACAT Paper Execution Simulator
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-paper-execution-simulator.rb'
+      - 'tests/acat-paper-execution-simulator-test.rb'
+      - 'tests/fixtures/acat-paper-execution-valid.json'
+      - 'docs/schemas/acat-paper-execution-report.schema.json'
+      - '.github/workflows/acat-paper-execution-simulator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paper-execution-simulator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -c scripts/acat-paper-execution-simulator.rb
+      - run: ruby tests/acat-paper-execution-simulator-test.rb
+      - run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-paper-execution-valid.json")); JSON.parse(File.read("docs/schemas/acat-paper-execution-report.schema.json"))'
+      - run: ruby scripts/acat-paper-execution-simulator.rb tests/fixtures/acat-paper-execution-valid.json

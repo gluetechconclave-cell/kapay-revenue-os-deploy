@@ -1,0 +1,15 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"ACAT Paper Execution Report","type":"object",
+ "required":["schema","version","decision","reasons","market_data_digest","orders","metrics","authority","report_digest"],
+ "properties":{"schema":{"const":"acat.paper-execution-report"},"version":{"const":1},
+ "decision":{"enum":["paper_simulation_ready_for_human_review","hold","quarantine"]},
+ "reasons":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+ "market_data_digest":{"type":["string","null"]},
+ "orders":{"type":"array","items":{"type":"object","required":["order_id","side","type","status","requested_quantity","filled_quantity","remaining_quantity","average_fill_price","notional","fees","fills"],
+ "properties":{"order_id":{"type":"string"},"side":{"enum":["buy","sell"]},"type":{"enum":["market","limit"]},"status":{"enum":["filled","partially_filled","unfilled","expired"]},
+ "requested_quantity":{"type":"number"},"filled_quantity":{"type":"number"},"remaining_quantity":{"type":"number"},"average_fill_price":{"type":["number","null"]},
+ "notional":{"type":"number"},"fees":{"type":"number"},"fills":{"type":"array"}},"additionalProperties":false}},
+ "metrics":{"type":"object"},"authority":{"type":"object","required":["exchange_contacted","account_accessed","credentials_accessed","real_order_created","real_order_cancelled","funds_transferred","portfolio_written","memory_written","database_written","live_mode_enabled","order_submission_enabled","human_review_required"],
+ "properties":{"exchange_contacted":{"const":false},"account_accessed":{"const":false},"credentials_accessed":{"const":false},"real_order_created":{"const":false},"real_order_cancelled":{"const":false},"funds_transferred":{"const":false},"portfolio_written":{"const":false},"memory_written":{"const":false},"database_written":{"const":false},"live_mode_enabled":{"const":false},"order_submission_enabled":{"const":false},"human_review_required":{"const":true}},"additionalProperties":false},
+ "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}},"additionalProperties":false
+}

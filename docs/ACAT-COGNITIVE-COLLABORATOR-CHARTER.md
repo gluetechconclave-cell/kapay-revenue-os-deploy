@@ -260,3 +260,14 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Replay identical evidence under pinned evaluator versions and produce stable event, bar and report digests.
 - Paper/Shadow fills remain simulated and separately reconciled; replay does not authorize live orders.
 - Live execution remains disabled until the independent 3A.74 governance and explicit owner-approval gates are satisfied.
+
+
+## 19. Federated Paper Execution Simulation & Fill Quality Benchmarking (3A.76)
+
+- Run strategy order intents only in a deterministic simulated execution environment.
+- Pin market-data evidence and evaluator parameters; preserve source/event provenance.
+- Model top-of-book spread, displayed liquidity, participation caps, latency, expiry, partial fills and fees.
+- Share simulated liquidity deterministically across competing paper orders; never double-spend displayed size.
+- Report filled, partial, unfilled and expired outcomes with remaining quantity and execution costs.
+- Treat all fill results as model outputs, not evidence of guaranteed real-world execution.
+- Keep exchange order APIs, credentials, capital movement and Live execution outside the Paper runtime.

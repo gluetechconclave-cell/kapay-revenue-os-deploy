@@ -1782,3 +1782,14 @@ The Market Data Satellite is a read-only evidence producer. Each event carries v
 Replay output includes canonical event and bar digests, counts, freshness and integrity findings. Missing sequence ranges or events beyond the configured lateness bound cause a hold; malformed identities, duplicate IDs/sequences, impossible timestamps or invalid prices quarantine. The evaluator never invents missing ticks, interpolates prices or treats absent data as zero. A deterministic replay is an evidence artifact for strategy evaluation, not a claim that simulated fills match real execution.
 
 This stage is offline and fixture-driven. It does not open exchange streams, poll REST endpoints, access accounts or credentials, create orders, alter portfolio/risk state, write Memory/DB, enable Live mode or arm an execution gateway. A future read-only provider adapter must be separately permission-scoped and audited; live execution remains a distinct trust domain governed by 3A.74.
+
+
+## 3A.76 — Federated Paper Execution Simulation & Fill Quality Benchmarking
+
+The Paper Execution Satellite consumes a pinned, validated market-event set and hypothetical order intents. It deterministically simulates market and limit order interaction with observed top-of-book quotes, quote depth, configured participation caps, strategy latency, order expiry, spread-based slippage ceilings, partial fills and fees. Shared quote liquidity is consumed once across orders in deterministic priority order, preventing multiple strategies from claiming the same displayed quantity.
+
+Each order result includes lifecycle status, fills, average fill price, filled and remaining quantity, notional, fees and modeled spread cost. The report binds the exact market-event digest and simulation configuration. Missing or stale quote evidence holds the run; malformed identities, duplicate sequences, invalid order parameters or impossible prices quarantine.
+
+This is deliberately a conservative top-of-book model, not a full exchange matching engine. It does not model hidden liquidity, queue position, market impact beyond observed spread, adverse selection, exchange-specific matching priority or guaranteed fills. Those assumptions must remain visible in benchmark comparisons.
+
+The runtime is offline and simulated-only. It does not connect to exchange order APIs, access accounts or credentials, create/cancel/replace real orders, transfer funds, mutate portfolio/risk state, write Memory/DB, enable Live mode or arm an execution gateway. Live pilot authorization remains separate under 3A.74.

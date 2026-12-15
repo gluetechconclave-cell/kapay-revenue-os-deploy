@@ -1,0 +1,12 @@
+{
+ "schema":"acat.paper-execution-request","version":1,"mode":"paper_simulation_only",
+ "venue":"binance","symbol":"BTCUSDT","fee_bps":10.0,"strategy_latency_ms":0,
+ "max_quote_age_ms":250,"max_participation_rate":0.5,
+ "quotes":[
+  {"event_id":"q-001","source_id":"market-feed-a","venue":"binance","symbol":"BTCUSDT","sequence":1,"event_time_ms":1000,"captured_at_ms":1050,"bid":99.0,"ask":101.0,"bid_qty":2.0,"ask_qty":2.0},
+  {"event_id":"q-002","source_id":"market-feed-a","venue":"binance","symbol":"BTCUSDT","sequence":2,"event_time_ms":2000,"captured_at_ms":2050,"bid":100.0,"ask":102.0,"bid_qty":2.0,"ask_qty":2.0}
+ ],
+ "orders":[
+  {"order_id":"paper-order-001","symbol":"BTCUSDT","side":"buy","type":"market","quantity":2.0,"created_at_ms":900,"expires_at_ms":3000,"max_slippage_bps":150.0}
+ ]
+}
