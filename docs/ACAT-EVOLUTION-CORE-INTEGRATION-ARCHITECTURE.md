@@ -1692,3 +1692,16 @@ Binance remains venue-native for its own market observations; TraderSpy and Coin
 3A.69 reuses GitHub for versioned contracts/tests, existing Workers as a candidate stateless ingestion surface after runtime review, existing Supabase only after tenant/RLS approval, and aggregate observability without sensitive payloads. It creates no duplicate database, gateway, event bus or scheduler. No provider handshake, credential access, subscription, DB write, production mutation or paid action is performed by the contract stage.
 
 The 3A.70 Forward Paper Engine must consume only validated observations from this fabric and remain technically isolated from all live order endpoints and credentials. 3A.69 status is contract design complete / runtime unverified; implementation review and acceptance tests remain required.
+
+
+---
+
+## 32. ACAT 3A.70 — Forward Paper Trading Engine
+
+3A.70 adds an offline deterministic paper-simulation kernel that accepts only an explicitly paper-mode order intent and a validated, fresh, non-conflicted market observation. It simulates buys against ask and sells against bid, applies explicit fee/slippage assumptions, enforces a configured per-order notional cap, and emits deterministic fill/ledger identities with a machine-readable authority boundary.
+
+The implementation has no HTTP client, exchange SDK, credentials, signing code, order endpoint or network dispatch. A simulated fill is not an exchange order. The current fixture is synthetic and proves only deterministic evaluator behavior; it does not prove live market-data capture, continuous forward processing, persistent portfolio state, profitability or deployment.
+
+The initial kernel deliberately excludes streaming subscriptions, durable ledger persistence, partial/depth fills, funding/borrow accrual, portfolio-level drawdown enforcement and a deployed kill switch. These remain explicit acceptance gates. Persistent user portfolio state cannot be added to Supabase until the recorded tenant-isolation/RLS blockers are resolved and reviewed.
+
+Live trading remains disabled and separate. Any future live pilot requires a dedicated venue/account integration, trade-only least-privilege credentials in external secret storage, exact order-digest approval, independent risk and kill-switch controls, reconciliation, failure-injection evidence and explicit owner approval. No 3A.70 action grants live execution authority.
