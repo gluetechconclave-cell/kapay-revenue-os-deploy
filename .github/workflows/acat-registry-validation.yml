@@ -27,6 +27,8 @@ on:
       - "docs/ACAT-AUTOMATION-CREDENTIAL-REGISTRY.v1.yaml"
       - "docs/schemas/acat-automation-credential-governance-report.schema.json"
       - ".github/workflows/acat-registry-validation.yml"
+  push:
+    branches: ['feature/acat-3a67-authentic-autonomous-automation-credential-governance']
   workflow_dispatch:
 
 permissions:
