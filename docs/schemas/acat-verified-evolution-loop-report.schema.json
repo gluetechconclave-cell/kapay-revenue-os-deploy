@@ -170,6 +170,9 @@
         },
         "deployment_authorized": {
           "const": false
+        },
+        "human_review_required": {
+          "const": true
         }
       },
       "additionalProperties": false
