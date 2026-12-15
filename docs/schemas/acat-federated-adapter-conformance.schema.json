@@ -1,0 +1,19 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"https://kapay-revenue-os.pages.dev/schemas/acat-federated-adapter-conformance.schema.json",
+ "title":"ACAT Federated Adapter Conformance Input","type":"object","additionalProperties":false,
+ "required":["manifest","adapters"],
+ "properties":{
+  "manifest":{"type":"object","required":["inventory_id","policy_digest","observed_at","max_age_seconds","environment","paid_actions_approved"],"properties":{
+   "inventory_id":{"type":"string","minLength":3},"policy_digest":{"$ref":"#/$defs/digest"},"observed_at":{"type":"integer","minimum":1},
+   "max_age_seconds":{"type":"integer","minimum":1,"maximum":604800},"environment":{"enum":["development","preview","production"]},"paid_actions_approved":{"type":"boolean"}}},
+  "adapters":{"type":"array","minItems":1,"items":{"type":"object","required":["adapter_id","provider","contract_version","runtime_plane","observed_runtime_plane","declared_scopes","observed_scopes","declared_capabilities","observed_capabilities","data_classification","max_classification","environment","status","cost_class","operation_classes","evidence_digest","evidence_age_seconds","idempotency_supported","audit_supported","human_approval_required","timeout_ms"],"properties":{
+   "adapter_id":{"type":"string"},"provider":{"type":"string"},"contract_version":{"type":"string"},"runtime_plane":{"enum":["assistant_control_plane","project_runtime_plane","governance_plane"]},"observed_runtime_plane":{"enum":["assistant_control_plane","project_runtime_plane","governance_plane"]},
+   "declared_scopes":{"type":"array","items":{"type":"string"}},"observed_scopes":{"type":"array","items":{"type":"string"}},"declared_capabilities":{"type":"array","items":{"type":"string"}},"observed_capabilities":{"type":"array","items":{"type":"string"}},
+   "data_classification":{"enum":["public","internal","confidential","restricted"]},"max_classification":{"enum":["public","internal","confidential","restricted"]},
+   "environment":{"enum":["development","preview","production"]},"status":{"enum":["active","degraded","disabled","unknown"]},"cost_class":{"enum":["free","free_tier","paid"]},
+   "operation_classes":{"type":"array","items":{"enum":["read","write","deploy","message","financial"]}},"evidence_digest":{"$ref":"#/$defs/digest"},
+   "evidence_age_seconds":{"type":"integer","minimum":0},"idempotency_supported":{"type":"boolean"},"audit_supported":{"type":"boolean"},"human_approval_required":{"type":"boolean"},"timeout_ms":{"type":"integer","minimum":1,"maximum":300000}}}}
+ },
+ "$defs":{"digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}
+}
