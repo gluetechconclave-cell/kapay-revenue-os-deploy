@@ -1831,3 +1831,39 @@ cognitive_coarchitect_doctrine:
   background_self_modification: false
   production_mutation_without_approval: false
   status: "proposed_governance_doctrine"
+
+ 
+# ACAT 3A.48 — Independent Trust Roots & Recovery Barrier Attestation
+independent_trust_roots_barrier_attestation_3a48:
+  evidence_document: "docs/ACAT-3A48-INDEPENDENT-TRUST-ROOTS-AND-RECOVERY-BARRIER-ATTESTATION.md"
+  implementation:
+    evaluator: "scripts/acat-independent-trust-roots-barrier-attestation.rb"
+    tests: "tests/acat-independent-trust-roots-barrier-attestation-test.rb"
+    schema: "docs/schemas/acat-independent-trust-roots-barrier-attestation-report.schema.json"
+    fixture: "tests/fixtures/acat-independent-trust-roots-barrier-attestation-valid.json"
+    workflow: ".github/workflows/acat-independent-trust-roots-barrier-attestation.yml"
+  trust_model:
+    independent_root_registry_pin: true
+    independent_anchor_registry_pin: true
+    registry_sequence_anti_rollback: true
+    ed25519_anchor_signatures: true
+    signed_coordinator_barrier: true
+    issuer_domain_quorum: true
+    automatic_root_rotation: false
+    automatic_trust_promotion: false
+  decisions: [barrier_attested_for_review, hold, quarantine]
+  authority:
+    trust_promotion: false
+    registry_update: false
+    root_rotation: false
+    revocation_execution: false
+    checkpoint_restore_or_rollback: false
+    runtime_restart: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_independent_trust_and_barrier_evaluator"

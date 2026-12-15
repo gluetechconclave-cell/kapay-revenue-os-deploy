@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Independent Trust Roots & Barrier Attestation Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "evaluation_time",
+    "root_registry_digest",
+    "anchor_registry_digest",
+    "root_registry_sequence",
+    "anchor_registry_sequence",
+    "required_satellite_count",
+    "verified_anchor_count",
+    "independent_anchor_issuer_domains",
+    "coordinator_signature_checked",
+    "holds",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.independent-trust-roots-barrier-attestation-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "barrier_attested_for_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "evaluation_time": {
+      "type": "string"
+    },
+    "root_registry_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "anchor_registry_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "root_registry_sequence": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "anchor_registry_sequence": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "required_satellite_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "verified_anchor_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "independent_anchor_issuer_domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coordinator_signature_checked": {
+      "type": "boolean"
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trust_promotion",
+        "anchor_registry_update",
+        "root_rotation",
+        "revocation_execution",
+        "checkpoint_restore",
+        "rollback_execution",
+        "event_replay",
+        "runtime_restart",
+        "provider_calls",
+        "database_writes",
+        "production_mutations",
+        "human_approval_required"
+      ],
+      "properties": {
+        "trust_promotion": {
+          "const": false
+        },
+        "anchor_registry_update": {
+          "const": false
+        },
+        "root_rotation": {
+          "const": false
+        },
+        "revocation_execution": {
+          "const": false
+        },
+        "checkpoint_restore": {
+          "const": false
+        },
+        "rollback_execution": {
+          "const": false
+        },
+        "event_replay": {
+          "const": false
+        },
+        "runtime_restart": {
+          "const": false
+        },
+        "provider_calls": {
+          "const": false
+        },
+        "database_writes": {
+          "const": false
+        },
+        "production_mutations": {
+          "const": false
+        },
+        "human_approval_required": {
+          "const": true
+        }
+      }
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
