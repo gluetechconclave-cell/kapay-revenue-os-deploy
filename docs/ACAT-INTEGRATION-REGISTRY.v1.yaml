@@ -2057,3 +2057,43 @@ federated_meta_learning_calibration_3a53:
     database_writes: false
     production_mutations: false
   status: "draft_offline_meta_learning_calibration_and_strategy_proposal"
+
+
+# ACAT 3A.54 — Federated Evidence Feedback & Cross-Satellite Learning Loop
+federated_evidence_feedback_loop_3a54:
+  evidence_document: "docs/ACAT-3A54-FEDERATED-EVIDENCE-FEEDBACK-LOOP.md"
+  implementation:
+    evaluator: "scripts/acat-federated-evidence-feedback-loop.rb"
+    tests: "tests/acat-federated-evidence-feedback-loop-test.rb"
+    fixture: "tests/fixtures/acat-federated-evidence-feedback-loop-valid.json"
+    schema: "docs/schemas/acat-federated-evidence-feedback-report.schema.json"
+    workflow: ".github/workflows/acat-federated-evidence-feedback-loop.yml"
+  upstream_contracts: ["3A.39 provider evidence", "3A.40 issuer trust", "3A.41 semantic evidence graph", "3A.44 verified knowledge gate", "3A.49 transparency governance", "3A.51 exchange privacy attestation", "3A.53 meta-learning calibration"]
+  controls:
+    immutable_event_identity: true
+    per_satellite_sequence_uniqueness: true
+    evidence_and_attestation_digest_references: true
+    distinct_source_and_satellite_thresholds: true
+    independent_reviewer_quorum: 2
+    preserve_support_refute_conflicts: true
+    no_majority_vote_truth_resolution: true
+    deterministic_report_digest: true
+  decisions: [feedback_coherent_for_human_knowledge_review, hold, quarantine]
+  authority:
+    memory_written: false
+    knowledge_promoted: false
+    trust_changed: false
+    permissions_changed: false
+    runtime_route_changed: false
+    provider_invoked: false
+    event_dispatched: false
+    database_written: false
+    production_mutation: false
+    human_approval_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_feedback_reconciliation_review_packet"

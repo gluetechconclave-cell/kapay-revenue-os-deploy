@@ -1,0 +1,52 @@
+{
+  "manifest": {
+    "feedback_batch_id": "acat-3a54-fixture",
+    "manifest_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_version": "acat-feedback-policy-1",
+    "claim_ids": [
+      "claim-1"
+    ],
+    "satellite_ids": [
+      "cognitive",
+      "research"
+    ],
+    "minimum_events_per_claim": 2,
+    "minimum_distinct_sources": 2,
+    "minimum_distinct_satellites": 2
+  },
+  "feedback_events": [
+    {
+      "event_id": "fb-1",
+      "claim_id": "claim-1",
+      "satellite_id": "cognitive",
+      "sequence": 1,
+      "disposition": "support",
+      "evidence_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "trust_report_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "privacy_report_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source_ids": [
+        "source-a",
+        "source-b"
+      ],
+      "reviewer_id": "reviewer-a",
+      "independent_review": true,
+      "confidence": 0.91
+    },
+    {
+      "event_id": "fb-2",
+      "claim_id": "claim-1",
+      "satellite_id": "research",
+      "sequence": 1,
+      "disposition": "support",
+      "evidence_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "trust_report_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "privacy_report_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source_ids": [
+        "source-c"
+      ],
+      "reviewer_id": "reviewer-b",
+      "independent_review": true,
+      "confidence": 0.88
+    }
+  ]
+}
