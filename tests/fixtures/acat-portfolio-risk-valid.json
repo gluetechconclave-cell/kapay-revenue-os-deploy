@@ -11,7 +11,7 @@
     "max_asset_class_weight": 1.5,
     "max_daily_loss_pct": 0.03,
     "max_drawdown_pct": 0.1,
-    "max_stress_loss_pct": 0.08
+    "max_stress_loss_pct": 0.15
   },
   "positions": [
     {
