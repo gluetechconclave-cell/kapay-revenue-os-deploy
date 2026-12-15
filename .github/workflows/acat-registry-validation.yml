@@ -27,6 +27,9 @@ on:
       - "scripts/acat-collaboration-mesh.rb"
       - "tests/acat-collaboration-mesh-test.rb"
       - ".github/workflows/acat-registry-validation.yml"
+  push:
+    branches:
+      - feature/acat-3a43-collaborative-capability-federation
   workflow_dispatch:
 
 permissions:
