@@ -1610,3 +1610,12 @@ Q-Branch «квантовая репликация» трактуется как
 ## 24. ACAT 3A.60 — Skill supply-chain gate
 
 3A.60 добавляет offline gate: artifact inventory, provenance binding, SBOM, scan evidence, constrained read-only sandbox plan и rollback proof. Результаты: `skill_package_eligible_for_human_review`, `hold`, `quarantine`. Реализация проверяет переданные метаданные, не исполняет артефакты, не создаёт OS/container isolation, не проводит malware scanning и не верифицирует подписи. Для реального promotion необходимы isolated runner, cryptographic verifier с независимым trust root, egress/secret isolation, quotas, security review, human approval и rollback rehearsal. Production authority выключена.
+
+
+### 24.1 Signed Release Lineage sub-gate
+
+The 3A.60 supply-chain gate is extended with a cross-provider release-lineage verifier. It reuses the existing 3A.40 Ed25519 verifier and pins the exact GitHub repository/branch/commit to the Cloudflare Pages deployment ID/commit and the Supabase project, applied migration ledger and deployed Edge Function versions/digests. It does not introduce another trust registry, queue, database, event bus or scheduler.
+
+The skill-artifact evaluator remains metadata/provenance review only; the release-lineage sub-gate independently verifies signed provider evidence and exact runtime bindings. Neither evaluator executes candidate skills or promotes artifacts. SBOM, malware/dependency scans, isolated execution and rollback rehearsal remain separate required evidence; no sandbox or malware scanner is claimed to have run merely because its evidence fields exist.
+
+Live 2026-12-15 evidence confirms GitHub → Pages exact commit binding, 20/20 migration version/name/source-path correspondence, and byte-identical source plus SHA-256 parity for `affiliate-click` v1 and `affiliate-postback` v2. Migration runtime SQL checksums remain unavailable from the Supabase ledger; both functions still require explicit function-level auth review because `verify_jwt=false`. Therefore release decision remains `hold`.
