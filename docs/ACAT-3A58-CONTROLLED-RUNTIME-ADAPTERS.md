@@ -11,7 +11,7 @@ This stage adds deterministic request planning, provider-specific read-only endp
 - All adapter manifests remain `enabled=false` under 3A.53.
 - The runtime accepts only a validated manifest and a narrowly typed read operation.
 - Provider request construction is deterministic and limited to explicitly supported GitHub, Cloudflare, and Supabase read endpoints.
-- The default transport is absent. Without an explicitly injected transport, the result is `not_executed`.
+- The default live transport is absent. Live mode rejects disabled manifests before invoking any transport. The only exercised transport mode is explicitly named `synthetic_test`, uses a caller-injected test double, and labels results `synthetic_transport_only`.
 - The included test transport is synthetic and never reaches the network.
 - No secret values are accepted in manifests, task envelopes, receipts, logs, or test fixtures. Credential references remain labels only.
 - A future live transport requires a separately reviewed activation envelope, verified approval/signature, provider-side least-privilege scopes, kill-switch integration, rate/quota limits and rollback evidence. This stage does not pretend those controls already exist.
@@ -72,6 +72,6 @@ No live provider calls, OAuth changes, secret reads/writes, Worker changes, Page
 - Unsupported provider/capability/resource combinations fail closed.
 - Manifests must pass 3A.53 and remain disabled by default.
 - No transport means no execution.
-- Synthetic transport tests cover success, redaction, timeout, transient failure, quota, circuit breaker, invalid host/path and response-size ceiling.
+- Synthetic transport tests cover receipt construction, redaction, transient failure, quota, circuit breaker, invalid host/path and response-size ceiling. No real provider transport is shipped or invoked.
 - Every result states `authority_granted=false`, `provider_mutations=false`, `production_approved=false`.
 - CI executes offline only.
