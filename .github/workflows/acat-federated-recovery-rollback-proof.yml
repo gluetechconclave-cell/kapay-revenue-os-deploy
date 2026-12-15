@@ -1,0 +1,31 @@
+name: ACAT Federated Recovery & Rollback Proof
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-recovery-rollback-proof.rb'
+      - 'tests/acat-federated-recovery-rollback-proof-test.rb'
+      - 'tests/fixtures/acat-federated-recovery-rollback-proof-valid.json'
+      - 'docs/schemas/acat-federated-recovery-rollback-proof-report.schema.json'
+      - 'docs/ACAT-3A47-*'
+      - 'docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDERATED-SELF-IMPROVEMENT.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-recovery-rollback-proof.yml'
+  push:
+    branches: ['feature/acat-3a47-federated-recovery-rollback-proof']
+permissions:
+  contents: read
+jobs:
+  federated-recovery-rollback-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-recovery-rollback-proof.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-federated-recovery-rollback-proof-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-recovery-rollback-proof-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-federated-recovery-rollback-proof-valid.json")); abort "wrong fixture" unless j["checkpoints"].is_a?(Array) && j["recovery_manifest"].is_a?(Hash)'

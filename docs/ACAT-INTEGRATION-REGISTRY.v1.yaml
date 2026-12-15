@@ -1779,3 +1779,55 @@ federated_trust_event_journal_3a46:
     database_writes: false
     production_mutations: false
   status: "draft_offline_trust_and_journal_evaluator"
+
+
+# ACAT 3A.47 — Federated Recovery Checkpoints & Rollback Proof
+federated_recovery_rollback_proof_3a47:
+  evidence_document: "docs/ACAT-3A47-FEDERATED-RECOVERY-CHECKPOINTS-AND-ROLLBACK-PROOF.md"
+  implementation:
+    evaluator: "scripts/acat-federated-recovery-rollback-proof.rb"
+    tests: "tests/acat-federated-recovery-rollback-proof-test.rb"
+    schema: "docs/schemas/acat-federated-recovery-rollback-proof-report.schema.json"
+    fixture: "tests/fixtures/acat-federated-recovery-rollback-proof-valid.json"
+    workflow: ".github/workflows/acat-federated-recovery-rollback-proof.yml"
+  upstream_contracts: ["3A.40 cryptographic attestation", "3A.46 immutable event journal"]
+  checkpoint_integrity:
+    signature_algorithm: "Ed25519"
+    digest_algorithm: "SHA-256"
+    monotonic_generation: true
+    journal_head_binding: true
+    independent_high_water_anchor: true
+    cross_satellite_barrier_manifest: true
+  authority:
+    restore_or_rollback_authorized: false
+    authority_expansion: false
+    policy_or_permission_mutation: false
+    runtime_restart: false
+    human_approval_required: true
+  execution:
+    provider_calls: false
+    credential_access: false
+    database_writes: false
+    production_mutations: false
+  decisions: [recovery_coherent_for_review, hold, quarantine]
+  status: "draft_offline_recovery_and_rollback_evaluator"
+
+
+# ACAT Cognitive Co-Architect & Federated Self-Improvement Doctrine
+cognitive_coarchitect_doctrine:
+  evidence_document: "docs/ACAT-COGNITIVE-COARCHITECT-AND-FEDERATED-SELF-IMPROVEMENT.md"
+  role: "bounded_cognitive_co_architect"
+  external_satellites:
+    - reasoning_models
+    - research_and_search
+    - github_code_and_ci
+    - cloudflare_runtime_and_delivery
+    - supabase_structured_state
+    - independent_evaluation
+    - observability
+  evolution_loop: ["observe", "hypothesize", "specify", "prototype", "test", "shadow", "review", "promote"]
+  q_branch_replication: "parallel_hypothesis_exploration_metaphor"
+  autonomous_authority_expansion: false
+  background_self_modification: false
+  production_mutation_without_approval: false
+  status: "proposed_governance_doctrine"
