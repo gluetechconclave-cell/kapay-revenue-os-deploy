@@ -1856,3 +1856,14 @@ The contract models submit/accept/fill/cancel/reject/expire/uncertain states, mo
 The contract is an offline evaluator only. It makes no network requests and cannot submit or cancel orders. Provider selection remains an explicit owner decision. Testnet credentials, if later approved, belong only in a secret manager; no credentials belong in source code, issue comments or chat.
 
 This stage advances autonomous interoperability: satellites exchange normalized, correlated, verifiable events, while authority remains separated. Strategy proposes, Risk Authority decides, adapter translates only approved intent, ledger reconciles, observability correlates, and the human owner governs venue selection and production promotion.
+
+
+## 3A.83 — Federated Autonomy Control Plane
+
+ACAT adds a common evidence rendezvous across market data, strategy, Paper, Risk, execution adapter, reconciliation and observability. Each satellite publishes a commit-pinned, digest-bound evidence envelope under a shared correlation ID. The control plane validates completeness and provenance, propagates hold/quarantine states and emits only a human-review state. It does not grant execution permissions.
+
+Autonomous collaboration is bounded to read-only collection, normalization, replay, simulation, comparison, evidence packaging, CI and alerts. Strategy cannot approve itself; market-data providers cannot access account credentials; Risk cannot be bypassed by an orchestrator; an execution adapter cannot infer Live authority from a successful Paper report. Uncertain order state requires query and reconciliation before retry with the same client order identity.
+
+Paper/Shadow is the priority operating lane, but production activation requires a persistent runtime, durable tenant-isolated ledger, operational monitoring and recovery evidence. Live is a distinct trust domain requiring explicit venue approval, trade-only credentials in an approved secret manager, independent human approvals, point-of-execution risk validation, kill switch, reconciliation and incident drills. Transfers and withdrawals remain disabled.
+
+Q-Branches are parallel, versioned hypotheses evaluated on identical pinned evidence and common benchmarks. Verified artifacts may be reused with provenance and regression tests; model identity, weights, credentials, trust roots and permissions are never replicated. This is controlled software evolution, not autonomous model self-modification.
