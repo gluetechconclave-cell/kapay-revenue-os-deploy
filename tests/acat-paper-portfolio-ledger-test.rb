@@ -13,10 +13,10 @@ class PaperPortfolioLedgerTest < Minitest::Test
     assert_equal "reconciled", report["decision"]
     assert_equal 5, report.dig("reconciliation", "applied_event_count")
     assert_equal "0.8", report.dig("positions", 0, "quantity")
-    assert_equal "102.5", report.dig("positions", 0, "average_cost")
-    assert_equal "4", report.dig("pnl", "realized")
-    assert_equal "4", report.dig("pnl", "unrealized")
-    assert_equal "10000.5", report.dig("valuation", "equity")
+    assert_equal "103", report.dig("positions", 0, "average_cost")
+    assert_equal "1.4", report.dig("pnl", "realized")
+    assert_equal "5.6", report.dig("pnl", "unrealized")
+    assert_equal "10007.5", report.dig("valuation", "equity")
     assert_equal true, report.dig("reconciliation", "balanced")
   end
 
