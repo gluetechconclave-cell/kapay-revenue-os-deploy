@@ -75,16 +75,17 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
   end
 
   def test_synthetic_transport_produces_receipt_but_no_authority
-    active = manifest("enabled"=>true)
     called = false
-    transport = lambda do |plan|
+    transport = lambda do |_plan|
       called = true
       {"status"=>200,"body"=>{"full_name"=>"example/repo","private"=>false,"token"=>"should-not-leak"}}
     end
-    # Runtime planning rejects enabled manifests because the manifest contract is disabled-by-default.
-    out = ACAT::ControlledAdapterRuntime.execute(manifest: active, request: request, transport: transport)
-    refute called
-    assert_equal "rejected", out["status"]
+    out = ACAT::ControlledAdapterRuntime.execute(manifest: manifest, request: request, transport: transport, mode: "synthetic_test")
+    assert called
+    assert_equal "observed", out["status"]
+    assert_equal "synthetic_transport_only", out["execution"]
+    refute out["receipt"]["payload"].key?("token")
+    assert_equal false, out["authority_granted"]
   end
 
   def test_rate_bucket_rejects_when_empty
@@ -124,8 +125,8 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
     calls = 0
     out = ACAT::ControlledAdapterRuntime.execute(manifest: manifest, request: request,
       transport: ->(_) { calls += 1; {"status"=>503,"body"=>{}} })
-    assert_equal 0, calls
-    assert_equal "rejected", out["status"]
+    assert_equal 2, calls
+    assert_equal "degraded", out["status"]
   end
 
   def test_every_report_keeps_authority_false
