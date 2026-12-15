@@ -30,11 +30,14 @@ module ACATAutomationCredentialGovernance
   def evaluate(input)
     holds = []
     quarantine = []
+    limitations = []
     unless input.is_a?(Hash) && input["schema"] == "acat.automation-credential-governance" && input["version"] == 1
-      return report("quarantine", ["invalid_contract_schema"], [], [])
+      return report("quarantine", ["invalid_contract_schema"], [], [], [])
     end
+    mode = input["mode"]
+    return report("quarantine", [], ["invalid_evaluation_mode"], [], []) unless %w[design_only live_evidence].include?(mode)
     providers = input["providers"]
-    return report("quarantine", [], ["providers_must_be_array"], []) unless providers.is_a?(Array)
+    return report("quarantine", [], ["providers_must_be_array"], [], []) unless providers.is_a?(Array)
 
     ids = providers.map { |item| item.is_a?(Hash) ? item["provider_id"] : nil }
     quarantine << "duplicate_or_missing_provider_identity" if ids.any? { |id| !id.is_a?(String) || id.empty? } || ids.uniq.length != ids.length
@@ -65,7 +68,7 @@ module ACATAutomationCredentialGovernance
 
       status = item["credential_status"]
       quarantine << "invalid_credential_status:#{id}" unless %w[unverified planned issued stored bound authenticated authorized tested preview_verified production_approved revoked expired quarantined unknown].include?(status)
-      holds << "credential_state_not_verified:#{id}" if %w[unverified unknown].include?(status)
+      holds << "credential_state_not_verified:#{id}" if %w[unverified unknown].include?(status) && mode == "live_evidence"
       if status != "unverified" && status != "planned"
         ref = item["evidence_ref"]
         holds << "missing_lifecycle_evidence:#{id}" unless ref.is_a?(String) && !ref.empty?
@@ -80,7 +83,9 @@ module ACATAutomationCredentialGovernance
       elsif scopes.any? { |scope| !scope.is_a?(String) || scope.empty? || FORBIDDEN_SCOPES.include?(scope) || scope.include?("*") }
         quarantine << "wildcard_or_invalid_capability:#{id}"
       end
-      holds << "provider_scopes_not_verified:#{id}" unless item["provider_scopes_verified"] == true
+      if item["provider_scopes_verified"] != true
+        mode == "design_only" ? limitations << "provider_scope_mapping_pending:#{id}" : holds << "provider_scopes_not_verified:#{id}"
+      end
       holds << "least_privilege_not_confirmed:#{id}" unless item["least_privilege"] == true
       holds << "rotation_policy_missing:#{id}" unless item["rotation_policy_days"].is_a?(Integer) && item["rotation_policy_days"].between?(1, 365)
       holds << "revocation_path_missing:#{id}" unless item["revocation_path_documented"] == true
@@ -105,10 +110,10 @@ module ACATAutomationCredentialGovernance
     else
       "credential_plan_coherent_for_human_review"
     end
-    report(decision, holds.uniq.sort, quarantine.uniq.sort, providers)
+    report(decision, holds.uniq.sort, quarantine.uniq.sort, providers, limitations.uniq.sort)
   end
 
-  def report(decision, holds, quarantine, providers)
+  def report(decision, holds, quarantine, providers, limitations = [])
     body = {
       "schema" => "acat.automation-credential-governance-report",
       "version" => 1,
@@ -117,6 +122,7 @@ module ACATAutomationCredentialGovernance
       "planned_or_unverified_count" => providers.count { |item| item.is_a?(Hash) && %w[planned unverified unknown].include?(item["credential_status"]) },
       "verified_credential_count" => providers.count { |item| item.is_a?(Hash) && %w[authenticated authorized tested preview_verified production_approved].include?(item["credential_status"]) },
       "holds" => holds,
+      "limitations" => limitations,
       "quarantine_reasons" => quarantine,
       "authority" => {
         "network_accessed" => false,
