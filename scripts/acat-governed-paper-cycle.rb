@@ -1,0 +1,40 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+require "json"
+require_relative "acat-strategy-risk-authority"
+require_relative "acat-paper-trading-cycle"
+
+module ACAT
+  module GovernedPaperCycle
+    module_function
+    def run(input)
+      return { "decision" => "deny", "reason" => "mode must be exactly paper" } unless input.is_a?(Hash) && input["mode"] == "paper"
+      risk_input = input.slice("mode", "risk_policy", "strategy_intent", "market_observation", "paper_order", "risk_context", "as_of_ms", "portfolio", "portfolio_ledger")
+      risk = StrategyRiskAuthority.evaluate(risk_input)
+      unless risk["decision"] == "allow_paper_only"
+        return { "schema" => "acat.governed-paper-cycle-report", "version" => 1,
+          "decision" => "risk_denied", "risk_decision" => risk, "paper_cycle" => nil,
+          "authority" => risk["authority"] || {} }
+      end
+      cycle_input = input.slice("mode", "strategy_intent", "market_observation", "paper_order", "as_of_ms", "limits", "prior_events", "portfolio")
+      paper = PaperTradingCycle.run(cycle_input)
+      {
+        "schema" => "acat.governed-paper-cycle-report", "version" => 1,
+        "decision" => paper["decision"] == "paper_cycle_reconciled" || paper["decision"] == "paper_no_fill" ? paper["decision"] : "paper_cycle_quarantined",
+        "risk_decision" => risk, "paper_cycle" => paper,
+        "authority" => { "strategy_generated" => false, "paper_only" => true,
+          "live_order_authorized" => false, "exchange_contacted" => false,
+          "credentials_accessed" => false, "funds_transferred" => false }
+      }
+    end
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  begin
+    puts JSON.pretty_generate(ACAT::GovernedPaperCycle.run(JSON.parse(STDIN.read)))
+  rescue StandardError => error
+    warn({ "error" => error.class.name, "message" => error.message }.to_json)
+    exit 1
+  end
+end
