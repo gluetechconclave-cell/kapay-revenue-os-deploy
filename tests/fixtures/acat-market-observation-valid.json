@@ -1,0 +1,24 @@
+{
+  "source": {
+    "provider_id": "binance.public.rest",
+    "venue": "binance",
+    "market_type": "spot",
+    "instrument_id": "binance:spot:BTC/USDT",
+    "symbol_native": "BTCUSDT",
+    "quote_currency": "USDT",
+    "provider_api_version": "spot-rest-v3"
+  },
+  "received_at_ms": 1800000000100,
+  "as_of_ms": 1800000000200,
+  "ttl_ms": 5000,
+  "correlation_id": "fixture-correlation-001",
+  "payload": {
+    "symbol": "BTCUSDT",
+    "bidPrice": "100.00",
+    "bidQty": "2.5",
+    "askPrice": "100.10",
+    "askQty": "3.0",
+    "eventTime": 1800000000000,
+    "lastUpdateId": 123456
+  }
+}
