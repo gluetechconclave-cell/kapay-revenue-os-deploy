@@ -2660,7 +2660,7 @@ authentic_autonomous_automation_credential_governance_3a67:
     schema: "docs/schemas/acat-automation-credential-governance-report.schema.json"
     validation_workflows:
     integration_registry: ".github/workflows/acat-registry-validation.yml"
-    credential_governance: ".github/workflows/acat-verified-evolution-loop.yml"
+    credential_governance: ".github/workflows/acat-registry-validation.yml"
   providers: [GitHub, Cloudflare, Supabase, CircleCI, Buildkite, Vercel, PostHog, CoinMarketCap, Context7]
   controls:
     provider_prefixed_secret_names: true
