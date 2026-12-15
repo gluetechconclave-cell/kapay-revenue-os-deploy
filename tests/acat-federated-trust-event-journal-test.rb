@@ -33,7 +33,7 @@ x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"][0]["payload"]["s
 check("payload tampering quarantined",J.evaluate(x)["decision"]=="quarantine")
 x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"].reverse!
 check("out of order quarantined",J.evaluate(x)["quarantine_reasons"].any?{|r|r.start_with?("journal_out_of_order:")})
-x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"][1]["sequence"]=3
+x=Marshal.load(Marshal.dump(input)); first=x["journals"][0]["events"][0]; x["journals"][0]["events"][1]=build.call(3,first["event_digest"],"event-3")
 check("sequence gap held",J.evaluate(x)["decision"]=="hold")
 x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"][1]["previous_event_digest"]="sha256:"+"f"*64
 check("chain fork quarantined",J.evaluate(x)["quarantine_reasons"].any?{|r|r.start_with?("journal_previous_digest_fork:")})
@@ -47,6 +47,6 @@ x=Marshal.load(Marshal.dump(input)); x["revocation_snapshot"]["observed_at"]="20
 check("stale revocation held",J.evaluate(x)["decision"]=="hold")
 x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"][0]["signature"]["value"]=Base64.strict_encode64("z"*64)
 check("invalid signature quarantined",J.evaluate(x)["decision"]=="quarantine")
-x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"][0]["sequence"]=2
+x=Marshal.load(Marshal.dump(input)); x["journals"][0]["events"]=[build.call(2,"GENESIS","event-start-2")]
 check("initial sequence gap held",J.evaluate(x)["decision"]=="hold")
 puts "All federated trust/event journal checks passed."
