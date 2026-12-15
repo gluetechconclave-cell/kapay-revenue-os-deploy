@@ -1,0 +1,30 @@
+name: ACAT Human-Governed Knowledge Admission
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-human-governed-knowledge-admission.rb'
+      - 'tests/acat-human-governed-knowledge-admission-test.rb'
+      - 'tests/fixtures/acat-human-governed-knowledge-admission-valid.json'
+      - 'docs/schemas/acat-human-knowledge-admission-report.schema.json'
+      - 'docs/ACAT-3A55-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-human-governed-knowledge-admission.yml'
+  push:
+    branches: ['feature/acat-3a55-human-governed-knowledge-admission']
+permissions:
+  contents: read
+jobs:
+  knowledge-admission:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-human-governed-knowledge-admission.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-human-governed-knowledge-admission-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-human-knowledge-admission-report.schema.json"))'
+      - name: Fixture evaluation
+        run: ruby scripts/acat-human-governed-knowledge-admission.rb tests/fixtures/acat-human-governed-knowledge-admission-valid.json | ruby -rjson -e 'j=JSON.parse(STDIN.read); abort "unexpected decision" unless j["decision"]=="knowledge_admission_proposal_ready_for_separate_execution_review"'
