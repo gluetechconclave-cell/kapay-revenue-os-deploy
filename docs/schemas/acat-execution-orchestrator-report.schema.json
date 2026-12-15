@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "acat-execution-orchestrator-report.schema.json",
+  "title": "ACAT Execution Orchestrator Report",
+  "type": "object",
+  "required": ["schema", "version", "mode", "decision", "authority", "report_digest"],
+  "properties": {
+    "schema": { "const": "acat.execution-orchestrator-report" },
+    "version": { "const": 1 },
+    "mode": { "type": ["string", "null"], "enum": ["paper", "testnet_simulation", "live", null] },
+    "correlation_id": { "type": "string" },
+    "decision": { "type": "string" },
+    "reason": { "type": "string" },
+    "result": { "type": ["object", "null"] },
+    "authority": {
+      "type": "object",
+      "required": ["live_execution_performed", "exchange_contacted_by_orchestrator", "credentials_accessed_by_orchestrator", "funds_transferred", "withdrawals_enabled"],
+      "properties": {
+        "paper_only": { "type": "boolean" },
+        "testnet_simulation_only": { "type": "boolean" },
+        "live_execution_performed": { "const": false },
+        "exchange_contacted_by_orchestrator": { "const": false },
+        "credentials_accessed_by_orchestrator": { "const": false },
+        "funds_transferred": { "const": false },
+        "withdrawals_enabled": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+  },
+  "additionalProperties": false
+}
