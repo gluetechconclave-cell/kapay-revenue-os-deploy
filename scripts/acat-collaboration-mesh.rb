@@ -43,7 +43,7 @@ module ACAT
           next
         end
         id = provider["id"]
-        errors << "provider_id_invalid" unless id.is_a?(String) && id.match?(/\\A[a-z][a-z0-9_]*\\z/)
+        errors << "provider_id_invalid" unless id.is_a?(String) && id.match?(/\A[a-z][a-z0-9_]*\z/)
         ids << id if id.is_a?(String)
         errors << "provider_capabilities_invalid" unless provider["capabilities"].is_a?(Array) && !provider["capabilities"].empty?
         errors << "provider_evidence_state_invalid" unless STATES.include?(provider["evidence_state"])
