@@ -2350,3 +2350,34 @@ skill_supply_chain_gate_3a60:
     database_writes: false
     production_mutations: false
   status: "draft_offline_supply_chain_evidence_review_only"
+
+
+  - id: acat.release-lineage.signed-runtime
+    provider: GitHub + Cloudflare Pages + Supabase
+    role: signed_cross_satellite_release_lineage_and_runtime_artifact_verification
+    status: discovered
+    environment: preview
+    resource: acat-3a60-release-lineage-candidate
+    capabilities:
+      - canonical_release_manifest
+      - exact_commit_to_pages_deployment_binding
+      - supabase_migration_ledger_reconciliation
+      - edge_function_source_digest_binding
+      - ed25519_issuer_and_revocation_verification_via_3a40
+      - human_review_only_promotion_gate
+    evidence:
+      - live_read_only_snapshot_2026_12_15
+      - 20_of_20_migration_version_name_and_source_path_matches
+      - affiliate_click_and_postback_live_source_exact_match_and_sha256_match
+      - github_pages_preview_exact_commit_match
+    permissions_policy:
+      - read_only_provider_observation
+      - no_database_migrations_or_writes
+      - no_edge_function_or_worker_deploy
+      - no_production_promotion_without_explicit_approval
+    health_check: evaluate_signed_release_manifest_and_exact_runtime_bindings
+    risk: high
+    limitations:
+      - applied_migration_runtime_sha256_unavailable
+      - edge_function_auth_review_pending_for_verify_jwt_false
+      - independent_live_release_signatures_not_yet_present
