@@ -1716,3 +1716,14 @@ Live trading remains disabled and separate. Any future live pilot requires a ded
 The adapter consumes a supplied provider payload; it does not open a socket, poll an endpoint or access exchange credentials. The fixture is synthetic. CI proves normalization and fail-closed behavior only, not live connectivity or continuous Paper Trading. The adapter has no order, account, signing, transfer or withdrawal capability and cannot invoke an executor.
 
 The next implementation gate is a bounded read-only public feed transport and deterministic event-time replay into the 3A.70 simulator. Durable portfolio persistence remains blocked pending tenant isolation and RLS negative tests in the existing Supabase project. Live execution remains a separate gated architecture with a dedicated trade-only connector, independent risk authority, kill switch, reconciliation, failure injection and explicit owner approval.
+
+
+---
+
+## 34. ACAT 3A.72 — Forward Paper Feed & Live Gateway Controls
+
+3A.72 adds a five-minute GitHub Actions schedule candidate for unauthenticated Binance Spot `ticker/bookTicker` snapshots, plus a feed-cycle runner and a fail-closed Live Execution Gate. The REST response does not provide the same exchange event timestamp as a WebSocket event, so the adapter explicitly marks its timestamp basis as `client_observed_snapshot` and its freshness as client capture age. It must never be represented as exchange-event-time streaming.
+
+The workflow runs tests on PRs; the scheduled public market fetch is excluded from pull-request events and will only activate on the repository's default branch (or explicit manual dispatch). It is currently in a Draft feature branch and is not active. Each successful snapshot is uploaded as a seven-day GitHub Actions artifact; this is bounded evidence, not a persistent portfolio ledger.
+
+The feed cycle intentionally emits no trade without an approved strategy intent. The Live Execution Gate always blocks while no separately reviewed execution adapter is connected and attested. It does not use credentials, contact an exchange, submit/cancel orders or transfer funds. No storage resource is created; existing Supabase RLS/tenant blockers remain. Live execution requires a separately approved venue/account, trade-only key, risk limits, independent risk service, kill switch, reconciliation, testnet evidence and owner authorization.
