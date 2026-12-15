@@ -1,0 +1,24 @@
+name: ACAT Live Pilot Readiness
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-live-pilot-readiness.rb'
+      - 'tests/acat-live-pilot-readiness-test.rb'
+      - 'tests/fixtures/acat-live-pilot-readiness-valid.json'
+      - 'docs/schemas/acat-live-pilot-readiness-report.schema.json'
+      - '.github/workflows/acat-live-pilot-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-pilot-readiness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -c scripts/acat-live-pilot-readiness.rb
+      - run: ruby tests/acat-live-pilot-readiness-test.rb
+      - run: ruby -rjson -e 'JSON.parse(File.read("tests/fixtures/acat-live-pilot-readiness-valid.json")); JSON.parse(File.read("docs/schemas/acat-live-pilot-readiness-report.schema.json"))'
+      - run: ruby scripts/acat-live-pilot-readiness.rb tests/fixtures/acat-live-pilot-readiness-valid.json

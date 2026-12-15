@@ -1,0 +1,10 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","title":"ACAT Live Pilot Readiness Report","type":"object",
+ "required":["schema","version","decision","reasons","controls_present","input_digest","authority","report_digest"],
+ "properties":{"schema":{"const":"acat.live-pilot-readiness-report"},"version":{"const":1},"decision":{"enum":["bounded_pilot_proposal_ready_for_human_review","hold","quarantine"]},
+ "reasons":{"type":"array","items":{"type":"string"},"uniqueItems":true},"controls_present":{"type":"array","items":{"type":"string"},"uniqueItems":true},
+ "input_digest":{"type":["string","null"],"pattern":"^sha256:[0-9a-f]{64}$"},
+ "authority":{"type":"object","required":["exchange_contacted","account_accessed","credentials_accessed","order_created","order_cancelled","funds_transferred","live_mode_enabled","order_submission_enabled","withdrawals_enabled","execution_authority_granted","human_owner_approval_required"],
+ "properties":{"exchange_contacted":{"const":false},"account_accessed":{"const":false},"credentials_accessed":{"const":false},"order_created":{"const":false},"order_cancelled":{"const":false},"funds_transferred":{"const":false},"live_mode_enabled":{"const":false},"order_submission_enabled":{"const":false},"withdrawals_enabled":{"const":false},"execution_authority_granted":{"const":false},"human_owner_approval_required":{"const":true}},"additionalProperties":false},
+ "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}},"additionalProperties":false
+}

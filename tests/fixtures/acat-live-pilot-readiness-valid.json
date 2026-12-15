@@ -1,0 +1,7 @@
+{
+ "schema":"acat.live-pilot-readiness-request","version":1,"mode":"readiness_assessment_only","venue":"binance","account_alias":"paper-account-01","symbols":["BTCUSDT","ETHUSDT"],
+ "limits":{"max_order_notional":100,"max_total_exposure":500,"max_daily_loss":10,"max_drawdown":25,"max_slippage_bps":10,"max_quote_age_seconds":2,"pilot_duration_hours":24},
+ "controls":{"testnet_passed":true,"paper_shadow_min_sample_met":true,"reconciliation_tested":true,"withdrawals_disabled":true,"trade_only_scope":true,"secret_manager_configured":true,"ip_allowlist_configured":true,"independent_kill_switch_tested":true,"manual_arming_required":true,"immutable_audit_enabled":true,"emergency_stop_runbook_tested":true,"rollback_runbook_tested":true,"daily_loss_stop_enabled":true,"max_order_notional_limit_enabled":true,"max_open_exposure_limit_enabled":true,"stale_data_stop_enabled":true,"slippage_stop_enabled":true,"rate_limit_and_outage_controls_tested":true},
+ "evidence":[{"id":"ev-testnet","type":"testnet","digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},{"id":"ev-shadow","type":"shadow","digest":"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},{"id":"ev-reconcile","type":"reconciliation","digest":"sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"}],
+ "authority":{"live_mode_enabled":false,"order_submission_enabled":false,"withdrawals_enabled":false,"credentials_in_model_context":false}
+}

@@ -2911,3 +2911,37 @@ federated_exchange_adapter_reconciliation_3a73:
     database_written: false
     live_mode_enabled: false
   status: "draft_offline_exchange_reconciliation_review_only"
+
+
+# ACAT 3A.74 — Live Trading Governance & Bounded Pilot Readiness
+live_trading_governance_bounded_pilot_readiness_3a74:
+  evidence_document: "docs/ACAT-3A74-LIVE-TRADING-GOVERNANCE-BOUNDED-PILOT-READINESS.md"
+  implementation:
+    evaluator: "scripts/acat-live-pilot-readiness.rb"
+    tests: "tests/acat-live-pilot-readiness-test.rb"
+    fixture: "tests/fixtures/acat-live-pilot-readiness-valid.json"
+    schema: "docs/schemas/acat-live-pilot-readiness-report.schema.json"
+    workflow: ".github/workflows/acat-live-pilot-readiness.yml"
+  capabilities:
+    - testnet_paper_shadow_evidence_gate
+    - least_privilege_execution_key_design_review
+    - bounded_capital_and_loss_limit_review
+    - stale_data_slippage_and_rate_limit_controls
+    - independent_kill_switch_and_manual_arming_review
+    - audit_incident_and_rollback_readiness
+  controls:
+    offline_readiness_evaluation_only: true
+    human_owner_approval_required: true
+    execution_authority_granted: false
+    live_mode_enabled: false
+    order_submission_enabled: false
+    withdrawals_enabled: false
+  authority:
+    exchange_contacted: false
+    account_accessed: false
+    credentials_accessed: false
+    order_created: false
+    order_cancelled: false
+    funds_transferred: false
+    live_mode_enabled: false
+  status: "draft_offline_bounded_pilot_proposal_review_only"

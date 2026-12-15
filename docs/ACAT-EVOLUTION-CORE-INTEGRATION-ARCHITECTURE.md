@@ -1766,3 +1766,10 @@ A portfolio risk plane sits between strategy research/paper evaluation and any f
 A normalized adapter boundary separates market-data ingestion, order-intent validation, execution-event reconciliation and any future exchange gateway. The current implementation is an offline deterministic contract evaluator: it validates a simulated-only order snapshot, venue precision/minimum-notional constraints, quote freshness, idempotency identity and ordered lifecycle events. It detects duplicate/replayed or out-of-order events, impossible state transitions, overfills, price-limit breaches and fee inconsistencies. It reports a reconciled state and remaining quantity for human review.
 
 This stage does not connect to an exchange, request credentials, inspect accounts, submit/cancel/replace orders, move funds or enable Live mode. Read-only market data may be supplied by a separate Market Data Satellite, but must retain source, venue, event time, capture time and freshness. A future live gateway is a distinct trust domain and requires independent security review, testnet and shadow evidence, hard risk ceilings, manual arming, an independently enforced kill switch, reconciliation proof and explicit owner approval.
+
+
+## 3A.74 — Live Trading Governance & Bounded Pilot Readiness
+
+The live-trading lane is a separate governance plane, not a switch available to strategy agents. It consumes verified evidence from testnet, paper/shadow replay, exchange reconciliation and portfolio risk controls. It checks least-privilege access design, disabled withdrawals, external secret storage, IP restrictions where supported, per-order and aggregate exposure caps, daily-loss/drawdown limits, stale-data and slippage stops, rate-limit/outage handling, independent kill switch, manual arming, immutable audit and incident/rollback procedures.
+
+The evaluator is offline and produces only a bounded-pilot proposal for human review. It cannot create credentials, access accounts, enable live mode, arm an execution gateway, submit/cancel/replace orders or move capital. Owner approval must be explicit, scoped, time-bounded and separate from this technical readiness report.

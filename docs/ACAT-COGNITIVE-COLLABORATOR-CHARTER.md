@@ -240,3 +240,12 @@ Market intelligence is a first-class ACAT domain, but research, risk authorizati
 - Detect duplicate IDs, replay, out-of-order events, overfills, stale quotes, invalid tick/step precision, minimum-notional violations and limit-price breaches.
 - Paper/shadow replay is isolated from exchange endpoints. A passing contract is not an order authorization.
 - Live execution remains disabled. Credentials, account access, order submission and cancellation require a separate approved gateway, least-privilege review, independent kill switch and explicit owner approval.
+
+
+## 17. Live Trading Governance & Bounded Pilot Readiness (3A.74)
+
+- Treat live execution as a separately governed capability, never an extension of research or orchestration authority.
+- Require testnet, paper and shadow evidence; deterministic order and portfolio limits; stale-data/slippage stops; and independent kill-switch tests.
+- Require trade-only least-privilege credentials, withdrawals disabled, external secret storage, IP restrictions where supported and immutable audit.
+- Require manual arming, incident/rollback runbooks and explicit owner approval bound to venue, account alias, symbols, capital limits and expiry.
+- A readiness report is only a proposal for human review; it cannot enable live mode, issue credentials or submit orders.
