@@ -27,6 +27,11 @@ module ACAT
       errors << "unsupported_schema_version" unless graph["schema_version"] == "1.0"
       graph_time = parse_time(graph["observed_at"])
       errors << "graph_observed_at_invalid" unless graph_time
+      if graph_time
+        graph_age = now.to_f - graph_time.to_f
+        errors << "graph_observed_at_from_future" if graph_age < -60
+        errors << "graph_observed_at_stale" if graph_age > 86_400
+      end
       nodes = graph["nodes"]
       edges = graph["edges"]
       return result(false, errors + ["nodes_must_be_nonempty_array"], [], []) unless nodes.is_a?(Array) && !nodes.empty?
@@ -98,13 +103,16 @@ module ACAT
       when "validated_by_exact_commit"
         return "workflow_commit_mismatch" unless source.dig("facts", "sha") == target.dig("facts", "commit_sha")
         return "workflow_checks_not_successful" unless target["status"] == "success" && target.dig("facts", "failed").to_i.zero?
+        return "workflow_edge_not_verified" unless edge["status"] == "verified"
       when "deployed_as_preview"
         return "deployment_commit_mismatch" unless source.dig("facts", "sha") == target.dig("facts", "commit_sha")
         return "deployment_not_successful" unless target["status"] == "success" && target.dig("facts", "stage") == "deploy"
         return "deployment_not_preview" unless target.dig("facts", "environment") == "preview"
+        return "deployment_edge_not_verified" unless edge["status"] == "verified"
       when "skipped_by_branch_policy"
         return "skip_commit_mismatch" unless source.dig("facts", "sha") == target.dig("facts", "commit_sha")
         return "skip_reason_missing" unless target["status"] == "skipped" && target.dig("facts", "skip_reason") == "branch_config"
+        return "skip_edge_not_verified" unless edge["status"] == "verified"
       when "contains_migration_ledger"
         return "migration_parent_provider_mismatch" unless source["provider"] == "supabase" && target["provider"] == "supabase"
       when "hosts_edge_function"
@@ -112,7 +120,7 @@ module ACAT
       when "contains_table_schema"
         return "schema_parent_provider_mismatch" unless source["provider"] == "supabase" && target["provider"] == "supabase"
       when "release_lineage", "runtime_source_lineage"
-        return "unproven_lineage_must_not_be_promoted" if edge["status"] == "verified" && edge["reason"].to_s.empty?
+        return "lineage_requires_immutable_manifest" unless %w[unproven blocked].include?(edge["status"])
       else
         return "relation_unsupported"
       end

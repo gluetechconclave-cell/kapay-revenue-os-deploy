@@ -133,4 +133,28 @@ class ACATCrossSatelliteCorrelationTest < Minitest::Test
   def test_correlation_digest_is_deterministic
     assert_equal evaluate["correlation_digest"],evaluate["correlation_digest"]
   end
+  def test_verified_release_lineage_is_rejected_even_with_reason
+    input=graph
+    input["edges"] << {"id"=>"fake-release","from"=>"commit","to"=>"deploy","relation"=>"release_lineage","status"=>"verified","evidence"=>["commit","deploy"],"reason"=>"Claimed verified without manifest."}
+    assert_includes evaluate(input)["errors"],"edges[3]_lineage_requires_immutable_manifest"
+  end
+
+  def test_rejects_duplicate_edge_ids
+    input=graph
+    input["edges"] << input["edges"][0].dup
+    assert_includes evaluate(input)["errors"],"edges[3]_duplicate_id"
+  end
+
+  def test_rejects_incomplete_evidence_references
+    input=graph
+    input["edges"][0]["evidence"]=["pr"]
+    assert_includes evaluate(input)["errors"],"edges[0]_evidence_refs_invalid"
+  end
+
+  def test_rejects_stale_graph_timestamp
+    input=graph
+    input["observed_at"]=(NOW-86_401).iso8601
+    assert_includes evaluate(input)["errors"],"graph_observed_at_stale"
+  end
+
 end
