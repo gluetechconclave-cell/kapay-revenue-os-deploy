@@ -65,10 +65,14 @@ module ACAT
       reasons << "required_provider_missing:#{missing.join(',')}" unless missing.empty?
 
       freshness = {}
+      evidence_digests = {}
       REQUIRED_PROVIDERS.each do |id|
         item = index[id]
         next unless item
         reasons << "provider_status_not_connected:#{id}" unless item["status"] == "connected"
+        reasons << "provider_evidence_source_missing:#{id}" if item["evidence_source"].to_s.empty?
+        reasons << "provider_resource_missing:#{id}" if item["resource"].to_s.empty?
+        evidence_digests[id] = digest(item)
         observed = parse_time(item["observed_at"])
         age = now && observed ? (now - observed).to_i : nil
         freshness[id] = age
@@ -124,7 +128,7 @@ module ACAT
 
       qbranch = evaluate_candidates(Array(input["qbranch_candidates"]), policy)
       report(decision, reasons, quarantine, qbranch["decision"], qbranch["candidates"],
-        { "provider_freshness_age_seconds" => freshness, "lineage" => lineage,
+        { "provider_freshness_age_seconds" => freshness, "provider_evidence_digests" => evidence_digests, "lineage" => lineage,
           "supabase_risk_count" => risks.length,
           "github_required_checks_passed" => github["all_required_checks_passed"] == true,
           "cloudflare_preview_commit_matches_github_head" => preview["commit_sha"] == github_head,
@@ -138,8 +142,19 @@ module ACAT
     def evaluate_candidates(candidates, policy)
       minimum = policy["minimum_qbranch_score"]
       minimum = 85 unless minimum.is_a?(Integer) && minimum.between?(0, 100)
+      seen_ids = {}
+      invalid_records = 0
       evaluated = candidates.filter_map do |candidate|
-        next unless candidate.is_a?(Hash)
+        unless candidate.is_a?(Hash)
+          invalid_records += 1
+          next
+        end
+        id = candidate["candidate_id"]
+        unless id.is_a?(String) && id.match?(/\\A[a-zA-Z0-9][a-zA-Z0-9._:-]{0,127}\\z/) && !seen_ids[id]
+          invalid_records += 1
+          next
+        end
+        seen_ids[id] = true
         metrics = candidate["metrics"].is_a?(Hash) ? candidate["metrics"] : {}
         gates = candidate["gates"].is_a?(Hash) ? candidate["gates"] : {}
         valid_metrics = METRIC_WEIGHTS.keys.all? do |key|
@@ -154,7 +169,7 @@ module ACAT
           gates["provider_mutations"] == false &&
           gates["production_approved"] == false
         {
-          "candidate_id" => candidate["candidate_id"],
+          "candidate_id" => id,
           "score" => score,
           "eligible_for_comparison" => !!(valid_metrics && gate_pass),
           "gate_pass" => !!gate_pass,
@@ -163,9 +178,11 @@ module ACAT
         }
       end
       eligible = evaluated.select { |item| item["eligible_for_comparison"] && item["minimum_score_met"] }
-      ranked = eligible.sort_by { |item| [-item["score"], item["candidate_id"].to_s] }
+      ranked = eligible.sort_by { |item| [-item["score"], item["candidate_id"]] }
       decision = if candidates.empty?
         "not_evaluated"
+      elsif invalid_records.positive?
+        "hold"
       elsif ranked.empty?
         "hold"
       elsif ranked.length > 1 && ranked[0]["score"] == ranked[1]["score"]
@@ -175,6 +192,7 @@ module ACAT
       end
       selected = decision == "best_candidate_for_human_review" ? ranked.first["candidate_id"] : nil
       { "decision" => decision, "selected_candidate" => selected, "minimum_score" => minimum,
+        "invalid_candidate_records" => invalid_records,
         "candidates" => evaluated.sort_by { |item| item["candidate_id"].to_s } }
     end
 
