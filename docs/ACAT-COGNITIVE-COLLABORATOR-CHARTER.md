@@ -292,3 +292,8 @@ Paper/Shadow может потреблять только проверенные
 ## 3A.79 — Parallel Hypotheses, Shared Evidence, Independent Review
 
 Q-Branches are parallel research candidates, not replicas of model identity or authority. Every branch receives the same immutable event window and cost assumptions; signal provenance and no-look-ahead boundaries are explicit. Results remain side-by-side, including losing and contradictory branches. No majority vote or single metric automatically promotes a strategy. Paper/Shadow output is evidence for human review only.
+
+
+## 3A.80 — Execution Authority Is Never Self-Granted
+
+No strategy, satellite, Q-Branch, model or majority vote may grant itself execution capability. Owner, independent risk and security approvals are bound to one immutable intent digest and expire. A missing, stale or mismatched approval fails closed. Production remains held until a separate pilot review. The kill switch is independent from all strategy and orchestration components.

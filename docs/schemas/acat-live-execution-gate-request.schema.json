@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Live Execution Gate Request",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "mode",
+    "environment",
+    "evaluation_time_ms",
+    "intent",
+    "policy",
+    "approvals"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.live-execution-gate-request"
+    },
+    "version": {
+      "const": 1
+    },
+    "mode": {
+      "const": "authorization_review_only"
+    },
+    "environment": {
+      "enum": [
+        "testnet",
+        "production"
+      ]
+    },
+    "evaluation_time_ms": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "intent": {
+      "type": "object",
+      "required": [
+        "intent_id",
+        "symbol",
+        "side",
+        "order_type",
+        "quantity",
+        "notional_quote",
+        "created_at_ms",
+        "expires_at_ms"
+      ],
+      "properties": {
+        "intent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "side": {
+          "enum": [
+            "buy",
+            "sell"
+          ]
+        },
+        "order_type": {
+          "enum": [
+            "market",
+            "limit"
+          ]
+        },
+        "quantity": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "notional_quote": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "created_at_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "expires_at_ms": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "allowed_symbols",
+        "allowed_sides",
+        "allowed_order_types",
+        "max_order_notional",
+        "max_position_notional",
+        "max_daily_loss_quote",
+        "withdrawals_enabled",
+        "transfer_scope_enabled",
+        "kill_switch_state",
+        "approval_ttl_ms"
+      ]
+    },
+    "approvals": {
+      "type": "object",
+      "required": [
+        "owner",
+        "risk",
+        "security"
+      ],
+      "properties": {
+        "owner": {
+          "type": "object",
+          "required": [
+            "approved",
+            "approved_at_ms",
+            "intent_digest"
+          ]
+        },
+        "risk": {
+          "type": "object",
+          "required": [
+            "approved",
+            "approved_at_ms",
+            "intent_digest"
+          ]
+        },
+        "security": {
+          "type": "object",
+          "required": [
+            "approved",
+            "approved_at_ms",
+            "intent_digest"
+          ]
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

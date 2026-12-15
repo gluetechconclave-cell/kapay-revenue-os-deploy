@@ -1,0 +1,26 @@
+name: ACAT Live Execution Authorization Gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-live-execution-gate.rb'
+      - 'tests/acat-live-execution-gate-test.rb'
+      - 'tests/fixtures/acat-live-execution-gate-valid.json'
+      - 'docs/schemas/acat-live-execution-gate-request.schema.json'
+      - '.github/workflows/acat-live-execution-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-live-execution-gate.rb'
+      - 'tests/acat-live-execution-gate-test.rb'
+      - 'tests/fixtures/acat-live-execution-gate-valid.json'
+      - 'docs/schemas/acat-live-execution-gate-request.schema.json'
+      - '.github/workflows/acat-live-execution-gate.yml'
+jobs:
+  live-execution-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-live-execution-gate-test.rb

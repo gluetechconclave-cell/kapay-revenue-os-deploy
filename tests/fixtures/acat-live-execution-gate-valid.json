@@ -1,0 +1,56 @@
+{
+  "schema": "acat.live-execution-gate-request",
+  "version": 1,
+  "mode": "authorization_review_only",
+  "environment": "testnet",
+  "evaluation_time_ms": 1765800010000,
+  "projected_position_notional": 100,
+  "daily_loss_quote": 0,
+  "intent": {
+    "intent_id": "paper-intent-001",
+    "symbol": "BTCUSDT",
+    "side": "buy",
+    "order_type": "limit",
+    "quantity": 0.001,
+    "notional_quote": 100,
+    "created_at_ms": 1765800009000,
+    "expires_at_ms": 1765800040000
+  },
+  "policy": {
+    "allowed_symbols": [
+      "BTCUSDT"
+    ],
+    "allowed_sides": [
+      "buy",
+      "sell"
+    ],
+    "allowed_order_types": [
+      "market",
+      "limit"
+    ],
+    "max_order_notional": 500,
+    "max_position_notional": 1000,
+    "max_daily_loss_quote": 100,
+    "withdrawals_enabled": false,
+    "transfer_scope_enabled": false,
+    "kill_switch_state": "verified_disengaged",
+    "approval_ttl_ms": 60000
+  },
+  "approvals": {
+    "owner": {
+      "approved": true,
+      "approved_at_ms": 1765800009000,
+      "intent_digest": ""
+    },
+    "risk": {
+      "approved": true,
+      "approved_at_ms": 1765800009000,
+      "intent_digest": ""
+    },
+    "security": {
+      "approved": true,
+      "approved_at_ms": 1765800009000,
+      "intent_digest": ""
+    }
+  }
+}

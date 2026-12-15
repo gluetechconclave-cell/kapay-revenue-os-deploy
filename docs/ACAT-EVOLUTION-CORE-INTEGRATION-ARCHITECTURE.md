@@ -1820,3 +1820,8 @@ Reconnect/backfill — процедура сверки диапазона sequen
 Verified, ordered public market-event windows feed parallel, predeclared Q-Branches. The initial offline runtime compares momentum and mean-reversion research algorithms against the same pinned quotes, costs and quantity assumptions. Signal calculation uses only an earlier prefix; hypothetical entry and exit occur on subsequent events to avoid look-ahead leakage. Reports preserve each branch, signal, simulated prices, gross/net PnL, fee assumptions and deterministic digests. No automatic winner or strategy promotion is allowed.
 
 This evaluator is synthetic/offline. It is not a deployed continuous strategy service, not a guarantee of fills and not investment advice. No account data, credentials, order endpoints, capital, portfolio writes or Live activation are in scope.
+
+
+## 3A.80 — Federated Live Execution Gateway & Independent Authorization Barrier
+
+Execution is a separate least-privilege capability boundary. A strategy may propose an intent but cannot approve or dispatch it. The offline gate binds owner, independent risk and security approvals to the exact intent digest, checks TTL, environment, symbol/side/type allowlists, notional/position/daily-loss ceilings and kill-switch state. Production is held for a separate bounded pilot gate. The 3A.80 evaluator only emits a deterministic review report; it has no credentials, exchange client, signing capability or order-dispatch path.
