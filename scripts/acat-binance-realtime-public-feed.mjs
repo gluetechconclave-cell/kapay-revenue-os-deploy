@@ -157,8 +157,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const symbols = symbolsArg ? symbolsArg.slice("--symbols=".length).split(",") : ["BTCUSDT"];
   const feed = createBinancePublicFeed({
     symbols,
-    onEvent: event => process.stdout.write(JSON.stringify({ type: "market_event", ...event }) + "\\n"),
-    onHealth: state => process.stderr.write(JSON.stringify({ type: "feed_health", ...state }) + "\\n")
+    onEvent: event => process.stdout.write(JSON.stringify({ type: "market_event", ...event }) + "\n"),
+    onHealth: state => process.stderr.write(JSON.stringify({ type: "feed_health", ...state }) + "\n")
   });
   process.on("SIGINT", () => { feed.stop(); process.exit(0); });
   process.on("SIGTERM", () => { feed.stop(); process.exit(0); });
