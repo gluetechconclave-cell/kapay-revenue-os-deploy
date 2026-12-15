@@ -1,0 +1,30 @@
+name: ACAT Verified Knowledge Integration Gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-verified-knowledge-integration-gate.rb'
+      - 'tests/acat-verified-knowledge-integration-gate-test.rb'
+      - 'tests/fixtures/acat-verified-knowledge-integration-gate-valid.json'
+      - 'docs/schemas/acat-verified-knowledge-integration-report.schema.json'
+      - 'docs/ACAT-3A44-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-verified-knowledge-integration-gate.yml'
+  push:
+    branches: ['feature/acat-3a44-verified-knowledge-integration-gate']
+permissions:
+  contents: read
+jobs:
+  verified-knowledge-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-verified-knowledge-integration-gate.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-verified-knowledge-integration-gate-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-verified-knowledge-integration-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-verified-knowledge-integration-gate-valid.json")); abort "wrong fixture" unless j["reports"].is_a?(Hash) && j["expected_report_digests"].is_a?(Hash) && j["independent_review"].is_a?(Hash)'

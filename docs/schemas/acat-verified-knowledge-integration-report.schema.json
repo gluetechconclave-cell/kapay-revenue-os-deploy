@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Verified Knowledge Integration Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "verified_input_reports",
+    "artifact_candidate_digests",
+    "benchmark_valid_case_count",
+    "minimum_benchmark_cases",
+    "reviewer_count",
+    "unresolved_contradiction_count",
+    "reasons",
+    "quarantine_reasons",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.verified-knowledge-integration-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "eligible_for_human_knowledge_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "verified_input_reports": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "cryptographic_attestation",
+          "semantic_evidence_graph",
+          "cross_satellite_benchmark",
+          "q_branch_evolution"
+        ]
+      }
+    },
+    "artifact_candidate_digests": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "benchmark_valid_case_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "minimum_benchmark_cases": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "reviewer_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unresolved_contradiction_count": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "authority": {
+      "type": "object"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
