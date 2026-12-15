@@ -73,7 +73,7 @@ ACAT can evolve its integration behavior through controlled candidate branches, 
 
 - The committed snapshot is point-in-time evidence and ages out; it is not continuous monitoring.
 - CI validates the committed snapshot structure and synthetic Q-Branch fixtures. CI does not call provider APIs or read credentials.
-- A successful provider API read does not prove the application's end-to-end data plane.
+- A successful provider API read does not prove the application's end-to-end data plane. Manifest and verifier-report digests are references in this stage; the evaluator does not perform cryptographic signature verification.
 - Supabase migration/function release lineage requires a signed manifest binding immutable source artifact digests to deployed artifact versions.
 - The Q-Branch test scores are synthetic and do not claim measured production latency or throughput.
 
