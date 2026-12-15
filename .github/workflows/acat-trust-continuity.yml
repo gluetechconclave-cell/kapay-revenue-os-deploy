@@ -1,0 +1,25 @@
+name: ACAT trust continuity
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-trust-continuity.rb'
+      - 'tests/acat-trust-continuity-test.rb'
+      - 'docs/schemas/acat-trust-continuity-report.schema.json'
+      - 'docs/ACAT-3A41-*'
+      - '.github/workflows/acat-trust-continuity.yml'
+  push:
+    branches: ['feature/acat-3a41-trust-continuity-revocation']
+permissions:
+  contents: read
+jobs:
+  trust-continuity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-trust-continuity.rb
+      - name: Offline Ed25519 tests
+        run: ruby tests/acat-trust-continuity-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-trust-continuity-report.schema.json"))'
