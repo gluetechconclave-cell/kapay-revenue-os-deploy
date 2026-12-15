@@ -37,9 +37,9 @@
 **Interface:** ACAT::TestnetExecutionAdapter.run(input_hash) -> report_hash.
 
 - [x] Define focused lifecycle, allowlist, notional, idempotency and reconciliation tests.
-- [ ] Validate Ruby syntax and focused tests on exact PR head.
+- [x] Validate Ruby syntax and focused tests on exact PR head.
 - [x] Implement evaluator using BigDecimal and deterministic canonical digest.
-- [ ] Re-run focused tests and full regression suite.
+- [x] Re-run focused tests and full regression suite.
 
 ### Task 2: Schema and CI
 
@@ -49,7 +49,7 @@
 
 - [x] Add report schema.
 - [x] Add syntax and focused-test steps to the existing workflow.
-- [ ] Verify workflow execution on the exact PR head.
+- [x] Verify workflow execution on the exact PR head.
 
 ### Task 3: Integration and evolution documentation
 
@@ -62,4 +62,4 @@
 
 - [x] Document the provider-neutral adapter boundary and explicit non-capabilities.
 - [x] Document satellite capability scopes, event lineage and Q-Branch candidate review.
-- [ ] Validate registry syntax and review the complete PR diff.
+- [x] Validate registry syntax and review the complete PR diff.
