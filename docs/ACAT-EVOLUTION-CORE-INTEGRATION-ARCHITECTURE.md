@@ -1782,3 +1782,8 @@ This is not a connection to an exchange testnet. It contains no network client, 
 The intended autonomy is bounded orchestration: retries are idempotent, stale/conflicted inputs fail closed, adapters advertise explicit capabilities, and each cross-system action is traceable to an approved intent and risk decision. Provider APIs are interchangeable only behind the same contract; connector availability does not imply runtime integration or execution authority.
 
 Live Trading remains disabled. A Live pilot requires a venue-specific testnet pass, independently attested policy and portfolio state, trade-only least-privilege credentials with withdrawals disabled, hard risk limits, kill switch, order idempotency, reconciliation, failure-injection and incident-recovery evidence, monitoring, and explicit owner approval. No 3A.75 action grants that authority.
+
+
+### 3A.75 deployment-surface evidence
+
+The exact PR head 45b80b9526a7319c22bbb881dc861a3a8ec547d3 has a successful Cloudflare Pages Preview, but the existing Worker Preview build fails because the configured command npx wrangler preview requires a previews block. The repository has no authoritative Wrangler configuration or Worker entrypoint, and the deployed Worker reports no resource bindings. Do not invent or add a Worker config/source to silence the build error; locate and review the authoritative Worker implementation first. This does not affect the passing GitHub Paper/Risk/Live-gate regression workflow and does not activate a trading runtime.
