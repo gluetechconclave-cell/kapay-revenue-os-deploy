@@ -2658,7 +2658,7 @@ authentic_autonomous_automation_credential_governance_3a67:
     tests: "tests/acat-automation-credential-governance-test.rb"
     fixture: "tests/fixtures/acat-automation-credential-governance-valid.json"
     schema: "docs/schemas/acat-automation-credential-governance-report.schema.json"
-    workflow: ".github/workflows/acat-automation-credential-governance.yml"
+    workflow: ".github/workflows/acat-registry-validation.yml"
   providers: [GitHub, Cloudflare, Supabase, CircleCI, Buildkite, Vercel, PostHog, CoinMarketCap, Context7]
   controls:
     provider_prefixed_secret_names: true
