@@ -19,6 +19,6 @@
    {"reviewer_id":"independent-reviewer-b","approval_attestation_digest":"sha256:3333333333333333333333333333333333333333333333333333333333333333"}],
   "evaluated_at":"2026-12-15T00:00:00Z","expires_at":"2026-12-16T00:00:00Z",
   "rollback_plan_ref":"docs/ACAT-3A55-HUMAN-GOVERNED-KNOWLEDGE-ADMISSION.md#rollback",
-  "approval_digest":"sha256:173609588539d4236d30c3af77e4435c3994bce710579335639ffa81209fe608"
+  "approval_digest":"sha256:103585cee98d94865019723f2067a27ae5befa1a8ae818c14d2b562082dc699d"
  }
 }
