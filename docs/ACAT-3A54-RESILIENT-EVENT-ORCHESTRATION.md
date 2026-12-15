@@ -87,3 +87,39 @@ No live queue, outbox, D1/Supabase table, Cron, Workflow, Worker, Edge Function,
 A durable outbox or queue implementation must be a separate stage after comparing existing repository task-ledger artifacts, resolving Supabase migration provenance and tenant authorization blockers, and selecting an existing free-tier transport with verified limits.
 
 **Evolution principle:** retries improve resilience only when they preserve intent, idempotency, authorization and evidence. A retry without those guarantees is a duplicate side effect waiting to happen.
+
+
+## Integration crosswalk — canonical components remain authoritative
+
+3A.54 is a **delivery decision policy**, not a replacement for existing ACAT event infrastructure. Its scope is intentionally narrower than a queue, durable outbox, task ledger, replay engine or trust system.
+
+| Existing stage | Canonical responsibility | 3A.54 relationship |
+|---|---|---|
+| 3A.21 Transactional Outbox | task/outbox atomicity contract, inbox deduplication and delivery planning | remains the future persistence and delivery authority; 3A.54 does not write or dispatch |
+| 3A.31 Shadow Replay | replay eligibility, idempotency snapshot and trace observability | remains the replay analysis surface; 3A.54 supplies bounded retry/quarantine policy candidates |
+| 3A.40 Cryptographic Attestation | Ed25519 evidence signature verification against pinned issuer trust | 3A.54 does not authenticate event history or provider claims |
+| 3A.41 Trust Continuity | signed trust registry/revocation snapshot and epoch checks | remains the trust-state verifier |
+| 3A.47 Event Mesh | shared event envelope and observability semantics | 3A.54 extends delivery recovery semantics only |
+| 3A.48 Runtime Evidence | sanitized provider observation normalization and digest | remains the provider observation normalizer |
+| 3A.49 Evidence Correlation | explicit cross-provider linkage and conflict reporting | remains the correlation authority |
+| 3A.51 Federated Task Ledger | append-only task identity, sequence and digest chain | remains the task lifecycle source of truth |
+| 3A.52 Policy Gateway | operation/target/environment/scope/cost/side-effect policy | remains the policy authority |
+| 3A.53 Adapter Contract | provider capability, scopes, cost, side effects and disabled-by-default manifest | remains the adapter eligibility contract |
+
+### Input evidence limitations
+
+The offline planner accepts an attempt history as supplied input. It does **not** prove that an attempt occurred, that a provider acknowledged delivery, or that a receipt is authentic. These are claims until independently bound to provider evidence and the canonical task ledger. A planner result must never be appended as a provider receipt.
+
+The previous_sequences argument is a caller-supplied snapshot, not a durable ordering lock. The authoritative task event chain remains 3A.51; the authoritative transactional delivery/inbox contract remains 3A.21. The planner cannot resolve concurrent writers or guarantee race-free deduplication.
+
+An acknowledged attempt is a proposed state only. Completion requires the actual provider receipt to be normalized, correlated, freshness-checked and verified through the existing evidence/trust pipeline. If evidence is missing or contradictory, the event remains unknown/hold.
+
+### Corrected integration lifecycle
+
+3A.48 OBSERVE → 3A.40/3A.41 VERIFY TRUST → 3A.49 CORRELATE → 3A.51 VALIDATE TASK HISTORY → 3A.52 AUTHORIZE POLICY → 3A.53 CHECK ADAPTER → 3A.54 PLAN RECOVERY → FUTURE EXECUTOR (SEPARATE APPROVAL) → PROVIDER RECEIPT → RECONCILE
+
+This is a contract composition map, not a claim that all steps are wired into a live runtime. A future convergence gate must bind exact report digests and refuse stale, missing, contradictory or unauthenticated inputs.
+
+### No duplicate infrastructure
+
+Do not create a second task table, outbox, inbox, queue, event bus, trust registry, revocation store or evidence registry for this stage. Reuse the existing contracts and storage owners. Any durable implementation requires a separate architecture review, a migration-provenance check, RLS negative tests, idempotency/concurrency tests and explicit production approval.
