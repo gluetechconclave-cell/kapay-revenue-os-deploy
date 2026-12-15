@@ -1,0 +1,161 @@
+{
+  "schema_version": "1.0",
+  "stage": "3A.35",
+  "captured_at": "2026-12-15T09:03:00+08:00",
+  "status": "point_in_time_observation",
+  "execution": "read_only",
+  "mutations": false,
+  "production_approval": false,
+  "observations": [
+    {
+      "provider": "github",
+      "resource": "repository",
+      "state": "resource_discovered",
+      "facts": {
+        "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+        "visibility": "public",
+        "default_branch": "main"
+      }
+    },
+    {
+      "provider": "github",
+      "resource": "pull_request:65",
+      "state": "observed",
+      "facts": {
+        "state": "open",
+        "draft": true,
+        "merged": false,
+        "mergeable": true,
+        "head_sha": "f22ef4d701fbb7273c7bd6ff51f31ea3211bd775"
+      }
+    },
+    {
+      "provider": "github",
+      "resource": "workflow_runs",
+      "state": "tested",
+      "facts": {
+        "head_sha": "f22ef4d701fbb7273c7bd6ff51f31ea3211bd775",
+        "checks": [
+          "ACAT integration registry validation",
+          "Validate application JavaScript",
+          "Release browser and endpoint smoke tests"
+        ],
+        "conclusion": "success"
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "resource": "pages:kapay-revenue-os",
+      "state": "resource_discovered",
+      "facts": {
+        "repository": "gluetechconclave-cell/kapay-revenue-os-deploy",
+        "production_branch": "main",
+        "preview_setting": "all"
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "resource": "pages_preview:pr65",
+      "state": "tested",
+      "facts": {
+        "head_sha": "f22ef4d701fbb7273c7bd6ff51f31ea3211bd775",
+        "deployment_status": "success",
+        "url": "https://dd9178ed.kapay-revenue-os.pages.dev"
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "resource": "pages_production",
+      "state": "observed",
+      "facts": {
+        "source_branch": "main",
+        "source_sha": "da179f6d6084c10ac02dfa7fe75243827eac149c"
+      }
+    },
+    {
+      "provider": "cloudflare",
+      "resource": "worker:kapay-revenue-os-deploy",
+      "state": "drift",
+      "observed_at": "2026-12-14T13:00:12Z",
+      "facts": {
+        "source_sha": "f22ef4d701fbb7273c7bd6ff51f31ea3211bd775",
+        "build_status": "failed",
+        "deployment_state": "not_deployed",
+        "query_string_redaction": false,
+        "traces_enabled": false
+      }
+    },
+    {
+      "provider": "supabase",
+      "resource": "project:kapay-revenue-os",
+      "state": "resource_discovered",
+      "facts": {
+        "status": "ACTIVE_HEALTHY",
+        "region": "ap-southeast-1",
+        "migration_ledger_count": 20
+      }
+    },
+    {
+      "provider": "supabase",
+      "resource": "edge_functions",
+      "state": "observed",
+      "facts": {
+        "functions": [
+          {
+            "name": "affiliate-click",
+            "version": 1,
+            "verify_jwt": false
+          },
+          {
+            "name": "affiliate-postback",
+            "version": 2,
+            "verify_jwt": false
+          }
+        ]
+      }
+    },
+    {
+      "provider": "supabase",
+      "resource": "advisors",
+      "state": "observed",
+      "facts": {
+        "warnings": [
+          "auth_leaked_password_protection",
+          "multiple_permissive_policies_public_affiliate_payout_routes_authenticated_SELECT"
+        ]
+      }
+    },
+    {
+      "provider": "vercel",
+      "resource": "project_search:kapay",
+      "state": "not_found_in_query",
+      "facts": {
+        "matching_projects": 0
+      }
+    },
+    {
+      "provider": "exa",
+      "resource": "assistant_tool_surface",
+      "state": "tool_available",
+      "facts": {
+        "project_side_connection": "not_established"
+      }
+    },
+    {
+      "provider": "tinyfish",
+      "resource": "assistant_tool_surface",
+      "state": "tool_available",
+      "facts": {
+        "project_side_connection": "not_established"
+      }
+    },
+    {
+      "provider": "posthog",
+      "resource": "assistant_tool_surface",
+      "state": "tool_available",
+      "facts": {
+        "project_side_connection": "not_established"
+      }
+    }
+  ]
+}\n
