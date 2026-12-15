@@ -14,7 +14,7 @@ def fx
  "rollback"=>{"previous_release_digest"=>d("1"),"validation_evidence"=>"restore rehearsal","owner_id"=>"ops.owner"}}
 end
 s=fx;ck("eligible",G.evaluate(s)["decision"]=="skill_package_eligible_for_human_review");ck("deterministic",G.evaluate(s)["report_digest"]==G.evaluate(s)["report_digest"]);ck("authority false",G.evaluate(s).dig("authority","execution_authorized")==false)
-s=fx;s["artifact"]["artifact_digest"]="bad";ck("bad digest hold",G.evaluate(s)["decision"]=="hold")
+s=fx;s["artifact"]["artifact_digest"]="bad";s["provenance"]["subject_digest"]="bad";ck("bad digest hold",G.evaluate(s)["decision"]=="hold")
 s=fx;s["artifact"]["files"][0]["path"]="../escape";ck("path traversal quarantine",G.evaluate(s)["decision"]=="quarantine")
 s=fx;s["provenance"]["subject_digest"]=d("9");ck("provenance mismatch quarantine",G.evaluate(s)["decision"]=="quarantine")
 s=fx;s["provenance"]["signature_digest"]=nil;ck("signature missing hold",G.evaluate(s)["decision"]=="hold")
