@@ -1,0 +1,29 @@
+name: ACAT Federated Adapter Conformance
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-adapter-conformance.rb'
+      - 'tests/acat-federated-adapter-conformance-test.rb'
+      - 'tests/fixtures/acat-federated-adapter-conformance-valid.json'
+      - 'docs/schemas/acat-federated-adapter-conformance.schema.json'
+      - 'docs/ACAT-3A64-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-federated-adapter-conformance.yml'
+  push:
+    branches: ['feature/acat-3a64-federated-adapter-conformance-drift']
+permissions:
+  contents: read
+jobs:
+  adapter-conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: ruby -c scripts/acat-federated-adapter-conformance.rb
+      - run: ruby tests/acat-federated-adapter-conformance-test.rb
+      - name: Validate schema and fixture
+        run: |
+          ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-adapter-conformance.schema.json"))'
+          ruby scripts/acat-federated-adapter-conformance.rb tests/fixtures/acat-federated-adapter-conformance-valid.json > /tmp/acat-3a64-report.json
+          ruby -rjson -e 'r=JSON.parse(File.read("/tmp/acat-3a64-report.json")); abort "fixture not eligible" unless r["decision"]=="adapter_conformance_ready_for_human_review" && r.dig("authority","provider_invoked")==false'
