@@ -30,6 +30,8 @@ class ACATFederatedStrategyLearningTest < Minitest::Test
     assert_operator r["metrics"][1]["metrics"]["net_pnl"], :>, r["metrics"][0]["metrics"]["net_pnl"]
     assert r["metrics"][1]["metrics"]["brier_score"]
     assert_equal 2,r["walk_forward"].length
+    assert_equal 2,r["walk_forward"][0]["holdout_metrics"][0]["holdout_metrics"]["trade_count"]
+    assert_equal false,r["walk_forward"][0]["holdout_metrics"][1]["promotion_authority"] == true
   end
 
   def test_deterministic_digest
@@ -54,6 +56,12 @@ class ACATFederatedStrategyLearningTest < Minitest::Test
     x=input
     x["branches"][0]["signals"][0]["probability"]=1.2
     assert_includes ACATFederatedStrategyLearning.validate(x),"invalid_calibration_record"
+  end
+
+  def test_rejects_holdout_sample_not_present_in_evidence
+    x=input
+    x["walk_forward_folds"][0]["test_sample_ids"]=["not-in-window"]
+    assert_includes ACATFederatedStrategyLearning.validate(x),"holdout_trade_sample_missing"
   end
 
   def test_missing_baseline_is_quarantined
