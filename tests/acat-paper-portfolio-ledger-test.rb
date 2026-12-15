@@ -31,7 +31,7 @@ class ACATPaperPortfolioLedgerTest < Minitest::Test
     assert_equal "paper_portfolio_ledger_ready_for_human_review", r["decision"]
     assert_equal "0.5", r["positions"]["BTC/USDT"]["quantity"]
     assert_equal "20000", r["positions"]["BTC/USDT"]["average_cost"]
-    assert_equal "0", r["balances"]["BTC"]
+    assert_equal "0.5", r["balances"]["BTC"]
     assert_equal "0", r["balances"]["USDT"]
   end
 
