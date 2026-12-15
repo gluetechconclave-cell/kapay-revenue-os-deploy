@@ -58,3 +58,8 @@ A read-only Cloudflare inventory found one existing D1 database named `admin-db`
 No Workers KV namespaces were returned. R2 bucket enumeration is unavailable because R2 has not been enabled for the account; no bucket was created or enabled. The deployed `kapay-revenue-os-deploy` Worker currently reports no resource bindings. Therefore no existing Cloudflare object store or trading-specific persistence path is verified.
 
 The existing Supabase project remains the preferred relational system only after its previously identified tenant-isolation/RLS blockers are resolved. Until then, this stage uses short-lived GitHub Actions evidence artifacts only. No storage writes or schema changes were made.
+
+
+## 7. Cloudflare deployment surface finding
+
+Cloudflare Pages Preview succeeds for the current PR head. The separate Worker preview build fails because its configured deploy command runs `npx wrangler preview` without a Wrangler `previews` configuration block. The repository tree also contains no Wrangler configuration or Worker entrypoint source to safely amend in this branch. The deployed Worker has no resource bindings. This is recorded as an existing integration blocker; no Worker code, bindings, routes, schedules or production deployment were changed.
