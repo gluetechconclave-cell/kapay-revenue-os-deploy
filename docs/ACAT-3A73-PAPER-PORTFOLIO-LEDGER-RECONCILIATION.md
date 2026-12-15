@@ -78,3 +78,12 @@ The 3A.73 paper-cycle adapter connects the existing 3A.70 Forward Paper Engine t
 When the paper engine emits a simulated fill, the adapter maps that fill into a portfolio-ledger event and replays it with prior paper events. A valid non-marketable limit order remains a no-fill outcome. Engine or ledger validation failures quarantine the cycle. The adapter has no network client, exchange credentials, order endpoint or persistence client.
 
 The approval reference in the fixture is synthetic test metadata, not proof of an authenticated human signature. Production strategy approval must be provided by a separately governed Policy Guardian/Risk Authority before any autonomous paper strategy is enabled. The scheduled market feed continues to collect observations only; it does not invent or emit strategy intents. This preserves the distinction between automated data collection, approved paper decisions and real execution authority.
+
+---
+## 9. ACAT 3A.74 — Strategy Intent & Independent Risk Authority
+
+3A.74 adds an independent policy evaluator and governed paper-cycle adapter. It checks policy status and kill switch, instrument/side allowlists, order and position notional limits, gross and percentage exposure, daily loss, drawdown, market spread, observation freshness and open-position count. Policy input is hashed deterministically for audit correlation. The orchestrator derives current portfolio state from a replay of the 3A.73 prior-event journal; a denied risk decision prevents the Paper Engine from being invoked.
+
+The stage intentionally does not generate strategy signals or pick trades. A strategy intent must already exist and carry an approved state. That approval field is not an authenticated signature: the test fixture is illustrative. The current daily PnL, peak-equity and open-position risk context is not durably attested, and policy digests are not signed. Therefore this is an offline paper risk evaluator only, not production unattended strategy automation. Do not promote it to runtime until authenticated approval, trusted durable policy/context and negative tests are in place.
+
+No live order, exchange access, credentials, transfers, persistent storage writes, merge or production deployment are enabled.
