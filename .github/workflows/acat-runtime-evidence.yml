@@ -1,0 +1,35 @@
+name: ACAT Runtime Evidence Federation
+
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-runtime-evidence.rb"
+      - "tests/acat-runtime-evidence-test.rb"
+      - "docs/schemas/acat-runtime-evidence.schema.json"
+      - ".github/workflows/acat-runtime-evidence.yml"
+  push:
+    branches:
+      - "feature/acat-3a48-readonly-runtime-evidence-federation"
+    paths:
+      - "scripts/acat-runtime-evidence.rb"
+      - "tests/acat-runtime-evidence-test.rb"
+      - "docs/schemas/acat-runtime-evidence.schema.json"
+      - ".github/workflows/acat-runtime-evidence.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Validate Ruby syntax
+        run: ruby -c scripts/acat-runtime-evidence.rb
+      - name: Validate JSON schema syntax
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-runtime-evidence.schema.json"))'
+      - name: Run offline tests
+        run: ruby tests/acat-runtime-evidence-test.rb
