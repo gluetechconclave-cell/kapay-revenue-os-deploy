@@ -1,0 +1,35 @@
+name: ACAT Federated Task Ledger
+
+on:
+  pull_request:
+    paths:
+      - "scripts/acat-federated-task-ledger-verifier.rb"
+      - "tests/acat-federated-task-ledger-verifier-test.rb"
+      - "docs/schemas/acat-federated-task-ledger-v1.schema.json"
+      - ".github/workflows/acat-federated-task-ledger.yml"
+  push:
+    branches:
+      - "feature/acat-3a51-federated-task-ledger"
+    paths:
+      - "scripts/acat-federated-task-ledger-verifier.rb"
+      - "tests/acat-federated-task-ledger-verifier-test.rb"
+      - "docs/schemas/acat-federated-task-ledger-v1.schema.json"
+      - ".github/workflows/acat-federated-task-ledger.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Syntax
+        run: ruby -c scripts/acat-federated-task-ledger-verifier.rb && ruby -c tests/acat-federated-task-ledger-verifier-test.rb
+      - name: Schema JSON
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-task-ledger-v1.schema.json"))'
+      - name: Offline tests
+        run: ruby tests/acat-federated-task-ledger-verifier-test.rb
