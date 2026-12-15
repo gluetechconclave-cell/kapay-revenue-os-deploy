@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "acat-strategy-risk-decision.schema.json",
+  "title": "ACAT Strategy Risk Decision",
+  "type": "object",
+  "required": ["schema", "version", "decision", "reason", "authority", "decision_digest"],
+  "properties": {
+    "schema": { "const": "acat.strategy-risk-decision" },
+    "version": { "const": 1 },
+    "decision": { "enum": ["allow_paper_only", "deny"] },
+    "reason": { "type": "string" },
+    "policy_id": { "type": "string" },
+    "policy_version": { "type": "string" },
+    "policy_digest": { "type": "string" },
+    "strategy_id": { "type": "string" },
+    "instrument_id": { "type": "string" },
+    "side": { "enum": ["buy", "sell"] },
+    "quantity": { "type": "string" },
+    "order_notional": { "type": "string" },
+    "decision_digest": { "type": "string" },
+    "authority": {
+      "type": "object",
+      "required": ["strategy_generated", "paper_order_authorized", "live_order_authorized", "exchange_contacted", "credentials_accessed", "funds_transferred"],
+      "properties": {
+        "strategy_generated": { "const": false },
+        "paper_order_authorized": { "type": "boolean" },
+        "live_order_authorized": { "const": false },
+        "exchange_contacted": { "const": false },
+        "credentials_accessed": { "const": false },
+        "funds_transferred": { "const": false }
+      }
+    }
+  }
+}
