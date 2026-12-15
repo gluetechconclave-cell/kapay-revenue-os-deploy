@@ -3155,3 +3155,4 @@ testnet_execution_contract_3a75:
     - "prove submit/query/cancel idempotency, timeout recovery and partial-fill reconciliation"
     - "resolve Supabase tenant isolation and RLS before durable ledger persistence"
     - "require separate owner approval before any Live pilot"
+    - "resolve Worker Preview only after authoritative Worker source and Wrangler config are located; current preview command fails without previews block"
