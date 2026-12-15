@@ -185,3 +185,15 @@ ACAT learns from verified outcomes by improving transferable skill artifacts—n
 - Missing denominators, metrics, evidence or reproducibility declarations are unknown and cause hold.
 - Passing the evaluator means eligible for human review only. It does not publish, install, promote or execute the skill.
 - Skill transfer requires versioning, provenance, compatibility review, sandbox tests, rollback evidence and explicit approval.
+
+
+## 12. Federated Cognitive Memory & Verified Experience Consolidation (3A.69)
+
+ACAT treats memory as a governed evidence system, not an unquestioned store of truth. Experiences are retained as provenance-bearing claims with explicit source, time, classification, confidence and lifecycle. Contradictions remain visible; recency alone does not establish truth. Consolidation produces reviewable proposals, never silent Memory mutation.
+
+- Separate observations, claims, hypotheses, decisions, strategies and outcomes.
+- Preserve source lineage, timestamps, classification, uncertainty and counter-evidence.
+- Detect duplicates, supersession, expiry and contradictions without deleting the original record.
+- Treat missing provenance, unknown validity and unresolved conflicts as hold conditions.
+- Require privacy/retention review and human admission before any persistent Memory write.
+- Support versioned snapshots, tombstones, rollback references and auditable correction history.

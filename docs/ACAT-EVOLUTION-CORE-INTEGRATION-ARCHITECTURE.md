@@ -1700,3 +1700,33 @@ Eligibility is not promotion. Human approval, compatibility review, sandbox vali
 ### Feedback loop
 
 Verified task outcomes may become labelled benchmark evidence only after provenance, privacy classification, retention and human-admission checks. Negative outcomes and reviewer overrides remain in the evaluation record; they are not discarded to inflate success rates. Strategy updates are compared against a pinned baseline and monitored for regressions across cohorts.
+
+
+## 3A.69 — Federated Cognitive Memory & Verified Experience Consolidation
+
+### Memory model
+
+Represent experience as immutable, typed records: observation, claim, hypothesis, decision, strategy, outcome or correction. Each record carries a stable ID, source satellite, event time, capture time, provenance digest, evidence references, classification, validity interval and explicit uncertainty. A claim is not promoted to fact merely because it is repeated or recent.
+
+### Consolidation evaluator
+
+The offline evaluator checks record identity uniqueness, supported type/classification, timestamp validity, provenance digest, evidence references, confidence bounds, validity interval, supersession references and conflict links. Contradictory claims are retained together and surfaced as unresolved; source lineage overlap is not independent corroboration. Expired records are marked stale, not erased. Superseded records remain addressable.
+
+### Decisions
+
+- `memory_consolidation_proposal_ready_for_human_review`: all records and relationships are structurally valid; no unresolved safety or privacy gate remains.
+- `hold`: missing evidence, provenance, timestamps, retention declaration, or unresolved conflict requiring adjudication.
+- `quarantine`: malformed IDs/digests, invalid classification, impossible timestamps, duplicate IDs or broken graph references.
+
+The evaluator never writes Memory, a database, a vector store or a provider. Review eligibility is not admission. Persistent updates require a separate privacy/retention review, human approval, versioned snapshot and rollback proof.
+
+### Memory lifecycle
+
+Capture → classify → provenance-check → deduplicate → link evidence → detect contradiction/supersession → evaluate freshness/retention → human review → versioned admission → monitor → correct or expire. Corrections append new records and preserve prior versions. Deletion/retention requests follow the applicable privacy policy and are not implemented by this offline evaluator.
+
+### Design principles
+
+- Evidence over repetition; source independence over vote count.
+- Uncertainty is explicit; missing values are not zero.
+- Preserve contradictions until adjudicated; never silently overwrite.
+- Memory is useful only when provenance, freshness, access boundaries and rollback are inspectable.

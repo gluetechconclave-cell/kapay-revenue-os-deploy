@@ -2716,3 +2716,38 @@ federated_learning_skill_transfer_3a68:
     permissions_changed: false
     budget_changed: false
   status: "draft_offline_skill_candidate_evaluation_only"
+
+
+# ACAT 3A.69 — Federated Cognitive Memory & Verified Experience Consolidation
+federated_memory_experience_consolidation_3a69:
+  evidence_document: "docs/ACAT-3A69-FEDERATED-MEMORY-EXPERIENCE-CONSOLIDATION.md"
+  implementation:
+    evaluator: "scripts/acat-federated-memory-consolidation.rb"
+    tests: "tests/acat-federated-memory-consolidation-test.rb"
+    fixture: "tests/fixtures/acat-federated-memory-consolidation-valid.json"
+    schema: "docs/schemas/acat-federated-memory-consolidation-report.schema.json"
+    workflow: ".github/workflows/acat-federated-memory-consolidation.yml"
+  record_types: [observation, claim, hypothesis, decision, strategy, outcome, correction]
+  controls:
+    immutable_source_records: true
+    contradictions_preserved: true
+    provenance_required: true
+    classification_required: true
+    freshness_and_retention_review: true
+    human_review_required: true
+    automatic_memory_write: false
+    automatic_deletion: false
+    automatic_fact_promotion: false
+  authority:
+    network_accessed: false
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    vector_store_written: false
+    route_changed: false
+    policy_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+  status: "draft_offline_memory_consolidation_proposal_only"

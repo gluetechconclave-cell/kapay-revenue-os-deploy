@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.invalid/schemas/acat-federated-memory-consolidation-report.schema.json",
+  "title": "ACAT Federated Memory Consolidation Report",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "decision",
+    "holds",
+    "quarantine_reasons",
+    "statistics",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.federated-memory-consolidation-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "decision": {
+      "enum": [
+        "memory_consolidation_proposal_ready_for_human_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "holds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "statistics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "integer",
+          "number",
+          "null"
+        ]
+      }
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "network_accessed",
+        "provider_invoked",
+        "task_dispatched",
+        "memory_written",
+        "database_written",
+        "vector_store_written",
+        "automatic_deletion",
+        "automatic_fact_promotion",
+        "human_review_required"
+      ],
+      "properties": {
+        "network_accessed": {
+          "const": false
+        },
+        "provider_invoked": {
+          "const": false
+        },
+        "task_dispatched": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
+        "vector_store_written": {
+          "const": false
+        },
+        "automatic_deletion": {
+          "const": false
+        },
+        "automatic_fact_promotion": {
+          "const": false
+        },
+        "human_review_required": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  },
+  "additionalProperties": false
+}

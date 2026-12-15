@@ -1,0 +1,40 @@
+{
+  "schema": "acat.federated-memory-consolidation",
+  "version": 1,
+  "records": [
+    {
+      "source_satellite": "research",
+      "event_time": "2026-12-14T10:00:00Z",
+      "captured_at": "2026-12-14T10:01:00Z",
+      "provenance_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "evidence_ids": [
+        "ev-001"
+      ],
+      "classification": "internal",
+      "confidence": 0.82,
+      "retention_reviewed": true,
+      "privacy_reviewed": true,
+      "record_id": "claim-a",
+      "record_type": "claim",
+      "supersedes": [],
+      "conflicts_with": []
+    },
+    {
+      "source_satellite": "verification",
+      "event_time": "2026-12-14T10:00:00Z",
+      "captured_at": "2026-12-14T10:01:00Z",
+      "provenance_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "evidence_ids": [
+        "ev-002"
+      ],
+      "classification": "internal",
+      "confidence": 0.91,
+      "retention_reviewed": true,
+      "privacy_reviewed": true,
+      "record_id": "claim-b",
+      "record_type": "observation",
+      "supersedes": [],
+      "conflicts_with": []
+    }
+  ]
+}
