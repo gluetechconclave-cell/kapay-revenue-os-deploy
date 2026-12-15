@@ -66,7 +66,10 @@
     }
   ],
   "lineage": {
-    "signed_release_manifest_present": true
+    "signed_release_manifest_present": true,
+    "manifest_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "independent_verifier_report_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "trust_root_ref": "synthetic-trust-root"
   },
   "authority": {
     "provider_invocations": false,
