@@ -1,0 +1,24 @@
+{
+  "schema": "acat.paper-journal-storage-append-request",
+  "version": 1,
+  "stream_id": "binance:spot:BTCUSDT:public-book",
+  "expected_checkpoint_digest": null,
+  "events": [
+    {
+      "event_id": "btc-book-000001",
+      "sequence": 1,
+      "event_time_ms": 1730000000100,
+      "payload": { "symbol": "BTCUSDT", "bid": "67400.10", "ask": "67400.20", "source": "public_book_ticker" },
+      "payload_digest": "sha256:9d7e7eb0904338a6fd283c3e929e2404acfaa5e868c998cf71383615afe61292"
+    }
+  ],
+  "checkpoint": {
+    "schema": "acat.paper-journal-checkpoint",
+    "version": 1,
+    "stream_id": "binance:spot:BTCUSDT:public-book",
+    "last_sequence": 1,
+    "event_count": 1,
+    "chain_digest": "sha256:PLACEHOLDER",
+    "checkpoint_digest": "sha256:PLACEHOLDER"
+  }
+}
