@@ -62,6 +62,9 @@ class ACATAutomationCredentialGovernanceTest < Minitest::Test
 
   def test_missing_provider_scope_evidence_holds
     input = fixture
+    input["mode"] = "live_evidence"
+    input["providers"][0]["credential_status"] = "stored"
+    input["providers"][0]["evidence_ref"] = "github://secret-metadata-check/abc123"
     input["providers"][0]["provider_scopes_verified"] = false
     assert_equal "hold", E.evaluate(input)["decision"]
   end
