@@ -1,0 +1,71 @@
+{
+  "schema": "acat.cross-satellite-benchmark-input",
+  "version": 1,
+  "manifest": {
+    "benchmark_id": "acat-demo-v1",
+    "dataset_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "policy_version": "3a42.1",
+    "evaluation_time": "2026-12-15T04:00:00Z",
+    "label_provenance": "synthetic-gold-set-v1",
+    "independent_review": true,
+    "minimum_cases": 5,
+    "calibration_bins": 5
+  },
+  "cases": [
+    {
+      "case_id": "a",
+      "gold_label": "conflict",
+      "predicted_label": "conflict",
+      "confidence": 0.9,
+      "source_ids": [
+        "src-a"
+      ],
+      "label_source": "reviewed-labels.csv",
+      "reviewer_id": "reviewer-1"
+    },
+    {
+      "case_id": "b",
+      "gold_label": "supported",
+      "predicted_label": "supported",
+      "confidence": 0.1,
+      "source_ids": [
+        "src-b"
+      ],
+      "label_source": "reviewed-labels.csv",
+      "reviewer_id": "reviewer-1"
+    },
+    {
+      "case_id": "c",
+      "gold_label": "refuted",
+      "predicted_label": "refuted",
+      "confidence": 0.2,
+      "source_ids": [
+        "src-c"
+      ],
+      "label_source": "reviewed-labels.csv",
+      "reviewer_id": "reviewer-1"
+    },
+    {
+      "case_id": "d",
+      "gold_label": "insufficient",
+      "predicted_label": "conflict",
+      "confidence": 0.8,
+      "source_ids": [
+        "src-d"
+      ],
+      "label_source": "reviewed-labels.csv",
+      "reviewer_id": "reviewer-1"
+    },
+    {
+      "case_id": "e",
+      "gold_label": "conflict",
+      "predicted_label": "supported",
+      "confidence": 0.4,
+      "source_ids": [
+        "src-e"
+      ],
+      "label_source": "reviewed-labels.csv",
+      "reviewer_id": "reviewer-1"
+    }
+  ]
+}

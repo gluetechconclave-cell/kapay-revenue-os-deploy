@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT Cross-Satellite Benchmark Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "benchmark_id",
+    "decision",
+    "metrics",
+    "reasons",
+    "quarantine_reasons",
+    "interpretation",
+    "authority",
+    "report_digest"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.cross-satellite-benchmark-report"
+    },
+    "version": {
+      "const": 1
+    },
+    "benchmark_id": {
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "benchmark_valid_for_review",
+        "hold",
+        "quarantine"
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "required": [
+        "case_count",
+        "valid_case_count",
+        "accuracy",
+        "conflict_precision",
+        "conflict_recall",
+        "conflict_f1",
+        "conflict_brier_score",
+        "expected_calibration_error",
+        "mean_pairwise_source_jaccard_overlap",
+        "calibration_bins"
+      ],
+      "properties": {
+        "case_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_case_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accuracy": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conflict_precision": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conflict_recall": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conflict_f1": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conflict_brier_score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "expected_calibration_error": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "mean_pairwise_source_jaccard_overlap": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "calibration_bins": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "quarantine_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "interpretation": {
+      "type": "object"
+    },
+    "authority": {
+      "type": "object"
+    },
+    "report_digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

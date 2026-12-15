@@ -1,1 +1,0 @@
-drop index if exists public.contacts_account_id_idx;

@@ -1,0 +1,30 @@
+name: ACAT cross-satellite benchmark
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-cross-satellite-benchmark.rb'
+      - 'tests/acat-cross-satellite-benchmark-test.rb'
+      - 'tests/fixtures/acat-cross-satellite-benchmark-valid.json'
+      - 'docs/schemas/acat-cross-satellite-benchmark-report.schema.json'
+      - 'docs/ACAT-3A42-*'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-cross-satellite-benchmark.yml'
+  push:
+    branches: ['feature/acat-3a42-cross-satellite-benchmarking']
+permissions:
+  contents: read
+jobs:
+  cross-satellite-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-cross-satellite-benchmark.rb
+      - name: Offline adversarial tests
+        run: ruby tests/acat-cross-satellite-benchmark-test.rb
+      - name: JSON schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-cross-satellite-benchmark-report.schema.json"))'
+      - name: Fixture structure
+        run: ruby -rjson -e 'j=JSON.parse(File.read("tests/fixtures/acat-cross-satellite-benchmark-valid.json")); abort "wrong fixture schema" unless j["schema"]=="acat.cross-satellite-benchmark-input" && j["version"]==1'
