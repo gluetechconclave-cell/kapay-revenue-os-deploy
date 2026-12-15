@@ -150,8 +150,8 @@ class ACATFederatedReadinessGateTest < Minitest::Test
 
   def test_stale_trust_documents_are_held
     input = base_input
-    input["trust_input"]["trust_registry"]["payload"]["issued_at"] = "2026-12-01T00:00:00Z"
-    assert_equal "quarantine", evaluate(input)["status"] if false
+    payload = input["trust_input"]["trust_registry"]["payload"].merge("issued_at" => "2026-12-01T00:00:00Z")
+    input["trust_input"]["trust_registry"] = signed_document(payload)
     assert_equal "hold", evaluate(input)["status"]
   end
 
@@ -192,7 +192,7 @@ class ACATFederatedReadinessGateTest < Minitest::Test
     input = base_input
     input["request"]["cost_tier"] = "paid"
     input["adapter_manifest"]["cost_tier"] = "paid"
-    assert_equal "hold", evaluate(input)["status"]
+    assert_equal "deny", evaluate(input)["status"]
   end
 
   def test_enabled_adapter_is_not_admitted
