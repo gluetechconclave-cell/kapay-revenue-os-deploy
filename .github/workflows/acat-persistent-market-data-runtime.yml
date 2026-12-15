@@ -1,0 +1,26 @@
+name: ACAT Persistent Market Data Runtime
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-persistent-market-data-runtime.rb'
+      - 'tests/acat-persistent-market-data-runtime-test.rb'
+      - 'tests/fixtures/acat-persistent-market-data-runtime-valid.json'
+      - 'docs/schemas/acat-persistent-market-data-runtime.schema.json'
+      - '.github/workflows/acat-persistent-market-data-runtime.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/acat-persistent-market-data-runtime.rb'
+      - 'tests/acat-persistent-market-data-runtime-test.rb'
+      - 'tests/fixtures/acat-persistent-market-data-runtime-valid.json'
+      - 'docs/schemas/acat-persistent-market-data-runtime.schema.json'
+      - '.github/workflows/acat-persistent-market-data-runtime.yml'
+jobs:
+  persistent-market-data-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-persistent-market-data-runtime-test.rb

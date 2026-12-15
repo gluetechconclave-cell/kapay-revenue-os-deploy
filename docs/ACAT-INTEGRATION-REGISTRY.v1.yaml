@@ -474,6 +474,27 @@ integrations:
     risk: medium
     status_note: "Draft protocol only; distinct provider IDs do not prove independent attestation."
 
+  - id: acat.market_data.persistent_runtime
+    provider: Binance public market data
+    role: read_only_persistent_market_event_evidence
+    status: configured
+    environment: offline_contract
+    capabilities:
+      - event_identity_and_sequence_validation
+      - heartbeat_and_bounded_buffer_contract
+      - reconnect_backfill_reconciliation
+      - deterministic_event_replay
+    evidence:
+      - PR_3A81_offline_evaluator_schema_fixture_and_adversarial_tests
+      - no_persistent_exchange_connection_or_deployed_stream_confirmed
+    permissions_policy:
+      - public_market_data_only
+      - no_account_stream_or_credentials
+      - no_order_api_or_execution_scope
+      - incomplete_or_stale_stream_holds
+    health_check: replay_fixture_and_sequence_heartbeat_adversarial_suite
+    risk: high
+
 event_contract:
   required_fields:
     - event_id

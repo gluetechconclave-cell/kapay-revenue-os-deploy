@@ -1827,3 +1827,10 @@ This evaluator is synthetic/offline. It is not a deployed continuous strategy se
 Live execution is a separate authority domain, never an extension of strategy permissions. The offline evaluator binds a candidate request to strategy, market evidence, Paper report, risk report and policy digests; requires two independent, time-bounded approvals over the exact request; verifies independent risk pass, notional cap, expiry, replay identity and explicit kill-switch state. Live is blocked in this stage. authorization_review_ready means evidence may be reviewed; it is not an execution token and cannot be consumed as permission to place an order.
 
 No credentials, account stream, exchange connection, order API, deployment or capital movement are present. A future gateway must revalidate every gate at point of execution and enforce least privilege, short TTL, idempotency, immutable audit and independent kill switch.
+
+
+## 3A.81 — Federated Persistent Market Data Runtime
+
+ACAT defines a persistent, public-market-data-only runtime contract that feeds Paper/Shadow through a bounded buffer, heartbeat monitor, sequence-integrity gate and reconnect/backfill reconciliation. Every event preserves source, venue, symbol, event-time, capture-time, sequence identity, event type and payload digest. Missing heartbeat, stale evidence, buffer pressure or incomplete backfill holds the stream; malformed identity, duplicate sequence, invalid digest or out-of-order events quarantine it. Accepted evidence is deterministically ordered and digested before replay.
+
+The 3A.81 implementation is an offline evaluator, schema, synthetic fixture and adversarial CI suite. It does not deploy a WebSocket daemon, create a persistent exchange connection, poll REST, write a database/event bus or claim a production SLA. The only positive decision is stream_ready_for_paper_shadow_review. Public market data cannot reach account streams, credentials or order APIs. Paper/Shadow and Live Execution remain separate authority domains.

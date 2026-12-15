@@ -1,0 +1,44 @@
+{
+  "schema": "acat.persistent-market-data-runtime",
+  "version": 1,
+  "venue": "binance",
+  "symbol": "BTCUSDT",
+  "source_id": "binance-public-market-data",
+  "initial_sequence": 10,
+  "final_sequence": 12,
+  "max_buffer": 8,
+  "heartbeat_timeout_ms": 5000,
+  "events": [
+    {
+      "event_id": "evt-10",
+      "sequence": 10,
+      "event_time_ms": 1000,
+      "captured_at_ms": 1100,
+      "event_type": "book_ticker",
+      "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "event_id": "evt-11",
+      "sequence": 11,
+      "event_time_ms": 2000,
+      "captured_at_ms": 2100,
+      "event_type": "trade",
+      "payload_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    {
+      "event_id": "evt-12",
+      "sequence": 12,
+      "event_time_ms": 3000,
+      "captured_at_ms": 3100,
+      "event_type": "heartbeat",
+      "payload_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "reconnects": [
+    {
+      "attempted_from_sequence": 11,
+      "recovered_through_sequence": 12,
+      "backfill_complete": true
+    }
+  ]
+}
