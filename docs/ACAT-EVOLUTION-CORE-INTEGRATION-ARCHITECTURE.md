@@ -1825,3 +1825,23 @@ This evaluator is synthetic/offline. It is not a deployed continuous strategy se
 ## 3A.80 — Federated Live Execution Gateway & Independent Authorization Barrier
 
 Execution is a separate least-privilege capability boundary. A strategy may propose an intent but cannot approve or dispatch it. The offline gate binds owner, independent risk and security approvals to the exact intent digest, checks TTL, environment, symbol/side/type allowlists, notional/position/daily-loss ceilings and kill-switch state. Production is held for a separate bounded pilot gate. The 3A.80 evaluator only emits a deterministic review report; it has no credentials, exchange client, signing capability or order-dispatch path.
+---
+
+## ACAT 3A.81 — Federated Paper-to-Testnet Admission
+
+The Paper-to-Testnet Promotion Evidence Gate reconciles six independently produced evidence classes before any venue-specific testnet configuration is considered:
+
+1. Paper ledger and reconciliation.
+2. Normalized market-feed evidence.
+3. Market-stream sequence/freshness integrity.
+4. Paper/Shadow strategy comparison.
+5. Testnet lifecycle conformance simulation.
+6. Independent Live authorization barrier.
+
+Evidence must be bound to immutable commit IDs, freshness windows and successful check maps. Missing, stale, failed or contradictory evidence results in hold/quarantine. A positive result grants only eligibility for a human-reviewed testnet configuration step; it does not grant venue connectivity, credentials, signing or order-dispatch authority.
+
+The federation is intentionally asymmetric: data/research/strategy satellites can publish evidence and intent proposals, while only a separately governed execution boundary may evaluate authority. No satellite can mint its own approval, promote its own strategy, or inherit another satellite's credentials or permissions.
+
+**Current execution state:** Paper and Shadow components remain development/CI evaluators rather than an activated unattended production trading service. The venue-specific Testnet adapter is not connected. Live execution remains disabled. Supabase tenant isolation/RLS and durable portfolio persistence remain prerequisites for user-specific production records.
+
+**Evolution rule:** automate collection, validation, replay, comparison, health reporting and draft change proposals; require independent review for strategy promotion, venue selection, secret provisioning, database policy changes and production execution.
