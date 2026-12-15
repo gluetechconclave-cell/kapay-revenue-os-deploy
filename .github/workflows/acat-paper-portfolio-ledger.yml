@@ -1,0 +1,38 @@
+name: ACAT Paper Portfolio Ledger
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-paper-portfolio-ledger.rb'
+      - 'tests/acat-paper-portfolio-ledger-test.rb'
+      - 'tests/fixtures/acat-paper-portfolio-ledger-valid.json'
+      - 'docs/schemas/acat-paper-portfolio-ledger-report.schema.json'
+      - 'docs/ACAT-3A73-PAPER-PORTFOLIO-LEDGER-RECONCILIATION.md'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - '.github/workflows/acat-paper-portfolio-ledger.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: acat-paper-portfolio-ledger
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-paper-portfolio-ledger.rb
+      - name: Portfolio ledger tests
+        run: ruby tests/acat-paper-portfolio-ledger-test.rb
+      - name: Existing paper engine regression
+        run: ruby tests/acat-forward-paper-engine-test.rb
+      - name: Existing market feed regression
+        run: ruby tests/acat-paper-feed-cycle-test.rb
+      - name: Live gateway remains fail-closed
+        run: ruby tests/acat-live-execution-gate-test.rb
+      - name: Validate integration registry
+        run: ruby scripts/validate-acat-registry.rb
