@@ -61,7 +61,7 @@ module ACAT
       return reject!("invalid bid/ask", quarantine: true) unless bid && ask && ask >= bid
       return reject!("invalid order", quarantine: true) unless valid_order?(order)
       return reject!("instrument mismatch", quarantine: true) unless order["instrument_id"] == event["instrument_id"]
-      return reject!("duplicate idempotency key", quarantine: true) if order["idempotency_key"].to_s.empty?
+      return reject!("missing idempotency key", quarantine: true) if order["idempotency_key"].to_s.empty?
 
       quantity = order["quantity"].to_f
       reference = order["side"] == "buy" ? ask : bid
@@ -74,6 +74,7 @@ module ACAT
 
       slippage_bps = bounded_number(limits["slippage_bps"], 0.0, 500.0, 0.0)
       fee_bps = bounded_number(limits["fee_bps"], 0.0, 500.0, 0.0)
+      return reject!("invalid fee_bps or slippage_bps", quarantine: true) unless slippage_bps && fee_bps
       max_order_notional = positive_number(limits["max_order_notional"])
       return reject!("max_order_notional must be configured", quarantine: true) unless max_order_notional
 
@@ -84,6 +85,7 @@ module ACAT
       fill_price = order["side"] == "buy" ? reference * (1.0 + adverse) : reference * (1.0 - adverse)
       notional = fill_price * quantity
       fee = notional * fee_bps / 10_000.0
+      return reject!("simulated fill exceeds max_order_notional after slippage", quarantine: true) if notional > max_order_notional
       fill = {
         "fill_id" => Digest::SHA256.hexdigest([order["idempotency_key"], event["event_id"], fill_price, quantity].join("|")),
         "instrument_id" => event["instrument_id"],
@@ -154,10 +156,10 @@ module ACAT
 
     def bounded_number(value, min, max, fallback)
       number = value.nil? ? fallback : Float(value)
-      raise ArgumentError, "numeric assumption outside safe bounds" unless number.finite? && number >= min && number <= max
+      return nil unless number.finite? && number >= min && number <= max
       number
     rescue ArgumentError, TypeError
-      raise ArgumentError, "invalid numeric assumption"
+      nil
     end
   end
 end
