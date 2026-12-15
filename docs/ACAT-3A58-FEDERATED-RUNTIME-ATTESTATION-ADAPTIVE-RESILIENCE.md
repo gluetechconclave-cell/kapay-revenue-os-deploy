@@ -44,3 +44,8 @@ Evaluator работает офлайн и не вызывает внешние 
 - Stale/future heartbeat, duplicate identity, capability drift, route mismatch и invalid recovery evidence корректно классифицируются.
 - Никаких сетевых вызовов, provider invocations, DB/Memory writes, execution, routing mutation или production changes.
 - PR остаётся Draft; merge/deploy не выполняются автоматически.
+
+ 
+## Дополнение: общий когнитивный стандарт ACAT
+
+Роли моделей, coding agents, search/research providers и инфраструктурных сервисов описаны в `docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md`. Этот документ является нормативным проектным ориентиром для всех последующих 3A-этапов: capability-scoped satellites, независимая проверка, Q-Branch comparison, human approval и перенос только проверенных артефактов.

@@ -1590,3 +1590,12 @@ Evaluator проверяет уникальность identity, формат dig
 Результат не является разрешением на автоматический failover. 3A.58 не делает live health probes, не проверяет криптографические подписи и не вызывает внешние API. Он не меняет routing, circuit breaker, trust, permissions, budgets, policy, Memory, DB или production. Ссылки на upstream attestations валидируются по формату, но требуют отдельного криптографического verifier и независимых trust roots.
 
 Интеграционная стратегия остаётся federated: GitHub — source/CI/evidence; Cloudflare Pages и Workers — раздельные поверхности; Supabase — единственный operational datastore; внешние AI, search, automation и messaging ресурсы подключаются только через capability-scoped adapters. Новые базы, event bus, scheduler, gateway и model registry не создаются.
+
+
+## 22. Cognitive Collaborator Charter
+
+Для распределения ответственности между моделями и сторонними ресурсами введён отдельный стандарт `docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md`. Он описывает роли архитектора, исследователя, инженера, независимого верификатора, alignment-хранителя и операционного дирижёра; модельно-нейтральные контракты внешних AI/API/automation providers; уровни cognitive/research/evidence/orchestration/execution/memory/governance/observability; и контролируемый цикл самоулучшения.
+
+Q-Branch «квантовая репликация» трактуется как независимые параллельные гипотезы с одинаковыми benchmark и ограничениями. Переносятся только проверенные артефакты, но не identity, credentials, trust, permissions или execution authority. Модель не заявляет сознание и не получает автономных полномочий из метафорической формулировки «саморазвитие».
+
+Этот charter является проектным стандартом; он не доказывает, что все перечисленные роли или внешние интеграции уже реализованы. Текущая доступность, scopes и production status каждого сателлита должны подтверждаться отдельными evidence records.

@@ -2225,6 +2225,7 @@ federated_runtime_safety_shadow_3a57:
 # ACAT 3A.58 — Federated Runtime Attestation & Adaptive Resilience
 federated_runtime_attestation_resilience_3a58:
   evidence_document: "docs/ACAT-3A58-FEDERATED-RUNTIME-ATTESTATION-ADAPTIVE-RESILIENCE.md"
+  governance_charter: "docs/ACAT-COGNITIVE-COLLABORATOR-CHARTER.md"
   implementation:
     evaluator: "scripts/acat-federated-runtime-attestation-resilience.rb"
     tests: "tests/acat-federated-runtime-attestation-resilience-test.rb"
