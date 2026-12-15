@@ -1,0 +1,37 @@
+name: ACAT Adaptive Capability Planner
+
+on:
+  pull_request:
+    paths:
+      - "docs/ACAT-3A46-FEDERATED-RUNTIME-INTELLIGENCE-AND-ADAPTIVE-INTEGRATION-MESH.md"
+      - "docs/schemas/acat-adaptive-capability-candidate.schema.json"
+      - "docs/schemas/acat-adaptive-capability-request.schema.json"
+      - "scripts/acat-adaptive-capability-planner.rb"
+      - "tests/acat-adaptive-capability-planner-test.rb"
+      - ".github/workflows/acat-adaptive-capability-planner.yml"
+  push:
+    branches:
+      - "feature/acat-3a46-adaptive-integration-mesh"
+    paths:
+      - "docs/ACAT-3A46-FEDERATED-RUNTIME-INTELLIGENCE-AND-ADAPTIVE-INTEGRATION-MESH.md"
+      - "docs/schemas/acat-adaptive-capability-candidate.schema.json"
+      - "docs/schemas/acat-adaptive-capability-request.schema.json"
+      - "scripts/acat-adaptive-capability-planner.rb"
+      - "tests/acat-adaptive-capability-planner-test.rb"
+      - ".github/workflows/acat-adaptive-capability-planner.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Validate JSON schemas
+        run: ruby -rjson -e 'ARGV.each { |p| JSON.parse(File.read(p)) }' docs/schemas/acat-adaptive-capability-candidate.schema.json docs/schemas/acat-adaptive-capability-request.schema.json
+      - name: Run offline planner tests
+        run: ruby tests/acat-adaptive-capability-planner-test.rb
