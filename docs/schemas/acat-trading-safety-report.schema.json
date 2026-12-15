@@ -43,14 +43,30 @@
     "authority": {
       "type": "object",
       "required": [
+        "market_data_accessed",
+        "account_accessed",
+        "credentials_accessed",
         "exchange_contacted",
         "order_created",
         "order_cancelled",
         "funds_transferred",
+        "portfolio_written",
+        "memory_written",
+        "database_written",
         "live_mode_enabled",
+        "risk_policy_changed",
         "human_review_required"
       ],
       "properties": {
+        "market_data_accessed": {
+          "const": false
+        },
+        "account_accessed": {
+          "const": false
+        },
+        "credentials_accessed": {
+          "const": false
+        },
         "exchange_contacted": {
           "const": false
         },
@@ -63,7 +79,19 @@
         "funds_transferred": {
           "const": false
         },
+        "portfolio_written": {
+          "const": false
+        },
+        "memory_written": {
+          "const": false
+        },
+        "database_written": {
+          "const": false
+        },
         "live_mode_enabled": {
+          "const": false
+        },
+        "risk_policy_changed": {
           "const": false
         },
         "human_review_required": {
