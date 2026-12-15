@@ -99,7 +99,9 @@ module ACAT
       endpoint = provider_config && provider_config["capabilities"][capability]
       errors << "capability_not_allowlisted" unless endpoint
       errors << "operation_must_be_read" unless request["operation"] == "read"
+      errors << "environment_not_allowed" unless %w[development preview staging].include?(request["environment"]) && Array(manifest["environments"]).include?(request["environment"])
       errors << "resource_not_declared" unless Array(manifest["resources"]).include?(request["resource"])
+      errors << "resource_path_binding_mismatch" unless resource_path_match?(provider, request["resource"], path)
       errors << "capability_not_declared_in_manifest" unless Array(manifest["capabilities"]).include?(capability)
       errors << "required_scope_not_granted" if endpoint && !Array(manifest["scopes"]).include?(endpoint["scope"])
       path = request["path"].to_s
@@ -174,6 +176,23 @@ module ACAT
       rescue StandardError => e
         circuit.failure
         result("degraded", ["transport_failure:#{e.class}"], planned.merge("attempts" => attempts, "circuit_state" => circuit.state))
+      end
+    end
+
+
+    def resource_path_match?(provider, resource, path)
+      case provider
+      when "github"
+        match = resource.to_s.match(/\\Arepo:([A-Za-z0-9_.-]+\\/[A-Za-z0-9_.-]+)\\z/)
+        match && (path == "repos/#{match[1]}" || path.start_with?("repos/#{match[1]}/"))
+      when "cloudflare"
+        match = resource.to_s.match(/\\Apages:([a-f0-9]{32}\\/[a-z0-9-]+)\\z/)
+        match && path.start_with?("/client/v4/accounts/#{match[1].split("/").first}/pages/projects/#{match[1].split("/").last}")
+      when "supabase"
+        match = resource.to_s.match(/\\Aproject:([a-z0-9]{20})\\z/)
+        match && path.start_with?("/v1/projects/#{match[1]}")
+      else
+        false
       end
     end
 
