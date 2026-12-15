@@ -125,16 +125,15 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
 
   def test_response_size_ceiling
     oversized = {"x"=>"x"*(ACAT::ControlledAdapterRuntime::MAX_RESPONSE_BYTES + 10)}
-    out = ACAT::ControlledAdapterRuntime.execute(manifest: manifest, request: request,
+    out = ACAT::ControlledAdapterRuntime.execute(manifest: manifest, request: request, mode: "synthetic_test",
       transport: ->(_) { {"status"=>200,"body"=>oversized} })
     assert_equal "rejected", out["status"]
   end
 
   def test_transient_failure_is_bounded
-    # Disabled manifests are rejected before transport; bounded retries are exercised by the
-    # runtime harness only after a separately approved activation contract exists.
+    # Synthetic test mode exercises retry bounds without enabling a live adapter.
     calls = 0
-    out = ACAT::ControlledAdapterRuntime.execute(manifest: manifest, request: request,
+    out = ACAT::ControlledAdapterRuntime.execute(manifest: manifest, request: request, mode: "synthetic_test",
       transport: ->(_) { calls += 1; {"status"=>503,"body"=>{}} })
     assert_equal 2, calls
     assert_equal "degraded", out["status"]
