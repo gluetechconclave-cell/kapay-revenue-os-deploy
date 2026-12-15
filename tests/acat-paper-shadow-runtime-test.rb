@@ -21,7 +21,7 @@ class ACATPaperShadowRuntimeTest < Minitest::Test
     assert_equal "evt-3",b["trade"]["entry_event_id"]
   end
   def test_sequence_gap_holds
-    x=fixture;x["events"][2]["sequence"]=5
+    x=fixture;x["events"][2]["sequence"]=4;x["events"][3]["sequence"]=5
     assert_equal "hold",E.evaluate(x)["decision"]
   end
   def test_duplicate_event_quarantines

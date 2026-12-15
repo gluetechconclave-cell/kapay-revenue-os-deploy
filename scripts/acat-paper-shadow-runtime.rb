@@ -80,8 +80,7 @@ module ACATPaperShadowRuntime
     branches=strategies.map do |s|
       threshold=s["threshold_bps"].to_f
       direction=change_bps.abs<threshold ? "flat" : (change_bps>0 ? "long" : "short")
-      direction="short" if s["algorithm"]=="mean_reversion"&&direction=="long"
-      direction="long" if s["algorithm"]=="mean_reversion"&&direction=="short"
+      direction=(direction=="long" ? "short" : "long") if s["algorithm"]=="mean_reversion"
       trade=nil
       unless direction=="flat"
         entry_price=direction=="long" ? entry["ask"].to_f : entry["bid"].to_f
