@@ -1,0 +1,24 @@
+name: ACAT Provider-Neutral Execution Contract
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-provider-neutral-execution-contract.rb'
+      - 'tests/acat-provider-neutral-execution-contract-test.rb'
+      - 'docs/schemas/acat-provider-neutral-execution-contract.schema.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-provider-neutral-execution-contract.rb
+      - name: Contract tests
+        run: ruby tests/acat-provider-neutral-execution-contract-test.rb
+      - name: Schema parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-provider-neutral-execution-contract.schema.json"))'
