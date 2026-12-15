@@ -1,0 +1,24 @@
+name: ACAT Paper-to-Testnet Promotion Gate
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-paper-testnet-promotion-gate.rb'
+      - 'tests/acat-paper-testnet-promotion-gate-test.rb'
+      - 'docs/schemas/acat-paper-testnet-promotion-request.schema.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-paper-testnet-promotion-gate.rb
+      - name: Unit tests
+        run: ruby tests/acat-paper-testnet-promotion-gate-test.rb
+      - name: Schema JSON parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-paper-testnet-promotion-request.schema.json"))'
