@@ -128,9 +128,11 @@ module ACAT
 
     # Transport is dependency-injected. The runtime never creates a network client.
     # A production transport must be separately reviewed and is not included here.
-    def execute(manifest:, request:, transport: nil, bucket: nil, circuit: nil, clock: -> { Time.now.to_f })
+    def execute(manifest:, request:, transport: nil, mode: "live", bucket: nil, circuit: nil, clock: -> { Time.now.to_f })
       planned = plan(manifest: manifest, request: request)
       return planned unless planned["status"] == "planned"
+      return result("rejected", ["unknown_runtime_mode"], planned) unless %w[live synthetic_test].include?(mode)
+      return result("rejected", ["adapter_disabled_by_manifest"], planned) if mode == "live" && manifest["enabled"] != true
       return result("not_executed", ["transport_not_configured"], planned) unless transport.respond_to?(:call)
       bucket ||= Bucket.new(capacity: 10, refill_per_second: 1, clock: clock)
       circuit ||= Circuit.new(clock: clock)
@@ -209,7 +211,7 @@ module ACAT
         "execution" => status == "observed" ? "synthetic_transport_only" : "not_executed",
         "provider_mutations" => false,
         "production_approved" => false
-      }.merge(extra.is_a?(Hash) ? extra : {})
+      }.tap { |base| base.merge!(extra) if extra.is_a?(Hash); base["status"] = status; base["errors"] = errors.uniq.sort; base["authority_granted"] = false; base["execution"] = status == "observed" ? "synthetic_transport_only" : "not_executed"; base["provider_mutations"] = false; base["production_approved"] = false }
     end
   end
 end
