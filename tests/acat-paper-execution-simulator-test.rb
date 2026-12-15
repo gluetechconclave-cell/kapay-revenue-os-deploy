@@ -35,7 +35,7 @@ class ACATPaperExecutionTest < Minitest::Test
   end
   def test_strategy_latency_delays_activation
     x=fixture;x["strategy_latency_ms"]=5000
-    assert_equal "unfilled",E.evaluate(x)["orders"].first["status"]
+    assert_equal "expired",E.evaluate(x)["orders"].first["status"]
   end
   def test_expired_order_does_not_fill
     x=fixture;x["orders"][0]["expires_at_ms"]=950
