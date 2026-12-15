@@ -140,6 +140,30 @@ class ACATControlledAdapterRuntimeTest < Minitest::Test
     assert_equal "degraded", out["status"]
   end
 
+
+  def test_cloudflare_pages_endpoint_is_resource_bound
+    m = manifest("provider"=>"cloudflare","adapter_id"=>"cloudflare-pages-read",
+      "resources"=>["pages:e7cf2ddace83e0ba1ee9b3f18c48d79d/kapay-revenue-os"],
+      "capabilities"=>["cloudflare.pages-project.read"],"scopes"=>["pages:read"])
+    req = {"operation"=>"read","environment"=>"preview","resource"=>"pages:e7cf2ddace83e0ba1ee9b3f18c48d79d/kapay-revenue-os",
+      "capability"=>"cloudflare.pages-project.read",
+      "path"=>"/client/v4/accounts/e7cf2ddace83e0ba1ee9b3f18c48d79d/pages/projects/kapay-revenue-os"}
+    out = ACAT::ControlledAdapterRuntime.plan(manifest: m, request: req)
+    assert_equal "planned", out["status"]
+    assert_equal "api.cloudflare.com", out["host"]
+  end
+
+  def test_supabase_function_inventory_endpoint_is_resource_bound
+    m = manifest("provider"=>"supabase","adapter_id"=>"supabase-functions-read",
+      "resources"=>["project:oliyosohbvroweyywzhf"],
+      "capabilities"=>["supabase.functions.read"],"scopes"=>["functions:read"])
+    req = {"operation"=>"read","environment"=>"development","resource"=>"project:oliyosohbvroweyywzhf",
+      "capability"=>"supabase.functions.read","path"=>"/v1/projects/oliyosohbvroweyywzhf/functions"}
+    out = ACAT::ControlledAdapterRuntime.plan(manifest: m, request: req)
+    assert_equal "planned", out["status"]
+    assert_equal "api.supabase.com", out["host"]
+  end
+
   def test_every_report_keeps_authority_false
     out = ACAT::ControlledAdapterRuntime.plan(manifest: manifest, request: request)
     assert_equal false, out["authority_granted"]
