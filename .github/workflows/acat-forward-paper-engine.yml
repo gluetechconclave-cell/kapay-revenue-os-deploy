@@ -1,0 +1,27 @@
+name: ACAT Forward Paper Engine
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-forward-paper-engine.rb'
+      - 'tests/acat-forward-paper-engine-test.rb'
+      - 'tests/fixtures/acat-forward-paper-valid.json'
+      - '.github/workflows/acat-forward-paper-engine.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  paper-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-forward-paper-engine.rb
+      - name: Unit and adversarial tests
+        run: ruby tests/acat-forward-paper-engine-test.rb
+      - name: Evaluate deterministic fixture
+        run: ruby scripts/acat-forward-paper-engine.rb tests/fixtures/acat-forward-paper-valid.json > /tmp/paper-report.json
+      - name: Validate report authority boundary
+        run: ruby -rjson -e 'r=JSON.parse(File.read("/tmp/paper-report.json")); abort "not a paper fill" unless r["decision"]=="paper_fill_simulated" && r.dig("authority","real_order_created")==false && r.dig("authority","live_mode_enabled")==false'
