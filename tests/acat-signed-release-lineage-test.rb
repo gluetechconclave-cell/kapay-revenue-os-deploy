@@ -46,8 +46,8 @@ check("deterministic report digest",L.evaluate(i)["report_digest"]==L.evaluate(i
 check("all authority flags false",L.evaluate(i)["runtime_actions"].values.all?{|v|v==false})
 i,_=fixture; i["live_evidence"]["cloudflare"]["deployment_sha"]="e"*40
 check("deployment mismatch quarantined",L.evaluate(i)["decision"]=="quarantine")
-i,_=fixture; i["manifest"]["supabase"]["migrations"][0]["runtime_sha256"]=nil
-i["attestation_input"]["evidence"].each{|e|e["payload"]=i["manifest"];e["payload_digest"]=C.sha256(C.canonical_json(e["payload"]))}
+i,keys=fixture; i["manifest"]["supabase"]["migrations"][0]["runtime_sha256"]=nil
+i["attestation_input"]["evidence"].each{|e|e["payload"]=i["manifest"];e["payload_digest"]=C.sha256(C.canonical_json(e["payload"]));e["signature"]["value"]=Base64.strict_encode64(keys[e["provider"]].sign(nil,C.signed_bytes(e)))}
 check("missing migration runtime digest held",L.evaluate(i)["decision"]=="hold")
 i,_=fixture; i["live_evidence"]["supabase"]["edge_functions"][0]["live_sha256"]="sha256:"+"e"*64
 check("function source mismatch quarantined",L.evaluate(i)["decision"]=="quarantine")
