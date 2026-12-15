@@ -1,0 +1,23 @@
+{
+  "schema": "acat.strategy-risk-input",
+  "version": 1,
+  "mode": "paper",
+  "as_of_ms": 10000,
+  "risk_policy": {
+    "policy_id": "paper-conservative", "policy_version": "1.0.0", "status": "active", "kill_switch": false,
+    "max_order_notional": "500", "max_position_notional": "1000", "max_gross_exposure": "5000",
+    "max_daily_loss": "100", "max_drawdown_pct": "10", "max_spread_bps": "50",
+    "max_observation_age_ms": 2000, "max_open_positions": 5, "max_portfolio_exposure_pct": "80",
+    "allowed_instruments": ["binance:spot:BTC/USDT"], "allowed_sides": ["buy", "sell"]
+  },
+  "strategy_intent": { "strategy_id": "fixture", "strategy_version": "1.0.0", "approval_state": "approved",
+    "order_idempotency_key": "o-1", "instrument_id": "binance:spot:BTC/USDT", "side": "buy", "quantity": "1" },
+  "paper_order": { "idempotency_key": "o-1", "instrument_id": "binance:spot:BTC/USDT", "side": "buy", "quantity": "1" },
+  "market_observation": { "instrument_id": "binance:spot:BTC/USDT", "received_at": 9500, "valid_until": 12000,
+    "bid": "99", "ask": "100", "quality": { "status": "accepted", "conflict": false } },
+  "portfolio": { "base_currency": "USDT" },
+  "portfolio_ledger": { "decision": "reconciled", "reconciliation": { "balanced": true },
+    "valuation": { "equity": "10000", "cash": "9000", "marked_positions": "1000", "unmarked_position_count": 0 },
+    "positions": [{ "asset": "BTC", "quantity": "10", "mark_price": "100" }] },
+  "risk_context": { "daily_realized_pnl": "0", "peak_equity": "10000", "open_positions_count": 1 }
+}
