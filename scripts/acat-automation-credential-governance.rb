@@ -58,6 +58,9 @@ module ACATAutomationCredentialGovernance
       quarantine << "provider_name_mismatch:#{id}" unless item["provider"] == provider
       quarantine << "noncanonical_secret_name:#{id}" unless item["secret_name"] == secret_name
       quarantine << "generic_alias_not_isolated:#{id}" if item["secret_name"] == "API_TOKEN_AUTOMATION" && item["provider_isolated_namespace"] != true
+      alias_name = item["environment_alias"]
+      quarantine << "invalid_environment_alias:#{id}" if alias_name && alias_name != "API_TOKEN_AUTOMATION"
+      quarantine << "generic_alias_not_isolated:#{id}" if alias_name == "API_TOKEN_AUTOMATION" && item["provider_isolated_namespace"] != true
       quarantine << "global_generic_alias_forbidden:#{id}" if item["global_generic_alias"] == true
       quarantine << "secret_material_in_fixture:#{id}" if item["secret_value_in_fixture"] == true
       quarantine << "secret_material_in_git:#{id}" if item["secret_value_in_git"] == true
@@ -68,10 +71,18 @@ module ACATAutomationCredentialGovernance
 
       status = item["credential_status"]
       quarantine << "invalid_credential_status:#{id}" unless %w[unverified planned issued stored bound authenticated authorized tested preview_verified production_approved revoked expired quarantined unknown].include?(status)
-      holds << "credential_state_not_verified:#{id}" if %w[unverified unknown].include?(status) && mode == "live_evidence"
-      if status != "unverified" && status != "planned"
+      holds << "credential_state_not_verified:#{id}" if %w[unverified planned unknown].include?(status) && mode == "live_evidence"
+      quarantine << "live_credential_state_in_design_only:#{id}" if mode == "design_only" && %w[issued stored bound authenticated authorized tested preview_verified production_approved].include?(status)
+      holds << "credential_revoked_or_expired:#{id}" if %w[revoked expired].include?(status)
+      quarantine << "credential_quarantined:#{id}" if status == "quarantined"
+      holds << "credential_type_missing:#{id}" unless item["credential_type"].is_a?(String) && !item["credential_type"].empty?
+      holds << "target_store_missing:#{id}" unless item["target_store"].is_a?(String) && !item["target_store"].empty?
+      if !%w[unverified planned unknown].include?(status)
         ref = item["evidence_ref"]
+        digest = item["evidence_digest"]
         holds << "missing_lifecycle_evidence:#{id}" unless ref.is_a?(String) && !ref.empty?
+        holds << "missing_lifecycle_digest:#{id}" if digest.nil? || digest == ""
+        quarantine << "invalid_lifecycle_digest:#{id}" if digest && !(digest.is_a?(String) && DIGEST.match?(digest))
       end
       if status == "production_approved" && item["human_approval_evidence"] != true
         quarantine << "production_approval_without_human_evidence:#{id}"
@@ -94,8 +105,12 @@ module ACATAutomationCredentialGovernance
       holds << "invalid_environment:#{id}" unless %w[nonproduction preview production].include?(item["environment"])
       ttl = item["evidence_ttl_seconds"]
       age = item["evidence_age_seconds"]
-      if ttl && (!ttl.is_a?(Integer) || ttl < 1 || ttl > 86_400)
+      if mode == "live_evidence" && ttl.nil?
+        holds << "unknown_evidence_ttl:#{id}"
+      elsif ttl && (!ttl.is_a?(Integer) || ttl < 1 || ttl > 86_400)
         quarantine << "invalid_evidence_ttl:#{id}"
+      elsif mode == "live_evidence" && age.nil?
+        holds << "unknown_evidence_age:#{id}"
       elsif age && (!age.is_a?(Numeric) || age.negative?)
         quarantine << "invalid_evidence_age:#{id}"
       elsif ttl && age && age > ttl
