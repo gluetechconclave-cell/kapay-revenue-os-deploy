@@ -65,13 +65,13 @@ module ACATPortfolioRisk
       errors << "account_equity_must_be_positive"
       return report("quarantine",{},errors,digest)
     end
-    gross_lev=gross/equity;net_lev=net.abs/equity
+    gross_lev=gross.to_f/equity.to_f;net_lev=net.abs.to_f/equity.to_f
     holds << "gross_leverage_limit_exceeded" if gross_lev>policy["max_gross_leverage"]
     holds << "net_leverage_limit_exceeded" if net_lev>policy["max_net_leverage"]
-    symbol.each{|k,v|holds << "symbol_concentration_exceeded:#{k}" if v/equity>policy["max_symbol_weight"]}
-    asset.each{|k,v|holds << "asset_class_concentration_exceeded:#{k}" if v/equity>policy["max_asset_class_weight"]}
-    holds << "daily_loss_limit_exceeded" if daily/equity>policy["max_daily_loss_pct"]
-    holds << "drawdown_limit_exceeded" if drawdown/equity>policy["max_drawdown_pct"]
+    symbol.each{|k,v|holds << "symbol_concentration_exceeded:#{k}" if v.to_f/equity.to_f>policy["max_symbol_weight"]}
+    asset.each{|k,v|holds << "asset_class_concentration_exceeded:#{k}" if v.to_f/equity.to_f>policy["max_asset_class_weight"]}
+    holds << "daily_loss_limit_exceeded" if daily.to_f/equity.to_f>policy["max_daily_loss_pct"]
+    holds << "drawdown_limit_exceeded" if drawdown.to_f/equity.to_f>policy["max_drawdown_pct"]
     stress={}
     scenarios.each do |s|
       pnl=positions.sum do |p|
@@ -80,13 +80,13 @@ module ACATPortfolioRisk
         p["notional"].to_f*signed
       end
       stress[s["name"]]=pnl.round(8)
-      holds << "stress_loss_limit_exceeded:#{s["name"]}" if pnl<0 && (-pnl/equity)>policy["max_stress_loss_pct"].to_f
+      holds << "stress_loss_limit_exceeded:#{s["name"]}" if pnl<0 && (-pnl.to_f/equity.to_f)>policy["max_stress_loss_pct"].to_f
     end
     metrics={"account_equity"=>equity.round(8),"gross_exposure"=>gross.round(8),"net_exposure"=>net.round(8),
       "gross_leverage"=>gross_lev.round(8),"net_leverage"=>net_lev.round(8),
-      "symbol_weights"=>symbol.transform_values{|v|(v/equity).round(8)},
-      "asset_class_weights"=>asset.transform_values{|v|(v/equity).round(8)},
-      "daily_loss_pct"=>(daily/equity).round(8),"drawdown_pct"=>(drawdown/equity).round(8),
+      "symbol_weights"=>symbol.transform_values{|v|(v.to_f/equity.to_f).round(8)},
+      "asset_class_weights"=>asset.transform_values{|v|(v.to_f/equity.to_f).round(8)},
+      "daily_loss_pct"=>(daily.to_f/equity.to_f).round(8),"drawdown_pct"=>(drawdown.to_f/equity.to_f).round(8),
       "stress_scenario_pnl"=>stress,"gross_headroom"=>([policy["max_gross_leverage"]*equity-gross,0].max).round(8),
       "net_headroom"=>([policy["max_net_leverage"]*equity-net.abs,0].max).round(8)}
     report(holds.empty? ? "portfolio_within_declared_limits_for_human_review" : "hold",metrics,holds,digest)
