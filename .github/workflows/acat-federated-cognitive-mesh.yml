@@ -1,0 +1,28 @@
+name: ACAT Federated Cognitive Mesh
+on:
+  pull_request:
+    paths:
+      - 'scripts/acat-federated-cognitive-mesh.rb'
+      - 'tests/acat-federated-cognitive-mesh-test.rb'
+      - 'tests/fixtures/acat-federated-cognitive-mesh-valid.json'
+      - 'docs/schemas/acat-federated-cognitive-mesh-report.schema.json'
+      - '.github/workflows/acat-federated-cognitive-mesh.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cognitive-mesh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Ruby syntax
+        run: ruby -c scripts/acat-federated-cognitive-mesh.rb
+      - name: Adversarial tests
+        run: ruby tests/acat-federated-cognitive-mesh-test.rb
+      - name: Schema and fixture JSON parse
+        run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-federated-cognitive-mesh-report.schema.json")); JSON.parse(File.read("tests/fixtures/acat-federated-cognitive-mesh-valid.json")); puts "JSON parse passed"'
+      - name: Evaluate synthetic fixture
+        run: ruby scripts/acat-federated-cognitive-mesh.rb tests/fixtures/acat-federated-cognitive-mesh-valid.json

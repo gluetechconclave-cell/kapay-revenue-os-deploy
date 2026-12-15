@@ -2647,3 +2647,38 @@ federated_runtime_coordination_3a66:
     database_writes: false
     production_mutations: false
   status: "draft_offline_adapter_contract_review_only"
+
+
+# ACAT 3A.67 — Federated Cognitive Mesh & Distributed Decision Intelligence
+federated_cognitive_mesh_3a67:
+  evidence_document: "docs/ACAT-3A67-FEDERATED-COGNITIVE-MESH.md"
+  implementation:
+    evaluator: "scripts/acat-federated-cognitive-mesh.rb"
+    tests: "tests/acat-federated-cognitive-mesh-test.rb"
+    fixture: "tests/fixtures/acat-federated-cognitive-mesh-valid.json"
+    schema: "docs/schemas/acat-federated-cognitive-mesh-report.schema.json"
+    workflow: ".github/workflows/acat-federated-cognitive-mesh.yml"
+  capabilities:
+    - parallel_q_branch_proposals
+    - evidence_bound_claims
+    - independent_review_validation
+    - conflict_and_dependency_preservation
+    - calibrated_decision_proposal
+  controls:
+    no_majority_vote_as_truth: true
+    preserve_unresolved_conflicts_and_unknown_values: true
+    independent_reviewer_identity_and_group_required: true
+    human_review_required: true
+    no_execution_or_authority_expansion: true
+  authority:
+    network_accessed: false
+    provider_invoked: false
+    task_dispatched: false
+    memory_written: false
+    database_written: false
+    route_changed: false
+    policy_changed: false
+    trust_changed: false
+    permissions_changed: false
+    budget_changed: false
+  status: "draft_offline_decision_proposal_review_only"

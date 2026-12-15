@@ -1,0 +1,88 @@
+{
+  "schema": "acat.federated-cognitive-mesh",
+  "version": 1,
+  "task_id": "synthetic-task-001",
+  "classification_ceiling": "internal",
+  "human_review_required": true,
+  "proposals": [
+    {
+      "proposal_id": "qbranch-a",
+      "satellite_id": "research-satellite",
+      "hypothesis": "Hypothesis A is supported by evidence A.",
+      "claims": [
+        {
+          "claim_id": "claim-a",
+          "statement": "Evidence A supports the hypothesis.",
+          "confidence": 0.82,
+          "evidence_ids": [
+            "evidence-a"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "evidence-a",
+          "source": "synthetic-source-A",
+          "provenance_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "observed_at": "2026-12-15T00:00:00Z",
+          "classification": "internal",
+          "relation": "supports",
+          "age_seconds": 10,
+          "ttl_seconds": 3600
+        }
+      ]
+    },
+    {
+      "proposal_id": "qbranch-b",
+      "satellite_id": "cognitive-satellite",
+      "hypothesis": "Hypothesis B is an alternative requiring comparison.",
+      "claims": [
+        {
+          "claim_id": "claim-b",
+          "statement": "Evidence B contextualizes the alternative.",
+          "confidence": 0.74,
+          "evidence_ids": [
+            "evidence-b"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "evidence_id": "evidence-b",
+          "source": "synthetic-source-B",
+          "provenance_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "observed_at": "2026-12-15T00:00:00Z",
+          "classification": "internal",
+          "relation": "contextualizes",
+          "age_seconds": 12,
+          "ttl_seconds": 3600
+        }
+      ]
+    }
+  ],
+  "reviews": [
+    {
+      "review_id": "review-1",
+      "proposal_id": "qbranch-a",
+      "reviewer_satellite_id": "verification-satellite",
+      "independence_group": "lab-1",
+      "verdict": "accept",
+      "confidence": 0.77,
+      "evidence_ids": [
+        "evidence-a"
+      ]
+    },
+    {
+      "review_id": "review-2",
+      "proposal_id": "qbranch-b",
+      "reviewer_satellite_id": "alignment-satellite",
+      "independence_group": "lab-2",
+      "verdict": "uncertain",
+      "confidence": 0.65,
+      "evidence_ids": [
+        "evidence-b"
+      ]
+    }
+  ],
+  "conflicts": []
+}
