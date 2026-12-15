@@ -38,4 +38,12 @@ wrong_provider = Marshal.load(Marshal.dump(input))
 wrong_provider["source"]["provider_id"] = "unknown"
 assert(ACAT::MarketObservationAdapter.normalize(wrong_provider)["accepted"] == false, "unknown provider must quarantine")
 
+constituent = Marshal.load(Marshal.dump(input))
+constituent["source"]["instrument_id"] = "binance:spot:ETH/USDT"
+assert(ACAT::MarketObservationAdapter.normalize(constituent)["accepted"] == false, "incorrect canonical mapping must quarantine")
+
+clock_skew = Marshal.load(Marshal.dump(input))
+clock_skew["received_at_ms"] = input["payload"]["eventTime"] - 1
+assert(ACAT::MarketObservationAdapter.normalize(clock_skew)["accepted"] == false, "receive time before event time must quarantine")
+
 puts "market observation adapter tests: PASS"
