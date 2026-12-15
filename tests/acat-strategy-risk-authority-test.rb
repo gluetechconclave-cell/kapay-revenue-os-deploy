@@ -9,7 +9,7 @@ class StrategyRiskAuthorityTest < Minitest::Test
       "mode" => "paper", "as_of_ms" => 10_000,
       "risk_policy" => {
         "policy_id" => "paper-conservative", "policy_version" => "1.0.0", "status" => "active", "kill_switch" => false,
-        "max_order_notional" => "500", "max_position_notional" => "1000", "max_gross_exposure" => "5000",
+        "max_order_notional" => "500", "max_position_notional" => "2000", "max_gross_exposure" => "5000",
         "max_daily_loss" => "100", "max_drawdown_pct" => "10", "max_spread_bps" => "50",
         "max_observation_age_ms" => 2000, "max_open_positions" => 5, "max_portfolio_exposure_pct" => "80",
         "allowed_instruments" => ["binance:spot:BTC/USDT"], "allowed_sides" => ["buy", "sell"]
@@ -20,7 +20,7 @@ class StrategyRiskAuthorityTest < Minitest::Test
       "paper_order" => { "idempotency_key" => "o-1", "instrument_id" => "binance:spot:BTC/USDT",
         "side" => "buy", "quantity" => "1" },
       "market_observation" => { "instrument_id" => "binance:spot:BTC/USDT", "received_at" => 9500,
-        "valid_until" => 12000, "bid" => "99", "ask" => "100",
+        "valid_until" => 12000, "bid" => "99.9", "ask" => "100",
         "quality" => { "status" => "accepted", "conflict" => false } },
       "portfolio" => { "base_currency" => "USDT" },
       "portfolio_ledger" => { "decision" => "reconciled",
