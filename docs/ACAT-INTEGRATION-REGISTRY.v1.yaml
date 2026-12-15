@@ -3209,3 +3209,19 @@ provider_neutral_execution_contract_3a82:
   credential_access: false
   order_dispatch: false
   status: "draft_offline_contract"
+
+# ACAT 3A.83 — Federated Autonomy Control Plane
+federated_autonomy_control_plane_3a83:
+  evidence_document: "docs/ACAT-3A83-FEDERATED-AUTONOMY-CONTROL-PLANE.md"
+  evaluator: "scripts/acat-federated-autonomy-control-plane.rb"
+  tests: "tests/acat-federated-autonomy-control-plane-test.rb"
+  schema: "docs/schemas/acat-federated-autonomy-control-plane.schema.json"
+  workflow: ".github/workflows/acat-federated-autonomy-control-plane.yml"
+  domains: [market_data, strategy, paper, risk, execution_adapter, reconciliation, observability]
+  evidence_binding: "correlation_id + source_commit + sha256_digest + observed_at"
+  positive_state: "ready_for_human_review"
+  testnet_dispatch: false
+  live_execution: false
+  credential_access: false
+  capital_movement: false
+  status: "draft_offline_control_plane"
