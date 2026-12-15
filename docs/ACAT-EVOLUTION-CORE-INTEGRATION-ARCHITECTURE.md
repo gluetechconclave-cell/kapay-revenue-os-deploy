@@ -1548,3 +1548,14 @@ Q-Branches — независимые экспериментальные гип�
 Сателлиты взаимодействуют через существующие capability-scoped adapters. GitHub остаётся source/CI, Cloudflare Pages и Workers — раздельными execution surfaces, Supabase — единственным system of record. Не создаются новые базы, event bus, scheduler, gateway или model registry. Внешние модели и сервисы остаются заменяемыми поставщиками evidence, а не источниками полномочий.
 
 Самоулучшение выражается в проверяемых предложениях по стратегиям, decomposition, prompts, adapters, тестам и документации. Передача learning — это versioned, provenance-bound артефакты через human approval, а не буквальное копирование модели, identity или полномочий. Онлайн-обучение, автоматическая запись памяти, promotion, dispatch и production changes остаются выключенными.
+
+
+## 18. ACAT 3A.55 — human-governed admission и граница долговременной памяти
+
+3A.55 создаёт контролируемую границу между межсателлитным feedback и долговременной памятью. Он повторно вычисляет canonical digest upstream report 3A.54, проверяет отсутствие holds/quarantine, связывает отдельный approval с тем же batch и report digest, фиксирует policy digest, reviewer quorum, expiry, target namespace, expected Memory version, idempotency key и rollback reference.
+
+Положительный результат — только proposal для отдельного execution review. Он не разрешает запись и не запускает Memory adapter. Reviewer attestation здесь представлены digest references, а не криптографически проверенными подписями; production admission требует независимой проверки через trust gate. Различные reviewer IDs не доказывают независимость организаций.
+
+Cognitive/Research/Verification/Evolution/Alignment поставляют пакет; Memory остаётся read-only; GitHub обеспечивает версионирование и CI; Cloudflare Pages/Workers не смешиваются; Supabase остаётся единственным system of record. Новые базы, event bus, scheduler, gateway или model registry не создаются.
+
+Перед будущей записью обязательны отдельный capability-scoped writer, атомарная idempotency reservation, optimistic concurrency по expected version, immutable audit event, реальный rollback/compensation, signature verification, security review и отдельное разрешение владельца. До этого все authority flags false.

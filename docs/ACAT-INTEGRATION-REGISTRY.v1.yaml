@@ -2097,3 +2097,46 @@ federated_evidence_feedback_loop_3a54:
     database_writes: false
     production_mutations: false
   status: "draft_offline_feedback_reconciliation_review_packet"
+
+
+# ACAT 3A.55 — Human-Governed Knowledge Admission
+human_governed_knowledge_admission_3a55:
+  evidence_document: "docs/ACAT-3A55-HUMAN-GOVERNED-KNOWLEDGE-ADMISSION.md"
+  implementation:
+    evaluator: "scripts/acat-human-governed-knowledge-admission.rb"
+    tests: "tests/acat-human-governed-knowledge-admission-test.rb"
+    fixture: "tests/fixtures/acat-human-governed-knowledge-admission-valid.json"
+    schema: "docs/schemas/acat-human-knowledge-admission-report.schema.json"
+    workflow: ".github/workflows/acat-human-governed-knowledge-admission.yml"
+  upstream_contracts: ["3A.44 verified knowledge gate", "3A.49 transparency governance", "3A.51 exchange privacy attestation", "3A.54 federated evidence feedback"]
+  controls:
+    upstream_report_digest_recomputed: true
+    approval_digest_recomputed: true
+    batch_and_report_binding: true
+    reviewer_quorum_minimum: 2
+    distinct_reviewer_ids_required: true
+    approval_expiry_checked: true
+    expected_memory_version_pinned: true
+    idempotency_key_in_proposal: true
+    rollback_reference_required: true
+    deterministic_report_digest: true
+  decisions: [knowledge_admission_proposal_ready_for_separate_execution_review, hold, quarantine]
+  authority:
+    memory_written: false
+    knowledge_promoted: false
+    trust_changed: false
+    permissions_changed: false
+    runtime_route_changed: false
+    provider_invoked: false
+    event_dispatched: false
+    database_written: false
+    production_mutation: false
+    execution_authorized: false
+    human_review_required: true
+  execution:
+    network_access: false
+    credential_access: false
+    provider_calls: false
+    database_writes: false
+    production_mutations: false
+  status: "draft_offline_human_governed_admission_proposal_only"

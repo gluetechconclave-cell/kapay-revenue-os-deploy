@@ -1,0 +1,24 @@
+{
+ "upstream_feedback_report":{
+  "schema":"acat.federated-evidence-feedback-report","version":1,"feedback_batch_id":"batch-3a54-001",
+  "decision":"feedback_coherent_for_human_knowledge_review",
+  "claim_reviews":[{"claim_id":"claim-1","candidate_disposition_for_knowledge_review":"support","holds":[]}],
+  "holds":[],"quarantine_reasons":[],
+  "authority":{"memory_written":false,"knowledge_promoted":false,"trust_changed":false,"permissions_changed":false,
+   "runtime_route_changed":false,"provider_invoked":false,"event_dispatched":false,"database_written":false,
+   "production_mutation":false,"human_review_required":true},
+  "report_digest":"sha256:4f3e3431b05b98ce2d84fb2b49662b68d110fd7ed071fd274c6d763a52e33f9e"
+ },
+ "human_approval":{
+  "schema":"acat.human-knowledge-admission-approval","version":1,"approval_id":"approval-001",
+  "feedback_batch_id":"batch-3a54-001",
+  "upstream_report_digest":"sha256:4f3e3431b05b98ce2d84fb2b49662b68d110fd7ed071fd274c6d763a52e33f9e",
+  "decision":"approve_for_admission_proposal","policy_digest":"sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "target_namespace":"acat.reviewed-knowledge","expected_memory_version":"v0","idempotency_key":"admit:batch-3a54-001",
+  "reviewers":[{"reviewer_id":"owner-reviewer-a","approval_attestation_digest":"sha256:2222222222222222222222222222222222222222222222222222222222222222"},
+   {"reviewer_id":"independent-reviewer-b","approval_attestation_digest":"sha256:3333333333333333333333333333333333333333333333333333333333333333"}],
+  "evaluated_at":"2026-12-15T00:00:00Z","expires_at":"2026-12-16T00:00:00Z",
+  "rollback_plan_ref":"docs/ACAT-3A55-HUMAN-GOVERNED-KNOWLEDGE-ADMISSION.md#rollback",
+  "approval_digest":"sha256:173609588539d4236d30c3af77e4435c3994bce710579335639ffa81209fe608"
+ }
+}

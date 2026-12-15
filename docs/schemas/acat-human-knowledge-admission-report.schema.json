@@ -1,0 +1,18 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"ACAT Human-Governed Knowledge Admission Report",
+ "type":"object",
+ "required":["schema","version","feedback_batch_id","decision","proposals","holds","quarantine_reasons","authority","report_digest"],
+ "properties":{
+  "schema":{"const":"acat.human-knowledge-admission-report"},
+  "version":{"const":1},
+  "feedback_batch_id":{"type":["string","null"]},
+  "decision":{"enum":["knowledge_admission_proposal_ready_for_separate_execution_review","hold","quarantine"]},
+  "proposals":{"type":"array","items":{"type":"object","required":["claim_id","candidate_disposition","upstream_report_digest","target_namespace","expected_memory_version","idempotency_key","rollback_plan_ref","status"],"properties":{"candidate_disposition":{"enum":["support","refute"]},"status":{"const":"proposal_only_not_written"},"upstream_report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}}}},
+  "holds":{"type":"array","items":{"type":"string"}},
+  "quarantine_reasons":{"type":"array","items":{"type":"string"}},
+  "authority":{"type":"object","required":["memory_written","knowledge_promoted","trust_changed","permissions_changed","runtime_route_changed","provider_invoked","event_dispatched","database_written","production_mutation","execution_authorized","human_review_required"],"properties":{"memory_written":{"const":false},"knowledge_promoted":{"const":false},"trust_changed":{"const":false},"permissions_changed":{"const":false},"runtime_route_changed":{"const":false},"provider_invoked":{"const":false},"event_dispatched":{"const":false},"database_written":{"const":false},"production_mutation":{"const":false},"execution_authorized":{"const":false},"human_review_required":{"const":true}}},
+  "report_digest":{"type":"string","pattern":"^sha256:[0-9a-f]{64}$"}
+ },
+ "additionalProperties":true
+}
