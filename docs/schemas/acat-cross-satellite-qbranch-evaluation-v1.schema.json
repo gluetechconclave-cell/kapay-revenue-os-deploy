@@ -10,6 +10,7 @@
     "observation_id",
     "observed_at",
     "collection_mode",
+    "policy",
     "providers",
     "lineage",
     "authority"
@@ -39,6 +40,11 @@
     },
     "policy": {
       "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_evidence_age_seconds",
+        "minimum_qbranch_score"
+      ],
       "properties": {
         "max_evidence_age_seconds": {
           "type": "integer",
@@ -49,8 +55,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 100
-        },
-        "additionalProperties": false
+        }
       }
     },
     "providers": {
