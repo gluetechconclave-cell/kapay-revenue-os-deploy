@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://acat.local/schemas/acat-paper-portfolio-ledger-report.schema.json",
+  "title": "ACAT Paper Portfolio Ledger Report",
+  "type": "object",
+  "required": ["schema", "version", "decision", "portfolio_id", "journal", "balances", "positions", "pnl", "valuation", "reconciliation", "authority", "report_digest"],
+  "properties": {
+    "schema": { "const": "acat.paper-portfolio-ledger-report" },
+    "version": { "const": 1 },
+    "decision": { "enum": ["reconciled", "quarantine"] },
+    "portfolio_id": { "type": ["string", "null"] },
+    "reason": { "type": "string" },
+    "journal": { "type": "array", "items": { "type": "object", "required": ["sequence", "event_id", "idempotency_key", "event_type", "occurred_at_ms", "event_digest", "previous_hash", "entry_hash"] } },
+    "duplicates_ignored": { "type": "array" },
+    "balances": { "type": "object", "additionalProperties": { "type": "string" } },
+    "positions": { "type": "array" },
+    "pnl": { "type": "object", "required": ["realized", "unrealized", "total"] },
+    "valuation": { "type": "object", "required": ["cash", "marked_positions", "equity", "unmarked_position_count"] },
+    "reconciliation": { "type": "object", "required": ["input_event_count", "applied_event_count", "duplicate_event_count", "journal_head", "balanced"] },
+    "authority": { "type": "object", "properties": {
+      "exchange_contacted": { "const": false }, "credentials_accessed": { "const": false },
+      "real_order_created": { "const": false }, "real_order_cancelled": { "const": false },
+      "funds_transferred": { "const": false }, "database_written": { "const": false }, "live_mode_enabled": { "const": false }
+    }, "additionalProperties": false },
+    "report_digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+  },
+  "additionalProperties": true
+}
