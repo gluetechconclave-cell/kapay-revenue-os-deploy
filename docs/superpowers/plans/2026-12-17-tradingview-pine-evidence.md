@@ -71,11 +71,11 @@
 - Create: `docs/ACAT-TRADINGVIEW-PINE-EVIDENCE.md`
 - Create: `.github/workflows/acat-tradingview-evidence.yml`
 
-- [ ] **Step 1: Add a failing registry/static workflow test** for the TradingView evidence entry and disabled receiver state.
-- [ ] **Step 2: Run test and verify RED.**
-- [ ] **Step 3: Add the registry entry, operator instructions, and focused CI workflow** that runs Ruby tests and parses the JSON schema.
-- [ ] **Step 4: Run focused tests and schema parse**; verify GREEN.
-- [ ] **Step 5: Commit** docs, registry, and workflow.
+- [x] **Step 1: Add a failing registry/static workflow test** for the TradingView evidence entry and disabled receiver state.
+- [x] **Step 2: Run test and verify RED.**
+- [x] **Step 3: Add the registry entry, operator instructions, and focused CI workflow** that runs Ruby tests and parses the JSON schema.
+- [x] **Step 4: Run focused tests and schema parse**; verify GREEN.
+- [x] **Step 5: Commit** docs, registry, and workflow.
 
 ## Final Verification
 
@@ -84,3 +84,13 @@
 - Verify the Pine static contract test.
 - Verify exact PR-head workflow result.
 - Record separately: Pine Editor compile = pending operator/TradingView validation; webhook receiver = not connected; production deployment = not performed.
+
+
+## Execution Notes (2026-12-17)
+
+- The repository is being edited through isolated GitHub feature branches because no local repository worktree is available in this session.
+- Focused GitHub Actions result on the exact PR #156 head: 21 runs, 66 assertions, 0 failures, 0 errors, 0 skips.
+- JSON Schema and fixture JSON parsing passed; the focused workflow YAML parses successfully.
+- The central integration registry has a pre-existing YAML parse failure in the ACAT 3A.26 section at line 1329. The same lines exist on main, so this is not introduced by this branch. The new TradingView record is checked textually; full registry parsing is explicitly not claimed.
+- Pine Script Editor compilation remains pending because TradingView compiler/account access is not connected. The static Pine checks are not a compiler.
+- The deployed Cloudflare Worker remains unchanged. TradingView POST receiver and alert delivery remain disconnected.
