@@ -24,7 +24,7 @@ Define the specialist competencies required to use Pine Script v6 as an independ
 | Level | Pine's role | State |
 |---|---|---|
 | L0 — transport/provenance | Event identity, observation time, producer/version, untrusted-source classification | Contract defined; receiver not connected |
-| L1 — raw market data | Cross-venue OHLC and bar-time alignment; raw volume preserved but not compared | Implemented in PR #156; Pine Editor compile pending |
+| L1 — raw market data | Cross-venue OHLC and bar-time alignment; raw volume preserved but not compared | Included in Draft PR #159; Pine Editor compile pending |
 | L2 — feature parity | Compare EMA/RSI/ATR and other deterministic features against ACAT's canonical feature engine | Pending discovery and formula contract |
 | L3 — research/signal parity | Compare Pine research/regime observations with ACAT hypotheses and proposal events | Pending L2 and evidence-ingress validation |
 | L4 — risk metric parity | Independently compare volatility, ATR-derived distances and risk diagnostics | Pending exact risk formulas and approval boundary |
