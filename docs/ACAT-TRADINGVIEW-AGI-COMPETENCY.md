@@ -45,6 +45,7 @@ Define the specialist competencies required to use Pine Script v6 as an independ
 - trust_level = untrusted_external_feed until a separately reviewed ingress path establishes a narrower trust claim.
 - source_authentication = not_verified for the Pine event; a receiver-generated HMAC protects downstream integrity only and does not authenticate TradingView as the original sender.
 - execution_authority=false at every evidence level.
+- human_review_required=true for external alert activation, capability promotion, self-modification and production integration.
 - Pine is supplementary. Binance/other approved venue adapters remain canonical market-data sources.
 - A different exchange prefix is only an independence proxy, not proof of independent ownership, infrastructure or data lineage.
 - No Pine script contains secrets, credentials, webhook URLs, order functions or database access.
