@@ -1,0 +1,129 @@
+//@version=6
+indicator("ACAT Market Data Integrity v1", overlay=true, max_labels_count=20)
+
+// TradingView is a secondary, untrusted evidence source. The chart symbol is
+// compared with one operator-selected reference symbol on the same timeframe.
+string referenceSymbol = input.symbol("OKX:BTCUSDT", "Reference venue symbol")
+float maxPriceDeviationBps = input.float(15.0, "Maximum OHLC deviation (bps)", minval=0.0, step=0.1)
+bool enableJsonAlerts = input.bool(false, "Enable JSON alerts")
+
+// Use the previous completed reference bar with gaps_on and lookahead_on.
+// The [1] offset prevents using the still-forming reference bar.
+[referenceOpen, referenceHigh, referenceLow, referenceClose, referenceVolume, referenceBarTime, referenceBarCloseTime] = request.security(
+     referenceSymbol,
+     timeframe.period,
+     [open[1], high[1], low[1], close[1], volume[1], time[1], time_close[1]],
+     gaps=barmerge.gaps_on,
+     lookahead=barmerge.lookahead_on)
+
+// The chart side also uses the previous completed bar. The alert is emitted
+// only at the close of the next realtime chart bar (one-bar confirmation lag).
+float primaryOpen = open[1]
+float primaryHigh = high[1]
+float primaryLow = low[1]
+float primaryClose = close[1]
+float primaryVolume = volume[1]
+int primaryBarTime = time[1]
+int primaryBarCloseTime = time_close[1]
+
+bool primaryReady = not na(primaryOpen) and not na(primaryHigh) and not na(primaryLow) and not na(primaryClose) and not na(primaryVolume) and not na(primaryBarTime) and not na(primaryBarCloseTime)
+bool referenceReady = not na(referenceOpen) and not na(referenceHigh) and not na(referenceLow) and not na(referenceClose) and not na(referenceVolume) and not na(referenceBarTime) and not na(referenceBarCloseTime)
+
+bool primaryOhlcValid = primaryReady and primaryHigh >= math.max(primaryOpen, primaryClose) and primaryLow <= math.min(primaryOpen, primaryClose) and primaryHigh >= primaryLow and primaryOpen > 0 and primaryClose > 0
+bool referenceOhlcValid = referenceReady and referenceHigh >= math.max(referenceOpen, referenceClose) and referenceLow <= math.min(referenceOpen, referenceClose) and referenceHigh >= referenceLow and referenceOpen > 0 and referenceClose > 0
+bool timestampsAligned = primaryReady and referenceReady and primaryBarTime == referenceBarTime and primaryBarCloseTime == referenceBarCloseTime
+
+float maxAbsoluteOhlcDifference = math.max(
+     math.max(math.abs(primaryOpen - referenceOpen), math.abs(primaryHigh - referenceHigh)),
+     math.max(math.abs(primaryLow - referenceLow), math.abs(primaryClose - referenceClose)))
+float maxOhlcDeviationBps = primaryReady and referenceReady and primaryClose > 0 ? maxAbsoluteOhlcDifference / primaryClose * 10000.0 : na
+
+string evidenceStatus = not primaryReady ? "primary_missing" :
+     not referenceReady ? "reference_missing" :
+     not primaryOhlcValid ? "primary_ohlc_invalid" :
+     not referenceOhlcValid ? "reference_ohlc_invalid" :
+     not timestampsAligned ? "timestamp_mismatch" :
+     na(maxOhlcDeviationBps) ? "deviation_unavailable" :
+     maxOhlcDeviationBps > maxPriceDeviationBps ? "price_divergence" :
+     "within_tolerance"
+
+jsonEscape(string value) =>
+    string escaped = str.replace_all(value, "\\", "\\\\")
+    escaped := str.replace_all(escaped, "\"", "\\\"")
+    escaped
+
+jsonString(string value) =>
+    "\"" + jsonEscape(value) + "\""
+
+jsonNumber(float value) =>
+    na(value) ? "null" : str.tostring(value, "#.################")
+
+jsonInteger(int value) =>
+    na(value) ? "null" : str.tostring(value)
+
+string primarySourceId = syminfo.tickerid
+string referenceSourceId = referenceSymbol
+string evidenceEventId = primarySourceId + ":" + timeframe.period + ":" + str.tostring(primaryBarTime) + ":" + referenceSourceId
+
+string evidencePayload = "{"
+evidencePayload += "\"schema\":\"acat.tradingview.market-evidence\","
+evidencePayload += "\"version\":1,"
+evidencePayload += "\"producer\":\"tradingview_pine\","
+evidencePayload += "\"producer_version\":\"1.0.0\","
+evidencePayload += "\"event_id\":" + jsonString(evidenceEventId) + ","
+evidencePayload += "\"trust_level\":\"untrusted_external_feed\","
+evidencePayload += "\"execution_authority\":false,"
+evidencePayload += "\"bar_confirmed\":true,"
+evidencePayload += "\"bar_confirmation\":\"prior_closed_bar\","
+evidencePayload += "\"observed_at_ms\":" + jsonInteger(timenow) + ","
+evidencePayload += "\"timeframe\":" + jsonString(timeframe.period) + ","
+evidencePayload += "\"primary\":{"
+evidencePayload += "\"source_id\":" + jsonString(primarySourceId) + ","
+evidencePayload += "\"symbol\":" + jsonString(syminfo.ticker) + ","
+evidencePayload += "\"bar_open_time_ms\":" + jsonInteger(primaryBarTime) + ","
+evidencePayload += "\"bar_close_time_ms\":" + jsonInteger(primaryBarCloseTime) + ","
+evidencePayload += "\"open\":" + jsonNumber(primaryOpen) + ","
+evidencePayload += "\"high\":" + jsonNumber(primaryHigh) + ","
+evidencePayload += "\"low\":" + jsonNumber(primaryLow) + ","
+evidencePayload += "\"close\":" + jsonNumber(primaryClose) + ","
+evidencePayload += "\"volume\":" + jsonNumber(primaryVolume)
+evidencePayload += "},"
+evidencePayload += "\"reference\":{"
+evidencePayload += "\"source_id\":" + jsonString(referenceSourceId) + ","
+evidencePayload += "\"symbol\":" + jsonString(referenceSourceId) + ","
+evidencePayload += "\"bar_open_time_ms\":" + jsonInteger(referenceBarTime) + ","
+evidencePayload += "\"bar_close_time_ms\":" + jsonInteger(referenceBarCloseTime) + ","
+evidencePayload += "\"open\":" + jsonNumber(referenceOpen) + ","
+evidencePayload += "\"high\":" + jsonNumber(referenceHigh) + ","
+evidencePayload += "\"low\":" + jsonNumber(referenceLow) + ","
+evidencePayload += "\"close\":" + jsonNumber(referenceClose) + ","
+evidencePayload += "\"volume\":" + jsonNumber(referenceVolume)
+evidencePayload += "},"
+evidencePayload += "\"checks\":{"
+evidencePayload += "\"timestamp_aligned\":" + str.tostring(timestampsAligned) + ","
+evidencePayload += "\"primary_ohlc_valid\":" + str.tostring(primaryOhlcValid) + ","
+evidencePayload += "\"reference_ohlc_valid\":" + str.tostring(referenceOhlcValid) + ","
+evidencePayload += "\"max_ohlc_deviation_bps\":" + jsonNumber(maxOhlcDeviationBps) + ","
+evidencePayload += "\"max_price_deviation_bps\":" + jsonNumber(maxPriceDeviationBps) + ","
+evidencePayload += "\"status\":" + jsonString(evidenceStatus)
+evidencePayload += "}}"
+
+var table statusPanel = table.new(position.top_right, 2, 5, border_width=1)
+if barstate.islast
+    table.cell(statusPanel, 0, 0, "ACAT DATA CHECK", text_color=color.white, bgcolor=color.new(color.blue, 55))
+    table.cell(statusPanel, 1, 0, evidenceStatus, text_color=color.white, bgcolor=evidenceStatus == "within_tolerance" ? color.new(color.green, 55) : color.new(color.orange, 45))
+    table.cell(statusPanel, 0, 1, "Primary")
+    table.cell(statusPanel, 1, 1, primarySourceId)
+    table.cell(statusPanel, 0, 2, "Reference")
+    table.cell(statusPanel, 1, 2, referenceSourceId)
+    table.cell(statusPanel, 0, 3, "Deviation (bps)")
+    table.cell(statusPanel, 1, 3, na(maxOhlcDeviationBps) ? "n/a" : str.tostring(maxOhlcDeviationBps, "#.###"))
+    table.cell(statusPanel, 0, 4, "Alert output")
+    table.cell(statusPanel, 1, 4, enableJsonAlerts ? "enabled" : "disabled")
+
+plot(maxOhlcDeviationBps, "Maximum OHLC deviation (bps)", display=display.data_window)
+
+// Pine alerts are forward-only and are disabled by default. Create a TradingView
+// alert using "Any alert() function call" only after a receiver is reviewed.
+if enableJsonAlerts and barstate.isrealtime and barstate.isconfirmed and not na(primaryBarTime)
+    alert(evidencePayload, alert.freq_once_per_bar_close)
