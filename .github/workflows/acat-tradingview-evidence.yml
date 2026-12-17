@@ -1,0 +1,36 @@
+name: ACAT TradingView Pine Evidence
+on:
+  pull_request:
+    paths:
+      - 'integrations/tradingview/acat_market_data_integrity_v1.pine'
+      - 'scripts/acat-tradingview-evidence-contract.rb'
+      - 'docs/schemas/acat-tradingview-market-evidence.schema.json'
+      - 'tests/fixtures/acat-tradingview-market-evidence-valid.json'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-TRADINGVIEW-PINE-EVIDENCE.md'
+      - 'docs/ACAT-TRADINGVIEW-AGI-COMPETENCY.md'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - 'docs/superpowers/plans/2026-12-17-tradingview-pine-evidence.md'
+      - 'tests/acat-tradingview-evidence-contract-test.rb'
+      - '.github/workflows/acat-tradingview-evidence.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/tradingview/acat_market_data_integrity_v1.pine'
+      - 'scripts/acat-tradingview-evidence-contract.rb'
+      - 'docs/schemas/acat-tradingview-market-evidence.schema.json'
+      - 'tests/fixtures/acat-tradingview-market-evidence-valid.json'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - 'docs/ACAT-TRADINGVIEW-PINE-EVIDENCE.md'
+      - 'tests/acat-tradingview-evidence-contract-test.rb'
+      - '.github/workflows/acat-tradingview-evidence.yml'
+jobs:
+  pine-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-tradingview-market-evidence.schema.json")); JSON.parse(File.read("tests/fixtures/acat-tradingview-market-evidence-valid.json"))'
+      - run: ruby tests/acat-tradingview-evidence-contract-test.rb
