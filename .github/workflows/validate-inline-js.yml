@@ -5,6 +5,7 @@ on:
       - 'index.html'
       - 'payments.html'
       - 'tests/**'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
       - 'playwright.config.cjs'
       - '.github/workflows/**'
   push:
@@ -14,6 +15,7 @@ on:
       - 'payments.html'
       - 'tests/**'
       - 'playwright.config.cjs'
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
       - '.github/workflows/**'
   workflow_dispatch:
 jobs:
@@ -21,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Parse complete ACAT integration registry
+        run: ruby -rpsych -e 'Psych.parse_file("docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"); puts "registry YAML syntax: OK"'
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
