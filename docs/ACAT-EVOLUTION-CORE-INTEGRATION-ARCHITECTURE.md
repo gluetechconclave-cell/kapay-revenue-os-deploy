@@ -1436,3 +1436,19 @@ Operational lifecycle is **AUDIT → ROOT CAUSE → PLAN → IMPLEMENT → TEST 
 Current verified correction: the complete integration registry on main and PR #158 branch is byte-identical at blob SHA '6799f2a1b7a8c1ec7bcfe5cdd7fc357ec0a064d2'; Ruby/Psych full-file parsing passed in CI on PR #158 HEAD '36324ccda9e5890132b1470b9eb70c61da8fb580'. The prior issue #157 diagnostic is not reproducible and the issue is closed. Do not modify registry semantics to address a stale parser report.
 
 PR #158 also confirms validation and browser/endpoint smoke success and a successful Cloudflare Pages Preview. The separate Cloudflare Workers Builds check failed because a branch-only trigger ran 'npx wrangler preview' without a Wrangler config or Worker entrypoint. That branch-only trigger was removed after verifying it was limited to the feature branch; the existing deployed Worker and production version were not changed. A Worker CI path remains unimplemented until a real source-controlled Worker package and preview contract exist. Pine PR #156 is closed unmerged; Pine compilation, TradingView alerts and webhook ingestion are not verified and are not represented as active production integrations.
+
+ 
+---
+
+## ACAT 3A.87 — Binance Public Market Feed Integrity v2
+
+The read-only Binance Spot adapter is a local contract-tested source component. It normalizes public trade and best-bid/ask messages, binds event identity and payload digest, and enforces bounded buffering. It is not deployed and does not write to a database or event bus.
+
+Important corrections over the earlier 3A.87 draft:
+- bookTicker messages are recognized by stream name; an `e` or `E` field is not required. Capture time is not mislabeled as exchange event time.
+- Trade IDs are checked for duplicate, regression and gaps. bookTicker update IDs are monotonic observations only; an ID jump is not treated as a missing-message gap. Full book continuity requires a separate depth snapshot/diff protocol.
+- A digest-shaped caller-supplied value cannot authenticate a backfill proof. The adapter contains no proof-acceptance API and never sets Paper eligibility true.
+- Bounded-buffer overflow halts the feed and records the dropped event identity. Consumers must explicitly acknowledge successful handoff.
+- All emitted events retain `paper_eligible=false` and `execution_authority=false`.
+
+The adapter has no account credentials, user-data stream, order, wallet, transfer or withdrawal capability. The next integration gate is to bind it to an already-existing durable market-data ingress/outbox after verifying the canonical source and schema. Do not create a parallel queue or enable Paper until independent signed-provenance, freshness, replay, persistence and reconciliation gates pass.
