@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "payments.html"
       - "tests/**"
+      - "docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"
       - "playwright.config.cjs"
       - ".github/workflows/release-smoke.yml"
 
@@ -21,6 +22,11 @@ jobs:
       SUPABASE_URL: https://oliyosohbvroweyywzhf.supabase.co
     steps:
       - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Validate complete ACAT integration registry YAML
+        run: ruby -rpsych -e 'Psych.parse_file("docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"); puts "registry YAML syntax: OK"'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
