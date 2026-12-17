@@ -40,11 +40,11 @@
 - Produces a JSON event conforming to `acat.tradingview.market-evidence` v1.
 - Alert generation is gated by an explicit `Enable JSON alerts` input, default false.
 
-- [ ] **Step 1: Write static contract tests** for the Pine v6 header, confirmed-bar sampling, gaps/lookahead policy, alert cadence, disabled-by-default input, and absence of order/strategy functions. Add the focused GitHub Actions workflow in this task so the remote test runner can provide the RED/GREEN evidence; Task 3 extends it with schema validation.
-- [ ] **Step 2: Run tests and verify RED** because the Pine file does not exist.
-- [ ] **Step 3: Implement the Pine indicator** with chart/reference OHLCV, timestamp alignment, OHLC validation, deviation-bps calculation, table status, and dynamic JSON alert.
-- [ ] **Step 4: Run tests and verify GREEN**; static tests must pass. Do not claim Pine compilation.
-- [ ] **Step 5: Commit** the Pine source, static contract tests, and their focused workflow.
+- [x] **Step 1: Write static contract tests** for the Pine v6 header, confirmed-bar sampling, gaps/lookahead policy, alert cadence, disabled-by-default input, and absence of order/strategy functions. Add the focused GitHub Actions workflow in this task so the remote test runner can provide the RED/GREEN evidence; Task 3 extends it with schema validation.
+- [x] **Step 2: Run tests and verify RED** because the Pine file does not exist.
+- [x] **Step 3: Implement the Pine indicator** with chart/reference OHLCV, timestamp alignment, OHLC validation, deviation-bps calculation, table status, and dynamic JSON alert.
+- [x] **Step 4: Run tests and verify GREEN**; static tests must pass. Do not claim Pine compilation.
+- [x] **Step 5: Commit** the Pine source, static contract tests, and their focused workflow.
 
 ### Task 2: JSON schema and Ruby evidence validator
 
@@ -58,11 +58,11 @@
 - `ACATTradingViewEvidenceContract.evaluate(input)` returns a deterministic report with `accept`, `hold`, or `quarantine`.
 - A valid event is accepted as corroborating evidence only; execution authority remains false.
 
-- [ ] **Step 1: Add failing tests** for valid evidence, missing reference, timestamp mismatch, OHLC invariant failure, malformed numeric values, over-tolerance divergence, and authority denial.
-- [ ] **Step 2: Run tests and verify RED** for the missing validator/fixture.
-- [ ] **Step 3: Implement the schema, fixture, and Ruby validator** using only Ruby standard library.
-- [ ] **Step 4: Run the focused test file** and verify GREEN.
-- [ ] **Step 5: Commit** schema, validator, fixture, and tests.
+- [x] **Step 1: Add failing tests** for valid evidence, missing reference, timestamp mismatch, OHLC invariant failure, malformed numeric values, over-tolerance divergence, and authority denial.
+- [x] **Step 2: Run tests and verify RED** for the missing validator/fixture.
+- [x] **Step 3: Implement the schema, fixture, and Ruby validator** using only Ruby standard library.
+- [x] **Step 4: Run the focused test file** and verify GREEN.
+- [x] **Step 5: Commit** schema, validator, fixture, and tests.
 
 ### Task 3: Registry, workflow, and operational notes
 
