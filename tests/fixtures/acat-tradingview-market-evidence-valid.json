@@ -23,7 +23,7 @@
   },
   "reference": {
     "source_id": "OKX:BTCUSDT",
-    "symbol": "OKX:BTCUSDT",
+    "symbol": "BTCUSDT",
     "bar_open_time_ms": 1700000000000,
     "bar_close_time_ms": 1700003600000,
     "open": 100.05,

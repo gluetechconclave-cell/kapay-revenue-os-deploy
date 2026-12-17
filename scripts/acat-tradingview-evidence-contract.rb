@@ -16,7 +16,7 @@ module ACATTradingViewEvidenceContract
   ].freeze
   STATUSES = %w[
     primary_missing reference_missing primary_ohlc_invalid reference_ohlc_invalid
-    timestamp_mismatch sources_not_independent deviation_unavailable
+    timestamp_mismatch sources_not_independent symbol_mismatch deviation_unavailable
     price_divergence within_tolerance
   ].freeze
   EPSILON_BPS = 1e-7
