@@ -168,9 +168,9 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
   end
   def test_registry_records_unconnected_secondary_only_integration
     registry = File.read(File.expand_path("../docs/ACAT-INTEGRATION-REGISTRY.v1.yaml", __dir__))
-    entry = registry.split("  - id: research.tradingview_pine\n", 2).last
-    refute_nil entry
-    entry = entry.split("\\nacat_satellite_evaluators:", 2).first
+    entry_start = registry.index("  - id: research.tradingview_pine\n")
+    refute_nil entry_start
+    entry = registry[entry_start..].split("\nacat_satellite_evaluators:", 2).first
     assert_match(/^    status: discovered$/, entry)
     assert_includes entry, "untrusted_secondary_evidence_only"
     assert_includes entry, "no_TradingView_account_alert_or_webhook_receiver_connection_confirmed"
