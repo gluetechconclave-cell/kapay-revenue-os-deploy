@@ -45,7 +45,8 @@
         "event_type": "heartbeat",
         "payload_digest": "sha256:e08687c55b20ccff61fbb627e2f549aac2784af0558046ab56a82684ec2ed406"
       }
-    ]
+    ],
+    "evaluation_time_ms": 4200
   },
   "paper_shadow": {
     "schema": "acat.paper-shadow-request",
