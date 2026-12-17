@@ -186,6 +186,8 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
     workflow = File.read(File.expand_path("../.github/workflows/acat-tradingview-evidence.yml", __dir__))
     assert_match(/JSON\.parse/, workflow)
     assert_match(/acat-tradingview-market-evidence\.schema\.json/, workflow)
+    parsed_workflow = YAML.safe_load(workflow, aliases: true)
+    assert_equal "ACAT TradingView Pine Evidence", parsed_workflow["name"]
   end
 
 end
