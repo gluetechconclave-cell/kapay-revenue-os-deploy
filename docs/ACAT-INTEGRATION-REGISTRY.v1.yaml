@@ -498,6 +498,34 @@ integrations:
     risk: high
     status_note: "Offline verifier only; trust registry and revocation authenticity require out-of-band trust bootstrap."
 
+
+  - id: market_data.binance.public_websocket
+    provider: Binance
+    role: read_only_public_spot_market_data_ingestion
+    status: tested
+    environment: local_process
+    resource: public_spot_combined_websocket
+    capabilities:
+      - public_trade_stream
+      - best_bid_ask_observation
+      - deterministic_event_identity_and_payload_digest
+      - trade_id_gap_hold_and_regression_quarantine
+      - book_ticker_monotonic_observation_only
+      - bounded_buffer_with_fail_closed_overflow
+    evidence:
+      - scripts/acat-binance-realtime-public-feed.mjs
+      - tests/acat-binance-realtime-public-feed.test.mjs
+      - docs/ACAT-3A87-BINANCE-REALTIME-PUBLIC-MARKET-FEED.md
+    permissions_policy:
+      - public_market_data_only
+      - no_credentials_or_account_stream
+      - no_order_wallet_or_withdrawal_capability
+      - paper_eligibility_always_false
+      - no_execution_authority
+    health_check: node --test tests/acat-binance-realtime-public-feed.test.mjs
+    risk: high
+    status_note: "Contract-tested local adapter only; no durable persistence, backfill verifier, daemon or deployment."
+
 event_contract:
   required_fields:
     - event_id
