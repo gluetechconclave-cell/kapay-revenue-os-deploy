@@ -93,4 +93,10 @@ class ACATPersistentMarketDataRuntimeTest < Minitest::Test
     x["final_sequence"] = 13
     assert_equal "quarantine", E.evaluate(x)["decision"]
   end
+
+  def test_stale_heartbeat_holds_at_evaluation_time
+    x = fixture
+    x["evaluation_time_ms"] = 9000
+    assert_equal "hold", E.evaluate(x)["decision"]
+  end
 end
