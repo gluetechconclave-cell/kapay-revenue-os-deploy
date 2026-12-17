@@ -1,0 +1,22 @@
+name: ACAT TradingView Pine Evidence
+on:
+  pull_request:
+    paths:
+      - 'integrations/tradingview/acat_market_data_integrity_v1.pine'
+      - 'tests/acat-tradingview-evidence-contract-test.rb'
+      - '.github/workflows/acat-tradingview-evidence.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/tradingview/acat_market_data_integrity_v1.pine'
+      - 'tests/acat-tradingview-evidence-contract-test.rb'
+      - '.github/workflows/acat-tradingview-evidence.yml'
+jobs:
+  pine-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - run: ruby tests/acat-tradingview-evidence-contract-test.rb

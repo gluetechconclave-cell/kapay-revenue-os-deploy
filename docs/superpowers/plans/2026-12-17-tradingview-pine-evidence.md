@@ -40,11 +40,11 @@
 - Produces a JSON event conforming to `acat.tradingview.market-evidence` v1.
 - Alert generation is gated by an explicit `Enable JSON alerts` input, default false.
 
-- [ ] **Step 1: Write static contract tests** for the Pine v6 header, confirmed-bar sampling, gaps/lookahead policy, alert cadence, disabled-by-default input, and absence of order/strategy functions.
+- [ ] **Step 1: Write static contract tests** for the Pine v6 header, confirmed-bar sampling, gaps/lookahead policy, alert cadence, disabled-by-default input, and absence of order/strategy functions. Add the focused GitHub Actions workflow in this task so the remote test runner can provide the RED/GREEN evidence; Task 3 extends it with schema validation.
 - [ ] **Step 2: Run tests and verify RED** because the Pine file does not exist.
 - [ ] **Step 3: Implement the Pine indicator** with chart/reference OHLCV, timestamp alignment, OHLC validation, deviation-bps calculation, table status, and dynamic JSON alert.
 - [ ] **Step 4: Run tests and verify GREEN**; static tests must pass. Do not claim Pine compilation.
-- [ ] **Step 5: Commit** the Pine source and its static contract tests.
+- [ ] **Step 5: Commit** the Pine source, static contract tests, and their focused workflow.
 
 ### Task 2: JSON schema and Ruby evidence validator
 
