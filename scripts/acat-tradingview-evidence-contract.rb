@@ -57,7 +57,9 @@ module ACATTradingViewEvidenceContract
     ].join(":")
     return result("quarantine", "event_identity_mismatch") unless input["event_id"] == expected_event_id
 
-    reference_missing = !valid_market_record?(reference, nullable: true)
+    reference_missing = %w[bar_open_time_ms bar_close_time_ms open high low close volume].any? do |key|
+      reference[key].nil?
+    end
     if reference_missing
       consistent = checks["reference_ohlc_valid"] == false &&
         checks["timestamp_aligned"] == false &&
@@ -67,9 +69,8 @@ module ACATTradingViewEvidenceContract
       return result("hold", "reference_missing")
     end
 
-    reference_valid = valid_ohlc?(reference)
-    return result("quarantine", "reference_ohlc_flag_mismatch") unless checks["reference_ohlc_valid"] == reference_valid
-    return result("quarantine", "invalid_reference_ohlc") unless reference_valid
+    return result("quarantine", "invalid_reference_market_data") unless valid_market_record?(reference, nullable: false)
+    return result("quarantine", "reference_ohlc_flag_mismatch") unless checks["reference_ohlc_valid"] == true
 
     timestamp_aligned = primary["bar_open_time_ms"] == reference["bar_open_time_ms"] &&
       primary["bar_close_time_ms"] == reference["bar_close_time_ms"]
@@ -79,9 +80,16 @@ module ACATTradingViewEvidenceContract
       return result("hold", "timestamp_mismatch")
     end
 
-    if primary["source_id"] == reference["source_id"]
+    primary_exchange = primary["source_id"].split(":", 2).first
+    reference_exchange = reference["source_id"].split(":", 2).first
+    if primary_exchange == reference_exchange
       return result("quarantine", "source_independence_status_mismatch") unless checks["status"] == "sources_not_independent"
       return result("hold", "sources_not_independent")
+    end
+
+    if primary["symbol"] != reference["symbol"]
+      return result("quarantine", "symbol_status_mismatch") unless checks["status"] == "symbol_mismatch"
+      return result("hold", "symbol_mismatch")
     end
 
     deviation = max_ohlc_deviation_bps(primary, reference)

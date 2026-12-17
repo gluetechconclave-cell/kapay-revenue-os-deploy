@@ -224,7 +224,8 @@
             "sources_not_independent",
             "deviation_unavailable",
             "price_divergence",
-            "within_tolerance"
+            "within_tolerance",
+            "symbol_mismatch"
           ]
         }
       },

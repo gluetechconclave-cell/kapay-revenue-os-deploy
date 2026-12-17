@@ -33,6 +33,14 @@ bool primaryOhlcValid = primaryReady and primaryHigh >= math.max(primaryOpen, pr
 bool referenceOhlcValid = referenceReady and referenceHigh >= math.max(referenceOpen, referenceClose) and referenceLow <= math.min(referenceOpen, referenceClose) and referenceHigh >= referenceLow and referenceOpen > 0 and referenceClose > 0
 bool timestampsAligned = primaryReady and referenceReady and primaryBarTime == referenceBarTime and primaryBarCloseTime == referenceBarCloseTime
 
+string primarySourceId = syminfo.tickerid
+string referenceSourceId = referenceSymbol
+array<string> referenceParts = str.split(referenceSymbol, ":")
+string referenceExchange = array.size(referenceParts) > 1 ? array.get(referenceParts, 0) : ""
+string referenceTicker = array.size(referenceParts) > 1 ? array.get(referenceParts, 1) : ""
+bool sourcesIndependent = str.length(referenceExchange) > 0 and syminfo.prefix != referenceExchange
+bool symbolsMatch = syminfo.ticker == referenceTicker
+
 float maxAbsoluteOhlcDifference = math.max(
      math.max(math.abs(primaryOpen - referenceOpen), math.abs(primaryHigh - referenceHigh)),
      math.max(math.abs(primaryLow - referenceLow), math.abs(primaryClose - referenceClose)))
@@ -43,7 +51,8 @@ string evidenceStatus = not primaryReady ? "primary_missing" :
      not primaryOhlcValid ? "primary_ohlc_invalid" :
      not referenceOhlcValid ? "reference_ohlc_invalid" :
      not timestampsAligned ? "timestamp_mismatch" :
-     syminfo.tickerid == referenceSymbol ? "sources_not_independent" :
+     not sourcesIndependent ? "sources_not_independent" :
+     not symbolsMatch ? "symbol_mismatch" :
      na(maxOhlcDeviationBps) ? "deviation_unavailable" :
      maxOhlcDeviationBps > maxPriceDeviationBps ? "price_divergence" :
      "within_tolerance"
@@ -62,8 +71,6 @@ jsonNumber(float value) =>
 jsonInteger(int value) =>
     na(value) ? "null" : str.tostring(value)
 
-string primarySourceId = syminfo.tickerid
-string referenceSourceId = referenceSymbol
 string evidenceEventId = primarySourceId + ":" + timeframe.period + ":" + str.tostring(primaryBarTime) + ":" + referenceSourceId
 
 string evidencePayload = "{"
@@ -91,7 +98,7 @@ evidencePayload += "\"volume\":" + jsonNumber(primaryVolume)
 evidencePayload += "},"
 evidencePayload += "\"reference\":{"
 evidencePayload += "\"source_id\":" + jsonString(referenceSourceId) + ","
-evidencePayload += "\"symbol\":" + jsonString(referenceSourceId) + ","
+evidencePayload += "\"symbol\":" + jsonString(referenceTicker) + ","
 evidencePayload += "\"bar_open_time_ms\":" + jsonInteger(referenceBarTime) + ","
 evidencePayload += "\"bar_close_time_ms\":" + jsonInteger(referenceBarCloseTime) + ","
 evidencePayload += "\"open\":" + jsonNumber(referenceOpen) + ","
