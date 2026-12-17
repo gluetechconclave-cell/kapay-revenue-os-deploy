@@ -23,6 +23,7 @@ class ACATTradingViewPineStaticContractTest < Minitest::Test
     assert_match(/and primaryReady/, @pine)
     assert_match(/syminfo\.prefix != referenceExchange/, @pine)
     assert_match(/syminfo\.ticker == referenceTicker/, @pine)
+    assert_match(/str\.tostring\(value, "0\./, @pine)
   end
 
   def test_alerts_are_disabled_by_default_and_close_only
@@ -142,6 +143,14 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
   def test_event_identity_mismatch_is_quarantined
     payload = fixture
     payload["event_id"] = "forged-event-id"
+    assert_equal "quarantine", evaluate(payload)["decision"]
+  end
+
+  def test_nonpositive_bar_duration_is_quarantined
+    payload = fixture
+    payload["primary"]["bar_close_time_ms"] = payload["primary"]["bar_open_time_ms"]
+    payload["reference"]["bar_close_time_ms"] = payload["reference"]["bar_open_time_ms"]
+    payload["observed_at_ms"] = payload["primary"]["bar_close_time_ms"] + 1
     assert_equal "quarantine", evaluate(payload)["decision"]
   end
 
