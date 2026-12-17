@@ -87,7 +87,7 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
   def test_divergence_above_tolerance_holds
     payload = fixture
     payload["reference"]["high"] = 103.0
-    payload["checks"]["max_ohlc_deviation_bps"] = 2.0 / 101.0 * 10_000.0
+    payload["checks"]["max_ohlc_deviation_bps"] = 1.0 / 101.0 * 10_000.0
     payload["checks"]["status"] = "price_divergence"
     assert_equal "hold", evaluate(payload)["decision"]
   end
