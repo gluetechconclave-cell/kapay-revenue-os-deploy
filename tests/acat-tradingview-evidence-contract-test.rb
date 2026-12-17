@@ -21,7 +21,8 @@ class ACATTradingViewPineStaticContractTest < Minitest::Test
     assert_match(/barstate\.isconfirmed/, @pine)
     assert_match(/barstate\.isrealtime/, @pine)
     assert_match(/and primaryReady/, @pine)
-    assert_match(/syminfo\.tickerid == referenceSymbol/, @pine)
+    assert_match(/syminfo\.prefix != referenceExchange/, @pine)
+    assert_match(/syminfo\.ticker == referenceTicker/, @pine)
   end
 
   def test_alerts_are_disabled_by_default_and_close_only
@@ -81,7 +82,9 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
     payload["reference"]["high"] = 98.0
     payload["checks"]["reference_ohlc_valid"] = false
     payload["checks"]["status"] = "reference_ohlc_invalid"
-    assert_equal "quarantine", evaluate(payload)["decision"]
+    result = evaluate(payload)
+    assert_equal "quarantine", result["decision"]
+    assert_equal "invalid_reference_market_data", result["reasons"].first
   end
 
   def test_divergence_above_tolerance_holds
@@ -102,8 +105,21 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
 
   def test_same_source_cannot_count_as_independent_corroboration
     payload = fixture
-    payload["reference"]["source_id"] = payload["primary"]["source_id"]
+    payload["reference"]["source_id"] = "BINANCE:ETHUSDT"
+    payload["reference"]["symbol"] = "ETHUSDT"
     payload["checks"]["status"] = "sources_not_independent"
+    payload["event_id"] = [
+      payload["primary"]["source_id"], payload["timeframe"],
+      payload["primary"]["bar_open_time_ms"], payload["reference"]["source_id"]
+    ].join(":")
+    assert_equal "hold", evaluate(payload)["decision"]
+  end
+
+  def test_different_symbols_are_not_compared
+    payload = fixture
+    payload["reference"]["source_id"] = "OKX:ETHUSDT"
+    payload["reference"]["symbol"] = "ETHUSDT"
+    payload["checks"]["status"] = "symbol_mismatch"
     payload["event_id"] = [
       payload["primary"]["source_id"], payload["timeframe"],
       payload["primary"]["bar_open_time_ms"], payload["reference"]["source_id"]
