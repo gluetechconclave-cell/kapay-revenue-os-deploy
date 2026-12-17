@@ -26,7 +26,7 @@ jobs:
         with:
           ruby-version: "3.3"
       - name: Validate complete ACAT integration registry YAML
-        run: ruby -rpsych -e 'Psych.parse_file("docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"); puts "registry YAML syntax: OK"'
+        run: ruby -rpsych -e 'Psych.parse_file("docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"); puts "registry YAML syntax OK"'
       - uses: actions/setup-node@v4
         with:
           node-version: 22
