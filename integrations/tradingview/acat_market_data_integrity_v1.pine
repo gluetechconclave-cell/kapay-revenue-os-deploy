@@ -43,6 +43,7 @@ string evidenceStatus = not primaryReady ? "primary_missing" :
      not primaryOhlcValid ? "primary_ohlc_invalid" :
      not referenceOhlcValid ? "reference_ohlc_invalid" :
      not timestampsAligned ? "timestamp_mismatch" :
+     syminfo.tickerid == referenceSymbol ? "sources_not_independent" :
      na(maxOhlcDeviationBps) ? "deviation_unavailable" :
      maxOhlcDeviationBps > maxPriceDeviationBps ? "price_divergence" :
      "within_tolerance"
@@ -125,5 +126,5 @@ plot(maxOhlcDeviationBps, "Maximum OHLC deviation (bps)", display=display.data_w
 
 // Pine alerts are forward-only and are disabled by default. Create a TradingView
 // alert using "Any alert() function call" only after a receiver is reviewed.
-if enableJsonAlerts and barstate.isrealtime and barstate.isconfirmed and not na(primaryBarTime)
+if enableJsonAlerts and barstate.isrealtime and barstate.isconfirmed and primaryReady
     alert(evidencePayload, alert.freq_once_per_bar_close)

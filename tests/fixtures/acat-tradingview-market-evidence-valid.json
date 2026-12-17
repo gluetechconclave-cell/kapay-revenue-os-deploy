@@ -1,0 +1,43 @@
+{
+  "schema": "acat.tradingview.market-evidence",
+  "version": 1,
+  "producer": "tradingview_pine",
+  "producer_version": "1.0.0",
+  "event_id": "BINANCE:BTCUSDT:60:1700000000000:OKX:BTCUSDT",
+  "trust_level": "untrusted_external_feed",
+  "execution_authority": false,
+  "bar_confirmed": true,
+  "bar_confirmation": "prior_closed_bar",
+  "observed_at_ms": 1700007200000,
+  "timeframe": "60",
+  "primary": {
+    "source_id": "BINANCE:BTCUSDT",
+    "symbol": "BTCUSDT",
+    "bar_open_time_ms": 1700000000000,
+    "bar_close_time_ms": 1700003600000,
+    "open": 100,
+    "high": 102,
+    "low": 99.5,
+    "close": 101,
+    "volume": 123.45
+  },
+  "reference": {
+    "source_id": "OKX:BTCUSDT",
+    "symbol": "OKX:BTCUSDT",
+    "bar_open_time_ms": 1700000000000,
+    "bar_close_time_ms": 1700003600000,
+    "open": 100.05,
+    "high": 102.1,
+    "low": 99.55,
+    "close": 101.05,
+    "volume": 543.21
+  },
+  "checks": {
+    "timestamp_aligned": true,
+    "primary_ohlc_valid": true,
+    "reference_ohlc_valid": true,
+    "max_ohlc_deviation_bps": 9.900990099009901,
+    "max_price_deviation_bps": 15,
+    "status": "within_tolerance"
+  }
+}

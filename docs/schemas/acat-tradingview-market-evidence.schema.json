@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ACAT TradingView Market Evidence",
+  "type": "object",
+  "required": [
+    "schema",
+    "version",
+    "producer",
+    "producer_version",
+    "event_id",
+    "trust_level",
+    "execution_authority",
+    "bar_confirmed",
+    "bar_confirmation",
+    "observed_at_ms",
+    "timeframe",
+    "primary",
+    "reference",
+    "checks"
+  ],
+  "properties": {
+    "schema": {
+      "const": "acat.tradingview.market-evidence"
+    },
+    "version": {
+      "const": 1
+    },
+    "producer": {
+      "const": "tradingview_pine"
+    },
+    "producer_version": {
+      "const": "1.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "trust_level": {
+      "const": "untrusted_external_feed"
+    },
+    "execution_authority": {
+      "const": false
+    },
+    "bar_confirmed": {
+      "const": true
+    },
+    "bar_confirmation": {
+      "const": "prior_closed_bar"
+    },
+    "observed_at_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timeframe": {
+      "type": "string",
+      "minLength": 1
+    },
+    "primary": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "symbol",
+        "bar_open_time_ms",
+        "bar_close_time_ms",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bar_open_time_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bar_close_time_ms": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "open": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "high": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "low": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "close": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "volume": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "reference": {
+      "type": "object",
+      "required": [
+        "source_id",
+        "symbol",
+        "bar_open_time_ms",
+        "bar_close_time_ms",
+        "open",
+        "high",
+        "low",
+        "close",
+        "volume"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "symbol": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bar_open_time_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "bar_close_time_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "open": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "high": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "low": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "close": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "volume": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "object",
+      "required": [
+        "timestamp_aligned",
+        "primary_ohlc_valid",
+        "reference_ohlc_valid",
+        "max_ohlc_deviation_bps",
+        "max_price_deviation_bps",
+        "status"
+      ],
+      "properties": {
+        "timestamp_aligned": {
+          "type": "boolean"
+        },
+        "primary_ohlc_valid": {
+          "type": "boolean"
+        },
+        "reference_ohlc_valid": {
+          "type": "boolean"
+        },
+        "max_ohlc_deviation_bps": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "max_price_deviation_bps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "primary_missing",
+            "reference_missing",
+            "primary_ohlc_invalid",
+            "reference_ohlc_invalid",
+            "timestamp_mismatch",
+            "sources_not_independent",
+            "deviation_unavailable",
+            "price_divergence",
+            "within_tolerance"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
