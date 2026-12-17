@@ -499,6 +499,27 @@ integrations:
     status_note: "Offline verifier only; trust registry and revocation authenticity require out-of-band trust bootstrap."
 
 
+  - id: research.tradingview_pine
+    provider: TradingView Pine Script v6
+    role: independent_market_data_cross_check
+    status: discovered
+    environment: external_unconnected
+    capabilities:
+      - confirmed_bar_ohlc_cross_check
+      - bar_timestamp_alignment
+      - optional_json_alert_emission
+    evidence:
+      - pine_v6_evidence_emitter_and_json_contract_in_Draft_PR_159
+      - offline_Ruby_contract_tests_pass_on_current_PR_159_head
+      - no_TradingView_account_alert_or_webhook_receiver_connection_confirmed
+    permissions_policy:
+      - untrusted_secondary_evidence_only
+      - no_order_or_execution_authority
+      - no_secrets_or_webhook_url_in_Pine_source
+      - manual_Pine_Editor_compile_and_receiver_review_required_before_alert_activation
+    health_check: manual_Pine_Editor_compile_then_controlled_nonproduction_alert_delivery
+    risk: medium
+
   - id: market_data.binance.public_websocket
     provider: Binance
     role: read_only_public_spot_market_data_ingestion
