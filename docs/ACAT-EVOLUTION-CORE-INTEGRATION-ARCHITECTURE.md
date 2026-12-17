@@ -1424,3 +1424,16 @@ Distinct provider IDs are only an independence proxy. Signature verification, is
 3A.40 replaces 3A.39's externally asserted signature_verified flag with actual Ed25519 verification over deterministic canonical evidence envelopes. Verification binds provider and issuer to a trusted key entry, checks key validity, a separately pinned trust-registry digest, and freshness of a revocation snapshot. Invalid signatures, payload tampering, revoked keys and trust-pin mismatch quarantine; unknown keys or stale trust state hold. Passing permits shadow review only.
 
 The trust registry pin must be delivered through an independently trusted channel; revocation snapshot authenticity, root-key ceremony, KMS/HSM custody and live provider connectivity remain outside this offline evaluator. Cryptographic validity proves integrity and key possession, not factual truth or organizational independence. No provider calls, key storage, database writes, dispatch, execution, skill promotion, authority transfer or production mutation.
+
+
+## 50. ACAT 3A.41 — TradingView Pine v6 Evidence & AGI Competency
+
+Полный competency contract: `docs/ACAT-TRADINGVIEW-AGI-COMPETENCY.md`.
+
+Pine Script v6 вводится как независимый, но недоверенный источник вторичного market-data evidence. Текущий уровень реализации — L0/L1: producer metadata, подтверждённые OHLC-бары, сравнение временных границ, независимости биржевого префикса и идентичности тикера, versioned JSON и offline Ruby validator. Pine не заменяет canonical exchange adapters.
+
+AGI-компетенции разделены между Pine Script Engineer, Market Data Integrity Auditor, Feature Parity Analyst, Evidence Provenance Auditor, Evidence Fusion Orchestrator, Risk Boundary Guardian и Integration/CI Gatekeeper. Каждый специалист имеет ограниченную роль и проверяемый выход. Evidence Fusion сохраняет противоречия и происхождение источников; результаты классифицируются как accept, hold или quarantine.
+
+L2 feature parity (EMA/RSI/ATR), L3 research/signal parity и L4 risk-metric parity остаются следующими gated stages после обнаружения точных canonical formulas и подтверждения безопасного ingress. L5 execution навсегда остаётся вне полномочий Pine. Согласие двух источников не является разрешением на ордер, изменение risk budget, promotion или production rollout.
+
+Текущая реализация не подключает TradingView alert, webhook receiver, Worker, database write или Live Trading. Pine Editor compilation и внешний receiver остаются отдельными release gates.

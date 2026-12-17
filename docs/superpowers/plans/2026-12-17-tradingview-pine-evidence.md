@@ -77,6 +77,19 @@
 - [x] **Step 4: Run focused tests and schema parse**; verify GREEN.
 - [x] **Step 5: Commit** docs, registry, and workflow.
 
+### Task 4: AGI competency contract and multi-level evidence roadmap
+
+**Files:**
+- Create: `docs/ACAT-TRADINGVIEW-AGI-COMPETENCY.md`
+- Modify: `docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md`
+- Modify: `tests/acat-tradingview-evidence-contract-test.rb`
+
+- [x] **Step 1: Add failing tests** for the specialist competency roles, evidence levels, and execution boundary.
+- [x] **Step 2: Run tests and verify RED** while the competency contract and architecture section are absent.
+- [x] **Step 3: Add the competency matrix, evidence-fusion procedure, activation gates, and architecture reference.**
+- [ ] **Step 4: Run the focused suite** and verify GREEN.
+- [ ] **Step 5: Commit** the competency and architecture documentation.
+
 ## Final Verification
 
 - Run `ruby tests/acat-tradingview-evidence-contract-test.rb`.
