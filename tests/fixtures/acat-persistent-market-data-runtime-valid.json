@@ -40,5 +40,6 @@
       "recovered_through_sequence": 12,
       "backfill_complete": true
     }
-  ]
+  ],
+  "evaluation_time_ms": 3200
 }

@@ -48,7 +48,7 @@ module ACATPersistentMarketDataRuntime
     %w[symbol source_id].each do |key|
       return report("quarantine", ["invalid_#{key}"]) unless input[key].is_a?(String) && !input[key].strip.empty?
     end
-    %w[initial_sequence final_sequence max_buffer heartbeat_timeout_ms].each do |key|
+    %w[initial_sequence final_sequence max_buffer heartbeat_timeout_ms evaluation_time_ms].each do |key|
       return report("quarantine", ["invalid_#{key}"]) unless input[key].is_a?(Integer) && input[key] > 0
     end
     return report("quarantine", ["invalid_sequence_range"]) if input["final_sequence"] < input["initial_sequence"]
@@ -89,12 +89,15 @@ module ACATPersistentMarketDataRuntime
       accepted << event
     end
 
+    latest_capture = accepted.filter_map { |event| event["captured_at_ms"] if event["captured_at_ms"].is_a?(Integer) }.max
+    errors << "evaluation_before_latest_capture" if latest_capture && input["evaluation_time_ms"] < latest_capture
+
     unless accepted.empty?
       errors << "sequence_outside_declared_range" if accepted.first["sequence"] < input["initial_sequence"] || accepted.last["sequence"] > input["final_sequence"]
       holds << "sequence_range_incomplete" if accepted.first["sequence"] > input["initial_sequence"] || accepted.last["sequence"] < input["final_sequence"]
     end
     holds << "heartbeat_missing" unless last_heartbeat
-    holds << "heartbeat_timeout" if last_heartbeat && input["events"].last["captured_at_ms"].is_a?(Integer) && input["events"].last["captured_at_ms"] - last_heartbeat > input["heartbeat_timeout_ms"]
+    holds << "heartbeat_timeout" if last_heartbeat && input["evaluation_time_ms"] - last_heartbeat > input["heartbeat_timeout_ms"]
 
     input["reconnects"].each do |r|
       unless r.is_a?(Hash) && %w[attempted_from_sequence recovered_through_sequence backfill_complete].all? { |k| r.key?(k) }

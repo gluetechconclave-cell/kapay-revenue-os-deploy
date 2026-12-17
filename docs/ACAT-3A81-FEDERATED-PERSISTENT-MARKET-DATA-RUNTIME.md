@@ -8,7 +8,7 @@ Advance Paper/Shadow from isolated replay fixtures toward a continuously maintai
 
 - Public market data only. No account/user-data stream, API credentials, order endpoints or exchange write scopes.
 - Preserve event identity, venue, symbol, source, event-time, capture-time, sequence/update identity, event type and payload digest.
-- Bound in-memory buffering. Overflow, missing heartbeat, stale data or incomplete reconnect backfill produces `hold`.
+- Bound in-memory buffering. The evaluator requires an explicit `evaluation_time_ms`; a missing heartbeat or heartbeat older than `heartbeat_timeout_ms` at that evaluation instant, stale data or incomplete reconnect backfill produces `hold`. Evaluation earlier than any captured event is quarantined.
 - Duplicate identities/sequences, malformed digests, impossible timestamps and out-of-order sequence produce `quarantine`.
 - Reconnect is not continuity proof: backfill must cover the requested sequence range before the stream can be considered review-ready.
 - Accepted events are deterministically ordered and hashed for reproducible replay.

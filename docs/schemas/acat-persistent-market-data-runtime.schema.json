@@ -13,7 +13,8 @@
     "events",
     "reconnects",
     "max_buffer",
-    "heartbeat_timeout_ms"
+    "heartbeat_timeout_ms",
+    "evaluation_time_ms"
   ],
   "properties": {
     "schema": {
@@ -117,6 +118,10 @@
           }
         }
       }
+    },
+    "evaluation_time_ms": {
+      "type": "integer",
+      "minimum": 1
     }
   },
   "additionalProperties": false
