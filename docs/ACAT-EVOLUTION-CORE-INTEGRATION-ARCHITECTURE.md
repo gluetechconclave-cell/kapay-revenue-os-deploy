@@ -1424,3 +1424,15 @@ Distinct provider IDs are only an independence proxy. Signature verification, is
 3A.40 replaces 3A.39's externally asserted signature_verified flag with actual Ed25519 verification over deterministic canonical evidence envelopes. Verification binds provider and issuer to a trusted key entry, checks key validity, a separately pinned trust-registry digest, and freshness of a revocation snapshot. Invalid signatures, payload tampering, revoked keys and trust-pin mismatch quarantine; unknown keys or stale trust state hold. Passing permits shadow review only.
 
 The trust registry pin must be delivered through an independently trusted channel; revocation snapshot authenticity, root-key ceremony, KMS/HSM custody and live provider connectivity remain outside this offline evaluator. Cryptographic validity proves integrity and key possession, not factual truth or organizational independence. No provider calls, key storage, database writes, dispatch, execution, skill promotion, authority transfer or production mutation.
+
+---
+
+## ACAT 3A.42 — Integration Prompt Governance & Evidence-Driven Operations
+
+The integration-specific Master, Technical and Operational directives are consolidated in 'docs/ACAT-ASSISTANT-CONNECTOR-AND-PROJECT-RUNTIME-BOUNDARIES.md', section 'ACAT 3A — Integration Governance & Prompt Alignment Addendum'. That document is the single source for plane separation, adapter handshakes, least privilege, approval gates, AGI role boundaries and stage reporting. Do not create duplicate prompt, registry, dispatcher or runtime artifacts.
+
+Operational lifecycle is **AUDIT → ROOT CAUSE → PLAN → IMPLEMENT → TEST → VERIFY → REPORT → MONITOR → OPTIMIZE**. Read-only research and Shadow/Paper remain the default. Any promotion requires exact-SHA evidence, independent verification, negative tests, bounded resource/cost scope, rollback evidence and the required explicit approval.
+
+Current verified correction: the complete integration registry on main and PR #158 branch is byte-identical at blob SHA '6799f2a1b7a8c1ec7bcfe5cdd7fc357ec0a064d2'; Ruby/Psych full-file parsing passed in CI on PR #158 HEAD '36324ccda9e5890132b1470b9eb70c61da8fb580'. The prior issue #157 diagnostic is not reproducible and the issue is closed. Do not modify registry semantics to address a stale parser report.
+
+PR #158 also confirms validation and browser/endpoint smoke success and a successful Cloudflare Pages Preview. The separate Cloudflare Workers Builds check failed and remains a distinct blocker. Pine PR #156 is closed unmerged; Pine compilation, TradingView alerts and webhook ingestion are not verified and are not represented as active production integrations.
