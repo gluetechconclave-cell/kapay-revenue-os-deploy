@@ -8,6 +8,9 @@ on:
       - 'tests/fixtures/acat-tradingview-market-evidence-valid.json'
       - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
       - 'docs/ACAT-TRADINGVIEW-PINE-EVIDENCE.md'
+      - 'docs/ACAT-TRADINGVIEW-AGI-COMPETENCY.md'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
+      - 'docs/superpowers/plans/2026-12-17-tradingview-pine-evidence.md'
       - 'tests/acat-tradingview-evidence-contract-test.rb'
       - '.github/workflows/acat-tradingview-evidence.yml'
   push:
