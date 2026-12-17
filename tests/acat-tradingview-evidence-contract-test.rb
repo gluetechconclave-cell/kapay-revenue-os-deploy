@@ -156,4 +156,25 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
     assert_equal "acat.tradingview.market-evidence", schema["properties"]["schema"]["const"]
     assert_equal false, schema["additionalProperties"]
   end
+  def test_registry_records_unconnected_secondary_only_integration
+    registry = File.read(File.expand_path("../docs/ACAT-INTEGRATION-REGISTRY.v1.yaml", __dir__))
+    assert_match(/id: research\.tradingview_pine/, registry)
+    assert_match(/status: discovered/, registry)
+    assert_match(/untrusted_secondary_evidence_only/, registry)
+    assert_match(/no_TradingView_account_alert_or_webhook_receiver_connection_confirmed/, registry)
+  end
+
+  def test_operator_notes_block_alert_activation_without_receiver
+    notes = File.read(File.expand_path("../docs/ACAT-TRADINGVIEW-PINE-EVIDENCE.md", __dir__))
+    assert_match(/Pine Editor.*compile/i, notes)
+    assert_match(/receiver.*not connected/i, notes)
+    assert_match(/alerts are disabled by default/i, notes)
+  end
+
+  def test_workflow_parses_schema_and_fixture
+    workflow = File.read(File.expand_path("../.github/workflows/acat-tradingview-evidence.yml", __dir__))
+    assert_match(/JSON\.parse/, workflow)
+    assert_match(/acat-tradingview-market-evidence\.schema\.json/, workflow)
+  end
+
 end
