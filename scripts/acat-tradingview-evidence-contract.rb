@@ -109,6 +109,7 @@ module ACATTradingViewEvidenceContract
 
   def valid_market_record?(record, nullable:)
     return false unless positive_integer?(record["bar_open_time_ms"]) && positive_integer?(record["bar_close_time_ms"])
+    return false unless record["bar_close_time_ms"] > record["bar_open_time_ms"]
     numeric_fields = %w[open high low close volume]
     values = numeric_fields.map { |key| record[key] }
     return false if nullable && values.any?(&:nil?)
