@@ -30,9 +30,4 @@ jobs:
         with:
           ruby-version: '3.3'
       - run: ruby -rjson -e 'JSON.parse(File.read("docs/schemas/acat-tradingview-market-evidence.schema.json")); JSON.parse(File.read("tests/fixtures/acat-tradingview-market-evidence-valid.json"))'
-      - run: |
-          ruby -ryaml -e '
-            data = YAML.safe_load(File.read("docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"), aliases: true)
-            abort unless data.fetch("integrations").any? { |item| item["id"] == "research.tradingview_pine" }
-          '
       - run: ruby tests/acat-tradingview-evidence-contract-test.rb

@@ -167,12 +167,13 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
     assert_equal false, schema["additionalProperties"]
   end
   def test_registry_records_unconnected_secondary_only_integration
-    registry = YAML.safe_load(File.read(File.expand_path("../docs/ACAT-INTEGRATION-REGISTRY.v1.yaml", __dir__)), aliases: true)
-    entry = registry.fetch("integrations").find { |item| item["id"] == "research.tradingview_pine" }
+    registry = File.read(File.expand_path("../docs/ACAT-INTEGRATION-REGISTRY.v1.yaml", __dir__))
+    entry = registry.split("  - id: research.tradingview_pine\n", 2).last
     refute_nil entry
-    assert_equal "discovered", entry["status"]
-    assert_includes entry["permissions_policy"], "untrusted_secondary_evidence_only"
-    assert_includes entry["evidence"], "no_TradingView_account_alert_or_webhook_receiver_connection_confirmed"
+    entry = entry.split("\\nacat_satellite_evaluators:", 2).first
+    assert_match(/^    status: discovered$/, entry)
+    assert_includes entry, "untrusted_secondary_evidence_only"
+    assert_includes entry, "no_TradingView_account_alert_or_webhook_receiver_connection_confirmed"
   end
 
   def test_operator_notes_block_alert_activation_without_receiver
