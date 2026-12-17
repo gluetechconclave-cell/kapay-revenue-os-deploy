@@ -192,4 +192,19 @@ class ACATTradingViewEvidenceContractTest < Minitest::Test
     assert_equal "ACAT TradingView Pine Evidence", parsed_workflow["name"]
   end
 
+  def test_agi_competency_charter_covers_pine_evidence_roles_and_boundaries
+    charter = File.read(File.expand_path("../docs/ACAT-TRADINGVIEW-AGI-COMPETENCY.md", __dir__))
+    %w[pine_script_engineer market_data_integrity_auditor feature_parity_analyst evidence_provenance_auditor evidence_fusion_orchestrator risk_boundary_guardian integration_ci_gatekeeper].each do |role|
+      assert_includes charter, role
+    end
+    assert_includes charter, "execution_authority=false"
+    assert_includes charter, "human_review_required"
+  end
+
+  def test_evolution_core_references_pine_competency_contract
+    architecture = File.read(File.expand_path("../docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md", __dir__))
+    assert_match(/ACAT 3A\.41.*TradingView Pine/i, architecture)
+    assert_includes architecture, "ACAT-TRADINGVIEW-AGI-COMPETENCY.md"
+  end
+
 end
