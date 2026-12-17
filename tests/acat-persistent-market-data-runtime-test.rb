@@ -86,4 +86,11 @@ class ACATPersistentMarketDataRuntimeTest < Minitest::Test
     assert_equal false, a["live_enabled"]
     assert_equal false, a["orders_created"]
   end
+
+  def test_malformed_trailing_event_quarantines_without_crashing
+    x = fixture
+    x["events"] << "not-an-event-object"
+    x["final_sequence"] = 13
+    assert_equal "quarantine", E.evaluate(x)["decision"]
+  end
 end
