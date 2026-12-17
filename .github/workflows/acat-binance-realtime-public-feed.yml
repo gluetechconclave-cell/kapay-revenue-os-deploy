@@ -5,6 +5,8 @@ on:
       - 'scripts/acat-binance-realtime-public-feed.mjs'
       - 'tests/acat-binance-realtime-public-feed.test.mjs'
       - 'docs/ACAT-3A87-BINANCE-REALTIME-PUBLIC-MARKET-FEED.md'
+      - 'docs/ACAT-ASSISTANT-CONNECTOR-AND-PROJECT-RUNTIME-BOUNDARIES.md'
+      - 'docs/ACAT-EVOLUTION-CORE-INTEGRATION-ARCHITECTURE.md'
       - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
       - '.github/workflows/acat-binance-realtime-public-feed.yml'
   push:
