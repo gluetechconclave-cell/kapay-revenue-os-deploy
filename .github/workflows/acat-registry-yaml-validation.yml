@@ -1,0 +1,23 @@
+name: ACAT Integration Registry YAML Validation
+on:
+  pull_request:
+    paths:
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - '.github/workflows/acat-registry-yaml-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/ACAT-INTEGRATION-REGISTRY.v1.yaml'
+      - '.github/workflows/acat-registry-yaml-validation.yml'
+permissions:
+  contents: read
+jobs:
+  registry-yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+      - name: Parse the complete integration registry
+        run: ruby -rpsych -e 'Psych.parse_file("docs/ACAT-INTEGRATION-REGISTRY.v1.yaml"); puts "registry YAML syntax: OK"'
