@@ -87,23 +87,25 @@
 - [x] **Step 1: Add failing tests** for the specialist competency roles, evidence levels, and execution boundary.
 - [x] **Step 2: Run tests and verify RED** while the competency contract and architecture section are absent.
 - [x] **Step 3: Add the competency matrix, evidence-fusion procedure, activation gates, and architecture reference.**
-- [ ] **Step 4: Run the focused suite** and verify GREEN.
-- [ ] **Step 5: Commit** the competency and architecture documentation.
+- [x] **Step 4: Run the focused suite** and verify GREEN.
+- [x] **Step 5: Commit** the competency and architecture documentation.
 
 ## Final Verification
 
-- Run `ruby tests/acat-tradingview-evidence-contract-test.rb`.
-- Parse the schema with Ruby JSON.
-- Verify the Pine static contract test.
-- Verify exact PR-head workflow result.
-- Record separately: Pine Editor compile = pending operator/TradingView validation; webhook receiver = not connected; production deployment = not performed.
+- [x] Run `ruby tests/acat-tradingview-evidence-contract-test.rb`.
+- [x] Parse the schema and fixture with Ruby JSON.
+- [x] Verify the Pine static contract test.
+- [x] Verify exact PR-head workflow result.
+- [ ] Pine Editor compile = pending operator/TradingView validation.
+- [ ] Webhook receiver = not connected.
+- [ ] Production deployment = not performed.
 
 
 ## Execution Notes (2026-12-17)
 
 - The repository is being edited through isolated GitHub feature branches because no local repository worktree is available in this session.
-- Focused GitHub Actions result on the exact PR #156 head: 21 runs, 66 assertions, 0 failures, 0 errors, 0 skips.
+- Focused GitHub Actions result on exact PR #156 head `fb0c4234e56aed0832bf792baf33aaf834eed053`: 23 runs, 88 assertions, 0 failures, 0 errors, 0 skips.
 - JSON Schema and fixture JSON parsing passed; the focused workflow YAML parses successfully.
-- The central integration registry has a pre-existing YAML parse failure in the ACAT 3A.26 section at line 1329. The same lines exist on main, so this is not introduced by this branch. The new TradingView record is checked textually; full registry parsing is explicitly not claimed.
+- The central integration registry has a pre-existing YAML parse failure in the ACAT 3A.26 section at line 1329. The same lines exist on main, so this is not introduced by this branch. The new TradingView record is placed in the integrations list and checked textually; full registry parsing is explicitly not claimed. Tracking issue: #157.
 - Pine Script Editor compilation remains pending because TradingView compiler/account access is not connected. The static Pine checks are not a compiler.
-- The deployed Cloudflare Worker remains unchanged. TradingView POST receiver and alert delivery remain disconnected.
+- The deployed Cloudflare Worker remains unchanged. TradingView POST receiver and alert delivery remain disconnected. The AGI competency contract defines seven bounded roles and L0–L5 evidence stages; L2–L4 are pending canonical formula and ingress discovery, while L5 execution remains denied.

@@ -2,7 +2,8 @@
 
 **Статус:** Draft / offline contract verified; TradingView receiver not connected.  
 **Репозиторий:** gluetechconclave-cell/kapay-revenue-os-deploy  
-**PR:** [#156](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/pull/156)
+**PR:** [#156](https://github.com/gluetechconclave-cell/kapay-revenue-os-deploy/pull/156)  
+**AGI competency contract:** docs/ACAT-TRADINGVIEW-AGI-COMPETENCY.md
 
 ## Назначение
 
